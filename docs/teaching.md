@@ -25,6 +25,9 @@ The work answer stays on top and fast; the teaching sits one tap away. Reference
    with switchable states (normal, and what each disorder or drug changes) over several static pictures.
    Anatomical or technique plates may be licensed illustrations saved in `/media/<slug>/`; interactive
    diagrams stay site SVG, and site SVG is the fallback when a plate is inaccurate.
+   Where a finding has a real open-licensed scan in `/media/us/`, add a "Real scans" chip beside the text
+   or diagram that describes it (see standards: Real ultrasound scans). A finding with no licensed scan keeps
+   its drawn figure, labelled as a diagram.
 2. **Figure chips.** Under the card a diagram explains, a small chip opens one large figure in a bottom sheet
    (as in `ekg-cath`). Chips appear only when relevant to what was entered.
 3. **A Learn tab.** A scroll story for the phone: one idea per screen, each a diagram with one or two lines and
