@@ -20,6 +20,7 @@
    this tool, or the previous page), the bedside.tools mark (home), and the tool's name once its heading has
    scrolled away (tap: back to the top). Each tab change in a tool is one Back step. The bar's height is the
    name --bt-bar; a tool's own sticky elements use top:var(--bt-bar,0px) so they sit under it.
+   It also loads the shared ultrasound viewer (/media/us/us.js) on pages that have a [data-us] chip.
    It also sets how every control answers a tap: no double-tap zoom delay, a pressed state, no zoom when a
    field is focused on a phone, and a fade on a tab row that scrolls sideways. */
 (function () {
@@ -244,6 +245,22 @@
       else set((root.getAttribute('data-theme') || (sysDark.matches ? 'dark' : 'light')) === 'dark' ? 'light' : 'dark');
     });
     paint();
+    // Real ultrasound scans: pages with a [data-us] chip get the shared viewer from /media/us/us.js.
+    if (document.querySelector('[data-us]')) {
+      var us = document.createElement('script');
+      us.src = '/media/us/us.js';
+      us.defer = true;
+      document.head.appendChild(us);
+    }
+    // A chip drawn later (in a result card) loads the viewer on its first tap.
+    document.addEventListener('click', function (e) {
+      var c = e.target.closest ? e.target.closest('[data-us]') : null;
+      if (!c || window.btUS) return;
+      e.preventDefault();
+      var s = document.querySelector('script[src="/media/us/us.js"]');
+      if (!s) { s = document.createElement('script'); s.src = '/media/us/us.js'; document.head.appendChild(s); }
+      s.addEventListener('load', function () { if (window.btUS) window.btUS.open(c); });
+    });
   }
   // Installable app and offline copy, the same on every page.
   function headTag(tag, key, val, attr, to) {

@@ -12,6 +12,7 @@ by GitHub Pages at https://bedside.tools. The site is an installable, offline-ca
 | `theme.js` | Every site-wide setting: colours (light and dark), fonts, navigation bar and Back steps, tap behaviour, footer dropdown, PWA links, "Continue". |
 | `sw.js` | Offline copy, shown first so pages open at once; a fresh copy is fetched behind it. Registered by `theme.js`; tools add nothing for it. |
 | `fonts/`, `icons/`, `media/<slug>/` | The site's own font files, home-screen icons, and figure plates. |
+| `media/us/` | Shared library of real ultrasound clips and stills, with `us.js` (the viewer every tool uses) and `credits.json`. |
 | `docs/` | The rules: read before changing anything. Not published (see `_config.yml`). |
 | `scripts/` | The checks CI runs on every pull request. |
 

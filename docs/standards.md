@@ -8,7 +8,14 @@ design and content audits ([workflow.md](workflow.md)).
 - One self-contained `<slug>/index.html`: inline CSS and JS, no build step, no framework. **[checked: size]**
   Page budget: warning over 200 KB, error over 300 KB.
 - The only outside file a tool loads is the site's `/theme.js`, plus its own plates in `/media/<slug>/`
-  if it has any. **[checked]**
+  if it has any, and files from the shared ultrasound library `/media/us/`. **[checked]**
+- **Real ultrasound scans** come only from `/media/us/` and are shown only through the shared viewer:
+  a tool writes `<button type="button" class="us-chip" data-us-title="…" data-us="Label:id,id;Label:id">Real scans</button>`
+  and nothing else (no video code, no credits). `theme.js` loads `/media/us/us.js`, which draws the sheet and
+  adds the image credits to the footer. Every file is CC BY, CC BY-SA or CC0 with the licence stated on its
+  source page, is listed in `media/us/credits.json` and in `us.js`, and its caption says only what the source
+  legend says. A group label names a finding the tool's own text discusses. New files: record the survey in
+  the project first; Ultrasound of the Week files stay out unless the author gives written permission.
 
 ## Site-wide settings live in theme.js, never in a tool
 
