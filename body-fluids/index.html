@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Body-fluid interpreter · bedside.tools</title>
+<meta name="description" content="Read pleural, ascitic, cerebrospinal and joint fluid at the bedside: Light's criteria and when to drain, SAAG and SBP, CSF patterns and the traumatic tap, synovial counts and crystals, with the physiology in diagrams.">
+<script src="/theme.js"></script>
+<style>
+:root{--bg:#FBFBFA;--card:#FFFFFF;--ink:#111113;--muted:#55555D;--line:#ECECEE;--accent:#2B4BDB;--warn:#9A3B00;--warnbg:#FFF6EC}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5}
+.mono{font-family:var(--mono)}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+a{color:var(--accent)}
+.back{font-size:14px;text-decoration:none;display:inline-block;min-height:44px;line-height:44px}
+h1{font-size:26px;margin:4px 0 4px;letter-spacing:-.01em}
+.purpose{color:var(--muted);margin:0 0 20px}
+.tabs{display:flex;gap:6px;margin-bottom:16px}
+.tab{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:0 4px;font:inherit;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer}
+.tab[aria-selected="true"]{border-color:var(--accent);color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.label{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.grid4{grid-template-columns:1fr 1fr}
+.field{display:flex;flex-direction:column;justify-content:flex-end}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.field input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-family:var(--mono);background:var(--card);color:var(--ink)}
+.field input:focus,.tab:focus-visible,.chk:focus-within,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.card h2{font-size:18px;margin:0 0 2px}
+.head{font-family:var(--mono);font-size:17px;font-weight:600;margin:6px 0 4px;overflow-wrap:anywhere}
+.head.bad{color:var(--bad)}.head.okc{color:var(--ok)}
+.sub{font-size:14px;color:var(--muted);margin:0}
+.card ul{margin:6px 0 0;padding-left:20px}
+.card li{margin-bottom:4px}
+.guard{border-left:3px solid var(--warn);background:var(--warnbg);padding:8px 10px;border-radius:0 10px 10px 0;margin-top:8px;font-size:14.5px}
+.tier{display:inline-block;font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--muted);margin:6px 6px 0 0}
+details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.whyline{margin:10px 0 0;font-size:14.5px;color:var(--muted)}
+.whyline b{color:var(--ink);font-weight:600}
+summary{cursor:pointer;color:var(--accent);font-weight:600;min-height:44px;line-height:44px}
+details p{margin:0 0 8px;font-size:15px}
+.empty{color:var(--muted)}
+.btn{min-height:44px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.note{font-size:14px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 6px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:500}
+td.mono{font-size:13px}
+.tw{overflow-x:auto}
+.case h2{font-size:17px}
+.ans{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+footer{margin-top:28px;font-size:13.5px;color:var(--muted)}
+footer p{margin:0 0 8px}
+.panel{display:none}.panel.on{display:block}
+.fig{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
+.states{display:flex;gap:6px;overflow-x:auto;margin:10px -16px;padding:2px 16px 6px;scrollbar-width:none}
+.states::-webkit-scrollbar{display:none}
+.sbtn{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.sbtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.labs6{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.labs6.l4{grid-template-columns:repeat(4,1fr)}
+.lab{background:var(--fill);border-radius:10px;padding:6px 8px}
+.lab span{display:block;font-size:12px;color:var(--muted)}
+.lab b{font-family:var(--mono);font-size:13.5px}
+.lab.ch{box-shadow:inset 0 0 0 1.5px var(--warn)}
+.line1{font-size:15px;margin:10px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--fill);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.chip svg{flex:none;color:var(--accent)}
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:90vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:8px 16px 24px;max-width:560px;margin:0 auto}
+.sheethead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sheethead h2{font-size:18px;margin:0}
+.xbtn{min-height:44px;min-width:44px;border:0;background:transparent;color:var(--accent);font:inherit;font-weight:600;cursor:pointer}
+.pills{position:sticky;top:var(--bt-bar,0px);z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;margin:0 -16px 12px;padding:8px 16px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.pill[aria-current="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.chap{scroll-margin-top:70px}
+.cause{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.cause small{color:var(--muted);font-size:13px;text-align:right;flex:0 1 46%}
+.cause.out span{color:var(--muted);text-decoration:line-through}
+.cause.out,.cause.less,.cause.unl{opacity:.6}
+.cause.fav span{font-weight:700}
+.cause.fav span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:8px}
+.seg{display:flex;gap:8px;margin:10px 0 0}
+.trial{border-left:3px solid var(--accent);padding-left:12px}
+.trial p{margin:0 0 6px;font-size:15px}
+.trial .k{font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);display:block}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+.field select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:15px;background:var(--card);color:var(--ink)}
+.field select:focus{outline:2px solid var(--accent);outline-offset:2px}
+.steps{display:flex;gap:6px;margin:0 0 14px}
+.stepb{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;font:inherit;font-family:var(--mono);font-size:13.5px;color:var(--muted);cursor:pointer;padding:0 4px}
+.stepb[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.stp{display:none}.stp.on{display:block}
+.tab{font-size:14px}
+.grp{font-size:13px;color:var(--muted);margin:0 0 10px}
+.ans{margin:8px 0 2px;border:0;padding:0;font-weight:700;font-size:16px}
+.case .ans{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;font-weight:400}
+.pl{display:block;font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.pillar{padding:8px 0;border-top:1px solid var(--line)}.pillar:first-of-type{border-top:0}
+.pn{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.pn span{font-size:12.5px;color:var(--muted)}
+.pbar{height:8px;background:var(--fill);border-radius:99px;overflow:hidden;margin-top:6px}.pbar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.stage{display:flex;gap:4px;margin:2px 0 8px}
+.stage span{flex:1;text-align:center;font-family:var(--mono);font-weight:600;padding:9px 0;border-radius:9px;background:var(--fill);color:var(--muted)}
+.stage .on{background:var(--badbg);color:var(--bad)}
+.guard.big{margin:0 0 14px;font-size:15.5px}
+.checks.one{grid-template-columns:1fr}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tile{min-height:76px;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:14.5px;padding:10px 12px;cursor:pointer}
+.tile span{display:block;font-size:12px;color:var(--accent);margin-bottom:4px}
+.tile:focus-visible,.stepb:focus-visible,.chip:focus-visible,.sbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.tr{margin:0;border-top:1px solid var(--line);padding:0}
+details.tr:first-child{border-top:0}
+details .trial{margin:8px 0 12px}
+.card>.tier{margin-top:10px}
+.lh{font-size:19px;margin:26px 0 4px;scroll-margin-top:12px}
+.lh:first-of-type{margin-top:6px}
+.lead{color:var(--muted);margin:0 0 12px;font-size:15px}
+.jump{margin:0 0 6px}
+.jump .chip{text-decoration:none}
+.inl .states{flex-wrap:wrap;overflow:visible}
+.inl svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+.tlist{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.tl summary{display:list-item;min-height:44px;line-height:1.35;padding:8px 0}
+.tl .take{display:block;color:var(--muted);font-size:14px}
+.use{margin:12px 0 0;font-size:14.5px}
+.use a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);text-decoration:none;font-weight:600}
+.fnav{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.navb{min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;padding:6px 10px;cursor:pointer;text-align:left}
+.navb.nx{text-align:right;border-color:var(--accent);color:var(--accent);font-weight:600}
+.navb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fcount{font-size:12px;color:var(--muted)}
+.guard a,.card a{overflow-wrap:anywhere}
+
+.tabs{overflow-x:auto;scrollbar-width:none;margin:0 -16px 16px;padding:2px 16px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:0 14px;white-space:nowrap}
+.node rect{fill:var(--card);stroke:var(--muted);stroke-width:1.2}
+.node text{fill:var(--ink);font-family:var(--mono);font-size:11.5px}
+.node .s{fill:var(--muted);font-size:11px}
+.node.hi rect{stroke:var(--accent);stroke-width:2.4;fill:var(--fill)}
+.node.hi text{font-weight:700}
+.node.off{opacity:.72}
+.node.off rect{stroke-dasharray:3 3}
+.arr{stroke:var(--muted);stroke-width:1.4;fill:none}
+.arr.hi{stroke:var(--accent);stroke-width:2.4}
+.arr.off{opacity:.25}
+.ah{fill:var(--muted)}
+.bar{fill:var(--fill);stroke:var(--muted);stroke-width:1.2}
+.bar.a{fill:var(--accent);stroke:var(--accent)}
+.svt{fill:var(--ink);font-family:var(--mono);font-size:11.5px}
+.svm{fill:var(--muted);font-family:var(--mono);font-size:11px}
+.gap{stroke:var(--warn);stroke-width:2;fill:none}
+.cap{font-size:15px;margin:8px 0 0}
+.src{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.send{font-size:14.5px;margin:0 0 6px}
+.nums{font-family:var(--mono)}
+.big{font-family:var(--mono);font-size:30px;font-weight:700;line-height:1.1;margin:4px 0 0}
+.cause.out,.cause.less{opacity:1}
+.cause.out span,.cause.less span{color:var(--muted)}
+.sheet .states,#workup .states{flex-wrap:wrap;overflow:visible;margin:10px 0;padding:0}
+#he-in td.mono{white-space:nowrap;padding-right:12px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.trio div{background:var(--fill);border-radius:10px;padding:8px 10px}
+.trio span{display:block;font-size:12px;color:var(--muted)}
+.trio b{font-family:var(--mono);font-size:20px}
+.field .hint{font-size:12px;color:var(--muted);margin-top:3px}
+@media (min-width:900px){
+  .wrap{max-width:1040px}
+  .two{display:grid;grid-template-columns:360px minmax(0,1fr);gap:20px;align-items:start}
+  .two>.card:first-child{position:sticky;top:calc(var(--bt-bar,0px) + 16px)}
+  .refgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+  .refgrid .card{margin-bottom:0}
+  #p-learn,#p-practice{max-width:760px;margin:0 auto}
+  .tabs{margin:0 0 16px;padding:0}
+  .tab{flex:1 1 auto}
+}
+/* cause-fix: ruled-out causes stay readable; the name greys, the reason does not fade */
+.cause.out,.cause.less,.cause.unl{opacity:1}
+.cause.less>span,.cause.unl>span{color:var(--muted)}
+.plate{margin:12px 0 4px}
+.plate img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.plate figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.deeper{margin-top:14px;border-top:1px solid var(--line)}
+.deeper>summary{min-height:44px;display:flex;align-items:center;gap:8px;color:var(--accent);font-weight:600;font-size:15px;cursor:pointer;list-style:none}
+.deeper>summary::-webkit-details-marker{display:none}
+.deeper>summary::before{content:"+";font-family:var(--mono);font-size:18px;line-height:1;width:14px;text-align:center}
+.deeper[open]>summary::before{content:"\2212"}
+.deeper>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.deeper .dpx{border:1px solid var(--line);border-radius:12px;padding:2px 12px;background:var(--card);text-align:left}
+.deeper .dpx>div{padding:10px 0;border-top:1px solid var(--line)}
+.deeper .dpx>div:first-child{border-top:0}
+.deeper .dl{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;margin:0 0 3px}
+.deeper p{font-size:15px;line-height:1.45;color:var(--ink);margin:0 0 4px}
+.deeper p:last-child{margin-bottom:0}
+.crit{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}
+.crit:first-of-type{border-top:0}
+.crit b{font-family:var(--mono);font-size:13.5px;white-space:nowrap}
+.crit .y{color:var(--bad)}.crit .n{color:var(--ok)}.crit .q{color:var(--muted)}
+.zones{display:flex;gap:3px;margin:10px 0 4px}
+.zones span{flex:1;text-align:center;font-family:var(--mono);font-size:11.5px;padding:7px 2px;border-radius:8px;background:var(--fill);color:var(--muted)}
+.zones span.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.zlabel{font-size:14px;margin:4px 0 0}
+.rng{width:100%;min-height:44px;accent-color:var(--accent);margin:6px 0 0}
+.dp{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:2px 12px}
+.dp>div{padding:9px 0;border-top:1px solid var(--line)}
+.dp>div:first-child{border-top:0}
+.dp .dl{display:block;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 2px}
+.dp p{margin:0;font-size:14.5px}
+.gz rect{fill:var(--fill);stroke:var(--line)}
+.gz rect.on{fill:var(--accent);stroke:var(--accent)}
+.gz text.on{fill:var(--accent-ink);font-weight:700}
+.xt-y{fill:var(--xtal-y);stroke:var(--ink);stroke-width:1}
+.xt-b{fill:var(--xtal-b);stroke:var(--ink);stroke-width:1}
+.field.wide{grid-column:1/-1}
+.sbtn.res{font-size:13.5px}
+.mini{font-size:13px;color:var(--muted);margin:4px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="/">← bedside.tools</a>
+<h1>Body-fluid interpreter</h1>
+<p class="purpose">Pleural, ascitic, spinal and joint fluid: what the numbers mean, what to send next, and when to act now.</p>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" id="t-pleural" aria-selected="true" aria-controls="p-pleural">Pleural</button>
+  <button class="tab" role="tab" id="t-ascites" aria-selected="false" aria-controls="p-ascites">Ascites</button>
+  <button class="tab" role="tab" id="t-csf" aria-selected="false" aria-controls="p-csf">CSF</button>
+  <button class="tab" role="tab" id="t-joint" aria-selected="false" aria-controls="p-joint">Joint</button>
+  <button class="tab" role="tab" id="t-learn" aria-selected="false" aria-controls="p-learn">Learn</button>
+  <button class="tab" role="tab" id="t-practice" aria-selected="false" aria-controls="p-practice">Practice</button>
+</div>
+
+<div class="panel on" id="p-pleural" role="tabpanel" aria-labelledby="t-pleural">
+  <div class="two" id="pleural"><div class="card" id="pl-in"></div><div><div id="pl-out" aria-live="polite"></div><div class="card" id="pl-work"></div></div></div>
+</div>
+
+<div class="panel" id="p-ascites" role="tabpanel" aria-labelledby="t-ascites">
+  <div class="two" id="ascites"><div class="card" id="as-in"></div><div><div id="as-out" aria-live="polite"></div><div class="card" id="as-work"></div></div></div>
+</div>
+
+<div class="panel" id="p-csf" role="tabpanel" aria-labelledby="t-csf">
+  <div class="two" id="csf"><div class="card" id="cs-in"></div><div><div id="cs-out" aria-live="polite"></div><div class="card" id="cs-send"></div></div></div>
+</div>
+
+<div class="panel" id="p-joint" role="tabpanel" aria-labelledby="t-joint">
+  <div class="two" id="joint"><div class="card" id="jt-in"></div><div><div id="jt-out" aria-live="polite"></div><div class="card" id="jt-work"></div></div></div>
+</div>
+
+<div class="panel" id="p-learn" role="tabpanel" aria-labelledby="t-learn">
+  <div id="learn"></div>
+  <div class="card" id="trials"><p class="label">Trials</p><div id="trial-list"></div></div>
+</div>
+
+<div class="panel" id="p-practice" role="tabpanel" aria-labelledby="t-practice">
+  <div id="practice"></div>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t" hidden>
+  <div class="sheethead"><h2 id="sheet-t"></h2><button class="xbtn" id="sheet-x" type="button">Close</button></div>
+  <div id="sheet-b"></div>
+</div>
+
+<footer>
+  <p><strong>For education only. Not a substitute for clinical judgment.</strong> Adults only. Built to US guidance (AASLD, IDSA, AHA/ASA, CDC) and the British Thoracic Society pleural guideline, which has no current US counterpart. Evidence tiers are shown on each card: guideline grade where one exists, the study behind a cut-off, or "expert practice" for teaching conventions. Reference ranges and units vary by laboratory; use your own lab's upper limits. Antibiotic regimens are in Empiric antibiotics; SBP treatment and albumin are in Decompensated cirrhosis. Diagrams are schematic.</p>
+  <p>Privacy: everything runs in your browser. Nothing you enter is sent anywhere or stored, and there are no analytics. Do not enter names, record numbers, or dates of birth.</p>
+  <p class="mono">Last reviewed: 2026-11-29</p>
+  <p><strong>Sources:</strong> Light RW et al., Pleural effusions: the diagnostic separation of transudates and exudates, Ann Intern Med 1972;77:507 · Hooper C et al., BTS pleural disease guideline 2010: investigation of a unilateral pleural effusion in adults, Thorax 2010;65 Suppl 2:ii4 · Roberts ME et al., British Thoracic Society guideline for pleural disease, Thorax 2023;78:1143 · Bielsa S et al., Respirology 2012;17:721 · Janda S, Swiston J, BMC Pulm Med 2010;10:58 · Colice GL et al., ACCP consensus on parapneumonic effusions, Chest 2000;118:1158 · Lewinsohn DM et al., ATS/IDSA/CDC diagnosis of tuberculosis, Clin Infect Dis 2017;64:e1 · Aggarwal AN et al., PLoS One 2019;14:e0213728 · Staats BA et al., Mayo Clin Proc 1980;55:700 · Austin A et al., Am J Med Sci 2017 (urinothorax review) · Biggins SW et al., AASLD 2021 practice guidance on ascites, SBP and hepatorenal syndrome, Hepatology 2021;74:1014 · Runyon BA et al., Ann Intern Med 1992;117:215 · Akriviadis EA, Runyon BA, Gastroenterology 1990;98:127 · Wu SS et al., J Hepatol 2001;34:215 · Runyon BA et al., Hepatology 1988;8:1104 · Riquelme A et al., J Clin Gastroenterol 2006;40:705 · Lizaola B et al., Aliment Pharmacol Ther 2017;46:816 · EASL decompensated cirrhosis guideline, J Hepatol 2018;69:406 · Tunkel AR et al., IDSA bacterial meningitis guideline, Clin Infect Dis 2004;39:1267 · Tunkel AR et al., IDSA encephalitis guideline, Clin Infect Dis 2008;47:303 · Perfect JR et al., IDSA cryptococcal disease guideline, Clin Infect Dis 2010;50:291 · WHO guidelines for diagnosing, preventing and managing cryptococcal disease, 2022 · Hoh BL et al., AHA/ASA aneurysmal subarachnoid hemorrhage guideline, Stroke 2023;54:e314 · Spanos A et al., JAMA 1989;262:2700 · Shahan B et al., Cerebrospinal fluid analysis, Am Fam Physician 2021;103:422 · Seehusen DA et al., Am Fam Physician 2003;68:1103 · Margaretten ME et al., Does this adult patient have septic arthritis?, JAMA 2007;297:1478 · Carpenter CR et al., Acad Emerg Med 2011;18:781 · Richette P et al., EULAR gout diagnosis recommendations, Ann Rheum Dis 2020 · Abhishek A et al., ACR/EULAR CPPD classification criteria, Arthritis Rheumatol 2023;75:1703 · Parvizi J et al., J Arthroplasty 2018;33:1309 · Shohat N et al., ICM 2018 definition of hip and knee periprosthetic joint infection, J Arthroplasty 2019;34:S325 · CDC STI Treatment Guidelines 2021 (gonococcal infections) · MSD Manual Professional, Microscopic examination of crystals in joints · StatPearls, Hemarthrosis, 2025 · Trials are cited on their cards.</p>
+</footer>
+</div>
+
+<script id="engine">
+/* Engine: every rule the cards, diagrams and practice cases use. Thresholds and sources are in the comments. */
+var E = (function(){
+  function ok(v){ return typeof v === 'number' && isFinite(v) && v >= 0; }
+  function pos(v){ return typeof v === 'number' && isFinite(v) && v > 0; }
+  function r1(v){ return Math.round(v * 10) / 10; }
+  function r2(v){ return Math.round(v * 100) / 100; }
+
+  /* Pleural. Light 1972 / BTS 2010: exudate if ANY of protein ratio >0.5, LDH ratio >0.6, fluid LDH >2/3 of the serum upper limit. */
+  function light(f){
+    var c = [];
+    c.push(pos(f.fp) && pos(f.sp) ? { k: 'prot', v: r2(f.fp / f.sp), met: f.fp / f.sp > 0.5 } : { k: 'prot', v: null, met: null });
+    c.push(pos(f.fl) && pos(f.sl) ? { k: 'ldh', v: r2(f.fl / f.sl), met: f.fl / f.sl > 0.6 } : { k: 'ldh', v: null, met: null });
+    c.push(pos(f.fl) && pos(f.uln) ? { k: 'uln', v: Math.round(f.uln * 2 / 3), met: f.fl > f.uln * 2 / 3 } : { k: 'uln', v: null, met: null });
+    var any = c.some(function(x){ return x.met === true; }), all = c.every(function(x){ return x.met !== null; });
+    return { c: c, type: any ? 'exudate' : all ? 'transudate' : c.some(function(x){ return x.met === false; }) ? 'incomplete' : null };
+  }
+  /* Bielsa 2012: heart failure "false exudates": serum-minus-fluid albumin >1.2 g/dL (identified 83%) or protein >3.1 g/dL (55%).
+     Hepatic hydrothorax false exudates: fluid/serum albumin ratio <0.6 (77%). */
+  function discordant(f, L){
+    if (!L || L.type !== 'exudate') return null;
+    var r = { albGrad: pos(f.sa) && ok(f.fa) ? r1(f.sa - f.fa) : null, protGrad: pos(f.sp) && ok(f.fp) ? r1(f.sp - f.fp) : null, albRatio: pos(f.sa) && ok(f.fa) ? r2(f.fa / f.sa) : null };
+    var met = L.c.filter(function(x){ return x.met === true; }).length;
+    r.marginal = met === 1 && !f.inf && !f.pus && !(f.ph > 0 && f.ph < 7.3);
+    r.hf = !!f.hf && r.marginal && ((r.albGrad !== null && r.albGrad > 1.2) || (r.protGrad !== null && r.protGrad > 3.1));
+    r.liver = !!f.cirr && r.marginal && r.albRatio !== null && r.albRatio < 0.6;
+    r.hfNeedsAlb = !!f.hf && r.marginal && r.albGrad === null;
+    return r;
+  }
+  /* BTS 2023 (strong, by consensus): pH <=7.2 high risk -> chest drain if safe; >7.2 and <7.4 -> LDH, >900 IU/L consider drainage;
+     >=7.4 low risk; glucose <3.3 mmol/L (60 mg/dL) when pH is not available. Frank pus or positive Gram stain/culture: drain (ACCP 2000 categories 3-4). */
+  function infection(f){
+    if (!f.inf && !f.pus) return null;
+    if (f.pus) return { level: 'drain', why: 'pus' };
+    if (f.gram) return { level: 'drain', why: 'gram' };
+    if (ok(f.ph) && f.ph > 0){
+      if (f.ph <= 7.2) return { level: 'drain', why: 'ph' };
+      if (f.ph < 7.4){
+        if (pos(f.fl)) return f.fl > 900 ? { level: 'consider', why: 'ldh' } : { level: 'watch', why: 'mid' };
+        return { level: 'needldh', why: 'mid' };
+      }
+      return { level: 'low', why: 'phok' };
+    }
+    if (pos(f.glu)) return f.glu < 60 ? { level: 'drain', why: 'glu' } : { level: 'needph', why: 'gluok' };
+    return { level: 'needph', why: 'none' };
+  }
+  function pleuralExtras(f){
+    var x = {};
+    if (ok(f.lym) && f.lym > 50) x.lym = true;                 /* BTS 2010: >50% lymphocytes */
+    if (ok(f.eos) && f.eos >= 10) x.eos = true;                /* BTS 2010: >=10% eosinophils */
+    if (pos(f.ada)) x.ada = f.ada >= 40 ? 'high' : 'low';      /* ~40 U/L: Aggarwal 2019 pooled; BTS 2023 exclusion test */
+    if (ok(f.tg) && f.tg > 0) x.tg = f.tg > 110 ? 'chyle' : f.tg >= 50 ? 'equivocal' : 'no';   /* Staats 1980 */
+    if (pos(f.chol) && f.chol > 200) x.pseudo = true;          /* BTS 2010: cholesterol >200 mg/dL */
+    if (pos(f.fhct) && pos(f.bhct)) x.hct = { r: r2(f.fhct / f.bhct), hemo: f.fhct / f.bhct > 0.5 };   /* BTS 2010: >50% of blood Hct */
+    if (pos(f.fcr) && pos(f.scr)) x.cr = { r: r2(f.fcr / f.scr), urino: f.fcr / f.scr > 1 };          /* Austin 2017 */
+    if (pos(f.ph) && f.ph < 7.3 && !f.inf && !f.pus) x.lowph = true;
+    return x;
+  }
+
+  /* Ascites. AASLD 2021: SAAG >=1.1 g/dL portal hypertension (~97%); protein >2.5 g/dL supports cardiac; protein <1.5 g/dL SBP risk;
+     PMN >250/mm3 = SBP; PMN <=250 with positive culture and no signs = bacterascites. EASL 2018: neutrocytic with negative culture is treated as SBP.
+     Akriviadis & Runyon 1990: 2 of protein >1 g/dL, glucose <50 mg/dL, LDH > serum ULN -> secondary peritonitis. Wu 2001: CEA >5 or ALP >240.
+     AASLD 2021: PMN falling <25% at 48 h -> look for secondary peritonitis. */
+  function ascites(f){
+    var r = { saag: null, portal: null, cardiac: false, lowProt: false, sbp: null, cnna: false, bacterascites: false, runyon: 0, runyonN: 0, secondary: false, perf: false, poorFall: null };
+    if (pos(f.sa) && ok(f.aa) && f.aa > 0){ r.saag = r1(f.sa - f.aa); r.portal = r.saag >= 1.1; }
+    if (pos(f.prot)){ r.cardiac = r.portal === true && f.prot > 2.5; r.lowProt = f.prot < 1.5; }
+    if (ok(f.pmn) && f.pmnSet){ r.sbp = f.pmn > 250; r.cnna = r.sbp && f.cx === 'neg'; r.bacterascites = !r.sbp && f.cx === 'pos'; }
+    if (pos(f.prot)){ r.runyonN++; if (f.prot > 1) r.runyon++; }
+    if (pos(f.glu)){ r.runyonN++; if (f.glu < 50) r.runyon++; }
+    if (pos(f.ldh) && pos(f.uln)){ r.runyonN++; if (f.ldh > f.uln) r.runyon++; }
+    r.perf = (pos(f.cea) && f.cea > 5) || (pos(f.alp) && f.alp > 240);
+    if (r.sbp && ok(f.pmn2) && f.pmn2Set && f.pmn > 0) r.poorFall = (f.pmn - f.pmn2) / f.pmn < 0.25;
+    r.secondary = !!r.sbp && (r.runyon >= 2 || !!f.poly || r.perf || r.poorFall === true);
+    r.chyle = pos(f.tg) && f.tg > 200;            /* Lizaola 2017 */
+    r.tb = pos(f.ada) ? f.ada >= 39 : null;       /* Riquelme 2006 */
+    return r;
+  }
+
+  /* CSF. Shahan 2021 (adult reference): WBC <5/uL, protein <50 mg/dL, CSF:serum glucose 0.44-0.9, opening pressure 60-250 mm H2O.
+     Spanos 1989 (bacterial vs viral cohort): any one of glucose <34 mg/dL, ratio <0.23, protein >220 mg/dL, WBC >2000, PMN >1180 -> bacterial >=99%.
+     Shahan 2021: predicted WBC from blood = CSF RBC x (blood WBC / blood RBC). Pattern labels: expert practice from Shahan Table 2 and IDSA 2004. */
+  function csf(f){
+    var r = { ratio: null, pred: null, wbcAdj: null, spanos: [], pattern: null, lowGlu: null, highProt: null, op: null };
+    var raw = pos(f.glu) && pos(f.sglu) ? f.glu / f.sglu : null;
+    if (raw !== null) r.ratio = r2(raw);
+    if (ok(f.wbc) && f.wbcSet){
+      r.wbcAdj = f.wbc;
+      if (pos(f.rbc) && pos(f.bwbc) && pos(f.brbc)){ r.pred = Math.round(f.rbc * (f.bwbc * 1e3) / (f.brbc * 1e6) * 10) / 10; r.wbcAdj = Math.max(0, Math.round((f.wbc - r.pred) * 10) / 10); }
+    }
+    if (pos(f.glu) && f.glu < 34) r.spanos.push('glucose below 34 mg/dL');
+    if (raw !== null && raw < 0.23) r.spanos.push('CSF-to-blood glucose below 0.23');
+    if (pos(f.prot) && f.prot > 220) r.spanos.push('protein above 220 mg/dL');
+    if (r.wbcAdj !== null && r.wbcAdj > 2000) r.spanos.push('white cells above 2000/µL');
+    if (r.wbcAdj !== null && ok(f.neut) && f.neutSet && r.wbcAdj * f.neut / 100 > 1180) r.spanos.push('neutrophils above 1180/µL');
+    r.lowGlu = raw !== null ? raw < 0.44 : (pos(f.glu) && f.glu < 34) ? true : null;   /* without a serum glucose, only a clearly low CSF value counts */
+    r.highProt = pos(f.prot) ? f.prot >= 50 : null;
+    if (pos(f.op)) r.op = f.op >= 25 ? 'high' : 'ok';  /* IDSA 2010: >=25 cm H2O matters in cryptococcal meningitis */
+    if (r.wbcAdj !== null){
+      var neutDom = ok(f.neut) && f.neutSet ? f.neut >= 50 : null;
+      if (r.wbcAdj < 5 && r.highProt !== true && r.lowGlu !== true) r.pattern = 'normal';
+      else if (r.wbcAdj < 5) r.pattern = 'acellular';
+      else if (neutDom === true) r.pattern = r.lowGlu === false && r.spanos.length === 0 ? 'neutnormglu' : 'bacterial';
+      else if (neutDom === false) r.pattern = r.lowGlu === true ? 'tbfungal' : r.lowGlu === false ? 'viral' : 'lymph';
+      else r.pattern = 'pleo';
+    }
+    return r;
+  }
+
+  /* Joint (native). Margaretten 2007 LRs (nongonococcal, native joints): WBC <25,000 0.32; >=25,000 2.9; >50,000 7.7; >100,000 28;
+     PMN >=90% 3.4, <90% 0.34. Bands: teaching convention (expert practice).
+     Prosthetic (Parvizi 2018 score): WBC >3000 (3 points), PMN >80% (2 points); ICM 2018 early post-op: WBC >10,000, PMN >90%. */
+  /* Margaretten's LRs are threshold LRs (everything above the line), not interval LRs; the highest line the count crosses is reported. */
+  function jointLR(w){ return w > 100000 ? { lr: 28, band: 'above 100,000' } : w > 50000 ? { lr: 7.7, band: 'above 50,000' } : w >= 25000 ? { lr: 2.9, band: '25,000 or more' } : { lr: 0.32, band: 'under 25,000' }; }
+  function joint(f){
+    var r = { band: null, lr: null, pmnLR: null, pji: null };
+    if (ok(f.wbc) && f.wbcSet){
+      var w = f.wbc;
+      r.band = w < 200 ? 'normal' : w < 2000 ? 'noninflammatory' : w <= 50000 ? 'inflammatory' : 'septic';
+      if (f.kind === 'native') r.lr = jointLR(w);
+    }
+    if (ok(f.pmn) && f.pmnSet && f.kind === 'native') r.pmnLR = f.pmn >= 90 ? 3.4 : 0.34;
+    if (f.kind !== 'native' && (f.wbcSet || f.pmnSet)){
+      var early = f.kind === 'early', wc = early ? 10000 : 3000, pc = early ? 90 : 80;
+      r.pji = { early: early, wcut: wc, pcut: pc, wHi: f.wbcSet ? f.wbc > wc : null, pHi: f.pmnSet ? f.pmn > pc : null };
+    }
+    return r;
+  }
+  return { light: light, discordant: discordant, infection: infection, pleuralExtras: pleuralExtras, ascites: ascites, csf: csf, joint: joint, jointLR: jointLR, r1: r1 };
+})();
+</script>
+<script id="figures">
+/* Diagrams: one drawing per topic with switchable states. Drawn for this site. */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+var FIG = {
+  starling: { title: 'Why pleural fluid collects', src: 'Light 1972 (protein and LDH separate the two mechanisms); BTS 2010; Staats 1980 (chyle). Mechanism is teaching convention. Schematic.',
+    box: [340, 250],
+    nodes: [['cap', 6, 14, 150, 50, 'Capillaries', 'filter water in'], ['ly', 184, 14, 150, 50, 'Lymphatics', 'drain it out'], ['sp', 95, 104, 150, 50, 'Pleural space', 'a thin film'], ['mem', 95, 194, 150, 50, 'Pleural membrane', 'holds protein back']],
+    arrows: [['cap', 'sp'], ['sp', 'ly'], ['mem', 'sp']],
+    states: [
+      { n: 'Normal', cap: 'Water filters in from the capillaries and the lymphatics drain it at the same rate. An intact membrane keeps protein in the blood.', off: [] },
+      { n: 'High pressure', cap: 'High venous pressure (heart failure) or fluid crossing from the abdomen (cirrhosis) pushes extra water across an intact membrane. Protein and LDH stay behind: a transudate.', hi: ['cap', 'sp'] },
+      { n: 'Leaky membrane', cap: 'Infection, tumor or inflammation opens the membrane. Protein and LDH leak with the water: an exudate. Look for the cause.', hi: ['mem', 'sp'] },
+      { n: 'Blocked drainage', cap: 'Tumor in the lymphatics slows the outflow, and an exudate builds up. A torn thoracic duct leaks chyle: milky fluid with triglyceride above 110 mg/dL.', hi: ['ly', 'sp'] }
+    ] },
+  saag: { title: 'The albumin gap (SAAG)', src: 'AASLD 2021 (gap of 1.1 g/dL or more reflects portal hypertension, about 97% accurate; protein above 2.5 g/dL supports a cardiac source). Bar heights are examples.',
+    box: [340, 236], custom: 'saag',
+    states: [
+      { n: 'Cirrhosis', cap: 'Portal pressure pushes water out; albumin stays in the blood. Wide gap, and scarred sinusoids hold protein back, so fluid protein is low.', s: 3.0, a: 0.8, p: 1.2 },
+      { n: 'Heart failure', cap: 'Pressure is high, so the gap is still wide, but the sinusoids are healthy and let protein through: fluid protein above 2.5 g/dL.', s: 3.6, a: 2.0, p: 3.4 },
+      { n: 'Peritoneal disease', cap: 'Tumor or tuberculosis makes the peritoneum leak protein. Narrow gap, under 1.1 g/dL: portal hypertension is unlikely to be the cause.', s: 3.0, a: 2.4, p: 3.8 }
+    ] },
+  csf: { title: 'Four spinal-fluid patterns', src: 'IDSA 2004 (bacterial: white cells usually 1000 to 5000/µL, 80 to 95% neutrophils, glucose below 40 mg/dL in 50 to 60%); Shahan 2021 Tables 1 and 2 (reference values and patterns). Overlap is common.',
+    box: [340, 200], custom: 'csf',
+    rows: [['White cells', ['under 5', 'raised', 'very high']], ['Main cell', ['none', 'lymph', 'neutro']], ['Glucose', ['low', 'normal']], ['Protein', ['normal', 'raised', 'high']]],
+    states: [
+      { n: 'Normal', cap: 'Fewer than 5 white cells, protein under 50 mg/dL, glucose more than about 0.44 of the blood level.', v: [0, 0, 1, 0] },
+      { n: 'Bacterial', cap: 'Usually 1000 to 5000 white cells, mostly neutrophils; bacteria and neutrophils use up glucose and a broken barrier lets protein in.', v: [2, 2, 0, 2] },
+      { n: 'Viral', cap: 'Lymphocytes (neutrophils can lead in the first day), normal glucose, normal or mildly raised protein.', v: [1, 1, 1, 1] },
+      { n: 'TB or fungal', cap: 'Lymphocytes with low glucose and high protein: tuberculosis, some fungi, or cancer in the meninges. Cryptococcus often leaves glucose normal, so send cryptococcal antigen in any immunocompromised patient.', v: [1, 1, 0, 2] }
+    ] },
+  xtal: { title: 'Crystals under polarized light', src: 'MSD Manual Professional (crystal identification); EULAR 2018 (urate crystals make the diagnosis of gout); ACR/EULAR 2023 (CPP crystals classify CPPD). Colours are for a red compensator. Schematic.',
+    box: [340, 236], custom: 'xtal',
+    states: [
+      { n: 'Lying parallel', cap: 'Along the slow axis, urate needles are yellow (strong negative birefringence) and CPP rhomboids are blue (weak positive).', o: [0] },
+      { n: 'Lying across', cap: 'Turn the crystal 90 degrees and the colours swap: urate turns blue, CPP turns yellow. Always check the crystal against the axis.', o: [1] },
+      { n: 'Mixed field', cap: 'In a real field crystals lie at every angle. Read each one against the axis; CPP is often faint or barely birefringent.', o: [0, 1] }
+    ] }
+};
+function figSvg(id, k){
+  var f = FIG[id], st = f.states[k], o = '<svg class="fig" viewBox="0 0 ' + f.box[0] + ' ' + f.box[1] + '" role="img" aria-label="' + esc(f.title + ': ' + st.n) + '">';
+  if (f.custom === 'saag'){
+    var sc = 42, base = 170, hs = st.s * sc, ha = st.a * sc, gap = Math.round((st.s - st.a) * 10) / 10;
+    o += '<line class="arr" x1="30" y1="' + base + '" x2="310" y2="' + base + '"/>';
+    o += '<rect class="bar a" x="60" y="' + (base - hs) + '" width="70" height="' + hs + '" rx="4"/><rect class="bar" x="190" y="' + (base - ha) + '" width="70" height="' + ha + '" rx="4"/>';
+    o += '<text class="svt" x="95" y="188" text-anchor="middle">Serum ' + st.s.toFixed(1) + '</text><text class="svt" x="225" y="188" text-anchor="middle">Ascites ' + st.a.toFixed(1) + '</text>';
+    o += '<path class="gap" d="M278 ' + (base - hs) + ' h12 v' + (hs - ha) + ' h-12"/><text class="svt" x="296" y="' + (base - (hs + ha) / 2 + 4) + '" style="font-weight:700">' + gap.toFixed(1) + '</text>';
+    o += '<text class="svm" x="296" y="' + (base - hs - 8) + '" text-anchor="middle">gap</text>';
+    o += '<text class="svm" x="170" y="206" text-anchor="middle">albumin, g/dL (example values)</text><text class="svt" x="170" y="228" text-anchor="middle">Fluid protein ' + st.p.toFixed(1) + ' g/dL</text>';
+    return o + '</svg>';
+  }
+  if (f.custom === 'csf'){
+    f.rows.forEach(function(row, i){
+      var y = 10 + i * 46, n = row[1].length, w = (240 - (n - 1) * 4) / n;
+      o += '<text class="svt" x="6" y="' + (y + 22) + '">' + esc(row[0]) + '</text>';
+      row[1].forEach(function(lab, j){
+        var x = 94 + j * (w + 4), on = st.v[i] === j ? ' class="on"' : '';
+        o += '<g class="gz"><rect' + on + ' x="' + x.toFixed(1) + '" y="' + y + '" width="' + w.toFixed(1) + '" height="34" rx="8"/><text class="svt' + (st.v[i] === j ? ' on' : '') + '" x="' + (x + w / 2).toFixed(1) + '" y="' + (y + 21) + '" text-anchor="middle">' + esc(lab) + '</text></g>';
+      });
+    });
+    return o + '</svg>';
+  }
+  if (f.custom === 'xtal'){
+    o += '<line class="arr hi" x1="40" y1="20" x2="292" y2="20"/><polygon class="ah" points="300,20 290,15 290,25"/><text class="svm" x="170" y="40" text-anchor="middle">slow axis of the compensator</text>';
+    o += '<rect class="bar" x="6" y="50" width="160" height="136" rx="10"/><rect class="bar" x="174" y="50" width="160" height="136" rx="10"/>';
+    function needle(cx, cy, vert, cls){ var p = vert ? [[cx, cy - 44], [cx + 3, cy - 38], [cx, cy + 44], [cx - 3, cy + 38]] : [[cx - 44, cy], [cx - 38, cy - 3], [cx + 44, cy], [cx + 38, cy + 3]]; return '<polygon class="' + cls + '" points="' + p.map(function(q){ return q.join(','); }).join(' ') + '"/>'; }
+    function rhomb(cx, cy, vert, cls){ var p = vert ? [[cx - 8, cy - 18], [cx + 8, cy - 26], [cx + 8, cy + 18], [cx - 8, cy + 26]] : [[cx - 26, cy + 8], [cx - 18, cy - 8], [cx + 26, cy - 8], [cx + 18, cy + 8]]; return '<polygon class="' + cls + '" points="' + p.map(function(q){ return q.join(','); }).join(' ') + '"/>'; }
+    if (st.o.length > 1){
+      o += needle(70, 84, false, 'xt-y') + needle(132, 120, true, 'xt-b');
+      o += rhomb(226, 84, false, 'xt-b') + rhomb(300, 122, true, 'xt-y');
+    } else {
+      var vert = st.o[0] === 1, msu = vert ? 'xt-b' : 'xt-y', cpp = vert ? 'xt-y' : 'xt-b';
+      o += vert ? needle(64, 118, true, msu) + needle(108, 118, true, msu) : needle(86, 96, false, msu) + needle(86, 140, false, msu);
+      o += vert ? rhomb(232, 118, true, cpp) + rhomb(276, 118, true, cpp) : rhomb(254, 96, false, cpp) + rhomb(254, 140, false, cpp);
+    }
+    o += '<text class="svt" x="86" y="204" text-anchor="middle">Urate: needles</text><text class="svm" x="86" y="222" text-anchor="middle">strong, negative</text>';
+    o += '<text class="svt" x="254" y="204" text-anchor="middle">CPP: rhomboids</text><text class="svm" x="254" y="222" text-anchor="middle">weak, positive</text>';
+    return o + '</svg>';
+  }
+  var N = {}; f.nodes.forEach(function(n){ N[n[0]] = n; });
+  var hi = st.hi || [], off = st.off || [];
+  f.arrows.forEach(function(a){
+    var p = N[a[0]], q = N[a[1]], x1, y1, x2, y2, dx = (q[1] + q[3] / 2) - (p[1] + p[3] / 2), dy = (q[2] + q[4] / 2) - (p[2] + p[4] / 2);
+    if (Math.abs(dx) > Math.abs(dy)){ x1 = dx > 0 ? p[1] + p[3] : p[1]; x2 = dx > 0 ? q[1] : q[1] + q[3]; y1 = p[2] + p[4] / 2; y2 = q[2] + q[4] / 2; }
+    else { y1 = dy > 0 ? p[2] + p[4] : p[2]; y2 = dy > 0 ? q[2] : q[2] + q[4]; x1 = p[1] + p[3] / 2; x2 = q[1] + q[3] / 2; }
+    var L = Math.sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1)) || 1, ux = (x2 - x1) / L, uy = (y2 - y1) / L, bx = x2 - ux * 7, by = y2 - uy * 7;
+    var c = off.indexOf(a[0]) >= 0 || off.indexOf(a[1]) >= 0 ? ' off' : (hi.indexOf(a[0]) >= 0 && hi.indexOf(a[1]) >= 0) ? ' hi' : '';
+    o += '<g class="arr' + c + '"><line x1="' + x1 + '" y1="' + y1 + '" x2="' + bx.toFixed(1) + '" y2="' + by.toFixed(1) + '"/><polygon class="ah" stroke="none" points="' + x2 + ',' + y2 + ' ' + (bx - uy * 4).toFixed(1) + ',' + (by + ux * 4).toFixed(1) + ' ' + (bx + uy * 4).toFixed(1) + ',' + (by - ux * 4).toFixed(1) + '"/></g>';
+  });
+  f.nodes.forEach(function(n){
+    var c = hi.indexOf(n[0]) >= 0 ? ' hi' : off.indexOf(n[0]) >= 0 ? ' off' : '', cx = n[1] + n[3] / 2, cy = n[2] + n[4] / 2;
+    o += '<g class="node' + c + '"><rect x="' + n[1] + '" y="' + n[2] + '" width="' + n[3] + '" height="' + n[4] + '" rx="8"/><text x="' + cx + '" y="' + (cy + (n[6] ? -2 : 4)) + '" text-anchor="middle">' + esc(n[5]) + '</text>' + (n[6] ? '<text class="s" x="' + cx + '" y="' + (cy + 12) + '" text-anchor="middle">' + esc(n[6]) + '</text>' : '') + '</g>';
+  });
+  return o + '</svg>';
+}
+function figBlock(id, k, where){
+  var f = FIG[id];
+  return figSvg(id, k) + '<div class="states" role="group" aria-label="Diagram state">' + f.states.map(function(s, i){ return '<button class="sbtn" type="button" data-fig="' + id + '" data-k="' + i + '" data-where="' + where + '" aria-pressed="' + (i === k) + '">' + esc(s.n) + '</button>'; }).join('') + '</div><p class="cap">' + esc(f.states[k].cap) + '</p><p class="src">' + esc(f.src) + '</p>';
+}
+var lastFocus = null;
+function openFig(id, k){ lastFocus = document.activeElement; $('sheet-t').textContent = FIG[id].title; $('sheet-b').innerHTML = figBlock(id, k || 0, 'sheet'); $('scrim').hidden = false; $('sheet').hidden = false; document.body.style.overflow = 'hidden'; $('sheet-x').focus(); }
+function closeFig(){ if ($('sheet').hidden) return; $('sheet').hidden = true; $('scrim').hidden = true; document.body.style.overflow = ''; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+var ICON = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 10.5l2.5-3 2 2 1.5-1.5 2 2.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+function chip(id, k, text){ return '<button class="chip" type="button" data-open="' + id + '" data-k="' + (k || 0) + '">' + ICON + esc(text) + '</button>'; }
+</script>
+<script id="ui">
+function num(id){ var e = $(id); if (!e || e.value === '') return NaN; return parseFloat(e.value); }
+function has(id){ var e = $(id); return !!(e && e.value !== '' && isFinite(parseFloat(e.value))); }
+function on(id){ var e = $(id); return !!(e && e.checked); }
+function sel(id){ var e = $(id); return e ? e.value : ''; }
+function fld(id, label, ph, wide){ return '<div class="field' + (wide ? ' wide' : '') + '"><label for="' + id + '">' + label + '</label><input id="' + id + '" type="number" inputmode="decimal" step="any" min="0" placeholder="' + (ph || '') + '"></div>'; }
+function pick(id, label, opts, wide){ return '<div class="field' + (wide ? ' wide' : '') + '"><label for="' + id + '">' + label + '</label><select id="' + id + '">' + opts.map(function(o){ return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') + '</select></div>'; }
+function chk(id, label){ return '<label class="chk"><input type="checkbox" id="' + id + '">' + label + '</label>'; }
+function ul(a){ return '<ul>' + a.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>'; }
+function card(o){
+  return '<div class="card"' + (o.id ? ' id="' + o.id + '"' : '') + '><p class="label">' + o.label + '</p>' + (o.head ? '<p class="head' + (o.cls ? ' ' + o.cls : '') + '">' + o.head + '</p>' : '') + (o.sub ? '<p class="sub">' + o.sub + '</p>' : '') + (o.body || '') + (o.list ? ul(o.list) : '') +
+    (o.guard || []).map(function(g){ return '<div class="guard">' + g + '</div>'; }).join('') +
+    (o.why ? '<p class="whyline"><b>Why:</b> ' + o.why + '</p>' : '') + (o.chips ? '<div class="chips">' + o.chips.join('') + '</div>' : '') +
+    (o.more ? '<details><summary>More</summary>' + o.more + (o.tier || []).map(function(t){ return '<span class="tier">' + t + '</span>'; }).join('') + '</details>' : '') + '</div>';
+}
+function empty(t){ return '<div class="card"><p class="empty">' + t + '</p></div>'; }
+function crit(name, val, met){ return '<div class="crit"><span>' + name + '</span><b class="' + (met === true ? 'y' : met === false ? 'n' : 'q') + '">' + val + '</b></div>'; }
+function fmt(n){ return Number(n).toLocaleString('en-US'); }
+var EP = 'Expert practice';
+
+/* ---------- Pleural ---------- */
+function plIn(){ return { fp: num('pl-fp'), sp: num('pl-sp'), fl: num('pl-fl'), sl: num('pl-sl'), uln: num('pl-uln'), fa: num('pl-fa'), sa: num('pl-sa'), ph: num('pl-ph'), glu: num('pl-glu'),
+  hf: on('pl-hf'), cirr: on('pl-cirr'), inf: on('pl-inf'), pus: on('pl-pus'), gram: on('pl-gram'),
+  lym: num('pl-lym'), eos: num('pl-eos'), ada: num('pl-ada'), tg: num('pl-tg'), chol: num('pl-chol'), fhct: num('pl-fhct'), bhct: num('pl-bhct'), fcr: num('pl-fcr'), scr: num('pl-scr') }; }
+var PLWHY = {
+  ex: 'protein and LDH leak out with the water when the pleura is inflamed, infected or invaded, or when lymphatic drainage is blocked. An exudate needs a cause found.',
+  tr: 'pressure pushes water across an intact membrane while protein and LDH stay behind, so the cause is usually outside the chest: heart, liver or kidney.',
+  hf: 'diuretics pull water out of the effusion faster than protein, so a heart-failure transudate can cross Light\'s cut-offs. A wide albumin gap shows the fluid still behaves like a transudate.',
+  liver: 'ascites crossing the diaphragm can be concentrated the same way; a fluid-to-serum albumin ratio under 0.6 points back to a transudate.',
+  drain: 'bacteria and neutrophils burn glucose and make acid. Fluid this acidic rarely clears on antibiotics alone and tends to loculate.',
+  mid: 'between 7.2 and 7.4 the risk is intermediate; a high LDH means more cell turnover and pushes toward drainage.',
+  low: 'a pH of 7.4 or more means the space is not yet acidic, so antibiotics alone usually work. Re-tap if the patient does not improve.'
+};
+function renderPleural(){
+  var f = plIn(), L = E.light(f), D = E.discordant(f, L), I = E.infection(f), X = E.pleuralExtras(f), h = '';
+  if (I && I.level === 'drain'){
+    var why = { pus: 'Frank pus on aspiration', gram: 'Organisms on Gram stain or a positive culture', ph: 'pH ' + f.ph + ', at or below 7.2', glu: 'Glucose ' + f.glu + ' mg/dL, below 60, with no pH available' }[I.why];
+    h += card({ id: 'pl-infect', label: 'Pleural infection', head: 'Drain it: chest tube if safe', cls: 'bad', sub: why + '.', list: ['Antibiotics alone are unlikely to be enough. Ask for a chest drain (small-bore is usual) under ultrasound.', 'If the fluid stays loculated after drainage, consider tPA with DNase together (never DNase alone); see the MIST2 card in Learn.', 'Regimen: Empiric antibiotics (pleural infection).'],
+      guard: I.why === 'pus' ? ['Do not put frank pus through a blood gas analyser; the diagnosis is already made.'] : [],
+      why: PLWHY.drain, chips: [chip('starling', 2, 'Leaky membrane diagram')],
+      more: '<p>BTS 2023: a pH of 7.2 or below means a high risk of a poor outcome without drainage; if pH is not available, a glucose below 3.3 mmol/L (60 mg/dL) can stand in. Frank pus, or organisms on Gram stain or culture, also call for drainage (ACCP 2000 categories 3 and 4).</p><p><a href="/abx-empiric/">Empiric antibiotics →</a> · <a href="/procedures/#thora">Thoracentesis and chest drains →</a></p>',
+      tier: ['BTS 2023: strong, by consensus', 'ACCP 2000 consensus'] });
+  } else if (I){
+    var m = {
+      consider: ['Consider a chest drain', 'pH ' + f.ph + ' (between 7.2 and 7.4) with LDH ' + fmt(f.fl) + ' IU/L, above 900.', PLWHY.mid],
+      watch: ['Antibiotics; re-tap if not improving', 'pH ' + f.ph + ' with LDH ' + fmt(f.fl) + ' IU/L, not above 900.', PLWHY.mid],
+      needldh: ['Intermediate pH: check the fluid LDH', 'pH ' + f.ph + ' is between 7.2 and 7.4. An LDH above 900 IU/L would favour drainage.', PLWHY.mid],
+      low: ['Low risk: antibiotics, then reassess', 'pH ' + f.ph + ', 7.4 or above.', PLWHY.low],
+      needph: ['Measure the pH now', I.why === 'gluok' ? 'Glucose ' + f.glu + ' mg/dL is not low, but pH decides drainage.' : 'Pleural pH decides whether infected fluid needs a drain.', null]
+    }[I.level];
+    h += card({ id: 'pl-infect', label: 'Pleural infection', head: m[0], cls: I.level === 'consider' ? 'bad' : '', sub: m[1],
+      guard: ['Collect pH in a blood gas syringe with all the heparin pushed out, no air and no local anaesthetic in the sample, and run it promptly on a blood gas analyser. Air and delay raise the pH; lidocaine lowers it.'],
+      why: m[2], chips: [chip('starling', 2, 'Leaky membrane diagram')],
+      more: '<p>BTS 2023 thresholds for suspected pleural infection: pH 7.2 or below, high risk (drain); above 7.2 and below 7.4, measure LDH and consider drainage if above 900 IU/L; 7.4 or above, low risk. Glucose below 3.3 mmol/L (60 mg/dL) if pH is unavailable.</p>',
+      tier: ['BTS 2023: strong, by consensus', 'BTS 2023 good practice point (collection)'] });
+  }
+  if (L.type){
+    var names = ['Protein, fluid ÷ serum (above 0.5)', 'LDH, fluid ÷ serum (above 0.6)', 'Fluid LDH above ⅔ of the serum upper limit'];
+    var rows = L.c.map(function(c, i){ var v = c.v === null ? 'not entered' : i === 2 ? (c.met ? 'yes' : 'no') + ' (cut ' + fmt(c.v) + ')' : c.v.toFixed(2); return crit(names[i], v, c.met); }).join('');
+    var hfLikely = D && (D.hf || D.liver);
+    h += card({ id: 'pl-light', label: 'Transudate or exudate (Light\'s criteria)',
+      head: L.type === 'exudate' ? (hfLikely ? 'Exudate by Light\'s, but probably a transudate' : 'Exudate') : L.type === 'transudate' ? 'Transudate' : 'No criterion met yet', cls: L.type === 'exudate' && !hfLikely ? 'bad' : '',
+      sub: L.type === 'incomplete' ? 'A transudate needs all three criteria checked and negative. Add the missing values.' : '', body: rows,
+      why: L.type === 'exudate' ? (hfLikely ? (D.hf ? PLWHY.hf : PLWHY.liver) : PLWHY.ex) : L.type === 'transudate' ? PLWHY.tr : null,
+      chips: [chip('starling', L.type === 'exudate' ? 2 : 1, 'Why fluid collects')],
+      more: '<p>An effusion is an exudate if any one criterion is met. The criteria are built to miss few exudates, so about a quarter to a third of heart-failure effusions on diuretics come out as exudates. When the clinical picture says transudate, check the serum-minus-fluid albumin gap (or protein gap) before chasing an exudate.</p><p>Use your laboratory\'s own upper limit of normal for serum LDH.</p>',
+      tier: ['Light 1972; BTS 2010 grade B'] });
+  }
+  if (D && (f.hf || f.cirr)){
+    var dl = [];
+    if (D.albGrad !== null) dl.push(crit('Serum − fluid albumin (above 1.2 g/dL)', D.albGrad.toFixed(1), D.albGrad > 1.2));
+    if (D.protGrad !== null) dl.push(crit('Serum − fluid protein (above 3.1 g/dL)', D.protGrad.toFixed(1), D.protGrad > 3.1));
+    if (f.cirr && D.albRatio !== null) dl.push(crit('Fluid ÷ serum albumin (below 0.6)', D.albRatio.toFixed(2), D.albRatio < 0.6));
+    h += card({ id: 'pl-hf', label: 'Heart failure, diuretics or cirrhosis', head: D.hf ? 'Gap says transudate: treat the heart' : D.liver ? 'Ratio says hepatic hydrothorax' : D.hfNeedsAlb ? 'Add serum and fluid albumin' : (D.marginal ? 'Gaps do not reclassify it' : 'Clearly exudative: look for a second cause'), body: dl.join(''),
+      sub: D.hf || D.liver ? 'Light\'s misclassifies these effusions; the gap or ratio usually puts them back.' : D.hfNeedsAlb ? 'The albumin gap is the best test for a heart-failure effusion that Light\'s calls an exudate.' : (D.marginal ? 'Look for a second cause (infection, PE, malignancy).' : 'More than one criterion is met, or infection or a low pH is present: the gap is not used to call this a transudate. Look for a second cause.'),
+      more: '<p>Bielsa 2012: among heart-failure effusions misclassified as exudates, an albumin gap above 1.2 g/dL put 83% back as transudates, a protein gap above 3.1 g/dL 55%. In hepatic hydrothorax a fluid-to-serum albumin ratio below 0.6 did best (77%). Here the gap is applied only when a single criterion is met and there is no sign of infection or a pH below 7.3 (expert practice): fluid that is clearly exudative needs its own explanation.</p><p>BTS 2023 prefers serum NT-proBNP to support heart failure (conditional). Pleural NT-proBNP is not better than serum and should not be ordered routinely (good practice point); when sent, about 1500 pg/mL or more points to heart failure (Janda 2010 meta-analysis).</p>',
+      tier: ['Bielsa 2012 (diagnostic study)', 'BTS 2023: conditional; good practice point'] });
+  }
+  var xl = [];
+  if (X.lym) xl.push('<b>Lymphocytes ' + f.lym + '%</b> (over 50%): tuberculosis and malignancy lead the list; also chronic heart failure, after cardiac surgery, chylothorax.');
+  if (X.eos) xl.push('<b>Eosinophils ' + f.eos + '%</b> (10% or more): air or blood in the pleural space (a recent tap, pneumothorax), drugs, malignancy, infection, PE. Often no single cause.');
+  if (X.ada === 'high') xl.push('<b>ADA ' + f.ada + ' U/L</b> (40 or more): supports pleural tuberculosis; empyema and rheumatoid effusions can also be high. Confirm with pleural biopsy or culture.');
+  if (X.ada === 'low') xl.push('<b>ADA ' + f.ada + ' U/L</b> (below 40): in a low-prevalence setting this argues against pleural tuberculosis.');
+  if (X.tg === 'chyle') xl.push('<b>Triglyceride ' + f.tg + ' mg/dL</b> (above 110): chylothorax. Look for thoracic duct injury or lymphoma.');
+  if (X.tg === 'equivocal') xl.push('<b>Triglyceride ' + f.tg + ' mg/dL</b> (50 to 110): equivocal; ask for lipoprotein analysis (chylomicrons).');
+  if (X.tg === 'no') xl.push('<b>Triglyceride ' + f.tg + ' mg/dL</b> (below 50): not in the chylous range.');
+  if (X.pseudo) xl.push('<b>Cholesterol ' + f.chol + ' mg/dL</b> (above 200), or cholesterol crystals: pseudochylothorax, a long-standing effusion (old TB, rheumatoid).');
+  if (X.hct) xl.push('<b>Fluid ÷ blood hematocrit ' + X.hct.r.toFixed(2) + '</b>' + (X.hct.hemo ? ' (above 0.5): hemothorax. Usually needs a chest drain; involve surgery if bleeding continues.' : ' (0.5 or below): bloody fluid, not a hemothorax. Malignancy, trauma, PE.'));
+  if (X.cr) xl.push('<b>Fluid ÷ serum creatinine ' + X.cr.r.toFixed(2) + '</b>' + (X.cr.urino ? ' (above 1): urinothorax; look for urinary obstruction or injury. A transudate that can be acidic.' : ' (1 or below): not a urinothorax.'));
+  if (X.lowph) xl.push('<b>pH ' + f.ph + '</b> without suspected infection: also seen in malignancy, tuberculosis, rheumatoid effusion, esophageal rupture and urinothorax.');
+  if (xl.length) h += card({ id: 'pl-extra', label: 'What the other tests add', list: xl,
+    more: '<p>Definitions: lymphocytic over 50%, eosinophilic 10% or more, hemothorax above 50% of blood hematocrit, pseudochylothorax cholesterol above 200 mg/dL (BTS 2010). Chyle: triglyceride above 110 mg/dL; 50 to 110 needs lipoprotein analysis (Staats 1980). ADA: about 40 U/L, pooled sensitivity 93% and specificity 90% (Aggarwal 2019); the ATS/IDSA/CDC guideline suggests measuring it when pleural TB is suspected.</p><p>Cytology finds malignancy in about 60%; a second sample adds about a quarter more, a third adds little. Send 25 to 50 mL.</p>',
+    tier: ['BTS 2010 definitions', 'ATS/IDSA/CDC 2017: conditional (ADA)', 'Causes: ' + EP] });
+  if (!h) h = empty('Enter fluid and serum protein or LDH for Light\'s criteria, or tick suspected infection and enter the pH.');
+  $('pl-out').innerHTML = h;
+}
+var PLC = [['Parapneumonic or empyema', 'inf'], ['Malignancy', 'ca'], ['Tuberculosis', 'tb'], ['Pulmonary embolism', 'pe'], ['Rheumatoid effusion', 'ra'], ['Esophageal rupture', 'eso'], ['Chylothorax', 'chy'], ['Hemothorax', 'hem']];
+var PLR = {
+  ph: ['pH ≤7.2', { inf: 'fav', ca: 'keep', tb: 'keep', ra: 'keep', eso: 'keep' }, 'not a usual cause of a pH this low', 'low pH: infection most often; also cancer, TB, rheumatoid, rupture'],
+  lym: ['Lymphocytes >50%', { tb: 'fav', ca: 'fav', chy: 'keep', pe: 'keep', ra: 'keep', inf: 'less' }, 'not usually lymphocyte-predominant', 'can be lymphocyte-rich'],
+  ada: ['ADA ≥40', { tb: 'fav', inf: 'keep', ra: 'keep' }, 'ADA is usually lower', 'high ADA'],
+  cyto: ['Cytology positive', { ca: 'fav' }, 'malignant cells explain the effusion', 'malignant cells seen'],
+  tg: ['Triglyceride >110', { chy: 'fav' }, 'chyle explains the effusion', 'chyle'],
+  hct: ['Hct >½ of blood', { hem: 'fav' }, 'blood explains the effusion', 'blood']
+};
+var PLW = null;
+function drawPlWork(){
+  var h = '<p class="label">Workup that narrows</p><p class="send"><b>Send first:</b> protein and LDH (fluid and serum, same time), cell count with differential, Gram stain and culture; pH in a blood gas syringe if infection is possible; glucose; cytology (25 to 50 mL) if cancer is possible.</p><p class="send"><b>Only if the picture calls for it:</b> ADA (TB possible), triglyceride and cholesterol (milky fluid), hematocrit (bloody fluid), creatinine (urinary obstruction), amylase (esophageal rupture or pancreatic disease), serum NT-proBNP (heart failure).</p><p class="note">Tap a result to see what it leaves.</p><div class="states">' +
+    Object.keys(PLR).map(function(k){ return '<button class="sbtn res" type="button" data-pw="' + k + '" aria-pressed="' + (PLW === k) + '">' + PLR[k][0] + '</button>'; }).join('') + '</div>';
+  PLC.forEach(function(c){
+    var cls = '', why = '';
+    if (PLW){ var r = PLR[PLW], v = r[1][c[1]];
+      if (v === 'fav'){ cls = 'fav'; why = r[3]; }
+      else if (v === 'keep'){ cls = ''; why = r[3]; }
+      else if (v === 'less'){ cls = 'less'; why = 'neutrophils usually lead in acute infection'; }
+      else { cls = 'unl'; why = r[2]; } }
+    h += '<div class="cause ' + cls + '"><span>' + c[0] + '</span><small>' + why + '</small></div>';
+  });
+  $('pl-work').innerHTML = h + '<p class="src">BTS 2010 and 2023; Staats 1980; Aggarwal 2019. Which causes each result keeps is expert practice; two causes can coexist.</p>';
+}
+
+/* ---------- Ascites ---------- */
+function asIn(){ return { pmn: num('as-pmn'), pmnSet: has('as-pmn'), aa: num('as-aa'), sa: num('as-sa'), prot: num('as-prot'), cx: sel('as-cx'), glu: num('as-glu'), ldh: num('as-ldh'), uln: num('as-uln'), cea: num('as-cea'), alp: num('as-alp'), tg: num('as-tg'), ada: num('as-ada'), pmn2: num('as-pmn2'), pmn2Set: has('as-pmn2'), poly: on('as-poly') }; }
+var ASWHY = {
+  sbp: 'the neutrophil count is the diagnosis; culture is often negative and comes back days later. Treating on the count prevents deaths from delay.',
+  sec: 'a perforation or abscess spills many organisms and the fluid looks like pus: high protein, low glucose, high LDH. Antibiotics alone will not fix it.',
+  bact: 'bacteria without a neutrophil response often clear on their own; a repeat tap decides.',
+  portal: 'the albumin gap tracks the pressure in the portal bed: a wide gap means portal hypertension.',
+  cardiac: 'with heart failure the gap is wide (high pressure) but healthy sinusoids let protein through, so protein is high.',
+  peri: 'a narrow gap means the fluid is not being pushed out by portal pressure; a leaky, diseased peritoneum is more likely.'
+};
+function renderAscites(){
+  var f = asIn(), r = ASW_r = E.ascites(f), h = '';
+  if (r.sbp === true){
+    h += card({ id: 'as-sbp', label: 'Infection', head: r.secondary ? 'Neutrocytic: suspect secondary peritonitis' : r.cnna ? 'Culture-negative neutrocytic ascites: treat as SBP' : 'SBP: treat now', cls: 'bad',
+      sub: 'PMN ' + fmt(f.pmn) + '/mm³, above 250.' + (r.secondary ? ' ' + (r.poorFall ? 'Count fell less than 25% on the repeat tap. ' : '') + (r.runyon >= 2 ? r.runyon + ' of 3 Runyon criteria met. ' : '') + (f.poly ? 'More than one organism. ' : '') + (r.perf ? 'CEA above 5 or ALP above 240: think perforation.' : '') : ''),
+      list: r.secondary ? ['Urgent CT of the abdomen and a surgical opinion.', 'Broader antibiotics with anaerobic cover; SBP treatment alone is not enough.'] : ['Antibiotics and albumin now: see Decompensated cirrhosis.', 'Repeat the tap at 48 hours if not improving; a fall of less than 25% points to secondary peritonitis.'],
+      why: r.secondary ? ASWHY.sec : ASWHY.sbp,
+      more: '<p>AASLD 2021: SBP is a fluid neutrophil (PMN) count above 250/mm³; start empiric antibiotics without waiting for culture. EASL 2018 treats neutrocytic ascites with a negative culture the same way. Secondary peritonitis (Akriviadis and Runyon 1990): two of total protein above 1 g/dL, glucose below 50 mg/dL, LDH above the serum upper limit; sensitive but not specific, so image. CEA above 5 ng/mL or ALP above 240 U/L suggests a perforated viscus (Wu 2001).</p><p>Bloody fluid: some references subtract one neutrophil per 250 red cells before applying the cut-off. AASLD 2021 does not state this correction, so it is not applied here.</p><p><a href="/cirrhosis/#fluid">SBP treatment and albumin dose →</a></p>',
+      tier: ['AASLD 2021 guidance statement', 'Akriviadis 1990; Wu 2001 (diagnostic studies)'] });
+  } else if (r.sbp === false){
+    h += card({ id: 'as-sbp', label: 'Infection', head: r.bacterascites ? 'Bacterascites: no antibiotics yet, repeat the tap' : 'No SBP', cls: r.bacterascites ? '' : 'okc',
+      sub: 'PMN ' + fmt(f.pmn) + '/mm³, 250 or below.' + (r.bacterascites ? ' Culture positive.' : ''),
+      list: r.bacterascites ? ['If there are no signs of infection, repeat the tap; treat if the count rises above 250 or the patient has signs of infection.'] : null,
+      why: r.bacterascites ? ASWHY.bact : null,
+      more: '<p>AASLD 2021: a count of 250/mm³ or below with a positive culture, and no signs of infection, should not get antibiotics; repeat the paracentesis. With fever, pain or encephalopathy, treat.</p>', tier: ['AASLD 2021 guidance statement'] });
+  }
+  if (r.saag !== null){
+    h += card({ id: 'as-saag', label: 'Cause (albumin gap)', head: 'SAAG ' + r.saag.toFixed(1) + ' g/dL: ' + (r.portal ? (r.cardiac ? 'portal hypertension, cardiac pattern' : 'portal hypertension') : 'portal hypertension unlikely'),
+      sub: r.portal ? (r.cardiac ? 'Protein ' + f.prot + ' g/dL, above 2.5: heart failure, constriction or hepatic vein obstruction.' : (isFinite(f.prot) ? 'Protein ' + f.prot + ' g/dL: the cirrhosis pattern.' : 'Add total protein to separate cirrhosis from heart failure.')) : 'Gap below 1.1: think peritoneal carcinomatosis, tuberculosis, pancreatic or nephrotic ascites. Send cytology.',
+      guard: r.lowProt ? ['Protein ' + f.prot + ' g/dL, below 1.5: higher risk of SBP. Whether to give prophylaxis depends on kidney and liver function: see Decompensated cirrhosis.'] : [],
+      why: r.portal ? (r.cardiac ? ASWHY.cardiac : ASWHY.portal) : ASWHY.peri,
+      chips: [chip('saag', r.portal ? (r.cardiac ? 1 : 0) : 2, 'The albumin gap')],
+      more: '<p>SAAG is serum albumin minus ascitic albumin, drawn the same day. A gap of 1.1 g/dL or more indicates portal hypertension with about 97% accuracy (AASLD 2021; Runyon 1992). A patient with cirrhosis can also have a second cause (mixed ascites), and the gap stays high.</p>',
+      tier: ['AASLD 2021 guidance statement'] });
+  }
+  var xl = [];
+  if (r.chyle) xl.push('<b>Triglyceride ' + f.tg + ' mg/dL</b> (above 200): chylous ascites; lymphoma, surgery or trauma, cirrhosis.');
+  if (r.tb === true) xl.push('<b>ADA ' + f.ada + ' IU/L</b> (39 or more): supports tuberculous peritonitis.');
+  if (r.tb === false) xl.push('<b>ADA ' + f.ada + ' IU/L</b> (below 39): argues against tuberculous peritonitis.');
+  if (r.sbp !== true && r.runyon >= 2) xl.push('<b>' + r.runyon + ' of 3 Runyon criteria</b> without a high neutrophil count: these criteria apply to neutrocytic fluid; recheck the count.');
+  if (xl.length) h += card({ id: 'as-extra', label: 'What the other tests add', list: xl, more: '<p>Chylous ascites: triglyceride above 200 mg/dL (Lizaola 2017 review). ADA: cut-off 39 IU/L (Riquelme 2006 meta-analysis). Cytology is positive in nearly all peritoneal carcinomatosis (96.7%, Runyon 1988) but not in liver metastases or HCC without peritoneal spread.</p>', tier: ['Diagnostic studies and reviews'] });
+  if (!h) h = empty('Enter the fluid neutrophil (PMN) count for infection, and fluid and serum albumin for the cause.');
+  $('as-out').innerHTML = h;
+}
+var ASW_r = null;
+var ASC = [['Cirrhosis', 'p', 'l'], ['Heart failure', 'p', 'h'], ['Peritoneal carcinomatosis', 'n', 'h'], ['Tuberculous peritonitis', 'n', 'h'], ['Secondary peritonitis', 'x', ''], ['Chylous ascites', 'x', '']];
+var ASR = {
+  hi: ['SAAG ≥1.1', function(c){ return c[1] === 'n' ? ['unl', 'peritoneal causes give a narrow gap'] : c[1] === 'p' ? ['fav', 'portal hypertension'] : ['', '']; }],
+  lo: ['SAAG <1.1', function(c){ return c[1] === 'p' ? ['unl', 'a narrow gap argues against portal hypertension'] : c[1] === 'n' ? ['fav', 'peritoneum leaking protein'] : ['', '']; }],
+  ph: ['Protein >2.5', function(c){ return c[2] === 'l' ? ['less', 'cirrhotic fluid is usually low in protein'] : c[2] === 'h' ? ['fav', 'protein-rich fluid'] : ['', '']; }],
+  cy: ['Cytology positive', function(c){ return c[0] === 'Peritoneal carcinomatosis' ? ['fav', 'malignant cells on the peritoneum'] : ['unl', 'cancer cells explain the fluid (a second cause is possible)']; }],
+  ru: ['2 of 3 Runyon', function(c){ return c[0] === 'Secondary peritonitis' ? ['fav', 'with a high neutrophil count: image now'] : ['', '']; }],
+  tg: ['Triglyceride >200', function(c){ return c[0] === 'Chylous ascites' ? ['fav', 'chyle'] : ['', '']; }]
+};
+var ASW = null;
+function drawAsWork(){
+  var h = '<p class="label">Workup that narrows</p><p class="send"><b>Send first:</b> cell count with differential, fluid albumin and total protein, serum albumin the same day; culture (at least 10 mL into blood-culture bottles at the bedside, before antibiotics) in anyone admitted.</p><p class="send"><b>Only if the picture calls for it:</b> glucose and LDH (secondary peritonitis), cytology (narrow gap or cancer), amylase (pancreatic disease), triglyceride (milky fluid), mycobacterial studies or ADA (TB).</p><p class="note">Tap a result to see what it leaves.</p><div class="states">' +
+    Object.keys(ASR).map(function(k){ return '<button class="sbtn res" type="button" data-aw="' + k + '" aria-pressed="' + (ASW === k) + '">' + ASR[k][0] + '</button>'; }).join('') + '</div>';
+  ASC.forEach(function(c){ var v = ASW ? ASR[ASW][1](c) : ['', '']; h += '<div class="cause ' + v[0] + '"><span>' + c[0] + '</span><small>' + v[1] + '</small></div>'; });
+  $('as-work').innerHTML = h + '<p class="src">AASLD 2021 (first tests, culture technique, gap, protein); Runyon 1988; Akriviadis 1990; Lizaola 2017. Mixed causes occur.</p>';
+}
+
+/* ---------- CSF ---------- */
+function csIn(){ return { op: num('cs-op'), wbc: num('cs-wbc'), wbcSet: has('cs-wbc'), neut: num('cs-neut'), neutSet: has('cs-neut'), rbc: num('cs-rbc'), prot: num('cs-prot'), glu: num('cs-glu'), sglu: num('cs-sglu'), bwbc: num('cs-bwbc'), brbc: num('cs-brbc'),
+  susp: on('cs-susp'), abx: on('cs-abx'), enc: on('cs-enc'), imm: on('cs-imm'), sah: on('cs-sah') }; }
+var CSWHY = {
+  bact: 'bacteria and neutrophils use up glucose and inflammation opens the blood-brain barrier, so glucose falls and protein rises.',
+  viral: 'viruses draw lymphocytes but do not consume glucose, so glucose stays normal and protein rises only a little.',
+  tb: 'tuberculosis and fungi also lower glucose and raise protein, but with lymphocytes; they are slow, so the tests are different.',
+  trauma: 'blood from the needle brings its own white cells in the same proportion as in the blood; only the excess counts.',
+  spanos: 'in the Spanos cohort each of these alone meant bacterial rather than viral meningitis at least 99% of the time.'
+};
+function renderCsf(){
+  var f = csIn(), r = E.csf(f), h = '';
+  var bactPat = r.pattern === 'bacterial' || r.pattern === 'neutnormglu';
+  var lymphPat = r.pattern === 'tbfungal' || r.pattern === 'viral' || r.pattern === 'lymph';
+  if (f.susp || bactPat || (r.spanos.length && !lymphPat)){
+    h += card({ id: 'cs-treat', label: 'Possible bacterial meningitis', head: 'Treat now; do not wait for results', cls: 'bad',
+      list: ['Blood cultures, then antibiotics: Empiric antibiotics (meningitis).', f.abx ? '<b>Antibiotics already given: do not start dexamethasone.</b>' : 'Dexamethasone 0.15 mg/kg every 6 hours for 2 to 4 days, first dose 10 to 20 minutes before or with the first antibiotic dose. Stop it unless the Gram stain shows Gram-positive diplococci or cultures grow <i>S. pneumoniae</i>.', 'If a CT is needed before the tap, give antibiotics (and dexamethasone) before the CT, not after it.'],
+      why: bactPat ? CSWHY.bact : r.spanos.length ? CSWHY.spanos : null,
+      more: '<p>IDSA 2004: dexamethasone in adults with suspected or proven pneumococcal meningitis (A-I); not in adults who have already received antibiotics (A-I). When no CT is needed, the tap is done at once and antibiotics follow immediately; when CT is needed, blood cultures and antibiotics come first. See the de Gans 2002 trial card in Learn.</p><p><a href="/abx-empiric/">Empiric antibiotics →</a></p>',
+      tier: ['IDSA 2004: A-I (dexamethasone)', 'IDSA 2004 (sequence)'] });
+  }
+  if (r.pattern){
+    var P = {
+      normal: ['Normal cell count', 'okc', null, 0],
+      acellular: ['No pleocytosis, but protein or glucose abnormal', '', null, 0],
+      bacterial: ['Bacterial pattern', 'bad', CSWHY.bact, 1],
+      neutnormglu: ['Neutrophils with normal glucose', 'bad', null, 1],
+      viral: ['Viral (aseptic) pattern', '', CSWHY.viral, 2],
+      tbfungal: ['Lymphocytes with low glucose: TB, fungal or cancer', 'bad', CSWHY.tb, 3],
+      lymph: ['Lymphocytic pleocytosis', '', null, 2],
+      pleo: ['Pleocytosis: add the differential', '', null, 1]
+    }[r.pattern];
+    var rows = [];
+    rows.push(crit('White cells' + (r.pred !== null ? ' (after the blood correction)' : ''), r.wbcAdj === null ? '—' : fmt(r.wbcAdj) + '/µL', r.wbcAdj >= 5));
+    if (f.neutSet) rows.push(crit('Neutrophils', f.neut + '%', f.neut >= 50));
+    if (r.ratio !== null) rows.push(crit('CSF ÷ serum glucose (below about 0.44 is low)', r.ratio.toFixed(2), r.ratio < 0.44));
+    else if (isFinite(f.glu)) rows.push(crit('CSF glucose (add serum glucose)', f.glu + ' mg/dL', f.glu < 34 ? true : null));
+    if (isFinite(f.prot)) rows.push(crit('Protein (under 50 mg/dL normal)', f.prot + ' mg/dL', f.prot >= 50));
+    var sub = { neutnormglu: 'Early viral meningitis can start with neutrophils, but so can early bacterial meningitis: treat as bacterial until cultures and a repeat tap say otherwise.', lymph: 'Add CSF glucose with a serum glucose drawn at the same time to separate viral from TB or fungal; a CSF value alone can mislead.', viral: 'Enteroviruses most often; also HSV, HIV, Lyme, syphilis, and early or partly treated bacterial meningitis. About 10% of bacterial meningitis is lymphocyte-predominant (older and immunocompromised patients are also at higher risk of Listeria), and cryptococcal meningitis often has a normal glucose: send cryptococcal antigen if immunocompromised.', tbfungal: 'Send mycobacterial culture and PCR, cryptococcal antigen, cytology. Partly treated bacterial meningitis can look like this; if it cannot be excluded, treat it while you wait.', acellular: 'High protein alone: Guillain-Barré, spinal block, diabetes; low glucose alone needs a repeat with a serum level.' }[r.pattern] || '';
+    h += card({ id: 'cs-pattern', label: 'Pattern', head: P[0], cls: P[1], sub: sub, body: rows.join('') + (r.spanos.length ? '<div class="guard"><b>Bacterial features (Spanos):</b> ' + r.spanos.join('; ') + '. ' + (r.pattern === 'tbfungal' || r.pattern === 'lymph' || r.pattern === 'viral' ? 'These cut-offs came from a bacterial-versus-viral cohort; with lymphocytes they also fit TB, fungal or carcinomatous meningitis.' : '') + '</div>' : ''),
+      why: P[2], chips: [chip('csf', P[3], 'Four CSF patterns')],
+      more: '<p>Adult reference values: white cells under 5/µL, protein under 50 mg/dL, CSF-to-serum glucose about 0.44 to 0.9 (Shahan 2021; ranges vary by laboratory). IDSA 2004: bacterial meningitis usually has 1000 to 5000 white cells (from under 100 to over 10,000), 80 to 95% neutrophils, glucose below 40 mg/dL in about half; Gram stain is positive in 60 to 90% (about 20% fewer after antibiotics), culture in 70 to 85% without prior antibiotics.</p><p>Spanos 1989 (bacterial versus viral, children and adults): glucose below 34 mg/dL, ratio below 0.23, protein above 220 mg/dL, white cells above 2000/µL or neutrophils above 1180/µL each predicted bacterial meningitis with 99% certainty or better; none could rule it out.</p><p>The pattern names (bacterial, viral, TB or fungal) are teaching conventions; overlap is common.</p>',
+      tier: ['IDSA 2004', 'Spanos 1989 (diagnostic study)', 'Pattern labels: ' + EP] });
+  }
+  if (r.pred !== null){
+    h += card({ id: 'cs-trauma', label: 'Traumatic tap', head: 'Expected from blood: ' + fmt(r.pred) + ' white cells/µL', sub: 'Measured ' + fmt(f.wbc) + '; excess ' + fmt(r.wbcAdj) + '/µL. ' + (r.wbcAdj >= 5 ? 'The excess is a true pleocytosis.' : 'No true pleocytosis.'),
+      why: CSWHY.trauma,
+      more: '<p>Predicted CSF white cells = CSF red cells × (blood white cells ÷ blood red cells) (Shahan 2021). Use the cell count from the same tube; red cells that fall from tube 1 to tube 4 favour a traumatic tap over bleeding. Protein also rises with blood in the sample.</p>', tier: ['Shahan 2021 (review): ' + EP] });
+  }
+  var sl = [];
+  if (r.op === 'high') sl.push('<b>Opening pressure ' + f.op + ' cm H₂O</b> (25 or more). In cryptococcal meningitis with symptoms, drain CSF by lumbar puncture and repeat daily while it stays high (IDSA 2010, B-II). Measure lying on the side, legs relaxed.');
+  if (f.imm || r.pattern === 'tbfungal') sl.push('<b>Immunocompromised or lymphocytes with low glucose:</b> CSF cryptococcal antigen (the preferred test in HIV, WHO 2022), fungal and mycobacterial culture, cytology.');
+  if (f.enc) sl.push('<b>Encephalitis features:</b> HSV PCR on the CSF (IDSA 2008, A-III) and start acyclovir while waiting (A-III). If negative but the picture fits, repeat the PCR in 3 to 7 days (B-III).');
+  if (f.sah) sl.push('<b>Thunderclap headache:</b> after more than 6 hours with a negative CT, the tap looks for xanthochromia (AHA/ASA 2023, class 1). Xanthochromia is present in about 90% by 12 hours (Shahan 2021), so tapping later is more sensitive.');
+  if (sl.length) h += card({ id: 'cs-next', label: 'Tests for this picture', list: sl, tier: ['IDSA 2008; IDSA 2010; WHO 2022; AHA/ASA 2023; Shahan 2021'] });
+  if (!h) h = empty('Enter the cell count, differential, protein and glucose (with a serum glucose), or tick a clinical question.');
+  $('cs-out').innerHTML = h;
+}
+function drawCsSend(){
+  $('cs-send').innerHTML = '<p class="label">Before and during the tap</p><p class="send"><b>CT first if any of:</b> immunocompromise, known CNS disease (mass, stroke, focal infection), new seizure within a week, papilledema, abnormal level of consciousness, focal deficit. In that case blood cultures and antibiotics come before the CT.</p>' +
+    '<p class="send"><b>Send on every tap:</b> opening pressure (lying on the side), cell count with differential (first and last tube if the tap was bloody), protein, glucose with a serum glucose drawn at the same time, Gram stain and culture.</p>' +
+    '<p class="send"><b>Only if the picture calls for it:</b> HSV PCR (encephalitis), cryptococcal antigen (immunocompromise, lymphocytes with low glucose), mycobacterial studies, cytology and flow cytometry (cancer), xanthochromia (headache with a negative CT), save extra CSF.</p><p class="src">IDSA 2004 Table 2 (CT before LP, B-II); IDSA 2008; IDSA 2010; AHA/ASA 2023.</p>';
+}
+
+/* ---------- Joint ---------- */
+function jtIn(){ return { kind: sel('jt-kind'), wbc: num('jt-wbc'), wbcSet: has('jt-wbc'), pmn: num('jt-pmn'), pmnSet: has('jt-pmn'), xt: sel('jt-xt'), look: sel('jt-look'), gram: on('jt-gram'), gc: on('jt-gc') }; }
+function renderJoint(){
+  var f = jtIn(), r = E.joint(f), h = '';
+  if (f.kind === 'native' && (r.lr || r.pmnLR || f.gram)){
+    var septic = f.gram || (r.lr && r.lr.lr >= 7.7);
+    var head = f.gram ? 'Organisms on Gram stain: septic arthritis' : r.lr ? { normal: 'Normal count', noninflammatory: 'Noninflammatory', inflammatory: 'Inflammatory', septic: 'Septic range' }[r.band] : 'Add the white cell count';
+    var rows = [];
+    if (r.lr) rows.push(crit('White cells ' + fmt(f.wbc) + '/µL (' + r.lr.band + ')', 'LR ' + r.lr.lr, r.lr.lr > 1));
+    if (r.pmnLR) rows.push(crit('Neutrophils ' + f.pmn + '% (90% or more)', 'LR ' + r.pmnLR, r.pmnLR > 1));
+    h += card({ id: 'jt-septic', label: 'Septic arthritis?', head: head, cls: septic ? 'bad' : '', body: rows.join('') + (r.lr ? '<p class="mini">These likelihood ratios are for counts above each line, so they pool everything higher: a count just over a line is weaker evidence than its ratio suggests. Weigh them against how septic the patient looks.</p>' : ''),
+      list: septic ? ['Treat as septic arthritis: blood cultures, antibiotics, and drainage (orthopedics or repeated aspiration).'] : r.band === 'inflammatory' ? ['Inflammatory range: crystals, reactive or rheumatoid arthritis, but infection is not excluded, especially gonococcal or partly treated. Wait for the culture.'] : null,
+      guard: ['A count never rules infection out on its own: gonococcal, partly treated or early infection can be lower, and the Gram stain misses about half or more of septic joints. Culture every tap.'],
+      why: septic ? 'counts this high are rare outside infection, so the likelihood ratio moves the probability most; neutrophils dominate pus.' : r.lr && r.lr.lr < 1 ? 'a count under 25,000 cuts the odds of infection by about two thirds, but septic joints with lower counts are well described.' : null,
+      chips: [], more: '<p>Margaretten 2007 (nongonococcal, native joints): white cells under 25,000/µL LR 0.32; 25,000 or more LR 2.9; above 50,000 LR 7.7; above 100,000 LR 28; neutrophils 90% or more LR 3.4, under 90% LR 0.34. Teaching bands (vary between sources): under 200 normal, 200 to 2000 noninflammatory, 2000 to 50,000 inflammatory, above 50,000 likely septic. Gram stain misses about half; culture is 75 to 95% sensitive (Carpenter 2011). Synovial glucose and protein do not help.</p><p><a href="/abx-empiric/">Empiric antibiotics →</a></p>',
+      tier: ['Margaretten 2007 (meta-analysis)', 'Bands: ' + EP] });
+  }
+  if (r.pji){
+    var p = r.pji, rows2 = [];
+    if (p.wHi !== null) rows2.push(crit('White cells above ' + fmt(p.wcut) + '/µL', fmt(f.wbc), p.wHi));
+    if (p.pHi !== null) rows2.push(crit('Neutrophils above ' + p.pcut + '%', f.pmn + '%', p.pHi));
+    h += card({ id: 'jt-pji', label: 'Prosthetic joint', head: (p.wHi || p.pHi) ? 'Above the prosthetic thresholds' : 'Below the prosthetic thresholds', cls: (p.wHi || p.pHi) ? 'bad' : '', body: rows2.join(''),
+      sub: 'Native-joint numbers do not apply: infected prostheses often have counts in the low thousands.',
+      list: ['Call orthopedics before antibiotics if the patient is stable: cultures before antibiotics change the diagnosis.', 'Diagnosis uses a combined score (cultures, sinus tract, blood and fluid markers, and findings at surgery), not one number.'],
+      why: 'a prosthesis lowers the bacterial load needed for infection, and the body\'s response is smaller, so the cut-offs are much lower.',
+      more: '<p>2018 evidence-based definition (Parvizi 2018): two positive cultures of the same organism or a sinus tract to the joint confirm infection. Otherwise points add up: fluid white cells above 3000/µL (3), alpha-defensin positive (3), leukocyte esterase ++ (3), neutrophils above 80% (2), fluid CRP above 6.9 mg/L (1), with blood markers; 6 or more means infected, 2 to 5 is inconclusive and needs findings at surgery. Early after surgery the fluid thresholds are higher: white cells above 10,000/µL and neutrophils above 90% (ICM 2018). The ICM 2018 consensus used above 70% neutrophils for chronic infection.</p>',
+      tier: ['Parvizi 2018 (validated score)', 'ICM 2018 consensus (early post-op)'] });
+  }
+  if (f.xt){
+    var X = { msu: ['Urate crystals: gout', 'Needle-shaped, strongly negatively birefringent: yellow along the compensator axis, blue across it.'], cpp: ['CPP crystals: CPP deposition (pseudogout)', 'Rhomboid or rod-shaped, weakly positively birefringent (often faint): blue along the axis, yellow across it.'], both: ['Urate and CPP crystals', 'Both can be present in one joint.'], none: ['No crystals seen', 'Absence does not exclude gout or CPPD; a second look or a repeat tap during a flare helps.'] }[f.xt];
+    h += card({ id: 'jt-xtal', label: 'Crystals', head: X[0], sub: X[1],
+      guard: f.xt !== 'none' ? ['Crystals do not exclude infection: the two coexist. Gram stain and culture still decide.'] : [],
+      why: f.xt === 'none' ? null : 'a crystal seen inside or outside cells makes the diagnosis; a crystal never proves that infection is absent.',
+      chips: [chip('xtal', f.xt === 'none' ? 2 : 0, 'Crystals under polarized light')],
+      more: '<p>EULAR 2018: urate crystals in synovial fluid make a definite diagnosis of gout. ACR/EULAR 2023: CPP crystals in synovial fluid are sufficient to classify CPP deposition disease. Septic arthritis and crystal arthritis can coexist (Carpenter 2011), so infection is excluded by culture, not by crystals.</p>',
+      tier: ['EULAR 2018; ACR/EULAR 2023', 'Carpenter 2011'] });
+  }
+  if (f.look === 'blood' || f.look === 'fat'){
+    h += card({ id: 'jt-blood', label: 'Bloody fluid', head: f.look === 'fat' ? 'Fat globules: think intra-articular fracture' : 'Hemarthrosis',
+      sub: f.look === 'fat' ? 'Fat floating on bloody fluid is a lipohemarthrosis; image for a fracture.' : 'Trauma most often; also anticoagulants, bleeding disorders, pigmented villonodular synovitis, after joint replacement. Check clotting and image.', tier: ['StatPearls (hemarthrosis), 2025'] });
+  }
+  if (f.gc){
+    h += card({ id: 'jt-gc', label: 'Gonococcal infection possible', head: 'Swab every exposed site', list: ['NAAT and culture from urethra or cervix, rectum and pharynx, plus joint fluid and blood: joint cultures are often negative.', 'Treat as disseminated gonococcal infection per the CDC guideline; test for HIV and syphilis.'],
+      why: 'gonococci are hard to grow from joints, so the diagnosis is usually made at a mucosal site.', tier: ['CDC STI Treatment Guidelines 2021'] });
+  }
+  if (!h) h = empty('Choose native or prosthetic, then enter the white cell count, neutrophil percent and crystals.');
+  $('jt-out').innerHTML = h;
+}
+var JTC = [['Septic arthritis', 's'], ['Gout', 'g'], ['CPP deposition (pseudogout)', 'c'], ['Osteoarthritis or mechanical', 'o'], ['Hemarthrosis', 'h']];
+var JTR = {
+  hi: ['WBC >50,000', { s: ['fav', 'LR 7.7 above 50,000'], g: ['', 'gout can reach this range'], c: ['', 'so can CPP'], o: ['unl', 'noninflammatory fluid is under 2000'] }],
+  lo: ['WBC <2000', { o: ['fav', 'noninflammatory range'], s: ['less', 'LR 0.32 under 25,000; not excluded'], g: ['less', 'flares are usually inflammatory'], c: ['less', 'flares are usually inflammatory'] }],
+  msu: ['Urate crystals', { g: ['fav', 'definite gout'], s: ['', 'still possible: culture decides'], c: ['', 'both crystals can be present'], o: ['less', 'crystals explain the flare'] }],
+  cpp: ['CPP crystals', { c: ['fav', 'CPP deposition'], s: ['', 'still possible: culture decides'], g: ['', 'both crystals can be present'], o: ['less', 'crystals explain the flare'] }],
+  bl: ['Bloody fluid', { h: ['fav', 'blood in the joint'], s: ['', 'blood does not exclude infection'] }]
+};
+var JTW = null;
+function drawJtWork(){
+  var h = '<p class="label">Workup that narrows</p><p class="send"><b>Send first:</b> cell count with differential, crystal examination under polarized light, Gram stain and culture (in blood-culture bottles if your lab allows). Blood cultures if infection is possible.</p><p class="send"><b>Only if the picture calls for it:</b> gonococcal NAAT from mucosal sites, Lyme serology (exposure), mycobacterial and fungal culture (chronic monoarthritis), imaging for fracture (fat globules).</p><p class="note">Tap a result to see what it leaves.</p><div class="states">' +
+    Object.keys(JTR).map(function(k){ return '<button class="sbtn res" type="button" data-jw="' + k + '" aria-pressed="' + (JTW === k) + '">' + JTR[k][0] + '</button>'; }).join('') + '</div>';
+  JTC.forEach(function(c){ var v = JTW ? (JTR[JTW][1][c[1]] || ['unl', 'does not explain this result']) : ['', '']; h += '<div class="cause ' + v[0] + '"><span>' + c[0] + '</span><small>' + v[1] + '</small></div>'; });
+  $('jt-work').innerHTML = h + '<p class="src">Margaretten 2007; Carpenter 2011; EULAR 2018; ACR/EULAR 2023; StatPearls 2025. Which causes each result keeps is expert practice.</p>';
+}
+</script>
+<script id="learn-practice">
+/* ---------- Learn ---------- */
+var CHAPS = [
+  ['Why fluid collects', 'Two ways to fill the pleural space: more pressure across a healthy membrane (transudate) or a damaged membrane that lets protein through (exudate).', 'starling', 2, 'Pleural', 'pleural'],
+  ['One gap, one protein', 'In ascites the albumin gap says whether portal pressure is pushing the fluid out; the protein then separates liver from heart.', 'saag', 0, 'Ascites', 'ascites'],
+  ['Four spinal-fluid patterns', 'Cell count, main cell, glucose and protein: read them together. No single number settles it, and overlap is the rule.', 'csf', 1, 'CSF', 'csf'],
+  ['Crystals under polarized light', 'Colour depends on how the crystal lies against the compensator axis. Read the shape, then the colour, then the angle.', 'xtal', 0, 'Joint', 'joint']
+];
+var TRIALS = [
+  ['MIST2 2011', 'tPA and DNase for pleural infection', 'Do intrapleural tPA, DNase, or both improve drainage of pleural infection?', 'Blinded 2 × 2 factorial randomized trial, 210 patients, 3 days of treatment through the chest drain.', 'tPA with DNase: pleural opacity fell 29.5% against 17.2% with placebo (adjusted difference 7.9 points, P = 0.005); surgical referral 4% against 16%; hospital stay 6.7 days shorter. Neither drug alone beat placebo; DNase alone had more surgical referrals (39%).', 'Combination therapy for a residual collection after drainage (BTS 2023, conditional). Never DNase alone. Primary end point is radiographic.', 'N Engl J Med 2011;365:518', '10.1056/NEJMoa1012740'],
+  ['de Gans 2002', 'Dexamethasone in adult bacterial meningitis', 'Does dexamethasone before or with the first antibiotic dose improve outcome?', 'Randomized, double-blind, 301 adults; dexamethasone 10 mg every 6 hours for 4 days, first dose 15 to 20 minutes before or with antibiotics.', 'Unfavourable outcome at 8 weeks: relative risk 0.59 (0.37 to 0.94); death relative risk 0.48 (0.24 to 0.96). Pneumococcal meningitis: unfavourable outcome 26% against 52%.', 'Dexamethasone with the first antibiotic dose became standard for suspected pneumococcal meningitis (IDSA 2004, A-I).', 'N Engl J Med 2002;347:1549', '10.1056/NEJMoa021334']
+];
+var LRZ = [['<25k'], ['≥25k'], ['>50k'], ['>100k']];
+function lrDeep(w){
+  var l = E.jointLR(w), z = w > 100000 ? 3 : w > 50000 ? 2 : w >= 25000 ? 1 : 0;
+  var happen = w < 2000 ? 'Few cells: a mechanical or degenerative effusion, if the count is right.' : w <= 50000 ? 'Inflammatory fluid: crystals, autoimmune arthritis or infection can all do this.' : 'Very cellular fluid, mostly neutrophils: what pus looks like before it is thick.';
+  return { z: z, rows: [['What is happening', happen], ['Why the rule', 'A count ' + l.band + ' has a likelihood ratio of ' + l.lr + ' for septic arthritis (Margaretten 2007). The ratio covers every count above the line, so a count just over it carries less weight.'], ['At the bedside', l.lr >= 7.7 ? 'Treat as septic until culture says otherwise.' : l.lr >= 1 ? 'Infection is still on the table: culture, and treat if the patient looks septic.' : 'Infection is less likely but not excluded; culture every tap.']] };
+}
+function drawLR(){
+  var v = +$('lr-r').value, d = lrDeep(v);
+  $('lr-v').textContent = fmt(v) + '/µL';
+  $('lr-z').innerHTML = LRZ.map(function(z, i){ return '<span' + (i === d.z ? ' class="on"' : '') + '>' + z[0] + '</span>'; }).join('');
+  $('lr-zl').textContent = 'Highest line crossed: ' + ['none (under 25,000)', '25,000', '50,000', '100,000'][d.z];
+  $('lr-dp').innerHTML = d.rows.map(function(r){ return '<div><span class="dl">' + r[0] + '</span><p>' + r[1] + '</p></div>'; }).join('');
+}
+function renderLearn(){
+  var PLATES = {};
+  var h = '<figure class="plate" id="learn-sites"><img src="/media/body-fluids/fluid-sites.webp" width="1014" height="488" alt="Four side-by-side drawings: a chest in side view with fluid at the base of the lung; an abdomen with a nodular liver and fluid filling the lower belly; the lower spine in side view with fluid around the nerve roots below the end of the spinal cord; and a knee in side view with a swollen, fluid-filled joint."><figcaption>Four fluids, four taps: pleural effusion, ascites, cerebrospinal fluid below the end of the cord, and a knee effusion. Created with BioRender.com</figcaption></figure>';
+  h += CHAPS.map(function(c, i){ return '<h2 class="lh" id="learn-' + c[2] + '">' + (i + 1) + '. ' + c[0] + '</h2><p class="lead">' + c[1] + '</p>' + (PLATES[c[2]] || '') + '<div class="card inl" id="lf-' + c[2] + '">' + figBlock(c[2], c[3], 'lf-' + c[2]) + '<p class="use"><a href="#' + c[5] + '">Use it: ' + c[4] + ' →</a></p></div>'; }).join('');
+  h += '<h2 class="lh" id="learn-lr">5. What a joint count is worth</h2><p class="lead">Drag the white cell count. The count shifts the odds of infection; it never settles it.</p><div class="card" id="lf-lr"><label for="lr-r" class="label">Synovial white cells</label><p class="big" id="lr-v"></p><input class="rng" id="lr-r" type="range" min="0" max="150000" step="1000" value="30000"><div class="zones" id="lr-z" aria-hidden="true"></div><p class="zlabel" id="lr-zl"></p><div class="dp" id="lr-dp"></div><p class="src">Margaretten 2007 (native joints, nongonococcal). The ratios for different lines are not independent: use the highest line crossed, not several together.</p><p class="use"><a href="#joint">Use it: Joint →</a></p></div>';
+  $('learn').innerHTML = h;
+  drawLR();
+  $('trial-list').innerHTML = TRIALS.map(function(t){ return '<details class="tr tl"><summary>' + t[0] + '<span class="take">' + t[1] + '</span></summary><div class="trial"><p><span class="k">Question</span>' + t[2] + '</p><p><span class="k">Design</span>' + t[3] + '</p><p><span class="k">Result</span>' + t[4] + '</p><p><span class="k">What it changed</span>' + t[5] + '</p><p class="note">' + t[6] + ' · doi:' + t[7] + '</p></div></details>'; }).join('');
+}
+
+/* ---------- Practice: every answer is computed by the engine ---------- */
+var CASES = [
+  ['Heart failure on furosemide', 'Bilateral effusions. Fluid protein 3.3, serum protein 6.0 g/dL; fluid LDH 120, serum LDH 220 (upper limit 250); fluid albumin 1.4, serum albumin 3.0 g/dL.', 'Exudate or transudate?', function(){ var f = { fp: 3.3, sp: 6.0, fl: 120, sl: 220, uln: 250, fa: 1.4, sa: 3.0, hf: true }, L = E.light(f), D = E.discordant(f, L); return 'Light\'s: <b>' + L.type + '</b> (protein ratio ' + L.c[0].v.toFixed(2) + ', above 0.5; the LDH criteria are not met). Albumin gap ' + D.albGrad.toFixed(1) + ' g/dL, ' + (D.hf ? 'above 1.2: <b>a heart-failure transudate</b> concentrated by diuretics. Treat the heart; no exudate workup.' : 'not above 1.2: look for a second cause.'); }, 'pleural'],
+  ['Pneumonia with an effusion', 'Day 3 of antibiotics, still febrile. Cloudy, not purulent fluid. pH 7.08, glucose 38 mg/dL, LDH 1600 IU/L.', 'Drain?', function(){ var I = E.infection({ inf: true, ph: 7.08, glu: 38, fl: 1600 }); return '<b>' + (I.level === 'drain' ? 'Yes: chest drain' : I.level) + '</b>. pH 7.2 or below means high risk without drainage (BTS 2023). The glucose and LDH agree, but the pH alone decides.'; }, 'pleural'],
+  ['Effusion, pH in the grey zone', 'Community-acquired pneumonia, small-moderate effusion. pH 7.30, LDH 1150 IU/L.', 'Drain?', function(){ var I = E.infection({ inf: true, ph: 7.30, fl: 1150 }); return '<b>' + (I.level === 'consider' ? 'Consider a chest drain' : I.level) + '</b>: pH between 7.2 and 7.4 with LDH above 900 IU/L (BTS 2023). Watch closely and re-tap if not improving either way.'; }, 'pleural'],
+  ['Fever and confusion with ascites', 'Cirrhosis. Fluid PMN 640/mm³, fluid albumin 0.7, serum albumin 2.6 g/dL, total protein 0.9 g/dL.', 'What is it, and what is the cause of the ascites?', function(){ var r = E.ascites({ pmn: 640, pmnSet: true, aa: 0.7, sa: 2.6, prot: 0.9 }); return '<b>' + (r.sbp ? 'SBP' : 'No SBP') + '</b> (PMN above 250): antibiotics and albumin now. SAAG ' + r.saag.toFixed(1) + ' g/dL: portal hypertension. Protein below 1.5 g/dL: the low-protein fluid that gets infected.'; }, 'ascites'],
+  ['Cloudy fluid, worse than SBP', 'Cirrhosis with abdominal pain. Fluid PMN 4800/mm³, total protein 2.2 g/dL, glucose 22 mg/dL, LDH 410 (serum upper limit 225). Gram stain: several organisms.', 'SBP or something else?', function(){ var r = E.ascites({ pmn: 4800, pmnSet: true, prot: 2.2, glu: 22, ldh: 410, uln: 225, poly: true }); return '<b>' + (r.secondary ? 'Suspect secondary peritonitis' : 'SBP') + '</b>: ' + r.runyon + ' of 3 Runyon criteria plus more than one organism. Urgent CT and a surgical opinion; SBP treatment alone is not enough.'; }, 'ascites'],
+  ['Headache, fever, stiff neck', 'CSF: white cells 2400/µL, 92% neutrophils; protein 310 mg/dL; glucose 18 mg/dL with serum 110 mg/dL. No antibiotics yet.', 'What does it show, and what goes in with the antibiotics?', function(){ var r = E.csf({ wbc: 2400, wbcSet: true, neut: 92, neutSet: true, prot: 310, glu: 18, sglu: 110 }); return '<b>' + (r.pattern === 'bacterial' ? 'Bacterial pattern' : r.pattern) + '</b>, with ' + r.spanos.length + ' Spanos features (' + r.spanos.join('; ') + '). Antibiotics now, with dexamethasone 0.15 mg/kg every 6 hours, first dose before or with the antibiotic.'; }, 'csf'],
+  ['A bloody tap', 'CSF: red cells 24,000/µL, white cells 40/µL. Blood: white cells 9.0 × 10³/µL, red cells 4.5 × 10⁶/µL.', 'Is there a true pleocytosis?', function(){ var r = E.csf({ wbc: 40, wbcSet: true, rbc: 24000, bwbc: 9.0, brbc: 4.5 }); return 'Expected from blood: <b>' + r.pred + '</b> white cells/µL; measured 40, excess ' + r.wbcAdj + '. ' + (r.wbcAdj >= 5 ? '<b>Yes</b>: a true pleocytosis remains.' : '<b>No</b> true pleocytosis.'); }, 'csf'],
+  ['Hot knee, gout history', 'Native knee. White cells 68,000/µL, 94% neutrophils. Needle-shaped, negatively birefringent crystals.', 'Gout flare, or infection?', function(){ var r = E.joint({ kind: 'native', wbc: 68000, wbcSet: true, pmn: 94, pmnSet: true }); return 'Urate crystals confirm gout, but they do not exclude infection. White cells ' + r.lr.band + ': LR <b>' + r.lr.lr + '</b>; neutrophils 90% or more: LR ' + r.pmnLR + '. <b>Culture, and treat as septic</b> until it is negative if the patient looks unwell.'; }, 'joint'],
+  ['Painful knee replacement', 'Total knee replaced 2 years ago, 3 months of pain. Fluid white cells 4200/µL, 85% neutrophils.', 'Reassuring?', function(){ var r = E.joint({ kind: 'chronic', wbc: 4200, wbcSet: true, pmn: 85, pmnSet: true }); return '<b>No</b>: both are above the prosthetic thresholds (white cells above ' + fmt(r.pji.wcut) + ', neutrophils above ' + r.pji.pcut + '%). That is 5 points in the 2018 score from fluid alone: the inconclusive range, so blood markers, cultures and surgical findings decide. Orthopedics before antibiotics if stable.'; }, 'joint']
+];
+function renderPractice(){
+  $('practice').innerHTML = CASES.map(function(c, i){ return '<div class="card case"><p class="label">Case ' + (i + 1) + '</p><h2>' + c[0] + '</h2><p>' + c[1] + '</p><p><b>' + c[2] + '</b></p><div class="row"><button class="btn" type="button" data-case="' + i + '">Show answer</button></div><div class="ans" id="ans-' + i + '" hidden></div></div>'; }).join('');
+}
+
+/* ---------- Inputs, tabs, wiring ---------- */
+function buildInputs(){
+  $('pl-in').innerHTML = '<p class="label">Pleural fluid and serum</p><div class="grid grid4">' + fld('pl-fp', 'Fluid protein', 'g/dL') + fld('pl-sp', 'Serum protein', 'g/dL') + fld('pl-fl', 'Fluid LDH', 'IU/L') + fld('pl-sl', 'Serum LDH', 'IU/L') + fld('pl-uln', 'Serum LDH upper limit', 'IU/L, your lab') + fld('pl-ph', 'Fluid pH', 'blood gas analyser') + fld('pl-glu', 'Fluid glucose', 'mg/dL') + fld('pl-fa', 'Fluid albumin', 'g/dL') + fld('pl-sa', 'Serum albumin', 'g/dL') + '</div>' +
+    '<div class="checks one">' + chk('pl-inf', 'Suspected pleural infection (pneumonia, fever)') + chk('pl-pus', 'Frank pus on aspiration') + chk('pl-gram', 'Organisms on Gram stain or culture') + chk('pl-hf', 'Heart failure or on diuretics') + chk('pl-cirr', 'Cirrhosis') + '</div>' +
+    '<p class="label" style="margin-top:16px">Other results, if sent</p><div class="grid grid4">' + fld('pl-lym', 'Lymphocytes', '%') + fld('pl-eos', 'Eosinophils', '%') + fld('pl-ada', 'ADA', 'U/L') + fld('pl-tg', 'Triglyceride', 'mg/dL') + fld('pl-chol', 'Cholesterol', 'mg/dL') + fld('pl-fhct', 'Fluid hematocrit', '%') + fld('pl-bhct', 'Blood hematocrit', '%') + fld('pl-fcr', 'Fluid creatinine', 'mg/dL') + fld('pl-scr', 'Serum creatinine', 'mg/dL') + '</div>';
+  $('as-in').innerHTML = '<p class="label">Ascitic fluid and serum</p><div class="grid grid4">' + fld('as-pmn', 'Fluid PMN (neutrophils)', '/mm³') + pick('as-cx', 'Culture', [['', 'Pending'], ['neg', 'Negative'], ['pos', 'Positive']]) + fld('as-aa', 'Fluid albumin', 'g/dL') + fld('as-sa', 'Serum albumin', 'g/dL') + fld('as-prot', 'Fluid total protein', 'g/dL') + fld('as-glu', 'Fluid glucose', 'mg/dL') + fld('as-ldh', 'Fluid LDH', 'IU/L') + fld('as-uln', 'Serum LDH upper limit', 'IU/L, your lab') + '</div><div class="checks one">' + chk('as-poly', 'More than one organism on Gram stain') + '</div>' +
+    '<p class="label" style="margin-top:16px">Other results, if sent</p><div class="grid grid4">' + fld('as-pmn2', 'PMN on repeat tap at 48 h', '/mm³') + fld('as-cea', 'Fluid CEA', 'ng/mL') + fld('as-alp', 'Fluid alkaline phosphatase', 'U/L') + fld('as-tg', 'Fluid triglyceride', 'mg/dL') + fld('as-ada', 'Fluid ADA', 'IU/L') + '</div>';
+  $('cs-in').innerHTML = '<p class="label">Cerebrospinal fluid</p><div class="grid grid4">' + fld('cs-wbc', 'White cells', '/µL') + fld('cs-neut', 'Neutrophils', '%') + fld('cs-prot', 'Protein', 'mg/dL') + fld('cs-glu', 'Glucose', 'mg/dL') + fld('cs-sglu', 'Serum glucose (same time)', 'mg/dL') + fld('cs-op', 'Opening pressure', 'cm H₂O') + fld('cs-rbc', 'Red cells (same tube)', '/µL') + '</div><p class="label" style="margin-top:16px">Blood count, for a bloody tap</p><div class="grid grid4">' + fld('cs-bwbc', 'Blood white cells', '× 10³/µL') + fld('cs-brbc', 'Blood red cells', '× 10⁶/µL') + '</div>' +
+    '<div class="checks one">' + chk('cs-susp', 'Bacterial meningitis suspected') + chk('cs-abx', 'Antibiotics already given') + chk('cs-enc', 'Encephalitis features (confusion, seizures, focal signs)') + chk('cs-imm', 'HIV or other immunocompromise') + chk('cs-sah', 'Thunderclap headache, CT negative') + '</div>';
+  $('jt-in').innerHTML = '<p class="label">Synovial fluid</p><div class="grid grid4">' + pick('jt-kind', 'Joint', [['native', 'Native joint'], ['chronic', 'Prosthetic, months after surgery'], ['early', 'Prosthetic, early after surgery']], true) + fld('jt-wbc', 'White cells', '/µL') + fld('jt-pmn', 'Neutrophils', '%') + pick('jt-xt', 'Crystals', [['', 'Not examined yet'], ['none', 'None seen'], ['msu', 'Needles, negative (urate)'], ['cpp', 'Rhomboids, positive (CPP)'], ['both', 'Both']], true) + pick('jt-look', 'Appearance', [['', 'Clear to cloudy'], ['blood', 'Bloody'], ['fat', 'Bloody with fat globules']], true) + '</div><div class="checks one">' + chk('jt-gram', 'Organisms on Gram stain') + chk('jt-gc', 'Gonococcal infection possible') + '</div>';
+}
+var TABS = ['pleural', 'ascites', 'csf', 'joint', 'learn', 'practice'];
+function show(id){ TABS.forEach(function(t){ $('t-' + t).setAttribute('aria-selected', String(t === id)); $('p-' + t).classList.toggle('on', t === id); }); var tb = $('t-' + id); if (tb.scrollIntoView) tb.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+function fromHash(){ var id = location.hash.slice(1); if (!id) return; var map = { pleural: 'pleural', ascites: 'ascites', csf: 'csf', joint: 'joint' }; if (TABS.indexOf(id) >= 0 && !map[id]){ show(id); return; } var el = $(id); if (!el) return; var pan = el.closest('.panel'); if (pan) show(pan.id.slice(2)); el.scrollIntoView(); }
+function renderAll(){ renderPleural(); renderAscites(); renderCsf(); renderJoint(); }
+(function init(){
+  buildInputs(); renderLearn(); renderPractice(); drawPlWork(); drawAsWork(); drawCsSend(); drawJtWork(); renderAll();
+  document.addEventListener('input', function(e){ if (e.target && e.target.id === 'lr-r'){ drawLR(); return; } renderAll(); });
+  document.addEventListener('change', function(e){ if (e.target && e.target.tagName === 'SELECT') renderAll(); });
+  document.addEventListener('click', function(e){
+    var t = e.target.closest ? e.target.closest('button,a') : null; if (!t) return;
+    if (t.classList.contains('tab')){ show(t.id.slice(2)); return; }
+    if (t.dataset.open){ openFig(t.dataset.open, +t.dataset.k); return; }
+    if (t.dataset.fig){ var w = t.dataset.where, host = w === 'sheet' ? $('sheet-b') : $(w), use = host.querySelector('.use'), dp = host.querySelector(':scope > .deeper'); host.innerHTML = figBlock(t.dataset.fig, +t.dataset.k, w) + (use ? use.outerHTML : ''); if (dp) host.appendChild(dp); var nb = host.querySelector('[data-k="' + t.dataset.k + '"]'); if (nb) nb.focus(); return; }
+    if (t.dataset.pw){ PLW = PLW === t.dataset.pw ? null : t.dataset.pw; drawPlWork(); return; }
+    if (t.dataset.aw){ ASW = ASW === t.dataset.aw ? null : t.dataset.aw; drawAsWork(); return; }
+    if (t.dataset.jw){ JTW = JTW === t.dataset.jw ? null : t.dataset.jw; drawJtWork(); return; }
+    if (t.dataset.case){ var a = $('ans-' + t.dataset.case), c = CASES[+t.dataset.case]; a.innerHTML = '<p>' + c[3]() + '</p><p class="use"><a href="#' + c[4] + '">Open in the tool →</a></p>'; a.hidden = false; t.parentNode.hidden = true; return; }
+    if (t.id === 'sheet-x'){ closeFig(); return; }
+  });
+  $('scrim').addEventListener('click', closeFig);
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeFig(); if (e.key === 'Tab' && !$('sheet').hidden){ var f = $('sheet').querySelectorAll('button'), a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); } } });
+  window.addEventListener('hashchange', fromHash); fromHash();
+})();
+</script>
+<script id="deeper-data">
+/* Go deeper: mechanism, rationale and the common trap for each Learn chapter. Text only; no doses or thresholds beyond the tool's own. */
+(function(){ var D = {
+  "lf-starling": [["Mechanism", "Pleural fluid is filtered from capillaries in the parietal pleura and removed by lymphatic openings in the same membrane. Effusions form when filtration outruns drainage. Raised venous pressure or fluid arriving from the abdomen adds water but little protein; inflammation or tumor makes the membrane leaky, and protein and LDH follow the water."], ["Why it matters", "The split decides the workup. A transudate points away from the chest to the heart, liver or kidney, and the fix is treating that organ. An exudate means the pleura itself is involved, so the fluid needs cells, culture, cytology and sometimes a biopsy."], ["Common trap", "Calling a diuresed heart-failure effusion an exudate and starting a cancer workup. Diuretics concentrate protein and LDH; the albumin gap shows the fluid is still a transudate."]],
+  "lf-saag": [["Mechanism", "Albumin crosses into ascites in proportion to how leaky the capillary bed is, and water is pushed out in proportion to the portal pressure. A high pressure across a tight bed leaves a wide gap between serum and fluid albumin. Disease of the peritoneum lets albumin leak, so the gap narrows."], ["Why it matters", "The gap points to the treatment: portal-hypertensive ascites responds to salt restriction, diuretics and taps; peritoneal disease needs cytology, cultures or a biopsy. Low-protein fluid has little ability to kill bacteria, which is why it is the fluid that gets infected."], ["Common trap", "Waiting for a culture before treating SBP. The neutrophil count is the diagnosis; cultures are often negative even in true infection."]],
+  "lf-csf": [["Mechanism", "Glucose reaches CSF by transport across the barrier, so CSF glucose follows blood glucose. Neutrophils and bacteria consume glucose, and inflammation impairs its transport; a broken barrier lets serum protein in. Viruses recruit lymphocytes without much glucose use."], ["Why it matters", "Always compare CSF glucose with a blood glucose drawn at the same time: a normal-looking CSF value can be low for a patient with high blood sugar. The pattern also decides which special tests to send."], ["Common trap", "Treating a single number as a rule-out. Early bacterial meningitis, partly treated infection, and listeria can all look milder than the textbook pattern; if bacterial meningitis is possible, treatment starts before the results."]],
+  "lf-xtal": [["Mechanism", "Crystals bend polarized light differently along their long axis. A red compensator turns that into colour: urate needles are yellow when lying along the slow axis and blue across it (strong negative birefringence); CPP rhomboids do the opposite and are faint (weak positive)."], ["Why it matters", "Seeing the crystal settles the diagnosis of gout or CPP disease and avoids treating a crystal flare as infection, or the reverse."], ["Common trap", "Stopping at the crystal. Crystals and infection can coexist, and steroids for a flare in a septic joint do harm. The Gram stain and culture still decide whether there is infection."]],
+  "lf-lr": [["Mechanism", "Bacteria in a joint draw huge numbers of neutrophils, so very high counts are much more common in infection than in crystal or inflammatory arthritis. The overlap in the middle is wide."], ["Why it matters", "A likelihood ratio multiplies the pre-tap odds. The same count means different things in a patient who looks septic and in one with known recurrent gout, so the starting probability matters as much as the count."], ["Common trap", "Treating the 50,000 line as a switch. Septic joints below it are common enough that culture, not the count, makes the call."]]
+};
+  function add(){ Object.keys(D).forEach(function(id){ var c = document.getElementById(id); if (!c || c.querySelector(":scope > .deeper")) return; var d = document.createElement("details"); d.className = "deeper"; d.innerHTML = "<summary>Go deeper: mechanism and rationale</summary><div class=\"dpx\">" + D[id].map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>"; c.appendChild(d); }); }
+  add(); document.addEventListener("click", function(){ setTimeout(add, 0); });
+})();
+</script>
+</body>
+</html>
