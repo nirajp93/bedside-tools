@@ -29,7 +29,7 @@ need a site-wide change first (named in brackets); do not build them into a tool
    tools: site-wide tab restyle]**
 3. **Hero**, full width, in its `Example` state, with its zone scale and two to four labelled rows.
 4. **Your patient**: only the inputs the hero does not already hold. The hero's controls are the patient's
-   inputs; never give one value two controls. `Import labs` heads this block. **[planned: /labs.js]**
+   inputs; never give one value two controls. `Import labs` heads this block (see Lab import).
 5. Result cards in order of urgency (teaching.md), each with short tier tags.
 6. Footer (standards.md).
 
@@ -72,8 +72,10 @@ Hero rules:
   inputs and cards under the title until the same button returns the full page. Only on tools marked *Code* in
   the tool map. **[planned: shared code-mode style in theme.js]**
 - **Lab import.** Paste results from the chart; values are read on the device, shown for confirmation, then
-  filled into inputs marked `data-lab="<key>"`. Names and numbers are discarded; nothing is stored.
-  **[planned: /labs.js]**
+  filled into the tool's inputs. Names and numbers are discarded; nothing is stored or sent; no photos.
+  A tool adds `data-lab-import` to the block that gets the button and `data-lab="<key>"` to each input
+  (`data-lab="<key>@prev"` for a "last value" field). `theme.js` loads `/labs.js` on such pages; the keys and
+  unit conversions are listed at the top of `labs.js`. Add it to every tool marked *Labs* in the tool map. **[now]**
 - **Rounds list.** Design only. Not to be built until the owner has confirmed the institution's rules on
   patient data on personal devices and approved new privacy wording.
 

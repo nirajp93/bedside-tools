@@ -172,9 +172,9 @@ for (const t of tools) if (t.live && !slugs.includes(t.slug)) add('error', 'inde
 const dup = tools.map(t => t.slug).filter((s, i, a) => a.indexOf(s) !== i);
 if (dup.length) add('error', 'index.html', 'home-entry', `duplicate slugs: ${[...new Set(dup)].join(', ')}`);
 
-for (const f of ['index.html', 'theme.js', 'sw.js', 'manifest.webmanifest', 'CNAME'])
+for (const f of ['index.html', 'theme.js', 'labs.js', 'sw.js', 'manifest.webmanifest', 'CNAME'])
   if (existsSync(join(ROOT, f)) && AUTHOR.test(read(f))) add('error', f, 'author', 'contains author-identifying text');
-for (const f of ['/', '/theme.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/fonts/atkinson-hyperlegible-next.woff2', '/fonts/atkinson-hyperlegible-mono.woff2'])
+for (const f of ['/', '/theme.js', '/labs.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/fonts/atkinson-hyperlegible-next.woff2', '/fonts/atkinson-hyperlegible-mono.woff2'])
   if (f !== '/' && !existsSync(join(ROOT, f))) add('error', 'sw.js', 'offline', `offline shell lists ${f}, which is not in the repo`);
 
 /* --- baseline --- */

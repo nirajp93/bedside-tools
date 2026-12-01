@@ -77,6 +77,13 @@ Everything runs in the browser. Nothing entered is sent or stored beyond the pag
 Never ask for a name, record number or date of birth. A future "save for later" list is phone-only, stores the
 topic name and date on the device only, has no accounts or sync, and requires updating the privacy wording.
 
+## Lab import
+
+A tool whose inputs are lab values marks the block that gets the button with `data-lab-import` and each such
+input with `data-lab="<key>"` (keys and units at the top of `labs.js`; `@prev` for a previous-value field). It
+writes no parsing code: `theme.js` loads `/labs.js`, which fills the inputs in the same tab panel and fires
+`input` and `change` so the tool recalculates. Values arrive in the site's US units.
+
 ## Search anchors
 
 Give each major section or input group an `id`. The home page's `sections` for the tool list
