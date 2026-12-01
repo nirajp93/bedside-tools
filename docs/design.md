@@ -25,8 +25,8 @@ need a site-wide change first (named in brackets); do not build them into a tool
 
 1. Title and one-line purpose.
 2. Tab bar at the top: text tabs with an accent underline on the selected tab, never pills, never at the
-   bottom. Up to five fit a phone; more scroll sideways (theme.js fades the edge). **[now for redesigned tools;
-   the rest follow with their redesign]**
+   bottom. Up to five fit a phone; more scroll sideways (theme.js fades the edge). Tools with a `nav.tabs` row
+   keep it sticky under the site bar (`top:var(--bt-bar,0px)`). **[now, every tool]**
 3. **Hero**, full width, in its `Example` state, with its zone scale and two to four labelled rows.
 4. **Your patient**: only the inputs the hero does not already hold. The hero's controls are the patient's
    inputs; never give one value two controls. `Import labs` heads this block (see Lab import).
@@ -96,7 +96,7 @@ Hero rules:
 - **Zone scale** (teaching.md "Sliders explain themselves"). Zones may name evidence instead of severity
   (`10 or less · LR 0.03`). A zone too narrow for its word gets a shorter word, never a clipped one. **[now]**
 - **Guard.** `--warnbg` box with a mono uppercase word in `--warn` (`Check`, `Trap`, `Adjust`). The coloured
-  left rule on a rounded box is retired for new work. **[now]**
+  left rule on a rounded box is retired on every tool; `.guard.bad` uses `--badbg` with the word in `--bad`. **[now]**
 - **Exam link.** Any exam finding named in a tool links to the figure that teaches it: dotted accent underline
   plus a small stethoscope icon, `href="/exam-<system>/#fig-<id>"`. theme.js opens the figure from the hash.
   Existing figure ids: cardiac `pulsus` `jvpwave` `moves`; pulmonary `club`; abdomen `shift` `castell`
