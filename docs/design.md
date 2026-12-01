@@ -44,10 +44,11 @@ The Learn tab teaches the concept as one connected picture, aimed at the patient
    it acts on.
 2. **The patient's values on the nodes** (`K 7.2`, `Wide QRS`), from the tool's first tab; the map says
    `Example` while the page is on its example.
-3. **Predict, then see.** A chapter opens with one question built from the tool's own Why, figure and data text,
-   with a `Skip`. The answer marks right or not in words and colour and shows the one-line why; then the chapter's
-   figure opens at the patient's state and `Go deeper` appears. No dose questions.
-4. **Progress for this visit only**: a strip of marks that clears when the page closes. Nothing is stored.
+3. **Content first, question last.** A chapter opens on its figure at the patient's state, with its caption,
+   sources and `Go deeper`; nothing is hidden behind a question. An optional `Check yourself` question closes the
+   chapter, built from the tool's own Why, figure and data text; the answer marks right or not in words and colour
+   and shows the one-line why. No dose questions.
+4. **Progress for this visit only**: a strip marking the chapters seen; it clears when the page closes. Nothing is stored.
 5. **Trials as a timeline**: one line per trial, oldest first, the full card one tap away.
 6. **The last node links to Practice.**
 
@@ -61,7 +62,7 @@ Treat, inputs and result cards stay in Atkinson for scanning. Reference: `hyperk
 - Figures are numbered by chapter (`Figure 3.`) with their existing line as the caption.
 - Each chapter may carry a short numbered source list: a margin column at 1000 px and wider, a `Sources` button on
   phones. Notes restate a grade or source the tool already shows elsewhere (cards, More, footer); no new claim, and
-  no note where there is no real source. Hidden until the chapter's question is answered.
+  no note where there is no real source.
 - No cream backgrounds, terracotta accents or decorative rules: the journal voice is type and structure only.
 
 ## Example state [now]
