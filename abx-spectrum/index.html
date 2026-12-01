@@ -11,7 +11,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
 a{color:var(--accent)}
 .back{font-size:14px;text-decoration:none;display:inline-block;min-height:44px;line-height:44px}
@@ -30,7 +30,7 @@ h2{font-size:20px;margin:0;font-weight:600}
 .why{font-size:15px}
 .why b{font-weight:600}
 .note{background:var(--fill);border-radius:10px;padding:10px 12px;font-size:14px}
-.guard{border-left:3px solid var(--warn);background:var(--warnbg);padding:10px 12px;border-radius:0 10px 10px 0;font-size:14.5px}
+.guard{background:var(--warnbg);padding:10px 12px;border-radius:10px;font-size:14.5px}
 .guard b{color:var(--warn)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
@@ -77,10 +77,10 @@ table.map td button[aria-pressed=true]{background:var(--fill);box-shadow:inset 0
 .score{font-family:var(--mono);font-size:13px;color:var(--muted)}
 section.view{display:none;padding:4px 0 8px}
 section.view.on{display:block}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs .wrap{display:flex;padding:0}
-nav.tabs button{flex:1;min-height:60px;border:0;border-top:2px solid transparent;background:none;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);cursor:pointer}
-nav.tabs button[aria-selected=true]{color:var(--accent);border-top-color:var(--accent)}
+nav.tabs{position:sticky;top:var(--bt-bar,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:16px}
+nav.tabs .wrap{display:flex;padding:0;overflow-x:auto;scrollbar-width:none;gap:4px}
+nav.tabs button{flex:1 0 auto;min-width:0;min-height:44px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;border-radius:0;padding:0 12px;font:inherit;font-size:15px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
 a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 footer{margin-top:24px;padding:16px 0 8px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);line-height:1.6}
 footer p{margin:0 0 6px}
@@ -200,6 +200,10 @@ input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .deeper .dl{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;margin:0 0 3px}
 .deeper p{font-size:15px;line-height:1.45;color:var(--ink);margin:0 0 4px}
 .deeper p:last-child{margin-bottom:0}
+
+nav.tabs .wrap::-webkit-scrollbar{display:none}
+
+.guard::before{content:"Check";display:block;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -208,6 +212,12 @@ input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   <h1>Antibiotic spectrum map</h1>
   <p class="purpose">What each antibiotic covers, what it misses, and why, with a diagram of how it works.</p>
 </header>
+<nav class="tabs" role="tablist"><div class="wrap">
+  <button role="tab" aria-selected="true" data-v="look">Look up</button>
+  <button role="tab" aria-selected="false" data-v="grid">Grid</button>
+  <button role="tab" aria-selected="false" data-v="learn">Learn</button>
+  <button role="tab" aria-selected="false" data-v="practice">Practice</button>
+</div></nav>
 
 <main class="wrap" id="main">
 
@@ -274,12 +284,6 @@ input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </footer>
 </main>
 
-<nav class="tabs" role="tablist"><div class="wrap">
-  <button role="tab" aria-selected="true" data-v="look">Look up</button>
-  <button role="tab" aria-selected="false" data-v="grid">Grid</button>
-  <button role="tab" aria-selected="false" data-v="learn">Learn</button>
-  <button role="tab" aria-selected="false" data-v="practice">Practice</button>
-</div></nav>
 
 <script id="data">
 /* Coverage: 2 = reliable, 1 = variable (check susceptibilities or limited setting), 0 = not covered.
