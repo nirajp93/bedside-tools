@@ -780,7 +780,7 @@ drawNarrow();
 /* Hero, example state, code mode and the Learn map (design system: docs/design.md).
    Presentation only: every sentence shown here comes from the engine (cards, WHY, FIGS, CLOCK). */
 var EX = false, CM = false, LV = {samp: 'first', ecg: 'nd'};
-var BANDS = {severe: ['Severe · 6.5 or more', 'badbg', 'bad'], moderate: ['Moderate · 6.0 to 6.4', 'warnbg', 'warn'], mild: ['Mild · 5.5 to 5.9', 'fill', 'ink'], none: ['Under 5.5', 'okbg', 'ok']};
+var BANDS = {severe: ['Severe · 6.5 or more', 'badbg', 'bad'], moderate: ['Moderate · 6.0 to 6.4', 'warnbg', 'warn'], mild: ['Mild · 5.5 to 5.9', 'fill', 'ink'], none: ['Under 5.5', 'fill', 'ink']};
 function cardById(o, id){ for (var n = 0; n < o.cards.length; n++) if (o.cards[n] && o.cards[n].id === id) return o.cards[n]; return null; }
 
 function drawHero(i, o){
@@ -791,11 +791,11 @@ function drawHero(i, o){
   if (has(i.k)) $('pin').style.left = Math.max(0, Math.min(100, (i.k - 4) / 4.5 * 100)) + '%';
   var ek = FIGS.ecg.states.indexOf(i.ecg) >= 0 ? i.ecg : null;
   $('herofig').innerHTML = ek ? FIGS.ecg.svg(ek) : '';
-  var rows = [];
-  if (ek) rows.push(['Happening', FIGS.ecg.data[ek].line]);
-  var why = s.ecgChange ? WHY.ecg : (s.band && WHY[s.band]) || null;
-  if (why) rows.push(['Why', why]);
-  var sev = cardById(o, 'c-sev');
+  var rows = [], sev = cardById(o, 'c-sev');
+  /* Rows follow the engine's own severity card: its Why, and the ECG line only where the engine treats the ECG as
+     potassium-related (not below 5.5, where the card says the ECG points elsewhere). */
+  if (ek && !s.lowK) rows.push(['Happening', FIGS.ecg.data[ek].line]);
+  if (sev && sev.why) rows.push(['Why', sev.why]);
   if (sev && !sev.empty && (has(i.k) || s.ecgRaw)) rows.push(['Bedside', sev.head]);
   $('hrows').innerHTML = rows.map(function(r){ return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('');
   var tag = $('ex-tag');
@@ -812,6 +812,7 @@ function leaveExample(keep){
   if (keep !== 'k') $('k').value = '';
   if (keep !== 'ecg'){ st.ecg = 'nd'; seg('ecgseg', ECG, st.ecg); }
 }
+$('k').addEventListener('focus', function(){ if (EX){ leaveExample(''); render(); } });
 $('inputs').addEventListener('input', function(e){ leaveExample(e.target.id === 'k' ? 'k' : ''); }, true);
 $('inputs').addEventListener('change', function(e){ leaveExample(e.target.id === 'k' ? 'k' : ''); }, true);
 $('inputs').addEventListener('click', function(e){
@@ -834,15 +835,18 @@ function setCM(on){
 $('cm-btn').addEventListener('click', function(){ setCM(!CM); window.scrollTo(0, 0); });
 function drawCode(i, o){
   var s = state(i), b = s.band ? BANDS[s.band] : null, sev = cardById(o, 'c-sev'), ca = cardById(o, 'c-ca'), ar = cardById(o, 'c-arrest');
-  var anchor = ar || (ca && ca.list) ? 'Since calcium' : 'Since start';
-  var acts = ['c-arrest', 'c-ca', 'c-shift', 'c-remove'].map(function(id){ return cardById(o, id); }).filter(Boolean);
+  var anchor = (ar && ar.list) || (ca && ca.list) ? 'Since calcium' : 'Since start';
+  /* Every card the full page shows, in the same order, except the cause and follow-up cards: no guard is dropped. */
+  var acts = o.cards.filter(function(c){ return c && ['c-cause', 'c-after', 'c-empty'].indexOf(c.id) < 0 && !c.empty; });
   $('cm').innerHTML = '<div class="cm bt-dark"><div class="hd"><span>Code mode' + (EX ? ' · example' : '') + '</span><span>' + esc(sev ? sev.head : '') + '</span></div>' +
     '<div class="big"><div><div class="k">K+ mmol/L</div><div class="v" style="color:var(--' + (b ? b[2] : 'ink') + ')">' + (has(i.k) ? i.k : '·') + '</div><div class="k">' + esc(ECGN[i.ecg] || '') + '</div></div>' +
     '<div><div class="k">' + anchor + '</div><div class="clk" id="cm-clk">' + (t0 ? fmt(Math.floor((Date.now() - t0) / 1000)) : '0:00') + '</div><button class="btn ghost" type="button" id="cm-go" style="margin-top:6px">' + (t0 ? 'Stop' : 'Start') + '</button></div></div>' +
     acts.map(function(c){
-      var now = c.id === 'c-arrest' || (c.id === 'c-ca' && c.list) || (c.id === 'c-shift' && s.emergency && c.list);
+      var now = (c.id === 'c-arrest' && c.list) || (c.id === 'c-ca' && c.list) || (c.id === 'c-shift' && s.emergency && c.list);
       return '<div class="act"><p class="k" style="margin:0 0 2px">' + esc(c.label) + '</p><h3>' + esc(c.head) + (now ? '<span class="tag">now</span>' : '') + '</h3>' +
-        (c.list ? '<ul>' + c.list.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : c.sub ? '<p style="margin:0;font-size:14.5px">' + esc(c.sub) + '</p>' : '') +
+        (c.sub ? '<p style="margin:0;font-size:14.5px">' + esc(c.sub) + '</p>' : '') +
+        (c.list ? '<ul>' + c.list.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+        (c.steps ? '<ul>' + c.steps.map(function(x){ return '<li>' + esc(x.w) + ': ' + esc(x.t) + '</li>'; }).join('') + '</ul>' : '') +
         (c.guards || []).map(function(g){ return '<div class="guard">' + esc(g) + '</div>'; }).join('') + '</div>';
     }).join('') + '</div>';
 }
@@ -855,15 +859,15 @@ document.addEventListener('click', function(e){
 
 /* Learn: a causal map, the patient's values on its nodes, and predict-then-see chapters. Progress is kept for
    this visit only. Every question, option and answer line comes from the tool's own WHY, FIGS and CLOCK text. */
-var CORDER = [4, 2, 0, 1, 3];
+var CORDER = [0, 2, 4, 1, 3];
 var LQ = {
   'learn-shift': {q: 'Insulin and albuterol lower the serum potassium. What happens to total body potassium?', o: ['It falls', 'It is unchanged', 'It rises'], a: 1, why: WHY.shift, fig: 'shift'},
   'learn-kidney': {q: 'Which of these lowers total body potassium?', o: ['Insulin with glucose', 'Albuterol', 'A binder, a diuretic or dialysis', 'Calcium'], a: 2, why: WHY.remove, fig: 'kidney'},
   'learn-membrane': {q: 'Calcium is given. What happens to the serum potassium?', o: ['It falls', 'It is unchanged', 'It rises'], a: 1, why: FIGS.membrane.data.ca.line, fig: 'membrane',
     st: function(i, s){ return s.band && s.band !== 'none' ? 'highk' : 'norm'; }},
-  'learn-ecg': {q: 'At a potassium of 6.5 or more, how often is the ECG abnormal?', o: ['Almost always', 'In about two thirds', 'Rarely'], a: 1, why: WHY.severe, fig: 'ecg',
+  'learn-ecg': {q: 'At a potassium of 6.5 or more, in about what share of patients are ECG changes present?', o: ['Almost all', 'About two thirds', 'Very few'], a: 1, why: WHY.severe, fig: 'ecg',
     st: function(i){ return FIGS.ecg.states.indexOf(i.ecg) >= 0 ? i.ecg : 'norm'; }},
-  'learn-clock': {q: 'Which treatment starts working first?', o: CORDER.map(function(n){ return CLOCK[n].n; }), a: CORDER.indexOf(0),
+  'learn-clock': {q: 'Which of these takes longest to start working?', o: CORDER.map(function(n){ return CLOCK[n].n; }), a: CORDER.indexOf(4),
     why: CLOCK.map(function(c){ return c.n + ': ' + c.onT; }).join('; ') + '.', fig: 'clock'}
 };
 var ANS = {};
