@@ -15,8 +15,8 @@ need a site-wide change first (named in brackets); do not build them into a tool
 2. **Open on a worked example, never an empty form.** The hero opens in a realistic state tagged `Example`
    (script tools: `Example wording`); the tag changes to `Your values` the moment one value is the user's. **[now]**
 3. **Answer on top, teaching one tap away** (teaching.md). **[now]**
-4. **Every claim wears its source.** Tier tags stay short (a source and a grade, about 30 characters). Dissent
-   and context go into `More` on phones (prefixed `Evidence:`) and into a source rail at 1000 px and wider. **[now: tags and More; planned: rail, needs a shared rail style]**
+4. **Every claim wears its source.** On phones the evidence tiers sit in the card's `More`; at 1000 px and wider
+   they move into an evidence column at the card's right edge (`.has-src` / `.res-src`, see `hyperkalemia`). **[now]**
 5. **Colour means clinical state.** `--bad` act now, `--warn` act soon or caution, `--ok` in range or correct,
    each with a word. `--accent` means "tappable" and nothing else. **[now]**
 6. **Link, don't repeat.** Doses live in the tool that owns them; exam findings link to the exam figure. **[now]**
@@ -25,8 +25,8 @@ need a site-wide change first (named in brackets); do not build them into a tool
 
 1. Title and one-line purpose. A `Code mode` button sits beside the title on tools that have one.
 2. Tab bar at the top: text tabs with an accent underline on the selected tab, never pills, never at the
-   bottom. Up to five fit a phone; more scroll sideways (theme.js fades the edge). **[planned for existing
-   tools: site-wide tab restyle]**
+   bottom. Up to five fit a phone; more scroll sideways (theme.js fades the edge). **[now for redesigned tools;
+   the rest follow with their redesign]**
 3. **Hero**, full width, in its `Example` state, with its zone scale and two to four labelled rows.
 4. **Your patient**: only the inputs the hero does not already hold. The hero's controls are the patient's
    inputs; never give one value two controls. `Import labs` heads this block (see Lab import).
@@ -34,6 +34,29 @@ need a site-wide change first (named in brackets); do not build them into a tool
 6. Footer (standards.md).
 
 **Choices are pills, tabs are not.** Inputs and figure states use pills inside cards; navigation uses the tab bar.
+
+## The Learn tab [now]
+
+The Learn tab teaches the concept as one connected picture, aimed at the patient being seen. Reference: `hyperkalemia`.
+
+1. **A map on top, not chapter pills.** Its shape follows the hero archetype: a causal chain for mechanisms, a
+   sequence for scripts, the two-axis map for map tools. Each node opens a chapter; each treatment sits on the link
+   it acts on.
+2. **The patient's values on the nodes** (`K 7.2`, `Wide QRS`), from the tool's first tab; the map says
+   `Example` while the page is on its example.
+3. **Predict, then see.** A chapter opens with one question built from the tool's own Why, figure and data text,
+   with a `Skip`. The answer marks right or not in words and colour and shows the one-line why; then the chapter's
+   figure opens at the patient's state and `Go deeper` appears. No dose questions.
+4. **Progress for this visit only**: a strip of marks that clears when the page closes. Nothing is stored.
+5. **Trials as a timeline**: one line per trial, oldest first, the full card one tap away.
+6. **The last node links to Practice.**
+
+## Example state [now]
+
+A tool opens on a worked example tagged `Example`, filled into its inputs so every card and figure shows. The
+first change of any kind (typing, ticking, a choice, Import labs, loading a practice case) clears every example
+value before the change applies, so example and real values never mix. Code mode and the Learn map say
+`example` while it is on.
 
 ## Hero archetypes [now]
 
@@ -70,7 +93,7 @@ Hero rules:
 - **Code mode.** A dark view of the same engine for resuscitation: the critical value large, a clock whose
   anchor the engine names (`Since calcium`), actions by time with `now` and `add-on` tags. It replaces the hero,
   inputs and cards under the title until the same button returns the full page. Only on tools marked *Code* in
-  the tool map. **[planned: shared code-mode style in theme.js]**
+  the tool map. A block with class `bt-dark` reads dark in either theme (`theme.js`). **[now]**
 - **Lab import.** Paste results from the chart; values are read on the device, shown for confirmation, then
   filled into the tool's inputs. Names and numbers are discarded; nothing is stored or sent; no photos.
   A tool adds `data-lab-import` to the block that gets the button and `data-lab="<key>"` to each input
