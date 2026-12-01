@@ -22,7 +22,9 @@
    scrolled away (tap: back to the top). Each tab change in a tool is one Back step. The bar's height is the
    name --bt-bar; a tool's own sticky elements use top:var(--bt-bar,0px) so they sit under it.
    It also sets how every control answers a tap: no double-tap zoom delay, a pressed state, no zoom when a
-   field is focused on a phone, and a fade on a tab row that scrolls sideways. */
+   field is focused on a phone, and a fade on a tab row that scrolls sideways.
+   It also opens a figure from a link: /<tool>/#fig-<id> taps the element with data-fig="<id>" once the page
+   has run, so other tools can link straight to a technique or diagram (see docs/design.md, exam links). */
 (function () {
   var KEY = 'bt-theme';
   var root = document.documentElement;
@@ -210,6 +212,18 @@
     late.textContent = LATE;
     document.head.appendChild(late);
     try { nav(); } catch (e) {}
+    // A link ending in #fig-<id> opens that figure, as if its chip had been tapped: exam links from other
+    // tools (/exam-cardiac/#fig-pulsus) and any figure chip on the site. Tools add nothing for this.
+    try {
+      var openFig = function () {
+        var m = /^#fig-([a-z0-9-]+)$/.exec(location.hash || '');
+        if (!m) return;
+        var el = document.querySelector('[data-fig="' + m[1] + '"]');
+        if (el) el.click();
+      };
+      setTimeout(openFig, 0);
+      window.addEventListener('hashchange', openFig);
+    } catch (e) {}
     // Footer disclaimers, privacy note and sources are collapsed into one dropdown on every page.
     // A page that already has its own <details class="disc"> in the footer is left alone.
     var foot = document.querySelector('footer');

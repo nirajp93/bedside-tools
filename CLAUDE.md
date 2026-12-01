@@ -23,6 +23,8 @@ by GitHub Pages at https://bedside.tools. The site is an installable, offline-ca
   independent content audit against primary sources; a design audit; the owner approves a final preview.
 - **How tools teach:** [docs/teaching.md](docs/teaching.md). Answer on top, one "Why:" line, one "More";
   diagrams, figure chips, a Learn tab, a narrowing workup, trial cards.
+- **How a tool looks:** [docs/design.md](docs/design.md). One signature hero per tool that teaches and is an
+  input, opening on a worked example; composition order; exam links; what is planned versus in force.
 - **Checks:** [docs/checks.md](docs/checks.md). Run both before opening a pull request.
 
 ## Never
