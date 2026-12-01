@@ -83,6 +83,11 @@ A tool whose inputs are lab values marks the block that gets the button with `da
 input with `data-lab="<key>"` (keys and units at the top of `labs.js`; `@prev` for a previous-value field). It
 writes no parsing code: `theme.js` loads `/labs.js`, which fills the inputs in the same tab panel and fires
 `input` and `change` so the tool recalculates. Values arrive in the site's US units.
+Choose the key that matches the field exactly: `ph_a` and `pco2_a` for fields labelled arterial or PaCO2 (filled only
+from a gas not marked venous), `ph` and `pco2` where a venous gas is acceptable; urine fields use the urine keys
+(`una`, `uk`, `ucl`, `uosm`, `ucr`, `uun`, `uca`, `uglu`, `uacr`), which a serum line never fills. Do not map a field
+whose meaning a pasted value could miss: a corrected, baseline, earlier or time-specific value, a calculated value
+(CrCl), an assay-specific value (troponin), or a field whose unit the user chooses.
 
 ## Search anchors
 
