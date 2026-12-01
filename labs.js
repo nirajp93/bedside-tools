@@ -233,8 +233,7 @@
     sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'bt-lab-t');
     sheet.innerHTML =
       '<div class="bt-lab-head"><h2 id="bt-lab-t">Import labs</h2><button type="button" class="bt-lab-x">Close</button></div>' +
-      '<p class="bt-lab-note" style="margin-top:0">Copy results from the chart and paste them here. They are read on this device; only lab values are kept, and nothing is saved or sent.</p>' +
-      '<textarea id="bt-lab-ta" aria-label="Pasted results" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Potassium   6.8  mmol/L  H"></textarea>' +
+      '<textarea id="bt-lab-ta" aria-label="Pasted results" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>' +
       '<p class="bt-lab-err" role="alert" hidden></p>' +
       '<div class="bt-lab-acts">' + (navigator.clipboard && navigator.clipboard.readText ? '<button type="button" class="bt-lab-btn" data-act="clip">Paste</button>' : '') +
       '<button type="button" class="bt-lab-btn solid" data-act="read">Read values</button></div>' +
@@ -259,12 +258,12 @@
 
   function read() {
     var ta = sheet.querySelector('textarea'), err = sheet.querySelector('.bt-lab-err'), out = sheet.querySelector('.bt-lab-out');
-    if (!ta.value.trim()) { err.textContent = 'Paste results from the chart first.'; err.hidden = false; out.hidden = true; return; }
+    if (!ta.value.trim()) { err.textContent = 'Nothing to read yet.'; err.hidden = false; out.hidden = true; return; }
     var w = wanted(scope), r = parse(ta.value);
     var rows = r.rows.filter(function (x) { return w[x.key]; });
     var other = r.rows.length - rows.length;
     if (!rows.length) {
-      err.textContent = r.rows.length ? 'None of the values found are used on this page.' : 'No lab values found. Paste the results table itself.';
+      err.textContent = r.rows.length ? 'None of these values are used on this page.' : 'No lab values found.';
       err.hidden = false; out.hidden = true; return;
     }
     result = rows;
@@ -279,7 +278,7 @@
         (x.flag ? '<span class="bt-lab-sub flag">Check: ' + esc(x.flag) + '</span>' : '') + '</span>' +
         '<span class="bt-lab-v">' + v + (d[3] ? ' <span class="bt-lab-sub" style="display:inline">' + esc(d[3]) + '</span>' : '') + '</span></label>';
     }).join('');
-    sheet.querySelector('.bt-lab-ign').textContent = r.ignored + ' line' + (r.ignored === 1 ? '' : 's') + ' ignored, including any names and record numbers' + (other ? '; ' + other + ' value' + (other === 1 ? '' : 's') + ' not used on this page' : '') + '. Untick anything that looks wrong.';
+    sheet.querySelector('.bt-lab-ign').textContent = r.ignored + ' line' + (r.ignored === 1 ? '' : 's') + ' ignored' + (other ? ' · ' + other + ' value' + (other === 1 ? '' : 's') + ' not used here' : '');
     sheet.querySelector('.bt-lab-out').hidden = false;
     count();
     sheet.querySelector('.bt-lab-list').addEventListener('change', count);
@@ -287,11 +286,11 @@
   function count() {
     var n = sheet.querySelectorAll('.bt-lab-list input:checked').length;
     var b = sheet.querySelector('[data-act="fill"]');
-    b.textContent = n ? 'Fill ' + n + ' value' + (n === 1 ? '' : 's') : 'Tick a value to fill';
+    b.textContent = 'Fill ' + n + ' value' + (n === 1 ? '' : 's');
   }
   function fill() {
     var ticks = sheet.querySelectorAll('.bt-lab-list input:checked');
-    if (!ticks.length) { var err = sheet.querySelector('.bt-lab-err'); err.textContent = 'Tick at least one value.'; err.hidden = false; return; }
+    if (!ticks.length) { var err = sheet.querySelector('.bt-lab-err'); err.textContent = 'No values ticked.'; err.hidden = false; return; }
     var filled = 0, whens = {};
     Array.prototype.forEach.call(ticks, function (t) {
       var x = result[+t.getAttribute('data-i')];
@@ -309,7 +308,7 @@
     });
     var note = opener.parentNode.querySelector('.bt-lab-done');
     var w = Object.keys(whens);
-    note.textContent = 'Filled ' + filled + ' field' + (filled === 1 ? '' : 's') + (w.length === 1 ? ' from ' + w[0] : '') + '. Check each before acting on it.';
+    note.textContent = 'Filled ' + filled + ' field' + (filled === 1 ? '' : 's') + (w.length === 1 ? ' from ' + w[0] : '');
     close();
   }
 
