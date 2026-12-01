@@ -24,7 +24,8 @@
    It also sets how every control answers a tap: no double-tap zoom delay, a pressed state, no zoom when a
    field is focused on a phone, and a fade on a tab row that scrolls sideways.
    It also opens a figure from a link: /<tool>/#fig-<id> taps the element with data-fig="<id>" once the page
-   has run, so other tools can link straight to a technique or diagram (see docs/design.md, exam links). */
+   has run, so other tools can link straight to a technique or diagram (see docs/design.md, exam links).
+   It also loads /labs.js on pages with a [data-lab-import] block: the shared "Import labs" paste sheet (see labs.js). */
 (function () {
   var KEY = 'bt-theme';
   var root = document.documentElement;
@@ -212,6 +213,8 @@
     late.textContent = LATE;
     document.head.appendChild(late);
     try { nav(); } catch (e) {}
+    // Lab import: pages with a [data-lab-import] block get /labs.js (paste results, confirm, fill). Others load nothing.
+    if (document.querySelector('[data-lab-import]')) { var lj = document.createElement('script'); lj.src = '/labs.js'; document.head.appendChild(lj); }
     // A link ending in #fig-<id> opens that figure, as if its chip had been tapped: exam links from other
     // tools (/exam-cardiac/#fig-pulsus) and any figure chip on the site. Tools add nothing for this.
     try {
