@@ -23,7 +23,7 @@ need a site-wide change first (named in brackets); do not build them into a tool
 
 ## Composition: the order of a tool page [now]
 
-1. Title and one-line purpose. A `Code mode` button sits beside the title on tools that have one.
+1. Title and one-line purpose.
 2. Tab bar at the top: text tabs with an accent underline on the selected tab, never pills, never at the
    bottom. Up to five fit a phone; more scroll sideways (theme.js fades the edge). **[now for redesigned tools;
    the rest follow with their redesign]**
@@ -54,7 +54,7 @@ The Learn tab teaches the concept as one connected picture, aimed at the patient
 ## Journal voice on reading surfaces [now]
 
 Reading and doing look different on purpose. Learn chapters, Go deeper and trial cards are set like a review article;
-Treat, inputs, result cards and code mode stay in Atkinson for scanning. Reference: `hyperkalemia` Learn.
+Treat, inputs and result cards stay in Atkinson for scanning. Reference: `hyperkalemia` Learn.
 
 - Chapter headings, body text, questions, answer lines, Go deeper and trial text in `var(--serif)` (Source Serif 4,
   from `theme.js`), about 16.5 px, line height 1.6. Labels, numbers, figure text and controls stay `--mono` / `--sans`.
@@ -68,8 +68,8 @@ Treat, inputs, result cards and code mode stay in Atkinson for scanning. Referen
 
 A tool opens on a worked example tagged `Example`, filled into its inputs so every card and figure shows. The
 first change of any kind (typing, ticking, a choice, Import labs, loading a practice case) clears every example
-value before the change applies, so example and real values never mix. Code mode and the Learn map say
-`example` while it is on.
+value before the change applies, so example and real values never mix. The Learn map says `example` while it
+is on.
 
 ## Hero archetypes [now]
 
@@ -103,10 +103,6 @@ Hero rules:
   `aorta`; neuro `drift` `fields` `hit` `roots` `cord` `derm`. A finding with no figure yet links to its
   exam step (`/exam-cardiac/#jvp`). When the finding is also an input (pulsus from two cuff readings), put the
   link on the input label. **[now]**
-- **Code mode.** A dark view of the same engine for resuscitation: the critical value large, a clock whose
-  anchor the engine names (`Since calcium`), actions by time with `now` and `add-on` tags. It replaces the hero,
-  inputs and cards under the title until the same button returns the full page. Only on tools marked *Code* in
-  the tool map. A block with class `bt-dark` reads dark in either theme (`theme.js`). **[now]**
 - **Lab import.** Paste results from the chart; values are read on the device, shown for confirmation, then
   filled into the tool's inputs. Names and numbers are discarded; nothing is stored or sent; no photos.
   A tool adds `data-lab-import` to the block that gets the button and `data-lab="<key>"` to each input

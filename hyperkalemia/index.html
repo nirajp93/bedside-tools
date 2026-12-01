@@ -18,7 +18,6 @@ a{color:var(--accent)}
 .back{font-size:14px;text-decoration:none;display:inline-block;min-height:44px;line-height:44px}
 h1{font-size:26px;margin:4px 0 4px;letter-spacing:-.01em}
 .purpose{color:var(--muted);margin:0 0 20px}
-.titlerow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ex{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px dashed var(--muted);border-radius:999px;padding:0 8px;margin-left:6px;vertical-align:1px}
 .ex.you{border-style:solid;border-color:var(--accent);color:var(--accent)}
@@ -41,17 +40,6 @@ h1{font-size:26px;margin:4px 0 4px;letter-spacing:-.01em}
 .hrows dd{margin:0}
 .exnote{margin:0 0 10px}
 .res-src{display:none}
-.cm{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
-.cm .hd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.cm .big{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius:10px;overflow:hidden;margin:10px 0}
-.cm .big>div{background:var(--bg);padding:10px}
-.cm .k{font-family:var(--mono);font-size:11px;color:var(--muted)}
-.cm .v{font-family:var(--mono);font-size:44px;line-height:1.05}
-.cm .clk{font-family:var(--mono);font-size:30px;line-height:1.1}
-.cm .act{padding:10px 0;border-top:1px solid var(--line)}
-.cm .act h3{font-size:16px;margin:0 0 4px}
-.cm .act ul{margin:4px 0 0;padding-left:20px;font-size:14.5px}
-.cm .tag{font-family:var(--mono);font-size:11px;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:2px;font-weight:500;background:var(--badbg);color:var(--bad)}
 .lmyou{font-family:var(--mono);font-size:13px;background:var(--fill);border-radius:10px;padding:6px 10px;margin:0 0 10px}
 .lmpair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .node{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);cursor:pointer;text-align:left;font:inherit;font-size:15px;color:var(--ink)}
@@ -221,7 +209,7 @@ footer p{margin:0 0 8px}
 <body>
 <div class="wrap">
 <a class="back" href="/">← bedside.tools</a>
-<div class="titlerow"><h1>Hyperkalemia</h1><button class="btn ghost" type="button" id="cm-btn" aria-pressed="false">Code mode</button></div>
+<h1>Hyperkalemia</h1>
 <p class="purpose">Is it real, how dangerous, then protect, shift and remove: what each treatment does, when it starts and when it wears off, the glucose plan, and the cause.</p>
 
 <div class="tabs" role="tablist">
@@ -232,7 +220,6 @@ footer p{margin:0 0 8px}
 </div>
 
 <div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool">
-  <div id="cm" hidden></div>
   <div id="inputs">
   <div class="card" id="hero">
     <p class="label">Potassium and the heart<span class="ex" id="ex-tag">Example</span></p>
@@ -746,7 +733,7 @@ function seg(host, list, sel){ $(host).innerHTML = list.map(function(x){ return 
 function ticks(host, list){ $(host).innerHTML = list.map(function(t){ return '<label class="chk"><input type="checkbox" data-t="' + t[0] + '"' + (st.t[t[0]] ? ' checked' : '') + '>' + esc(t[1]) + '</label>'; }).join(''); }
 function drawInputs(){ ticks('ticks-s', TICKS_S); ticks('ticks-k', TICKS_K); ticks('ticks-d', TICKS_D); ticks('ticks-t', TICKS_T); seg('sampseg', SAMP, st.samp); seg('ecgseg', ECG, st.ecg); }
 function build(i){ var o = decide(i); return {o: o, html: o.cards.map(cardHTML).join('')}; }
-function render(){ var i = read(), b = build(i); $('out').innerHTML = (EX ? '<p class="exnote"><span class="ex" style="margin:0">Example</span></p>' : '') + b.html; drawHero(i, b.o); if (CM) drawCode(i, b.o); learnVals(i); }
+function render(){ var i = read(), b = build(i); $('out').innerHTML = (EX ? '<p class="exnote"><span class="ex" style="margin:0">Example</span></p>' : '') + b.html; drawHero(i, b.o); learnVals(i); }
 function segClick(host, key, toggle){ $(host).addEventListener('click', function(e){ var v = e.target.getAttribute('data-v'); if (v){ st[key] = toggle && st[key] === v ? null : v; drawInputs(); render(); } }); }
 segClick('sampseg', 'samp', false); segClick('ecgseg', 'ecg', false);
 $('inputs').addEventListener('change', function(e){ var t = e.target.getAttribute && e.target.getAttribute('data-t'); if (t){ st.t[t] = e.target.checked; } render(); });
@@ -797,9 +784,9 @@ function drawNarrow(){
 $('narseg').addEventListener('click', function(e){ var v = e.target.getAttribute('data-v'); if (v){ narSel = narSel === v ? null : v; drawNarrow(); } });
 drawNarrow();
 
-/* Hero, example state, code mode and the Learn map (design system: docs/design.md).
+/* Hero, example state and the Learn map (design system: docs/design.md).
    Presentation only: every sentence shown here comes from the engine (cards, WHY, FIGS, CLOCK). */
-var EX = false, CM = false, LV = {samp: 'first', ecg: 'nd'};
+var EX = false, LV = {samp: 'first', ecg: 'nd'};
 var BANDS = {severe: ['Severe · 6.5 or more', 'badbg', 'bad'], moderate: ['Moderate · 6.0 to 6.4', 'warnbg', 'warn'], mild: ['Mild · 5.5 to 5.9', 'fill', 'ink'], none: ['Under 5.5', 'fill', 'ink']};
 function cardById(o, id){ for (var n = 0; n < o.cards.length; n++) if (o.cards[n] && o.cards[n].id === id) return o.cards[n]; return null; }
 
@@ -840,43 +827,6 @@ $('inputs').addEventListener('click', function(e){
   var b = e.target.closest && e.target.closest('[data-v]');
   if (b) leaveExample(b.parentNode && b.parentNode.id === 'ecgseg' ? 'ecg' : '');
 }, true);
-
-/* Code mode: the same engine, as a monitor. */
-var t0 = null, tick = null;
-function fmt(x){ return Math.floor(x / 60) + ':' + ('0' + x % 60).slice(-2); }
-function setCM(on){
-  CM = on;
-  $('cm').hidden = !on; $('inputs').hidden = on; $('out').hidden = on;
-  $('cm-btn').textContent = on ? 'Full page' : 'Code mode';
-  $('cm-btn').setAttribute('aria-pressed', String(on));
-  if (!on){ if (tick) clearInterval(tick); tick = null; t0 = null; }
-  if (on) show('t-tool');
-  render();
-}
-$('cm-btn').addEventListener('click', function(){ setCM(!CM); window.scrollTo(0, 0); });
-function drawCode(i, o){
-  var s = state(i), b = s.band ? BANDS[s.band] : null, sev = cardById(o, 'c-sev'), ca = cardById(o, 'c-ca'), ar = cardById(o, 'c-arrest');
-  var anchor = (ar && ar.list) || (ca && ca.list) ? 'Since calcium' : 'Since start';
-  /* Every card the full page shows, in the same order, except the cause and follow-up cards: no guard is dropped. */
-  var acts = o.cards.filter(function(c){ return c && ['c-cause', 'c-after', 'c-empty'].indexOf(c.id) < 0 && !c.empty; });
-  $('cm').innerHTML = '<div class="cm bt-dark"><div class="hd"><span>Code mode' + (EX ? ' · example' : '') + '</span><span>' + esc(sev ? sev.head : '') + '</span></div>' +
-    '<div class="big"><div><div class="k">K+ mmol/L</div><div class="v" style="color:var(--' + (b ? b[2] : 'ink') + ')">' + (has(i.k) ? i.k : '·') + '</div><div class="k">' + esc(ECGN[i.ecg] || '') + '</div></div>' +
-    '<div><div class="k">' + anchor + '</div><div class="clk" id="cm-clk">' + (t0 ? fmt(Math.floor((Date.now() - t0) / 1000)) : '0:00') + '</div><button class="btn ghost" type="button" id="cm-go" style="margin-top:6px">' + (t0 ? 'Stop' : 'Start') + '</button></div></div>' +
-    acts.map(function(c){
-      var now = (c.id === 'c-arrest' && c.list) || (c.id === 'c-ca' && c.list) || (c.id === 'c-shift' && s.emergency && c.list);
-      return '<div class="act"><p class="k" style="margin:0 0 2px">' + esc(c.label) + '</p><h3>' + esc(c.head) + (now ? '<span class="tag">now</span>' : '') + '</h3>' +
-        (c.sub ? '<p style="margin:0;font-size:14.5px">' + esc(c.sub) + '</p>' : '') +
-        (c.list ? '<ul>' + c.list.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
-        (c.steps ? '<ul>' + c.steps.map(function(x){ return '<li>' + esc(x.w) + ': ' + esc(x.t) + (x.d ? ' ' + esc(x.d) : '') + '</li>'; }).join('') + '</ul>' : '') +
-        (c.guards || []).map(function(g){ return '<div class="guard">' + esc(g) + '</div>'; }).join('') + '</div>';
-    }).join('') + '</div>';
-}
-document.addEventListener('click', function(e){
-  if (!e.target.closest || !e.target.closest('#cm-go')) return;
-  if (t0){ clearInterval(tick); tick = null; t0 = null; render(); return; }
-  t0 = Date.now(); render();
-  tick = setInterval(function(){ var c = $('cm-clk'); if (c) c.textContent = fmt(Math.floor((Date.now() - t0) / 1000)); }, 1000);
-});
 
 /* Learn: a causal map, the patient's values on its nodes, and predict-then-see chapters. Progress is kept for
    this visit only. Every question, option and answer line comes from the tool's own WHY, FIGS and CLOCK text. */
@@ -987,7 +937,7 @@ function caseInput(c){ var inp = {samp: 'first', ecg: 'nd'}; Object.keys(c.i).fo
 $('practice').addEventListener('click', function(e){
   var a = e.target.getAttribute('data-ans'), l = e.target.getAttribute('data-load');
   if (a != null){ var c = CASES[a], box = $('ans' + a), b = build(caseInput(c)); box.innerHTML = '<p>' + esc(c.p) + '</p>' + b.html.replace(/ id="[^"]*"/g, ''); box.hidden = false; e.target.hidden = true; }
-  if (l != null){ EX = false; if (CM) setCM(false); var c2 = CASES[l]; st = {samp: c2.i.samp || 'first', ecg: c2.i.ecg || 'nd', t: {}}; ALLT.forEach(function(t){ if (c2.i[t[0]]) st.t[t[0]] = true; }); drawInputs(); NUMS.forEach(function(k){ $(k).value = c2.i[k] != null ? c2.i[k] : ''; }); render(); show('t-tool'); window.scrollTo(0, 0); }
+  if (l != null){ EX = false; var c2 = CASES[l]; st = {samp: c2.i.samp || 'first', ecg: c2.i.ecg || 'nd', t: {}}; ALLT.forEach(function(t){ if (c2.i[t[0]]) st.t[t[0]] = true; }); drawInputs(); NUMS.forEach(function(k){ $(k).value = c2.i[k] != null ? c2.i[k] : ''; }); render(); show('t-tool'); window.scrollTo(0, 0); }
 });
 if (!location.hash){ EX = true; $('k').value = '6.8'; st.ecg = 'peak'; }
 drawInputs(); render(); fromHash();

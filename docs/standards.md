@@ -30,7 +30,7 @@ design and content audits ([workflow.md](workflow.md)).
 `theme.js` loads Atkinson Hyperlegible Next (text) and Atkinson Hyperlegible Mono (labels, numbers) from
 `/fonts/` and defines `--sans` and `--mono`. It also loads Source Serif 4 and defines `--serif`, used only on
 reading surfaces (Learn chapters, Go deeper, trial cards; see design.md, Journal voice), never on Treat, inputs,
-result cards or code mode. A tool writes `font-family:var(--sans)` on `body` and
+result cards. A tool writes `font-family:var(--sans)` on `body` and
 `var(--mono)` for labels and numbers, including SVG text (as a `style`, not an attribute). It never names a
 font, declares `--sans`/`--mono`, adds `@font-face`, or links a font service. **[checked]** Characters outside
 the Latin subset (≥ ≤ → Δ β, subscripts) fall back to the system font; that is expected.
