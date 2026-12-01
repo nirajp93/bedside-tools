@@ -15,7 +15,8 @@
    It also remembers, on this device only, which tool was last open and what was on screen in it, so the
    home page can offer "Continue". Tools add nothing for this; a section is recognised by its id.
    It also sets the site's fonts: Atkinson Hyperlegible Next for text and Atkinson Hyperlegible Mono for labels
-   and numbers, loaded from /fonts/ (no outside request). Pages use the names --sans and --mono and never
+   and numbers, and Source Serif 4 (--serif) for reading surfaces only (Learn chapters, Go deeper, trials), loaded
+   from /fonts/ (no outside request). Pages use the names --sans and --mono and never
    name a font themselves, so a change here reaches every page.
    It also adds the navigation bar that stays at the top of every tool: Back (one step: the previous tab in
    this tool, or the previous page), the bedside.tools mark (home), and the tool's name once its heading has
@@ -47,7 +48,8 @@
   var css =
     '@font-face{font-family:"Atkinson Hyperlegible Next";font-style:normal;font-weight:200 800;font-display:swap;src:url(/fonts/atkinson-hyperlegible-next.woff2) format("woff2");unicode-range:' + RANGE + '}' +
     '@font-face{font-family:"Atkinson Hyperlegible Mono";font-style:normal;font-weight:200 800;font-display:swap;src:url(/fonts/atkinson-hyperlegible-mono.woff2) format("woff2");unicode-range:' + RANGE + '}' +
-    ':root{--sans:"Atkinson Hyperlegible Next",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"Atkinson Hyperlegible Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}' +
+    '@font-face{font-family:"Source Serif 4";font-style:normal;font-weight:200 900;font-display:swap;src:url(/fonts/source-serif-4.woff2) format("woff2");unicode-range:' + RANGE + '}' +
+    ':root{--sans:"Atkinson Hyperlegible Next",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"Atkinson Hyperlegible Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--serif:"Source Serif 4",Georgia,"Times New Roman",serif}' +
     ':root{--accent-ink:#FFFFFF;--fill:#F2F2F0;--body:#E3E3E8;--ok:#2E7D32;--okbg:#EAF4EB;--bad:#B3261E;--badbg:#FBEAE8;--scrim:rgba(17,17,19,.5);--ecg-paper:#FFF8F6;--ecg-grid:#F3C9C4;--ecg-grid5:#E59A92;--ecg-ink:#111113;--hrt-surface:#EBB7AA;--hrt-muscle:#CF8173;--hrt-cavity:#F6D9D2;--hrt-art:#D9675B;--hrt-vein:#8FB0D6;--hrt-cor:#9E1B14;--hrt-node:#F2C744;--hrt-risk:#3F3A78;--hrt-line:#5A2A22;--us-bg:#050506;--us-mark:#FFC857;--us-ink:#F2F2F3;--us-halo:#050506;--xtal-y:#E8B400;--xtal-b:#2F6FD6;color-scheme:light}' +
     '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){' + DARK + '}}' +
     ':root[data-theme="dark"]{' + DARK + '}' +
