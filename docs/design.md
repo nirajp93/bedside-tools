@@ -51,6 +51,19 @@ The Learn tab teaches the concept as one connected picture, aimed at the patient
 5. **Trials as a timeline**: one line per trial, oldest first, the full card one tap away.
 6. **The last node links to Practice.**
 
+## Journal voice on reading surfaces [now]
+
+Reading and doing look different on purpose. Learn chapters, Go deeper and trial cards are set like a review article;
+Treat, inputs, result cards and code mode stay in Atkinson for scanning. Reference: `hyperkalemia` Learn.
+
+- Chapter headings, body text, questions, answer lines, Go deeper and trial text in `var(--serif)` (Source Serif 4,
+  from `theme.js`), about 16.5 px, line height 1.6. Labels, numbers, figure text and controls stay `--mono` / `--sans`.
+- Figures are numbered by chapter (`Figure 3.`) with their existing line as the caption.
+- Each chapter may carry a short numbered source list: a margin column at 1000 px and wider, a `Sources` button on
+  phones. Notes restate a grade or source the tool already shows elsewhere (cards, More, footer); no new claim, and
+  no note where there is no real source. Hidden until the chapter's question is answered.
+- No cream backgrounds, terracotta accents or decorative rules: the journal voice is type and structure only.
+
 ## Example state [now]
 
 A tool opens on a worked example tagged `Example`, filled into its inputs so every card and figure shows. The

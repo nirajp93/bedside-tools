@@ -97,10 +97,10 @@ function checkTool(slug, entry) {
   if (/@font-face/i.test(html)) add('error', file, 'fonts', 'declares @font-face');
   if (/--(sans|mono)\s*:/.test(html)) add('error', file, 'fonts', 'declares --sans or --mono');
   const named = [...html.matchAll(/font-family\s*[:=]\s*["']?([^;"'}>]+)/gi)].map(m => m[1].trim())
-    .filter(v => !/^(var\(--(sans|mono)\)|inherit)$/i.test(v))
+    .filter(v => !/^(var\(--(sans|mono|serif)\)|inherit)$/i.test(v))   // --serif: reading surfaces only (docs/design.md)
     .filter(v => { const a = v.match(/^var\(--([a-z0-9-]+)\)$/i);   // a local alias such as --serif:var(--sans) is fine
       return !(a && new RegExp(`--${a[1]}\\s*:\\s*var\\(--(sans|mono)\\)`).test(html)); });
-  if (named.length) add('error', file, 'fonts', `names a font instead of var(--sans)/var(--mono): ${named[0].slice(0, 60)}`);
+  if (named.length) add('error', file, 'fonts', `names a font instead of var(--sans)/var(--mono)/var(--serif): ${named[0].slice(0, 60)}`);
 
   // Hardcoded colours outside the :root line (CSS, inline styles, SVG attributes, JS strings that set them).
   // (a fallback inside var(), as in var(--accent-ink,#fff), is never used because theme.js defines the name)
@@ -174,7 +174,7 @@ if (dup.length) add('error', 'index.html', 'home-entry', `duplicate slugs: ${[..
 
 for (const f of ['index.html', 'theme.js', 'labs.js', 'sw.js', 'manifest.webmanifest', 'CNAME'])
   if (existsSync(join(ROOT, f)) && AUTHOR.test(read(f))) add('error', f, 'author', 'contains author-identifying text');
-for (const f of ['/', '/theme.js', '/labs.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/fonts/atkinson-hyperlegible-next.woff2', '/fonts/atkinson-hyperlegible-mono.woff2'])
+for (const f of ['/', '/theme.js', '/labs.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/fonts/atkinson-hyperlegible-next.woff2', '/fonts/atkinson-hyperlegible-mono.woff2', '/fonts/source-serif-4.woff2'])
   if (f !== '/' && !existsSync(join(ROOT, f))) add('error', 'sw.js', 'offline', `offline shell lists ${f}, which is not in the repo`);
 
 /* --- baseline --- */

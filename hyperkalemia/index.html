@@ -70,6 +70,26 @@ h1{font-size:26px;margin:4px 0 4px;letter-spacing:-.01em}
 .pq .skip{border:0;background:none;color:var(--accent);font:inherit;font-weight:600;min-height:44px;padding:0;cursor:pointer;margin-top:4px}
 .pq .res b{font-weight:600}
 .chap.ask [data-figure],.chap.ask>.deeper{display:none}
+/* Journal voice on the reading surface (docs/design.md): serif headings and body, numbered figures, sources. */
+#p-learn{counter-reset:fig}
+#p-learn .chap{counter-increment:fig}
+#p-learn .chap>h2{font-family:var(--serif);font-size:21px;font-weight:600;line-height:1.25;letter-spacing:0}
+#p-learn .chap>.sub,#p-learn .pq .q,#p-learn .chap .line1,#p-learn .deeper p,#p-learn .trial p,#p-learn .tlx .tq{font-family:var(--serif);font-size:16.5px;line-height:1.6}
+#p-learn .chap [data-figure] .line1{font-size:15.5px;line-height:1.5;color:var(--muted)}
+#p-learn .chap [data-figure] .line1::before{content:"Figure " counter(fig) ". ";font-weight:600;color:var(--ink)}
+#p-learn .trial .k{font-family:var(--mono)}
+.jnb{display:inline-flex;align-items:center;min-height:44px;border:0;background:none;padding:0;color:var(--accent);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.jn{display:none;font-family:var(--mono);font-size:12px;line-height:1.45;color:var(--muted)}
+.jn.on{display:block}
+.jn ol{margin:4px 0 8px;padding-left:18px}.jn li{margin-bottom:6px}
+.chap.ask .jnb,.chap.ask .jn{display:none!important}
+@media (min-width:1000px){
+  #p-learn .chap.has-jn{display:grid;grid-template-columns:minmax(0,1fr) 170px;column-gap:16px}
+  #p-learn .chap.has-jn>*{grid-column:1}
+  #p-learn .chap.has-jn>.jn{display:block;grid-column:2;grid-row:1 / span 20;align-self:start;border-left:1px solid var(--line);padding-left:12px}
+  #p-learn .chap.has-jn>.jn ol{margin-top:0}
+  #p-learn .chap.has-jn>.jnb{display:none}
+}
 .tlx{border-top:1px solid var(--line);margin:0;padding:0}
 .tlx>summary{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center;min-height:48px;line-height:1.35;color:var(--ink);font-weight:400;list-style:none;padding:6px 0}
 .tlx>summary::-webkit-details-marker{display:none}
@@ -930,6 +950,27 @@ $('p-learn').addEventListener('click', function(e){
   else if (g){ var go = g.getAttribute('data-go'); if (go === 'p-prac'){ show('t-prac'); window.scrollTo(0, 0); } else $(go).scrollIntoView(); }
 });
 Object.keys(LQ).forEach(drawQ);
+
+/* Sources for each chapter, restated from the tool's own cards and footer; shown after the answer. */
+var JN = {
+  'learn-shift': ['Insulin with glucose: UKKA 1B (severe hyperkalemia).', 'Albuterol only as an add-on, never on its own: UKKA 1A.', 'Up to 40% of patients on dialysis do not respond to albuterol (UKKA).'],
+  'learn-kidney': ['Binders: UKKA 1B (sodium zirconium cyclosilicate), 1C (patiromer).'],
+  'learn-membrane': ['Calcium: UKKA 2C, downgraded from 1C in 2026; the evidence is limited.'],
+  'learn-ecg': ['ECG changes in about two thirds at 6.5 or more: UKKA 2026.', 'Physicians reading ECGs detected hyperkalemia with low sensitivity, 0.19 (0.29 at 6.5 or more): Rafique 2020.'],
+  'learn-clock': ['Onset and duration: UKKA 2026 rationale text and US labels.']
+};
+Object.keys(JN).forEach(function(id){
+  var c = $(id), fig = c && c.querySelector('[data-figure]');
+  if (!fig) return;
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'jnb'; b.textContent = 'Sources'; b.setAttribute('aria-expanded', 'false');
+  var a = document.createElement('aside');
+  a.className = 'jn'; a.setAttribute('aria-label', 'Sources');
+  a.innerHTML = '<ol>' + JN[id].map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>';
+  fig.insertAdjacentElement('afterend', b); b.insertAdjacentElement('afterend', a);
+  c.classList.add('has-jn');
+  b.addEventListener('click', function(){ var on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(on)); a.classList.toggle('on', on); });
+});
 
 /* Trials as a timeline: one line each, oldest first; tap for the full card. */
 $('trialbox').innerHTML = TRIALS.map(function(t){ return {y: (t.cite.match(/(?:19|20)\d\d/) || [''])[0], t: t}; }).sort(function(a, b){ return a.y - b.y; }).map(function(x){
