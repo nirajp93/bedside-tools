@@ -217,7 +217,7 @@ footer p{margin:0 0 8px}
   <div class="card" id="hero">
     <p class="label">Potassium and the heart<span class="ex" id="ex-tag">Example</span></p>
     <div class="hktop"><label class="sr" for="k">Potassium (mmol/L)</label><input id="k" data-lab="k" class="rdin" inputmode="decimal" autocomplete="off"><span class="unit">mmol/L</span><span class="band" id="band"></span></div>
-    <div class="hzs" aria-hidden="true"><div class="strip"><span class="z-ok" style="width:33.3%">under 5.5</span><span class="z-n" style="width:11.1%">mild</span><span class="z-w" style="width:11.1%">mod</span><span class="z-b" style="width:44.5%">severe</span></div><div class="pin" id="pin" hidden></div><div class="tk"><span style="left:0">4.0</span><span style="left:33.3%">5.5</span><span style="left:44.4%">6.0</span><span style="left:55.6%">6.5</span><span style="left:100%">8.5</span></div></div>
+    <div class="hzs" aria-hidden="true"><div class="strip"><span class="z-n" style="width:33.3%">under 5.5</span><span class="z-n" style="width:11.1%">mild</span><span class="z-w" style="width:11.1%">mod</span><span class="z-b" style="width:44.5%">severe</span></div><div class="pin" id="pin" hidden></div><div class="tk"><span style="left:0">4.0</span><span style="left:33.3%">5.5</span><span style="left:44.4%">6.0</span><span style="left:55.6%">6.5</span><span style="left:100%">8.5</span></div></div>
     <div id="ecg"><p class="sub" style="margin-top:12px">Tap what the 12-lead shows.</p><div class="states wrapit" id="ecgseg" role="group" aria-label="ECG"></div></div>
     <div id="herofig"></div>
     <dl class="hrows" id="hrows"></dl>
@@ -790,7 +790,7 @@ function drawHero(i, o){
   $('pin').hidden = !has(i.k);
   if (has(i.k)) $('pin').style.left = Math.max(0, Math.min(100, (i.k - 4) / 4.5 * 100)) + '%';
   var ek = FIGS.ecg.states.indexOf(i.ecg) >= 0 ? i.ecg : null;
-  $('herofig').innerHTML = ek ? FIGS.ecg.svg(ek) : '';
+  $('herofig').innerHTML = ek && !s.lowK ? FIGS.ecg.svg(ek) : '';
   var rows = [], sev = cardById(o, 'c-sev');
   /* Rows follow the engine's own severity card: its Why, and the ECG line only where the engine treats the ECG as
      potassium-related (not below 5.5, where the card says the ECG points elsewhere). */
@@ -813,6 +813,7 @@ function leaveExample(keep){
   if (keep !== 'ecg'){ st.ecg = 'nd'; seg('ecgseg', ECG, st.ecg); }
 }
 $('k').addEventListener('focus', function(){ if (EX){ leaveExample(''); render(); } });
+$('k').addEventListener('drop', function(){ if (EX){ leaveExample(''); render(); } }, true);
 $('inputs').addEventListener('input', function(e){ leaveExample(e.target.id === 'k' ? 'k' : ''); }, true);
 $('inputs').addEventListener('change', function(e){ leaveExample(e.target.id === 'k' ? 'k' : ''); }, true);
 $('inputs').addEventListener('click', function(e){
@@ -846,7 +847,7 @@ function drawCode(i, o){
       return '<div class="act"><p class="k" style="margin:0 0 2px">' + esc(c.label) + '</p><h3>' + esc(c.head) + (now ? '<span class="tag">now</span>' : '') + '</h3>' +
         (c.sub ? '<p style="margin:0;font-size:14.5px">' + esc(c.sub) + '</p>' : '') +
         (c.list ? '<ul>' + c.list.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
-        (c.steps ? '<ul>' + c.steps.map(function(x){ return '<li>' + esc(x.w) + ': ' + esc(x.t) + '</li>'; }).join('') + '</ul>' : '') +
+        (c.steps ? '<ul>' + c.steps.map(function(x){ return '<li>' + esc(x.w) + ': ' + esc(x.t) + (x.d ? ' ' + esc(x.d) : '') + '</li>'; }).join('') + '</ul>' : '') +
         (c.guards || []).map(function(g){ return '<div class="guard">' + esc(g) + '</div>'; }).join('') + '</div>';
     }).join('') + '</div>';
 }
