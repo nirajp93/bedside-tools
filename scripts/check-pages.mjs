@@ -34,9 +34,9 @@ const only = process.argv.slice(2);
 const slugs = readdirSync(ROOT).filter(d => !SKIP.has(d) && !d.startsWith('.') && statSync(join(ROOT, d)).isDirectory() &&
   existsSync(join(ROOT, d, 'index.html')) && (!only.length || only.includes(d))).sort();
 
-/* Home page TOOLS list, for the search anchors. */
+/* The site's TOOLS list (in /search.js), for the search anchors. */
 function homeTools() {
-  const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
+  const html = readFileSync(join(ROOT, 'search.js'), 'utf8');
   const s = html.indexOf('const TOOLS = [');
   let i = html.indexOf('[', s), d = 0, q = null;
   for (; i < html.length; i++) { const c = html[i];
@@ -120,6 +120,20 @@ for (const [w, h, name] of WIDTHS) for (const scheme of SCHEMES) await visit('/'
   await page.goto(BASE + `/${slugs[0] || ''}`, { waitUntil: 'load' });
   const h = await page.evaluate(() => { const b = document.querySelector('.bt-theme button'); return b ? Math.round(b.getBoundingClientRect().height || parseFloat(getComputedStyle(b).height)) : null; });
   if (h && h < 44) add('warn', 'theme.js', `light/dark control buttons are ${h} px tall (under 44 px) on every page`);
+  await ctx.close();
+}
+{ // the site search, from theme.js and search.js, opens on a tool page and answers a question
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  const page = await ctx.newPage();
+  await page.goto(BASE + `/${slugs[0] || ''}/`, { waitUntil: 'load' });
+  const btn = await page.$('.bt-find-btn');
+  if (!btn) add('error', 'theme.js', 'no search button in the navigation bar on tool pages');
+  else {
+    await btn.click();
+    await page.fill('dialog.bt-find input', 'how much potassium should I give');
+    const ok = await page.waitForSelector('dialog.bt-find a.bt-find-best, dialog.bt-find a.bt-find-row', { timeout: 5000 }).then(() => true, () => false);
+    if (!ok) add('error', 'theme.js', 'site search on a tool page returned no result for a sample question');
+  }
   await ctx.close();
 }
 for (const slug of slugs) for (const [w, h] of WIDTHS) for (const scheme of SCHEMES)

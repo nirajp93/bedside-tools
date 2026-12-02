@@ -45,11 +45,11 @@ const slugs = readdirSync(ROOT).filter(d => !SKIP_DIRS.has(d) && !d.startsWith('
 const theme = read('theme.js');
 const themeVars = new Set([...theme.matchAll(/--([a-z0-9-]+)\s*:/gi)].map(m => m[1]));
 
-/* The home page's TOOLS list, evaluated as data. */
+/* The site's TOOLS list (in /search.js, shared by the home page and the search on every tool), evaluated as data. */
 function homeTools() {
-  const html = read('index.html');
+  const html = read('search.js');
   const start = html.indexOf('const TOOLS = [');
-  if (start < 0) { add('error', 'index.html', 'home-tools', 'could not find "const TOOLS = ["'); return []; }
+  if (start < 0) { add('error', 'search.js', 'home-tools', 'could not find "const TOOLS = ["'); return []; }
   let i = html.indexOf('[', start), depth = 0, q = null;
   for (; i < html.length; i++) {
     const c = html[i];
@@ -59,7 +59,7 @@ function homeTools() {
     else if (c === ']' && --depth === 0) break;
   }
   try { return vm.runInNewContext(html.slice(html.indexOf('[', start), i + 1)); }
-  catch (e) { add('error', 'index.html', 'home-tools', 'TOOLS list did not parse: ' + e.message); return []; }
+  catch (e) { add('error', 'search.js', 'home-tools', 'TOOLS list did not parse: ' + e.message); return []; }
 }
 
 /* Strip comments so a rule is not tripped by an explanation of it. */
@@ -149,7 +149,7 @@ function checkTool(slug, entry) {
 
   // Home-page entry, and the search anchors it lists.
   const ids = new Set([...html.matchAll(/\bid\s*=\s*["']([^"']+)["']/g)].map(m => m[1]));
-  if (!entry) add('error', file, 'home-entry', 'no entry in the home page TOOLS list');
+  if (!entry) add('error', file, 'home-entry', 'no entry in the TOOLS list (search.js)');
   else {
     if (!entry.live) add('warn', file, 'home-entry', 'folder exists but its home entry is not live: true');
     const secs = entry.sections || [];
@@ -168,13 +168,13 @@ function checkTool(slug, entry) {
 const tools = homeTools();
 const bySlug = new Map(tools.map(t => [t.slug, t]));
 for (const slug of slugs) checkTool(slug, bySlug.get(slug));
-for (const t of tools) if (t.live && !slugs.includes(t.slug)) add('error', 'index.html', 'home-entry', `${t.slug} is live: true but /${t.slug}/index.html does not exist`);
+for (const t of tools) if (t.live && !slugs.includes(t.slug)) add('error', 'search.js', 'home-entry', `${t.slug} is live: true but /${t.slug}/index.html does not exist`);
 const dup = tools.map(t => t.slug).filter((s, i, a) => a.indexOf(s) !== i);
-if (dup.length) add('error', 'index.html', 'home-entry', `duplicate slugs: ${[...new Set(dup)].join(', ')}`);
+if (dup.length) add('error', 'search.js', 'home-entry', `duplicate slugs: ${[...new Set(dup)].join(', ')}`);
 
-for (const f of ['index.html', 'theme.js', 'labs.js', 'sw.js', 'manifest.webmanifest', 'CNAME'])
+for (const f of ['index.html', 'theme.js', 'search.js', 'labs.js', 'sw.js', 'manifest.webmanifest', 'CNAME'])
   if (existsSync(join(ROOT, f)) && AUTHOR.test(read(f))) add('error', f, 'author', 'contains author-identifying text');
-for (const f of ['/', '/theme.js', '/labs.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/fonts/atkinson-hyperlegible-next.woff2', '/fonts/atkinson-hyperlegible-mono.woff2', '/fonts/source-serif-4.woff2'])
+for (const f of ['/', '/theme.js', '/search.js', '/labs.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/fonts/atkinson-hyperlegible-next.woff2', '/fonts/atkinson-hyperlegible-mono.woff2', '/fonts/source-serif-4.woff2'])
   if (f !== '/' && !existsSync(join(ROOT, f))) add('error', 'sw.js', 'offline', `offline shell lists ${f}, which is not in the repo`);
 
 /* --- baseline --- */
