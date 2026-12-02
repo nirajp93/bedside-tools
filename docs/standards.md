@@ -91,11 +91,22 @@ from a gas not marked venous), `ph` and `pco2` where a venous gas is acceptable;
 whose meaning a pasted value could miss: a corrected, baseline, earlier or time-specific value, a calculated value
 (CrCl), an assay-specific value (troponin), or a field whose unit the user chooses.
 
-## Search anchors
+## Search (every page)
 
-Give each major section or input group an `id`. The home page's `sections` for the tool list
-`[label, anchor id, question words]`; every anchor listed must exist once the page has run. **[checked in
-the browser]**
+The site has one question search, reachable from every page: the bar on the home page, and the search button at
+the right of the navigation bar on every tool (added by `theme.js`; a tool adds nothing for it). Both use
+`/search.js`, which holds the `TOOLS` list and the matching, runs on the device, and is kept offline by `/sw.js`.
+
+Every tool must be findable by the questions people ask about it:
+
+- Give each major section or input group an `id`.
+- Its `TOOLS` entry in `search.js` lists `sections` as `[label, anchor id, question words]`, and `keys` for the
+  tool as a whole. Question words are how people ask: synonyms, brand and generic drug names, abbreviations, the
+  problem in plain words ("how fast", "too high"). Only list what the section really covers.
+- Every anchor listed must exist once the page has run, before any input. **[checked in the browser]**
+- Before opening the pull request, ask the search five real questions the tool answers, in your own words, and
+  confirm the tool (or the right section) comes first; add question words until it does. List the questions in
+  the pull request. New abbreviations or phrasings that apply site-wide go in `ALIAS` or `words()` in `search.js`.
 
 ## No author information
 

@@ -25,7 +25,7 @@ The owner approves; nothing reaches `main` without that approval.
    audit reports and everything that could not be verified. Any later change goes back through 5–7 for the
    parts it touches.
 8. **Go live.** After approval: commit `<slug>/index.html` and the home-page entry on a branch, open a pull
-   request, merge only when the owner says so. In `index.html`'s `TOOLS`, set `live: true`, list `sections`,
+   request, merge only when the owner says so. In `search.js`'s `TOOLS`, set `live: true`, list `sections` with question words,
    and add the slug to any fitting rotation in `SHIFTS`.
 
 ## Scheduled (unattended) builds

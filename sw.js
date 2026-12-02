@@ -5,10 +5,10 @@
      is told; /theme.js reloads it if nothing has been touched yet, otherwise the change shows next time.
      A page with no saved copy comes from the network.
    - Every page opened is saved as it is visited; the home page also saves every live tool (see index.html).
-   - Fonts: the site's own three files in /fonts/, saved when this worker installs; /labs.js likewise.
+   - Fonts: the site's own three files in /fonts/, saved when this worker installs; /labs.js and /search.js likewise.
    Nothing a visitor types is ever saved here: only GET requests for the site's own files and its fonts. */
 var CACHE = 'bt-offline';
-var SHELL = ['/', '/theme.js', '/labs.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/fonts/atkinson-hyperlegible-next.woff2', '/fonts/atkinson-hyperlegible-mono.woff2', '/fonts/source-serif-4.woff2'];
+var SHELL = ['/', '/theme.js', '/search.js', '/labs.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/fonts/atkinson-hyperlegible-next.woff2', '/fonts/atkinson-hyperlegible-mono.woff2', '/fonts/source-serif-4.woff2'];
 var FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', function (e) {

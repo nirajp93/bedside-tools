@@ -8,8 +8,9 @@ by GitHub Pages at https://bedside.tools. The site is an installable, offline-ca
 | Path | What it is |
 |---|---|
 | `<slug>/index.html` | One tool. Self-contained: inline CSS and JS, no build step, no framework. |
-| `index.html` | Home page. Its `TOOLS` list publishes tools (`live: true`) and the `sections` search jumps to. |
-| `theme.js` | Every site-wide setting: colours (light and dark), fonts, navigation bar and Back steps, tap behaviour, footer dropdown, PWA links, "Continue". |
+| `index.html` | Home page: rotations (`SHIFTS`), "Continue", the full list, and the search bar. |
+| `search.js` | The site's question search and its `TOOLS` list, which publishes tools (`live: true`) and the `sections` search jumps to. Used by the home page and by the search button on every tool. |
+| `theme.js` | Every site-wide setting: colours (light and dark), fonts, navigation bar (with the site search button) and Back steps, tap behaviour, footer dropdown, PWA links, "Continue". |
 | `sw.js` | Offline copy, shown first so pages open at once; a fresh copy is fetched behind it. Registered by `theme.js`; tools add nothing for it. |
 | `fonts/`, `icons/`, `media/<slug>/` | The site's own font files, home-screen icons, and figure plates. |
 | `docs/` | The rules: read before changing anything. Not published (see `_config.yml`). |
@@ -25,6 +26,9 @@ by GitHub Pages at https://bedside.tools. The site is an installable, offline-ca
   diagrams, figure chips, a Learn tab, a narrowing workup, trial cards.
 - **How a tool looks:** [docs/design.md](docs/design.md). One signature hero per tool that teaches and is an
   input, opening on a worked example; composition order; exam links; what is planned versus in force.
+- **Site search on every page (owner's standing rule, 2026-12-02):** any question can be asked from any page and
+  lands on the tool or section that answers it. Every new tool adds its `TOOLS` entry in `search.js` with
+  `sections` and question words (the plain words people use to ask), and tests a few real questions against it.
 - **Checks:** [docs/checks.md](docs/checks.md). Run both before opening a pull request.
 
 ## Never

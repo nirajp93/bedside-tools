@@ -28,6 +28,8 @@
    field is focused on a phone, and a fade on a tab row that scrolls sideways.
    It also opens a figure from a link: /<tool>/#fig-<id> taps the element with data-fig="<id>" once the page
    has run, so other tools can link straight to a technique or diagram (see docs/design.md, exam links).
+   It also puts the site's question search on every tool: a search button at the right of the bar opens the same
+   search as the home page (tool list and matching in /search.js), so any question can be asked from any page.
    It also loads /labs.js on pages with a [data-lab-import] block: the shared "Import labs" paste sheet (see labs.js). */
 (function () {
   var KEY = 'bt-theme';
@@ -80,6 +82,36 @@
     '.bt-bar .bt-top.on{opacity:1;visibility:visible}' +
     '.bt-bar .bt-top span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}' +
     '.bt-bar svg{flex:none}' +
+    // Search on every tool: a button at the right of the bar opens the same question search as the home page.
+    '.bt-bar .bt-find-btn{color:var(--ink);padding:0;justify-content:center}' +
+    'dialog.bt-find{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;overflow:auto;overscroll-behavior:contain}' +
+    'dialog.bt-find::backdrop{background:var(--scrim)}' +
+    '.bt-find-top{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:6px;padding:8px 10px 8px 16px;background:var(--bg);border-bottom:1px solid var(--line)}' +
+    '.bt-find-field{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted)}' +
+    '.bt-find-field:focus-within{border-color:var(--accent)}' +
+    '.bt-find-field svg{flex:none}' +
+    '.bt-find-field input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:16px;color:var(--ink);padding:0;margin:0}' +
+    '.bt-find-field input:focus{outline:none}' +
+    '.bt-find-field input::-webkit-search-cancel-button{display:none}' +
+    '.bt-find-x{height:44px;min-width:44px;padding:0 10px;border:0;border-radius:10px;background:transparent;font:inherit;font-size:15px;font-weight:500;color:var(--accent);cursor:pointer}' +
+    '.bt-find-out{padding:14px 16px 32px;display:flex;flex-direction:column;gap:14px}' +
+    '.bt-find-best{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--accent);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;min-height:44px}' +
+    '.bt-find-best .bt-find-txt{flex:1;min-width:0}' +
+    '.bt-find-best .bt-find-name{font-size:17px;font-weight:600}' +
+    '.bt-find-best svg{flex:none;color:var(--accent)}' +
+    '.bt-find-eye{display:block;margin:0 0 2px;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}' +
+    '.bt-find-list{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}' +
+    '.bt-find-row{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 16px;color:var(--ink);text-decoration:none;border-top:1px solid var(--line)}' +
+    '.bt-find-row:first-child{border-top:0}' +
+    '.bt-find-row .bt-find-txt{flex:1;min-width:0}' +
+    '.bt-find-row svg{flex:none;color:var(--muted)}' +
+    '.bt-find-name{display:block;font-weight:500}' +
+    '.bt-find-desc{display:block;font-size:13px;color:var(--muted)}' +
+    '.bt-find-here{font-family:var(--mono);font-size:11px;color:var(--accent);white-space:nowrap}' +
+    '.bt-find mark{background:var(--accent-bg);color:inherit;border-radius:3px}' +
+    '.bt-find-hint{margin:0;font-size:13px;color:var(--muted)}' +
+    '.bt-find-hint a{color:var(--accent)}' +
+    '@media (min-width:720px){dialog.bt-find{width:min(680px,calc(100% - 32px));height:auto;max-height:min(80vh,760px);margin:72px auto auto;border:1px solid var(--line);border-radius:16px}.bt-find-top{border-radius:16px 16px 0 0}}' +
     '@media (prefers-reduced-motion:reduce){.bt-bar .bt-top{transition:none}}' +
     '@media print{.bt-bar{display:none}}';
   // Added after the page's own styles (see ready), so one rule reaches every tool whatever it declared.
@@ -149,6 +181,7 @@
       '<button type="button" class="bt-back" aria-label="Back one step"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button>' +
       '<a class="bt-home" href="/" aria-label="bedside.tools home"><span class="bt-mark" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>bedside.tools</a>' +
       '<button type="button" class="bt-top" aria-label="Back to the top of this page" tabindex="-1"><span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>' +
+      '<button type="button" class="bt-find-btn" aria-label="Search bedside.tools" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>' +
       '</div>';
     document.body.insertBefore(bar, document.body.firstChild);
 
@@ -203,6 +236,8 @@
       } else location.href = '/';
     });
 
+    try { finder(bar.querySelector('.bt-find-btn')); } catch (e) {}
+
     fadeRows();
     window.addEventListener('load', fadeRows);
     // Keep the open tab in view in a row that scrolls.
@@ -210,6 +245,105 @@
       var t = e.target.closest && e.target.closest('[role="tab"]');
       if (t && t.scrollIntoView) setTimeout(function () { try { t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (err) {} fadeRows(); }, 0);
     });
+  }
+
+  /* ---- Search on every tool ----
+     The button at the right of the navigation bar opens the site's question search (the same list and matching
+     as the home page, from /search.js, loaded the first time it is needed and kept offline by /sw.js).
+     Typing finds the best tool or section; tapping a result opens it. Runs on the device: nothing typed is sent
+     or saved. "/" opens it from the keyboard; Escape, Cancel or the phone's Back closes it. */
+  function finder(btn) {
+    if (!btn || !window.HTMLDialogElement) { if (btn) btn.hidden = true; return; }
+    var S = null, waiting = [], pending = null;
+    function load(then) {
+      if (window.BT_SEARCH) { S = window.BT_SEARCH; then(); return; }
+      waiting.push(then);
+      if (waiting.length > 1) return;
+      var js = document.createElement('script');
+      js.src = '/search.js';
+      js.onload = function () { S = window.BT_SEARCH || null; var w = waiting; waiting = []; w.forEach(function (f) { f(); }); };
+      js.onerror = function () { var w = waiting; waiting = []; w.forEach(function (f) { f(); }); };
+      document.head.appendChild(js);
+    }
+    var icon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+    var chev = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+    var dlg = document.createElement('dialog');
+    dlg.className = 'bt-find';
+    dlg.setAttribute('aria-label', 'Search bedside.tools');
+    dlg.innerHTML = '<div class="bt-find-top"><label class="bt-find-field">' + icon +
+      '<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Ask a question or search</span>' +
+      '<input type="search" placeholder="Ask a question or search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></label>' +
+      '<button type="button" class="bt-find-x">Cancel</button></div><div class="bt-find-out" aria-live="polite"></div>';
+    document.body.appendChild(dlg);
+    var q = dlg.querySelector('input'), out = dlg.querySelector('.bt-find-out');
+
+    function href(t, sec) { return '/' + t.slug + '/' + (sec ? '#' + sec[1] : ''); }
+    function mark(text, hit) {
+      return String(text).split(/([^A-Za-z0-9₀-₉.]+)/).map(function (p) {
+        var w = S.words(p)[0]; return w && hit && hit.has(w) ? '<mark>' + S.esc(p) + '</mark>' : S.esc(p);
+      }).join('');
+    }
+    function here(t) { return t.slug === SLUG ? '<span class="bt-find-here">This tool</span>' : ''; }
+    function render() {
+      var term = q.value.trim();
+      if (!S) { out.innerHTML = '<p class="bt-find-hint">' + (waiting.length ? 'Loading search…' : 'Search is not saved on this device yet. Open the <a href="/">home page</a> once with a connection.') + '</p>'; return; }
+      if (!term) { out.innerHTML = '<p class="bt-find-hint">Ask in your own words, for example “how fast can I correct sodium” or “Eliquis before surgery”. Results come from every tool on the site.</p>'; return; }
+      var r = S.ask(term, SLUG), html = '';
+      if (!r.best && !r.rest.length) { out.innerHTML = '<p class="bt-find-hint">No tool covers that yet. <a href="/#all">See all tools</a></p>'; return; }
+      if (r.best) {
+        var t = r.best.d.t, sec = r.best.d.sec;
+        html += t.live
+          ? '<a class="bt-find-best" href="' + href(t, sec) + '"><span class="bt-find-txt"><span class="bt-find-eye">Best match' + (sec ? ' · ' + S.esc(t.name) : '') + '</span><span class="bt-find-name">' + S.esc(sec ? sec[0] : t.name) + '</span><span class="bt-find-desc">' + S.esc(t.desc) + '</span></span>' + here(t) + chev + '</a>'
+          : '<div class="bt-find-best" aria-disabled="true"><span class="bt-find-txt"><span class="bt-find-eye">Not built yet</span><span class="bt-find-name">' + S.esc(t.name) + '</span><span class="bt-find-desc">' + S.esc(t.desc) + '</span></span></div>';
+      }
+      if (r.rest.length) {
+        html += '<section><h2 class="bt-find-eye" style="margin:0 0 8px">' + (r.best ? 'Also relevant' : 'Closest matches') + '</h2><div class="bt-find-list">' + r.rest.map(function (x) {
+          var t = x.d.t, sec = x.d.sec;
+          var inner = '<span class="bt-find-txt"><span class="bt-find-name">' + mark(sec ? sec[0] : t.name, x.hit) + '</span><span class="bt-find-desc">' + (sec ? 'in ' + S.esc(t.name) : S.esc(t.desc)) + '</span></span>';
+          return t.live ? '<a class="bt-find-row" href="' + href(t, sec) + '">' + inner + here(t) + chev + '</a>' : '<div class="bt-find-row" aria-disabled="true">' + inner + '<span class="bt-find-desc">Soon</span></div>';
+        }).join('') + '</div></section>';
+      }
+      out.innerHTML = html + '<p class="bt-find-hint">Matching happens on this device. Nothing you type is sent or saved.</p>';
+    }
+    function open() {
+      if (dlg.open) return;
+      try { var o = {}, h = history.state; if (h && typeof h === 'object') for (var k in h) o[k] = h[k]; o.btFind = 1; history.pushState(o, ''); } catch (e) {}
+      dlg.showModal();
+      q.focus(); q.select();
+      load(render); render();
+    }
+    // Close, then run "then" once the extra Back step added on opening has been undone.
+    function close(then) {
+      if (!dlg.open) { if (then) then(); return; }
+      if (history.state && history.state.btFind) { pending = then || null; history.back(); }
+      else { dlg.close(); if (then) then(); }
+    }
+    window.addEventListener('popstate', function (e) {
+      if (dlg.open && !(e.state && e.state.btFind)) { dlg.close(); var f = pending; pending = null; if (f) setTimeout(f, 0); }
+    });
+    btn.addEventListener('click', open);
+    dlg.querySelector('.bt-find-x').addEventListener('click', function () { close(); });
+    dlg.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
+    dlg.addEventListener('click', function (e) {
+      if (e.target === dlg) { close(); return; }
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      var u = new URL(a.href, location.href);
+      if (u.pathname === location.pathname && u.hash) close(function () { if (location.hash === u.hash) { var el = document.getElementById(u.hash.slice(1)); if (el) el.scrollIntoView(); } else location.hash = u.hash; });
+      else close(function () { location.href = u.href; });
+    });
+    q.addEventListener('input', render);
+    q.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { var first = out.querySelector('a[href]'); if (first) first.click(); }
+    });
+    document.addEventListener('keydown', function (e) {
+      var t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+      if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); open(); }
+    });
+    // Fetch the search file once the page is idle, so the first tap is instant and it is saved for offline use.
+    var idle = window.requestIdleCallback || function (f) { setTimeout(f, 2500); };
+    window.addEventListener('load', function () { idle(function () { load(function () {}); }); });
   }
 
   function ready() {

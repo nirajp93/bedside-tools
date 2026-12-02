@@ -4,7 +4,7 @@ Two checks run on every pull request (`.github/workflows/checks.yml`). Both must
 
 ## Standards check: `node scripts/check-standards.mjs`
 
-Reads every `<slug>/index.html`, the home page and the shared files, in a few seconds, with no dependencies.
+Reads every `<slug>/index.html`, the home page, `search.js` (the `TOOLS` list) and the shared files, in a few seconds, with no dependencies.
 Errors (fail the run):
 
 - `/theme.js` missing from `<head>`, or after the first `<style>`
@@ -27,7 +27,8 @@ Opens the home page and every tool in headless Chromium at 390 px and 1100 px, l
 
 - script errors, console errors, failed requests, requests to another site (errors)
 - sideways scroll (error)
-- every search anchor listed in the home page's `sections` exists once the page has run (error)
+- every search anchor listed in the tool's `sections` (in `search.js`) exists once the page has run (error)
+- the site search opens from a tool page's navigation bar and answers a sample question (error)
 - controls under 44 px tall (warning)
 - a first-screen screenshot of each, attached to the run as "screenshots"
 
