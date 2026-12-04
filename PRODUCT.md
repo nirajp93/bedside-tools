@@ -41,14 +41,16 @@ request beyond its own files, and stores nothing the user enters.
 - Proprietary references (UpToDate, Sanford, CredibleMeds) are summarised and cited, never copied.
 - The home page's main job is asking a question (search is the front door); picking a tool by rotation and
   continuing where you were come second (confirmed 2026-12-04).
-- Open for the redesign (asked 2026-12-04, not made binding): the type family, the colour-as-clinical-state
-  rule, and the + mark. Light and dark are both first-class (binding).
+- Open (asked 2026-12-04, not made binding): the type family and the + mark. Light and dark are both
+  first-class (binding).
 
 ## Brand Commitments
 - Name: bedside.tools (domain bedside.tools).
 - Voice: plain clinical English, short sentences, numbers with units, evidence tier named; no hype.
 - Must not read as a startup or SaaS product (marketing gloss, hero banners, "get started") nor as the
   hospital EHR (dense grey enterprise UI, tiny type, tabs everywhere) (confirmed 2026-12-04).
+- Colour means clinical state (binding, confirmed 2026-12-04): red, amber and green mean act now, check, and in
+  range, always with a word; colour is never the only signal, and the accent never marks a state.
 - Footer carries the education-only disclaimer, Last reviewed date, sources and the exact privacy line.
 
 ## Evidence on Hand
