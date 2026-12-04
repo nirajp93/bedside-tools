@@ -196,6 +196,7 @@ footer p{margin:0 0 8px}
   #p-learn{max-width:720px;margin:0 auto}
 }
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.exagain{margin-left:8px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--accent);font:inherit;font-size:var(--fs-sm);cursor:pointer}
 </style>
 </head>
 <body>
@@ -214,7 +215,7 @@ footer p{margin:0 0 8px}
 <div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool">
   <div id="inputs">
   <div class="card" id="hero">
-    <p class="label">Potassium and the heart<span class="ex" id="ex-tag">Example</span></p>
+    <p class="label">Potassium and the heart<span class="ex" id="ex-tag">Example</span><button type="button" class="exagain" id="ex-again" hidden>Show example</button></p>
     <div class="hktop"><label class="sr" for="k">Potassium (mmol/L)</label><input id="k" data-lab="k" class="rdin" inputmode="decimal" autocomplete="off"><span class="unit">mmol/L</span><span class="band" id="band"></span></div>
     <div class="hzs" aria-hidden="true"><div class="strip"><span class="z-n" style="width:33.3%">under 5.5</span><span class="z-n" style="width:11.1%">mild</span><span class="z-w" style="width:11.1%">mod</span><span class="z-b" style="width:44.5%">severe</span></div><div class="pin" id="pin" hidden></div><div class="tk"><span style="left:0">4.0</span><span style="left:33.3%">5.5</span><span style="left:44.4%">6.0</span><span style="left:55.6%">6.5</span><span style="left:100%">8.5</span></div></div>
     <div id="ecg"><p class="sub" style="margin-top:12px">Tap what the 12-lead shows.</p><div class="states wrapit" id="ecgseg" role="group" aria-label="ECG"></div></div>
@@ -725,7 +726,24 @@ function seg(host, list, sel){ $(host).innerHTML = list.map(function(x){ return 
 function ticks(host, list){ $(host).innerHTML = list.map(function(t){ return '<label class="chk"><input type="checkbox" data-t="' + t[0] + '"' + (st.t[t[0]] ? ' checked' : '') + '>' + esc(t[1]) + '</label>'; }).join(''); }
 function drawInputs(){ ticks('ticks-s', TICKS_S); ticks('ticks-k', TICKS_K); ticks('ticks-d', TICKS_D); ticks('ticks-t', TICKS_T); seg('sampseg', SAMP, st.samp); seg('ecgseg', ECG, st.ecg); }
 function build(i){ var o = decide(i); return {o: o, html: o.cards.map(cardHTML).join('')}; }
-function render(){ var i = read(), b = build(i); $('out').innerHTML = (EX ? '<p class="exnote"><span class="ex" style="margin:0">Example</span></p>' : '') + b.html; drawHero(i, b.o); learnVals(i); }
+/* A value outside these is far more likely a typing or unit slip (68 for 6.8, glucose in mmol/L) than real:
+   the plan waits until it is checked, because every card below is built on it. */
+function implausible(i){
+  var m = [];
+  if (has(i.k) && (i.k < 1.5 || i.k > 10)) m.push('Potassium ' + i.k + ' mmol/L is outside 1.5 to 10. A missed decimal point (68 for 6.8)?');
+  if (has(i.glu) && i.glu < 20) m.push('Glucose ' + i.glu + ' mg/dL: is this mmol/L? This tool uses mg/dL (6 mmol/L is about 108 mg/dL).');
+  if (has(i.ph) && (i.ph < 6.5 || i.ph > 8)) m.push('pH ' + i.ph + ' is outside 6.5 to 8.0. A missed decimal point (722 for 7.22)?');
+  return m;
+}
+function render(){
+  var i = read(), bad = implausible(i);
+  if (bad.length){
+    var j = read(); j.k = null; var b0 = build(j);
+    $('out').innerHTML = '<div class="guard bad" data-word="Check the value">' + bad.map(esc).join('<br>') + ' Correct it to see the plan.</div>';
+    drawHero(j, b0.o); learnVals(j); return;
+  }
+  var b = build(i); $('out').innerHTML = (EX ? '<p class="exnote"><span class="ex" style="margin:0">Example</span></p>' : '') + b.html; drawHero(i, b.o); learnVals(i);
+}
 function segClick(host, key, toggle){ $(host).addEventListener('click', function(e){ var v = e.target.getAttribute('data-v'); if (v){ st[key] = toggle && st[key] === v ? null : v; drawInputs(); render(); } }); }
 segClick('sampseg', 'samp', false); segClick('ecgseg', 'ecg', false);
 $('inputs').addEventListener('change', function(e){ var t = e.target.getAttribute && e.target.getAttribute('data-t'); if (t){ st.t[t] = e.target.checked; } render(); });
@@ -801,6 +819,7 @@ function drawHero(i, o){
   tag.textContent = EX ? 'Example' : 'Your values';
   tag.className = 'ex' + (EX ? '' : ' you');
   tag.hidden = !EX && !has(i.k) && (!i.ecg || i.ecg === 'nd');
+  $('ex-again').hidden = EX;
 }
 
 /* The page opens on a worked example; the first change of any kind clears all of it, so example and real
@@ -811,7 +830,8 @@ function leaveExample(keep){
   if (keep !== 'k') $('k').value = '';
   if (keep !== 'ecg'){ st.ecg = 'nd'; seg('ecgseg', ECG, st.ecg); }
 }
-$('k').addEventListener('focus', function(){ if (EX){ leaveExample(''); render(); } });
+// Tapping the field keeps the example on screen; the first character typed replaces the example value.
+$('k').addEventListener('beforeinput', function(e){ if (EX && /^insert/.test(e.inputType || '')) $('k').value = ''; });
 $('k').addEventListener('drop', function(){ if (EX){ leaveExample(''); render(); } }, true);
 $('inputs').addEventListener('input', function(e){ leaveExample(e.target.id === 'k' ? 'k' : ''); }, true);
 $('inputs').addEventListener('change', function(e){ leaveExample(e.target.id === 'k' ? 'k' : ''); }, true);
@@ -934,7 +954,9 @@ $('practice').addEventListener('click', function(e){
   if (a != null){ var c = CASES[a], box = $('ans' + a), b = build(caseInput(c)); box.innerHTML = '<p>' + esc(c.p) + '</p>' + b.html.replace(/ id="[^"]*"/g, ''); box.hidden = false; e.target.hidden = true; }
   if (l != null){ EX = false; var c2 = CASES[l]; st = {samp: c2.i.samp || 'first', ecg: c2.i.ecg || 'nd', t: {}}; ALLT.forEach(function(t){ if (c2.i[t[0]]) st.t[t[0]] = true; }); drawInputs(); NUMS.forEach(function(k){ $(k).value = c2.i[k] != null ? c2.i[k] : ''; }); render(); show('t-tool'); window.scrollTo(0, 0); }
 });
+function setExample(){ EX = true; st = {samp: 'first', ecg: 'peak', t: {}}; NUMS.forEach(function(k){ $(k).value = ''; }); $('k').value = '6.8'; }
 if (!location.hash){ EX = true; $('k').value = '6.8'; st.ecg = 'peak'; }
+$('ex-again').addEventListener('click', function(){ setExample(); drawInputs(); render(); });
 drawInputs(); render(); fromHash();
 })();
 </script>
