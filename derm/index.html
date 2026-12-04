@@ -423,11 +423,12 @@ function renderPattern(){
   var nsel=Object.keys(S).length,why="";for(var i=0;i<WHY.length;i++)if(WHY[i][0](S,top?top.c.id:"")){why=WHY[i][1];break}
   $("res").innerHTML='<span class="kicker">'+(nsel?"Fits best so far":"Start anywhere")+'</span><div class="big"><b>'+(top?esc(top.c.n):(fp?esc(live.map(function(g){return g.n}).join(" or ")):"Tap what you see above"))+'</b></div>'+
     (top?'<p class="lede">'+esc(patName(top.c.p))+'. '+esc(top.c.k)+'.</p>':"")+
+    (top&&top.c.cm&&byId(CM,top.c.cm)?'<div class="guard bad"><b>Can\'t miss</b>Do now: '+esc(byId(CM,top.c.cm).d)+' <button class="lk" data-tab="v-cm" data-cm="'+top.c.cm+'">Open '+esc(byId(CM,top.c.cm).n)+'</button></div>':"")+
     (why?'<p class="why"><b>Why:</b> '+esc(why)+'</p>':"")+
     '<details class="more"><summary>More</summary><p>This is a narrowing aid, not a diagnosis. A cause is ranked by how many of your taps match its typical features, and greyed only by a feature that argues against it. Photos show one example each; rashes vary with skin tone and stage.</p><p>Evidence: pattern features are standard dermatology teaching (expert practice).</p></details>';
   $("causes").innerHTML=groups.map(function(g){return '<div class="card grp'+(g.on?"":" off")+'"><h3>'+esc(g.n)+(g.on?"":' <span class="tag">does not match your taps</span>')+'</h3>'+g.cs.map(function(x){var c=x.c;
     return '<button class="cause'+(x.out?" out":"")+'" data-cause="'+c.id+'">'+(c.ph.length?img(c.ph[0]):'<span class="noimg">no photo</span>')+'<span><b>'+esc(c.n)+'</b>'+(x.n&&!x.out&&g.on?'<span class="fit">fits '+x.n+'</span>':"")+(c.cm?'<span class="cm">can\'t miss</span>':"")+'<small>'+esc(x.out||c.k)+'</small></span></button>'}).join("")+'</div>'}).join("")}
-document.addEventListener("click",function(e){var b=e.target.closest("[data-tab]");if(b){closeSheet();show(b.dataset.tab);window.scrollTo(0,0)}});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-tab]");if(b){closeSheet();show(b.dataset.tab);window.scrollTo(0,0);var t=b.dataset.cm&&$("cm-"+b.dataset.cm);if(t)t.scrollIntoView()}});
 function openCause(id){var c=byId(C,id),alike=C.filter(function(x){return x.p==c.p&&x.id!=id});
   openSheet(patName(c.p),'<h2>'+esc(c.n)+'</h2>'+(c.ph.length?c.ph.map(fig).join(""):'<p class="lede">No openly licensed photo yet for this one.</p>')+
    '<div class="dp"><div><span>Points to it</span><span>'+esc(c.k)+'</span></div>'+(c.l?'<div><span>Less likely if</span><span>'+esc(c.l)+'</span></div>':"")+'</div>'+
@@ -476,10 +477,11 @@ $("cmlist").innerHTML=CM.map(function(c){return '<div class="card" id="cm-'+c.id
 /* ---------- Drug rash ---------- */
 $("tl").innerHTML=timelineSvg();
 $("drugtbl").innerHTML=DR.map(function(d){return '<div class="dp er"><h4>'+esc(d[0])+'</h4><div><span>Onset</span><span>'+esc(d[2])+'</span></div><div><span>Look</span><span>'+esc(d[3])+'</span></div>'+(d[4]?'<div><span>Labs</span><span>'+esc(d[4])+'</span></div>':"")+'<div><span>Stop the drug?</span><span>'+(d[0].indexOf("Urticaria")==0?'Yes. Anaphylaxis: <a href="/rrt/">rapid response</a>.':esc(d[5]))+'</span></div><p class="tier">'+esc(d[6])+'</p></div>'}).join("");
-lr=LR.map(function(){return false});
+lr=LR.map(function(){return false});var lrSeen=false;
 function renderLr(){$("lrrows").innerHTML=LR.map(function(t,i){return '<div class="row"><label><input type="checkbox" data-lr="'+i+'"'+(lr[i]?" checked":"")+'>'+esc(t)+'</label></div>'}).join("");var n=lr.filter(Boolean).length;
-  $("lrout").innerHTML=n?'<div class="guard bad"><b>Not low risk</b>'+n+' high-risk feature'+(n>1?"s":"")+'. Compare against the severe reactions and check labs. <button class="lk" data-tab="v-cm">Open Can\'t miss</button></div>':'<div class="guard ok"><b>Low risk so far</b>None of the seven. A simple morbilliform eruption spares the face, palms, soles and mucosa and clears in about 2 weeks.</div>'}
-$("lrrows").addEventListener("change",function(e){var i=e.target.dataset.lr;if(i==null)return;clearExample();lr[+i]=e.target.checked;renderLr()});
+  $("lrout").innerHTML=!n&&!lrSeen?'<div class="guard"><b>Not assessed</b>Tick any feature that is present. <button class="lk" data-lrnone>None of the seven present</button></div>':n?'<div class="guard bad"><b>Not low risk</b>'+n+' high-risk feature'+(n>1?"s":"")+'. Compare against the severe reactions and check labs. <button class="lk" data-tab="v-cm">Open Can\'t miss</button></div>':'<div class="guard ok"><b>Low risk so far</b>None of the seven. A simple morbilliform eruption spares the face, palms, soles and mucosa and clears in about 2 weeks.</div>'}
+$("lrrows").addEventListener("change",function(e){var i=e.target.dataset.lr;if(i==null)return;clearExample();lr[+i]=e.target.checked;lrSeen=true;renderLr()});
+$("lrout").addEventListener("click",function(e){if(e.target.closest("[data-lrnone]")){lrSeen=true;renderLr()}});
 function renderArea(){var a=example?BMEX:area,tot=0,s='<svg class="bm" viewBox="0 0 340 262" role="group" aria-label="Body map, front and back">';
   BM.forEach(function(r,i){var v=a[i]||0;tot+=r[1]*v;s+='<rect data-bm="'+i+'" tabindex="0" role="button" aria-label="'+esc(r[0])+": "+(v==1?"all":v?"half":"none")+'" x="'+r[2]+'" y="'+r[3]+'" width="'+r[4]+'" height="'+r[5]+'" rx="6" fill="'+(v?"var(--bad)":"var(--fill)")+'" fill-opacity="'+(v==1?.75:v?.4:1)+'" stroke="var(--muted)"/>'});
   s+='<text x="80" y="259" text-anchor="middle" class="m">front</text><text x="260" y="259" text-anchor="middle" class="m">back</text></svg>';$("bm").innerHTML=s;
@@ -494,11 +496,11 @@ function renderSc(){var v=example?SC.map(function(x,i){return SCEX.indexOf(i)>=0
   $("scout").innerHTML='<div class="big"><b>SCORTEN '+n+'</b><span class="n">'+m.toFixed(1)+'%</span></div><p class="lede">Predicted mortality from the SCORTEN formula.</p><div class="zones">'+[0,1,2,3,4,5,6,7].map(function(k){return '<span class="'+(k==n?"on":"")+'">'+k+'</span>'}).join("")+'</div>'+
   '<p class="why"><b>Why:</b> '+(n?"Each point marks less reserve or more skin failure: age, cancer, a fast heart rate, wide detachment, and kidney, glucose or acid-base strain.":"No points ticked: the formula's lowest predicted risk.")+'</p>'}
 $("scrows").addEventListener("change",function(e){var i=e.target.dataset.sc;if(i==null)return;var c=e.target.checked;clearExample();sc[+i]=c;renderSc()});
-rg=RG.map(function(){return 0});
+rg=RG.map(function(){return 0});var rgSeen=false;
 function renderRg(){$("rgrows").innerHTML=RG.map(function(r,i){return '<div class="row"><span class="lab">'+esc(r[0])+'</span><select data-rg="'+i+'" aria-label="'+esc(r[0])+'">'+r[1].map(function(o,j){return '<option value="'+j+'"'+(rg[i]==j?" selected":"")+'>'+esc(o[0])+" ("+(o[1]>0?"+":"")+o[1]+')</option>'}).join("")+'</select></div>'}).join("");rgOut()}
-function rgOut(){var t=0;RG.forEach(function(r,i){t+=r[1][rg[i]][1]});var z=t<2?0:t<=3?1:t<=5?2:3,nm=["No case","Possible","Probable","Definite"][z];
+function rgOut(){if(!rgSeen){$("rgout").innerHTML='<div class="big"><b>Not scored yet</b></div><p class="lede">Set each item above. Unknown items score low on purpose, so a total before anything is entered means nothing.</p>';return}var t=0;RG.forEach(function(r,i){t+=r[1][rg[i]][1]});var z=t<2?0:t<=3?1:t<=5?2:3,nm=["No case","Possible","Probable","Definite"][z];
   $("rgout").innerHTML='<div class="big"><b>'+nm+'</b><span class="n">'+t+'</span></div><div class="zones"><span class="'+(z==0?"on":"")+'">under 2 · no</span><span class="'+(z==1?"on":"")+'">2 to 3 · possible</span><span class="'+(z==2?"on":"")+'">4 to 5 · probable</span><span class="'+(z==3?"on":"")+'">over 5 · definite</span></div><p class="why"><b>Why:</b> Unknown items score low on purpose, so the total rises as results come back; rescore once the eosinophils, liver tests and the course are known.</p>'}
-$("rgrows").addEventListener("change",function(e){var i=e.target.dataset.rg;if(i==null)return;clearExample();rg[+i]=+e.target.value;rgOut()});
+$("rgrows").addEventListener("change",function(e){var i=e.target.dataset.rg;if(i==null)return;clearExample();rg[+i]=+e.target.value;rgSeen=true;rgOut()});
 
 /* ---------- Learn ---------- */
 var DEEP=JSON.parse($("deeper-data").textContent),li=0,seen={},answered={};
