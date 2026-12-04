@@ -32,7 +32,9 @@
    search as the home page (tool list and matching in /search.js), so any question can be asked from any page.
    It also loads /labs.js on pages with a [data-lab-import] block: the shared "Import labs" paste sheet (see labs.js).
    It also sets the type scale (--fs-xs 12 to --fs-num 30) and corner radii (--r-xs to --r-pill), and, for tools marked
-   <html data-ds="2">, the shared warning box (.guard, .guard.bad, data-word) and trial card (.trial) styles. */
+   <html data-ds="2">, the shared warning box (.guard, .guard.bad, data-word) and trial card (.trial) styles.
+   It also carries the handbook look for tool bodies (squarer corners, selected choices and tabs in ink)
+   for tools marked <html data-look="handbook">; tools move onto it in batches (docs/design.md). */
 (function () {
   var KEY = 'bt-theme';
   var root = document.documentElement;
@@ -143,6 +145,14 @@
     // A tab row wider than the screen fades at the edge that has more.
     '.bt-more-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}' +
     '.bt-more-l{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 36px),transparent)}' +
+    // The handbook look for tool bodies, opt-in per tool (<html data-look="handbook">): squarer
+    // corners, choices drawn as ruled boxes, and the selected choice or tab in ink (as on the home page).
+    'html[data-look="handbook"] .card{border-radius:var(--r-card)}' +
+    'html[data-look="handbook"] .tabs{border-bottom-color:var(--ink)}' +
+    'html[data-look="handbook"] .tabs .tab[aria-selected="true"],html[data-look="handbook"] .tabs [role="tab"][aria-selected="true"]{border-bottom-color:var(--ink);color:var(--ink);font-weight:700}' +
+    'html[data-look="handbook"] .pill,html[data-look="handbook"] .chip,html[data-look="handbook"] .sbtn,html[data-look="handbook"] .rchip,html[data-look="handbook"] .lpill{border-radius:var(--r-ctl);border-color:var(--field)}' +
+    'html[data-look="handbook"] .pill[aria-pressed="true"],html[data-look="handbook"] .chip[aria-pressed="true"],html[data-look="handbook"] .sbtn[aria-pressed="true"],html[data-look="handbook"] .rchip[aria-pressed="true"],html[data-look="handbook"] .lpill[aria-pressed="true"],html[data-look="handbook"] .pill[aria-current="true"],html[data-look="handbook"] .chip.on{background:var(--ink);border-color:var(--ink);color:var(--card);font-weight:600}' +
+    'html[data-look="handbook"] .opt{border-radius:var(--r-ctl)}' +
     '.bt-more-l.bt-more-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent)}';
   var style = document.createElement('style');
   style.textContent = css;
