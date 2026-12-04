@@ -153,6 +153,8 @@
     'html[data-look="handbook"] .pill,html[data-look="handbook"] .chip,html[data-look="handbook"] .sbtn,html[data-look="handbook"] .rchip,html[data-look="handbook"] .lpill{border-radius:var(--r-ctl);border-color:var(--field)}' +
     'html[data-look="handbook"] .pill[aria-pressed="true"],html[data-look="handbook"] .chip[aria-pressed="true"],html[data-look="handbook"] .sbtn[aria-pressed="true"],html[data-look="handbook"] .rchip[aria-pressed="true"],html[data-look="handbook"] .lpill[aria-pressed="true"],html[data-look="handbook"] .pill[aria-current="true"],html[data-look="handbook"] .chip.on{background:var(--ink);border-color:var(--ink);color:var(--card);font-weight:600}' +
     'html[data-look="handbook"] .opt{border-radius:var(--r-ctl)}' +
+    // A choice that is itself a warning keeps its warning colour when selected (icp: .sbtn.w).
+    'html[data-look="handbook"] .sbtn.w[aria-pressed="true"]{background:var(--warnbg);border-color:var(--warn);color:var(--warn)}' +
     '.bt-more-l.bt-more-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent)}';
   var style = document.createElement('style');
   style.textContent = css;
