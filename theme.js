@@ -121,6 +121,7 @@
     '.bt-find-row svg{flex:none;color:var(--muted)}' +
     '.bt-find-name{display:block;font-weight:500}' +
     '.bt-find-desc{display:block;font-size:13px;color:var(--muted)}' +
+    '.bt-find-why{margin-top:2px;font-variant-numeric:tabular-nums}' +
     '.bt-find-here{font-family:var(--mono);font-size:11px;color:var(--accent);white-space:nowrap}' +
     '.bt-find mark{background:var(--accent-bg);color:inherit;border-radius:3px}' +
     '.bt-find-hint{margin:0;font-size:13px;color:var(--muted)}' +
@@ -304,10 +305,12 @@
       if (!term) { out.innerHTML = '<p class="bt-find-hint">Ask in your own words, for example “how fast can I correct sodium” or “Eliquis before surgery”. Results come from every tool on the site.</p>'; return; }
       var r = S.ask(term, SLUG), html = '';
       if (!r.best && !r.rest.length) { out.innerHTML = '<p class="bt-find-hint">No tool covers that yet. <a href="/#all">See all tools</a></p>'; return; }
+      var note = S.labNote ? S.labNote(r) : {};
+      if (note.hint) html += '<p class="bt-find-hint" style="margin:0 0 10px">' + S.esc(note.hint) + '</p>';
       if (r.best) {
         var t = r.best.d.t, sec = r.best.d.sec;
         html += t.live
-          ? '<a class="bt-find-best" href="' + href(t, sec) + '"><span class="bt-find-txt"><span class="bt-find-eye">Best match' + (sec ? ' · ' + S.esc(t.name) : '') + '</span><span class="bt-find-name">' + S.esc(sec ? sec[0] : t.name) + '</span><span class="bt-find-desc">' + S.esc(t.desc) + '</span></span>' + here(t) + chev + '</a>'
+          ? '<a class="bt-find-best" href="' + href(t, sec) + '"><span class="bt-find-txt"><span class="bt-find-eye">Best match' + (sec ? ' · ' + S.esc(t.name) : '') + '</span><span class="bt-find-name">' + S.esc(sec ? sec[0] : t.name) + '</span>' + (sec ? '' : '<span class="bt-find-desc">' + S.esc(t.desc) + '</span>') + (note.line ? '<span class="bt-find-desc bt-find-why">' + S.esc(note.line) + '</span>' : '') + '</span>' + here(t) + chev + '</a>'
           : '<div class="bt-find-best" aria-disabled="true"><span class="bt-find-txt"><span class="bt-find-eye">Not built yet</span><span class="bt-find-name">' + S.esc(t.name) + '</span><span class="bt-find-desc">' + S.esc(t.desc) + '</span></span></div>';
       }
       if (r.rest.length) {
