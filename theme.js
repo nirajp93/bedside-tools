@@ -30,7 +30,9 @@
    has run, so other tools can link straight to a technique or diagram (see docs/design.md, exam links).
    It also puts the site's question search on every tool: a search button at the right of the bar opens the same
    search as the home page (tool list and matching in /search.js), so any question can be asked from any page.
-   It also loads /labs.js on pages with a [data-lab-import] block: the shared "Import labs" paste sheet (see labs.js). */
+   It also loads /labs.js on pages with a [data-lab-import] block: the shared "Import labs" paste sheet (see labs.js).
+   It also sets the type scale (--fs-xs 12 to --fs-num 30) and corner radii (--r-xs to --r-pill), and, for tools marked
+   <html data-ds="2">, the shared warning box (.guard, .guard.bad, data-word) and trial card (.trial) styles. */
 (function () {
   var KEY = 'bt-theme';
   var root = document.documentElement;
@@ -60,6 +62,18 @@
     '.bt-theme{display:inline-grid;grid-template-columns:repeat(3,auto);gap:4px;padding:4px;margin-top:8px;background:var(--line);border-radius:12px}' +
     '.bt-theme button{height:44px;min-width:60px;padding:0 12px;border:0;border-radius:9px;background:transparent;font:inherit;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer}' +
     '.bt-theme button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:600}' +
+    // Type scale and corner radii: tools use these names, never a raw px size (docs/design.md, Type and shape).
+    ':root{--fs-xs:12px;--fs-sm:13px;--fs-ui:14px;--fs-md:15px;--fs-base:16px;--fs-lg:18px;--fs-xl:21px;--fs-2xl:26px;--fs-num:30px;' +
+    '--r-xs:2px;--r-sm:8px;--r-ctl:10px;--r-card:14px;--r-sheet:20px;--r-pill:999px}' +
+    // Shared components for tools on the current design system (<html data-ds="2">). Older tools keep their own copies until converted.
+    '[data-ds="2"] .guard{background:var(--warnbg);color:var(--ink);padding:10px 12px;border-radius:var(--r-ctl);margin-top:8px;font-size:var(--fs-ui);line-height:1.45}' +
+    '[data-ds="2"] .guard::before{content:"Check";display:block;font-family:var(--mono);font-size:var(--fs-xs);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}' +
+    '[data-ds="2"] .guard[data-word]::before{content:attr(data-word)}' +
+    '[data-ds="2"] .guard.bad{background:var(--badbg)}[data-ds="2"] .guard.bad::before{color:var(--bad)}' +
+    '[data-ds="2"] .trial{border:0;padding:12px 0 0;border-top:1px solid var(--line)}' +
+    '[data-ds="2"] .trial p{margin:0 0 8px;font-family:var(--serif);font-size:var(--fs-base);line-height:1.6}' +
+    '[data-ds="2"] .trial p>b:only-child{font-family:var(--sans);font-size:var(--fs-md)}' +
+    '[data-ds="2"] .trial .k{display:block;font-family:var(--mono);font-size:var(--fs-xs);font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);line-height:1.5}' +
     '.disc{border:0;padding:0;margin:0}' +
     '.disc summary{min-height:44px;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;line-height:1.4;letter-spacing:0;text-transform:none;color:var(--ink);cursor:pointer;list-style:none}' +
     '.disc summary::-webkit-details-marker{display:none}' +

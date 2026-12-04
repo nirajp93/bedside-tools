@@ -15,6 +15,8 @@ Errors (fail the run):
 - footer missing, or missing the disclaimer sentence, **Last reviewed**, sources, or the exact privacy line;
   a footer dropdown built in the tool
 - no "← bedside.tools" link
+- not on the current design system (`data-ds="2"` on `<html>`); on tools that are: a raw px font size or corner
+  radius instead of the `--fs-*` / `--r-*` names, or the tool's own `.guard` / `.trial` rules
 - author-identifying text in any served file
 - page over 300 KB
 - a tool folder with no home-page entry; a `live: true` entry with no folder; duplicate slugs

@@ -75,6 +75,17 @@ function checkTool(slug, entry) {
   if (bytes > SIZE_MAX) add('error', file, 'size', `${(bytes / 1024).toFixed(0)} KB, over the ${SIZE_MAX / 1024} KB limit`);
   else if (bytes > SIZE_WARN) add('warn', file, 'size', `${(bytes / 1024).toFixed(0)} KB, over ${SIZE_WARN / 1024} KB`);
 
+  // Type scale and radii (docs/design.md, "Type and shape"): tools on the current design system use the
+  // --fs-* and --r-* names from theme.js, so nothing is under 12 px and corners come from one set.
+  if (!/<html\b[^>]*\bdata-ds="2"/i.test(html)) add('error', file, 'design-system', 'not on the current design system yet: run scripts/migrate-tokens.mjs, then add data-ds="2" to <html>');
+  else {
+    const px = [...html.matchAll(/font-size\s*[:=]\s*["']?([\d.]+)px/gi)].map(m => m[1] + 'px');
+    if (px.length) add('error', file, 'type-scale', `${px.length} raw font size(s), e.g. ${[...new Set(px)].slice(0, 4).join(', ')}: use var(--fs-*)`);
+    const rad = [...html.matchAll(/border-radius\s*:\s*([^;}"']*\d(?:\.\d+)?px[^;}"']*)/gi)].map(m => m[1].trim());
+    if (rad.length) add('error', file, 'radius-scale', `${rad.length} raw corner radius value(s), e.g. ${[...new Set(rad)].slice(0, 3).join(', ')}: use var(--r-*)`);
+    if (/^[ \t]*\.(guard|trial)\s*\{/m.test(html)) add('error', file, 'shared-component', 'restyles .guard or .trial; theme.js owns them on data-ds="2" tools');
+  }
+
   // Shared theme: /theme.js in <head>, before the first <style>.
   const head = (html.match(/<head[\s\S]*?<\/head>/i) || [''])[0];
   const themeAt = head.search(/<script\s+src="\/theme\.js"\s*><\/script>/i);

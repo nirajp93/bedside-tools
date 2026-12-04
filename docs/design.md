@@ -92,6 +92,35 @@ Hero rules:
 - Every hero row comes from the tool's engine and goes through the content audit; the hero states no number the
   engine does not hold.
 
+## Type and shape [now]
+
+Sizes and corners come from names in `theme.js`, so the same role is the same size in every tool and nothing is
+under 12 px. A tool marks itself as on this system with `<html lang="en" data-ds="2">`. **[checked]**
+
+| Name | Size | Use |
+|---|---|---|
+| `--fs-xs` | 12 px | Mono uppercase labels, tags, axis and zone text. The floor: nothing smaller. |
+| `--fs-sm` | 13 px | Captions, footer, secondary notes |
+| `--fs-ui` | 14 px | Controls (pills, chips, tab labels), guards, tables |
+| `--fs-md` | 15 px | Card body text |
+| `--fs-base` | 16 px | Page body, fields, journal-voice reading text |
+| `--fs-lg` | 18 px | Purpose line, result headline |
+| `--fs-xl` | 21 px | Chapter and section headings |
+| `--fs-2xl` | 26 px | Tool title |
+| `--fs-num` | 30 px | The hero's big number |
+
+Corners: `--r-xs` 2 px (thin bars, ticks), `--r-sm` 8 px (small tags), `--r-ctl` 10 px (controls, fields, boxes
+inside a card), `--r-card` 14 px (cards), `--r-sheet` 20 px (top of a bottom sheet), `--r-pill` 999 px. `0` and
+`50%` (circles) stay as they are.
+
+On `data-ds="2"` tools, `theme.js` owns the **guard** (`.guard`, `.guard.bad`, `data-word="Trap"` to change the word)
+and the **trial card** (`.trial` with `.k` labels: journal voice, a hairline above, no coloured rule). The tool
+does not restyle them; local layout tweaks under a parent class (`.tlx .trial{margin:...}`) are fine.
+
+Converting an older tool: `node scripts/migrate-tokens.mjs <slug>` maps its sizes and radii to the names, removes
+its own guard and trial rules and adds `data-ds="2"`; then remove its line from `scripts/standards-baseline.json`
+and check it in light and dark.
+
 ## Components
 
 - **Zone scale** (teaching.md "Sliders explain themselves"). Zones may name evidence instead of severity
