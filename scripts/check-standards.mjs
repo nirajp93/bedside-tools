@@ -25,7 +25,7 @@ const args = new Set(process.argv.slice(2));
 
 const SIZE_WARN = 200 * 1024;   // a tool page over this gets a warning
 const SIZE_MAX = 300 * 1024;    // and over this an error (largest page was 163 KB on 2026-11-16)
-const ROOT_LINE = '--bg:#FBFBFA; --card:#FFFFFF; --ink:#111113; --muted:#55555D; --line:#ECECEE; --accent:#2B4BDB; --warn:#9A3B00; --warnbg:#FFF6EC';
+const ROOT_LINE = '--bg:#F6F8F8; --card:#FFFFFF; --ink:#13191B; --muted:#505A5D; --line:#DCE2E3; --accent:#00708A; --warn:#9A3B00; --warnbg:#FFF6EC';
 const PRIVACY = 'Privacy: everything runs in your browser. Nothing you enter is sent anywhere or stored, and there are no analytics. Do not enter names, record numbers, or dates of birth.';
 /* Nothing on the site may identify the author. The names are kept as hashes so this public script does not
    spell them out; every word in a served file is hashed and compared. */

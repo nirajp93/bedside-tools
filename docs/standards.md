@@ -14,7 +14,7 @@ design and content audits ([workflow.md](workflow.md)).
 
 1. `<script src="/theme.js"></script>` in `<head>`, before the first `<style>`. **[checked]**
 2. Light colours declared once on `:root`, exactly these names and values (order free): **[checked]**
-   `--bg:#FBFBFA; --card:#FFFFFF; --ink:#111113; --muted:#55555D; --line:#ECECEE; --accent:#2B4BDB; --warn:#9A3B00; --warnbg:#FFF6EC`.
+   `--bg:#F6F8F8; --card:#FFFFFF; --ink:#13191B; --muted:#505A5D; --line:#DCE2E3; --accent:#00708A; --warn:#9A3B00; --warnbg:#FFF6EC`.
    `theme.js` supplies `--accent-ink` and every dark value, plus the extra names it lists at its top
    (`--fill`, `--ok`/`--okbg`, `--bad`/`--badbg`, `--scrim`, the `--ecg-*` and `--hrt-*` sets).
 3. Use only those names for colour everywhere else: no `#fff`, `white`, `black`, hex, `rgb()` or `hsl()` in
@@ -29,8 +29,8 @@ design and content audits ([workflow.md](workflow.md)).
 
 `theme.js` loads Atkinson Hyperlegible Next (text) and Atkinson Hyperlegible Mono (labels, numbers) from
 `/fonts/` and defines `--sans` and `--mono`. It also loads Source Serif 4 and defines `--serif`, used only on
-reading surfaces (Learn chapters, Go deeper, trial cards; see design.md, Journal voice), never on Treat, inputs,
-result cards. A tool writes `font-family:var(--sans)` on `body` and
+reading surfaces (Learn chapters, Go deeper, trial cards; see design.md, Journal voice) and for the
+bedside.tools wordmark (home page and navigation bar), never on Treat, inputs, result cards. A tool writes `font-family:var(--sans)` on `body` and
 `var(--mono)` for labels and numbers, including SVG text (as a `style`, not an attribute). It never names a
 font, declares `--sans`/`--mono`, adds `@font-face`, or links a font service. **[checked]** Characters outside
 the Latin subset (≥ ≤ → Δ β, subscripts) fall back to the system font; that is expected.
@@ -42,7 +42,8 @@ A tool adds nothing for this and must work with no connection after one load. **
 
 ## Design
 
-- Match the home page. Cards with 1px borders and `var(--r-card)` corners. No emoji, no gradients. **[checked: emoji]**
+- Match the site look (design.md, the pocket handbook; tokens in `/DESIGN.md`). Cards with 1px borders and
+  `var(--r-card)` corners until a tool moves onto ruled entries. No emoji, no gradients. **[checked: emoji]**
 - Type sizes and corner radii only from the `--fs-*` and `--r-*` names (design.md, Type and shape); nothing under
   12 px; `<html data-ds="2">`. **[checked: design-system, type-scale, radius-scale, shared-component]**
 - 44 px touch targets. **[checked: warning]**

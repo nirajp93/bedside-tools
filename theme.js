@@ -17,7 +17,7 @@
    It also remembers, on this device only, which tool was last open and what was on screen in it, so the
    home page can offer "Continue". Tools add nothing for this; a section is recognised by its id.
    It also sets the site's fonts: Atkinson Hyperlegible Next for text and Atkinson Hyperlegible Mono for labels
-   and numbers, and Source Serif 4 (--serif) for reading surfaces only (Learn chapters, Go deeper, trials), loaded
+   and numbers, and Source Serif 4 (--serif) for reading surfaces (Learn chapters, Go deeper, trials) and the bedside.tools wordmark, loaded
    from /fonts/ (no outside request). Pages use the names --sans and --mono and never
    name a font themselves, so a change here reaches every page.
    It also adds the navigation bar that stays at the top of every tool: Back (one step: the previous tab in
@@ -49,22 +49,22 @@
   var TOOL = !!SLUG && SLUG.indexOf('.') < 0;
   if (TOOL) root.classList.add('bt-has-bar'); // before first paint, so nothing moves when the bar is added
 
-  var DARK = '--field:#3A3A42;--mark:#5C4A00;--bg:#0F0F11;--card:#1A1A1E;--ink:#F2F2F3;--muted:#A6A6AE;--line:#2A2A30;--accent:#AFBEFF;--accent-ink:#0F0F11;--warn:#FFB877;--warnbg:#3A2A14;--fill:#232328;--body:#34343C;--ok:#8FD694;--okbg:#16301A;--bad:#FF9B93;--badbg:#3A1A18;--scrim:rgba(0,0,0,.6);--ecg-paper:#1D1718;--ecg-grid:#3A2A2B;--ecg-grid5:#5C3A3B;--ecg-ink:#F2F2F3;--hrt-surface:#B4756A;--hrt-muscle:#96564C;--hrt-cavity:#33201E;--hrt-art:#C4584D;--hrt-vein:#5E82AD;--hrt-cor:#5E0F0A;--hrt-node:#F2C744;--hrt-risk:#BDB4FF;--hrt-line:#E9C9C2;--us-bg:#050506;--us-mark:#FFC857;--us-ink:#F2F2F3;--us-halo:#050506;--xtal-y:#F2C744;--xtal-b:#7FA8F0;--accent-bg:#232A4A;--mec2:#C0DD97;--mec2bg:#27400F;--bc-hormone:#7F77DD;--bc-copper:#D08A4A;--bc-skin:#B8946F;color-scheme:dark';
+  var DARK = '--field:#3A474B;--mark:#5C4A00;--bg:#0E1314;--card:#151B1D;--ink:#E9EEEE;--muted:#9DA9AB;--line:#263033;--accent:#62C3D6;--accent-ink:#0E1314;--warn:#FFB877;--warnbg:#3A2A14;--fill:#1C2427;--body:#2E383B;--ok:#8FD694;--okbg:#16301A;--bad:#FF9B93;--badbg:#3A1A18;--scrim:rgba(0,0,0,.6);--ecg-paper:#1D1718;--ecg-grid:#3A2A2B;--ecg-grid5:#5C3A3B;--ecg-ink:#F2F2F3;--hrt-surface:#B4756A;--hrt-muscle:#96564C;--hrt-cavity:#33201E;--hrt-art:#C4584D;--hrt-vein:#5E82AD;--hrt-cor:#5E0F0A;--hrt-node:#F2C744;--hrt-risk:#BDB4FF;--hrt-line:#E9C9C2;--us-bg:#050506;--us-mark:#FFC857;--us-ink:#F2F2F3;--us-halo:#050506;--xtal-y:#F2C744;--xtal-b:#7FA8F0;--accent-bg:#12313A;--mec2:#C0DD97;--mec2bg:#27400F;--bc-hormone:#7F77DD;--bc-copper:#D08A4A;--bc-skin:#B8946F;color-scheme:dark';
   var RANGE = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
   var css =
     '@font-face{font-family:"Atkinson Hyperlegible Next";font-style:normal;font-weight:200 800;font-display:swap;src:url(/fonts/atkinson-hyperlegible-next.woff2) format("woff2");unicode-range:' + RANGE + '}' +
     '@font-face{font-family:"Atkinson Hyperlegible Mono";font-style:normal;font-weight:200 800;font-display:swap;src:url(/fonts/atkinson-hyperlegible-mono.woff2) format("woff2");unicode-range:' + RANGE + '}' +
     '@font-face{font-family:"Source Serif 4";font-style:normal;font-weight:200 900;font-display:swap;src:url(/fonts/source-serif-4.woff2) format("woff2");unicode-range:' + RANGE + '}' +
     ':root{--sans:"Atkinson Hyperlegible Next",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"Atkinson Hyperlegible Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--serif:"Source Serif 4",Georgia,"Times New Roman",serif}' +
-    ':root{--field:#DCDCE0;--mark:#FFF1B8;--accent-ink:#FFFFFF;--fill:#F2F2F0;--body:#E3E3E8;--ok:#2E7D32;--okbg:#EAF4EB;--bad:#B3261E;--badbg:#FBEAE8;--scrim:rgba(17,17,19,.5);--ecg-paper:#FFF8F6;--ecg-grid:#F3C9C4;--ecg-grid5:#E59A92;--ecg-ink:#111113;--hrt-surface:#EBB7AA;--hrt-muscle:#CF8173;--hrt-cavity:#F6D9D2;--hrt-art:#D9675B;--hrt-vein:#8FB0D6;--hrt-cor:#9E1B14;--hrt-node:#F2C744;--hrt-risk:#3F3A78;--hrt-line:#5A2A22;--us-bg:#050506;--us-mark:#FFC857;--us-ink:#F2F2F3;--us-halo:#050506;--xtal-y:#E8B400;--xtal-b:#2F6FD6;--accent-bg:#EAEEFC;--mec2:#4D7C17;--mec2bg:#EEF5E4;--bc-hormone:#AFA9EC;--bc-copper:#C47A3D;--bc-skin:#E8C9A8;color-scheme:light}' +
+    ':root{--field:#C2CBCD;--mark:#FFF1B8;--accent-ink:#FFFFFF;--fill:#EEF2F2;--body:#E0E6E7;--ok:#2E7D32;--okbg:#EAF4EB;--bad:#B3261E;--badbg:#FBEAE8;--scrim:rgba(17,17,19,.5);--ecg-paper:#FFF8F6;--ecg-grid:#F3C9C4;--ecg-grid5:#E59A92;--ecg-ink:#111113;--hrt-surface:#EBB7AA;--hrt-muscle:#CF8173;--hrt-cavity:#F6D9D2;--hrt-art:#D9675B;--hrt-vein:#8FB0D6;--hrt-cor:#9E1B14;--hrt-node:#F2C744;--hrt-risk:#3F3A78;--hrt-line:#5A2A22;--us-bg:#050506;--us-mark:#FFC857;--us-ink:#F2F2F3;--us-halo:#050506;--xtal-y:#E8B400;--xtal-b:#2F6FD6;--accent-bg:#E3F0F2;--mec2:#4D7C17;--mec2bg:#EEF5E4;--bc-hormone:#AFA9EC;--bc-copper:#C47A3D;--bc-skin:#E8C9A8;color-scheme:light}' +
     '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){' + DARK + '}}' +
     ':root[data-theme="dark"]{' + DARK + '}' +
-    '.bt-theme{display:inline-grid;grid-template-columns:repeat(3,auto);gap:4px;padding:4px;margin-top:8px;background:var(--line);border-radius:12px}' +
-    '.bt-theme button{height:44px;min-width:60px;padding:0 12px;border:0;border-radius:9px;background:transparent;font:inherit;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer}' +
+    '.bt-theme{display:inline-grid;grid-template-columns:repeat(3,auto);gap:4px;padding:4px;margin-top:8px;background:var(--line);border-radius:var(--r-ctl)}' +
+    '.bt-theme button{height:44px;min-width:60px;padding:0 12px;border:0;border-radius:4px;background:transparent;font:inherit;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer}' +
     '.bt-theme button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:600}' +
     // Type scale and corner radii: tools use these names, never a raw px size (docs/design.md, Type and shape).
     ':root{--fs-xs:12px;--fs-sm:13px;--fs-ui:14px;--fs-md:15px;--fs-base:16px;--fs-lg:18px;--fs-xl:21px;--fs-2xl:26px;--fs-num:30px;' +
-    '--r-xs:2px;--r-sm:8px;--r-ctl:10px;--r-card:14px;--r-sheet:20px;--r-pill:999px}' +
+    '--r-xs:2px;--r-sm:4px;--r-ctl:6px;--r-card:8px;--r-sheet:12px;--r-pill:999px}' +
     // Shared components for tools on the current design system (<html data-ds="2">). Older tools keep their own copies until converted.
     '[data-ds="2"] .guard{background:var(--warnbg);color:var(--ink);padding:10px 12px;border-radius:var(--r-ctl);margin-top:8px;font-size:var(--fs-ui);line-height:1.45}' +
     '[data-ds="2"] .guard::before{content:"Check";display:block;font-family:var(--mono);font-size:var(--fs-xs);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}' +
@@ -86,12 +86,12 @@
     ':root{--bt-bar:0px}:root.bt-has-bar{--bt-bar:48px}' +
     '.bt-has-bar a.back[href="/"]{display:none}' +
     '.bt-has-bar [id]{scroll-margin-top:calc(var(--bt-bar) + 8px)}' +
-    '.bt-bar{position:sticky;top:0;z-index:10;height:48px;box-sizing:border-box;background:var(--bg);border-bottom:1px solid var(--line);font-family:var(--sans)}' +
+    '.bt-bar{position:sticky;top:0;z-index:10;height:48px;box-sizing:border-box;background:var(--bg);border-bottom:2px solid var(--ink);font-family:var(--sans)}' +
     '.bt-bar-in{max-width:1120px;height:100%;margin:0 auto;padding:0 6px;display:flex;align-items:center;gap:2px;box-sizing:border-box}' +
     '.bt-bar a,.bt-bar button{height:44px;min-width:44px;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;background:transparent;margin:0;padding:0 10px;font:inherit;line-height:1;color:var(--ink);text-decoration:none;cursor:pointer;flex:none}' +
     '.bt-bar .bt-back{font-size:15px;font-weight:500;color:var(--accent);padding:0 10px 0 6px;gap:2px}' +
-    '.bt-bar .bt-home{font-size:16px;font-weight:700;letter-spacing:-.01em}' +
-    '.bt-mark{width:22px;height:22px;border-radius:7px;background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;flex:none}' +
+    '.bt-bar .bt-home{font-family:var(--serif);font-size:18px;font-weight:700;letter-spacing:-.01em}' +
+    '.bt-mark{width:22px;height:22px;border-radius:4px;background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;flex:none}' +
     '.bt-bar .bt-top{margin-left:auto;flex:0 1 auto;min-width:0;font-family:var(--mono);font-size:12px;font-weight:500;color:var(--muted);gap:6px;opacity:0;visibility:hidden;transition:opacity .15s}' +
     '.bt-bar .bt-top.on{opacity:1;visibility:visible}' +
     '.bt-bar .bt-top span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}' +
@@ -101,7 +101,7 @@
     'dialog.bt-find{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;overflow:auto;overscroll-behavior:contain}' +
     'dialog.bt-find::backdrop{background:var(--scrim)}' +
     '.bt-find-top{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:6px;padding:8px 10px 8px 16px;background:var(--bg);border-bottom:1px solid var(--line)}' +
-    '.bt-find-field{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted)}' +
+    '.bt-find-field{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border:1.5px solid var(--ink);border-radius:var(--r-ctl);background:var(--card);color:var(--muted)}' +
     '.bt-find-field:focus-within{border-color:var(--accent)}' +
     '.bt-find-field svg{flex:none}' +
     '.bt-find-field input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:16px;color:var(--ink);padding:0;margin:0}' +
@@ -109,25 +109,26 @@
     '.bt-find-field input::-webkit-search-cancel-button{display:none}' +
     '.bt-find-x{height:44px;min-width:44px;padding:0 10px;border:0;border-radius:10px;background:transparent;font:inherit;font-size:15px;font-weight:500;color:var(--accent);cursor:pointer}' +
     '.bt-find-out{padding:14px 16px 32px;display:flex;flex-direction:column;gap:14px}' +
-    '.bt-find-best{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--accent);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;min-height:44px}' +
+    '.bt-find-best{display:flex;align-items:center;gap:12px;padding:14px 16px;border:0;border-radius:var(--r-card);background:var(--accent-bg);color:var(--ink);text-decoration:none;min-height:44px}' +
     '.bt-find-best .bt-find-txt{flex:1;min-width:0}' +
-    '.bt-find-best .bt-find-name{font-size:17px;font-weight:600}' +
+    '.bt-find-best .bt-find-name{font-size:19px;font-weight:700}' +
     '.bt-find-best svg{flex:none;color:var(--accent)}' +
-    '.bt-find-eye{display:block;margin:0 0 2px;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}' +
-    '.bt-find-list{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}' +
-    '.bt-find-row{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 16px;color:var(--ink);text-decoration:none;border-top:1px solid var(--line)}' +
+    '.bt-find-eye{display:block;margin:0 0 2px;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}' +
+    '.bt-find-list{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}' +
+    '.bt-find-row{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 0;color:var(--ink);text-decoration:none;border-top:1px solid var(--line)}' +
     '.bt-find-row:first-child{border-top:0}' +
     '.bt-find-row .bt-find-txt{flex:1;min-width:0}' +
     '.bt-find-row svg{flex:none;color:var(--muted)}' +
-    '.bt-find-name{display:block;font-weight:500}' +
+    '.bt-find-name{display:block;font-weight:700}' +
     '.bt-find-desc{display:block;font-size:13px;color:var(--muted)}' +
     '::placeholder{color:var(--muted);opacity:1}' +
+    '::selection{background:var(--accent-bg);color:var(--ink)}input,textarea{caret-color:var(--accent)}' +
     '.bt-find-why{margin-top:2px;font-variant-numeric:tabular-nums}' +
-    '.bt-find-here{font-family:var(--mono);font-size:11px;color:var(--accent);white-space:nowrap}' +
+    '.bt-find-here{font-family:var(--mono);font-size:12px;color:var(--accent);white-space:nowrap}' +
     '.bt-find mark{background:var(--accent-bg);color:inherit;border-radius:3px}' +
     '.bt-find-hint{margin:0;font-size:13px;color:var(--muted)}' +
     '.bt-find-hint a{color:var(--accent)}' +
-    '@media (min-width:720px){dialog.bt-find{width:min(680px,calc(100% - 32px));height:auto;max-height:min(80vh,760px);margin:72px auto auto;border:1px solid var(--line);border-radius:16px}.bt-find-top{border-radius:16px 16px 0 0}}' +
+    '@media (min-width:720px){dialog.bt-find{width:min(680px,calc(100% - 32px));height:auto;max-height:min(80vh,760px);margin:72px auto auto;border:1px solid var(--line);border-radius:var(--r-sheet)}.bt-find-top{border-radius:var(--r-sheet) var(--r-sheet) 0 0}}' +
     '@media (prefers-reduced-motion:reduce){.bt-bar .bt-top{transition:none}}' +
     '@media print{.bt-bar{display:none}}';
   // Added after the page's own styles (see ready), so one rule reaches every tool whatever it declared.
@@ -153,7 +154,7 @@
     var buttons = document.querySelectorAll('[data-theme-set]');
     for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-theme-set') === mode));
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? '#0F0F11' : '#FBFBFA');
+    if (meta) meta.setAttribute('content', dark ? '#0E1314' : '#F6F8F8');
   }
   function set(mode) {
     try { if (mode === 'auto') localStorage.removeItem(KEY); else localStorage.setItem(KEY, mode); } catch (e) {}
@@ -311,8 +312,8 @@
       if (r.best) {
         var t = r.best.d.t, sec = r.best.d.sec;
         html += t.live
-          ? '<a class="bt-find-best" href="' + href(t, sec) + '"><span class="bt-find-txt"><span class="bt-find-eye">Best match' + (sec ? ' · ' + S.esc(t.name) : '') + '</span><span class="bt-find-name">' + S.esc(sec ? sec[0] : t.name) + '</span>' + (sec ? '' : '<span class="bt-find-desc">' + S.esc(t.desc) + '</span>') + (note.line ? '<span class="bt-find-desc bt-find-why">' + S.esc(note.line) + '</span>' : '') + '</span>' + here(t) + chev + '</a>'
-          : '<div class="bt-find-best" aria-disabled="true"><span class="bt-find-txt"><span class="bt-find-eye">Not built yet</span><span class="bt-find-name">' + S.esc(t.name) + '</span><span class="bt-find-desc">' + S.esc(t.desc) + '</span></span></div>';
+          ? '<a class="bt-find-best" href="' + href(t, sec) + '"><span class="bt-find-txt"><span class="bt-find-name">' + S.esc(sec ? sec[0] : t.name) + '</span><span class="bt-find-desc">' + (sec ? 'in ' + S.esc(t.name) : S.esc(t.desc)) + '</span>' + (note.line ? '<span class="bt-find-desc bt-find-why">' + S.esc(note.line) + '</span>' : '') + '</span>' + here(t) + chev + '</a>'
+          : '<div class="bt-find-best" aria-disabled="true"><span class="bt-find-txt"><span class="bt-find-name">' + S.esc(t.name) + '</span><span class="bt-find-desc">' + S.esc(t.desc) + '</span><span class="bt-find-desc">Not built yet</span></span></div>';
       }
       if (r.rest.length) {
         html += '<section><h2 class="bt-find-eye" style="margin:0 0 8px">' + (r.best ? 'Also relevant' : 'Closest matches') + '</h2><div class="bt-find-list">' + r.rest.map(function (x) {
@@ -430,7 +431,7 @@
   headTag('link', 'rel', 'manifest', 'href', '/manifest.webmanifest');
   headTag('link', 'rel', 'apple-touch-icon', 'href', '/icons/apple-touch-icon.png');
   headTag('link', 'rel', 'icon', 'href', '/icons/icon-192.png');
-  headTag('meta', 'name', 'theme-color', 'content', '#FBFBFA');
+  headTag('meta', 'name', 'theme-color', 'content', '#F6F8F8');
   // Fetch the two font files early so text does not change face after it appears.
   ['next', 'mono'].forEach(function (f) {
     var l = document.createElement('link');
