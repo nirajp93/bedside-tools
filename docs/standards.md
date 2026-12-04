@@ -42,7 +42,9 @@ A tool adds nothing for this and must work with no connection after one load. **
 
 ## Design
 
-- Match the home page. Cards with 1px borders and 14px radius. No emoji, no gradients. **[checked: emoji]**
+- Match the home page. Cards with 1px borders and `var(--r-card)` corners. No emoji, no gradients. **[checked: emoji]**
+- Type sizes and corner radii only from the `--fs-*` and `--r-*` names (design.md, Type and shape); nothing under
+  12 px; `<html data-ds="2">`. **[checked: design-system, type-scale, radius-scale, shared-component]**
 - 44 px touch targets. **[checked: warning]**
 - Works at phone width (390 px) with no sideways scroll, and at desktop width (including ~1100 px).
   **[checked]**
