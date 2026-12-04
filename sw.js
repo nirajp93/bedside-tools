@@ -55,7 +55,7 @@ function tell(id, path) {
 function notSaved() {
   var html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<title>Offline · bedside.tools</title><script src="/theme.js"></scr' + 'ipt>' +
-    '<style>:root{--bg:#FBFBFA; --card:#FFFFFF; --ink:#111113; --muted:#55555D; --line:#ECECEE; --accent:#2B4BDB; --warn:#9A3B00; --warnbg:#FFF6EC}' +
+    '<style>:root{--bg:#F6F8F8; --card:#FFFFFF; --ink:#13191B; --muted:#505A5D; --line:#DCE2E3; --accent:#00708A; --warn:#9A3B00; --warnbg:#FFF6EC}' +
     'body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5}' +
     'main{max-width:520px;margin:0 auto;padding:48px 20px}h1{font-size:22px;margin:0 0 8px}p{color:var(--muted);margin:0 0 20px}' +
     'a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:500}</style></head>' +

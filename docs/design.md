@@ -5,6 +5,13 @@ tool map and the clinical workflow layer). This file is its working copy for bui
 radii) stay in `theme.js` and [standards.md](standards.md); teaching rules stay in [teaching.md](teaching.md).
 This file adds how a page is **composed**, so seventy-odd tools stop sharing one generic card stack.
 
+**The look (since 2026-12-04): the pocket handbook.** The site reads as one printed white-coat reference:
+ink on a white page, one teal spot colour (`--accent`, #00708A light / #62C3D6 dark) and its pale tint
+(`--accent-bg`), hairline rules rather than boxes, small square corners, the bedside.tools wordmark in
+Source Serif 4, everything else in Atkinson, section heads in teal mono caps. The home page and the shared shell
+(navigation bar, search) are on it; tool bodies move onto it in batches. Tokens and components are recorded in
+`/DESIGN.md` at the repo root (with `.impeccable/design.json`); this file stays the rulebook for composition.
+
 **Status.** Rules marked **[now]** apply to every new build and every redesign. Rules marked **[planned]**
 need a site-wide change first (named in brackets); do not build them into a tool by hand.
 
@@ -18,7 +25,8 @@ need a site-wide change first (named in brackets); do not build them into a tool
 4. **Every claim wears its source.** On phones the evidence tiers sit in the card's `More`; at 1000 px and wider
    they move into an evidence column at the card's right edge (`.has-src` / `.res-src`, see `hyperkalemia`). **[now]**
 5. **Colour means clinical state.** `--bad` act now, `--warn` act soon or caution, `--ok` in range or correct,
-   each with a word. `--accent` means "tappable" and nothing else. **[now]**
+   each with a word. `--accent` (teal) marks what can be tapped, plus the handbook's own furniture: section
+   heads and thumb-index tabs. It never marks a clinical state. **[now]**
 6. **Link, don't repeat.** Doses live in the tool that owns them; exam findings link to the exam figure. **[now]**
 
 ## Composition: the order of a tool page [now]
@@ -109,9 +117,9 @@ under 12 px. A tool marks itself as on this system with `<html lang="en" data-ds
 | `--fs-2xl` | 26 px | Tool title |
 | `--fs-num` | 30 px | The hero's big number |
 
-Corners: `--r-xs` 2 px (thin bars, ticks), `--r-sm` 8 px (small tags), `--r-ctl` 10 px (controls, fields, boxes
-inside a card), `--r-card` 14 px (cards), `--r-sheet` 20 px (top of a bottom sheet), `--r-pill` 999 px. `0` and
-`50%` (circles) stay as they are.
+Corners (squarer since the handbook redesign): `--r-xs` 2 px (thin bars, ticks), `--r-sm` 4 px (small tags,
+tinted entries, thumb-index tabs), `--r-ctl` 6 px (controls, fields, boxes inside a card), `--r-card` 8 px (cards),
+`--r-sheet` 12 px (top of a bottom sheet), `--r-pill` 999 px. `0` and `50%` (circles) stay as they are.
 
 On `data-ds="2"` tools, `theme.js` owns the **guard** (`.guard`, `.guard.bad`, `data-word="Trap"` to change the word)
 and the **trial card** (`.trial` with `.k` labels: journal voice, a hairline above, no coloured rule). The tool
@@ -150,4 +158,5 @@ and check it in light and dark.
 - A paragraph where a figure with states would teach it.
 - More than one disclosure per card.
 - A dose restated from another tool instead of linked.
-- Emoji, gradients, shadows, a second accent hue.
+- Emoji, gradients, a second accent hue.
+- Shadows, except on something that floats over the page (the scrub label beside the thumb index).
