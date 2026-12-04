@@ -278,6 +278,7 @@ function denova(i){
   var parts = [['D', has(i, 'dur7'), 'symptoms 7 days or more'], ['E', has(i, 'embol'), 'embolization'], ['N', i.sets === '2', 'two or more positive sets'], ['O', has(i, 'unknown'), 'origin unknown'], ['V', has(i, 'valve'), 'valve disease'], ['A', has(i, 'murmur'), 'auscultated murmur']];
   return {score: parts.filter(function(p){ return p[1]; }).length, parts: parts};
 }
+function oneSet(i){ return ((i.org === 'strep' && i.sub !== 'pneumo' && i.sub !== 'bhs') || i.org === 'ent') && i.sets === '1'; }
 function contam(i){
   if (i.org !== 'skin') return null;
   if (i.sets === '2') return has(i, 'prosth') ? 'prosth' : 'real';
@@ -306,6 +307,7 @@ function clockOf(i){
     c.min = c.max = 14; c.label = '14 days'; c.oral = {day: Math.max(5, cl), label: 'Oral azole: day 5 or later'}; return c;
   }
   if (i.org === 'strep' || i.org === 'ent'){
+    if (oneSet(i)){ c.none = true; c.label = 'No clock until a repeat set is back'; return c; }
     if (!fromClear()) return c;
     c.min = 7; c.max = 14; c.label = '7–14 days'; return c;
   }
@@ -340,7 +342,7 @@ function cards(i){
     r.more = ['Common contaminants: coagulase-negative staphylococci, Corynebacterium, Cutibacterium acnes, Bacillus (not anthracis) and Micrococcus (Doern 2019). S. lugdunensis is the exception among coag-negative staph: a typical endocarditis organism like S. aureus (2023 Duke-ISCVID).', 'With an intracardiac prosthesis, coag-negative staph, C. striatum and C. jeikeium, and C. acnes count as typical endocarditis organisms, still in two or more sets (2023 Duke-ISCVID). Repeating one set before dismissing it is expert practice.'];
     r.tier = 'IDSA 2009 · Duke-ISCVID 2023 · expert practice';
   } else if ((i.org === 'strep' && i.sub !== 'pneumo' && i.sub !== 'bhs') || i.org === 'ent'){
-    if (i.sets === '1'){ r.a = 'Judgment: repeat cultures'; r.b = (i.org === 'ent' ? 'Enterococci' : 'Viridans streptococci') + ' in one set can be a contaminant or a true pathogen. Repeat 2 sets; treat as real with a matching source, valve disease or a prosthesis' + (i.org === 'strep' ? ', or a HANDOC score of 3 or more' : '') + '.'; r.tier = 'Doern 2019 · expert practice'; }
+    if (i.sets === '1'){ r.a = 'Judgment: repeat cultures'; r.b = (i.org === 'ent' ? 'Enterococci' : i.sub === 'gall' ? 'S. gallolyticus' : 'Viridans streptococci') + ' in one set can be a contaminant or a true pathogen. Repeat 2 sets; treat as real with a matching source, valve disease or a prosthesis' + (i.org === 'strep' ? ', or a HANDOC score of 3 or more' : '') + '.'; r.tier = 'Doern 2019 · expert practice'; }
     else { r.a = 'Real. Treat.'; r.cls = 'bad'; r.why = WHY.real2; r.tier = 'Doern 2019 · Duke-ISCVID 2023'; }
   } else {
     r.a = 'Real. Treat.'; r.cls = 'bad'; r.why = WHY.never; r.tier = 'Duke-ISCVID 2023 · expert practice';
@@ -362,6 +364,7 @@ function cards(i){
     n.kv.push(['Source', (has(i, 'line') ? 'Remove the central line now. ' : '') + 'Examine the spine, joints, skin and every line.' + (risk.inc && has(i, 'unknown') ? ' Source still unknown: whole-body imaging (such as FDG-PET/CT) or CT chest and abdomen with venous duplex.' : '')]);
     n.kv.push(['Consult', 'Infectious diseases (strongly encouraged)']);
     n.why = tee.yes.length ? (p48(i) && tee.yes.length === 1 ? WHY.p48 : WHY.key) : tee.consider.length ? tee.consider.join(' and ').replace(/^./, function(x){ return x.toUpperCase(); }) + (tee.consider.length > 1 ? ' raise' : ' raises') + ' the chance of endocarditis, so the panel suggests considering TEE.' : risk.inc ? 'The panel allows skipping TEE only when no increased-risk feature is present.' : WHY.lowsa;
+    if (i.focus === 'ie') n.why = 'Endocarditis is already found, so TEE now looks for abscess, perforation and other complications that change surgery and duration.';
     n.risk = risk;
     n.more = ['Key risk factors (2026): community onset, a positive culture at or after 48 hours, an intracardiac device. Other risk factors: valve disease, injection drug use, endovascular graft, S. aureus bacteremia in the past 90 days, signs of a deep or metastatic focus, embolic events, more than one non-contiguous focus, unknown focus. Any of these makes the bacteremia increased risk; the panel notes the framework still needs validation.', 'Clinical prediction scores (such as VIRSTA or PREDICT) may help decide to omit TEE but should not replace judgment.', 'Neither whole-body FDG-PET/CT nor targeted imaging is preferred over the other.'];
     n.tier = 'IDSA/ESCMID 2026 · consensus';
@@ -459,6 +462,7 @@ function cards(i){
     dr.oral = 'Oral step-down to fluconazole or voriconazole after 5 days or more of echinocandin, when all are true: stable, cultures cleared, not neutropenic, source controlled, able to take tablets, susceptible.';
     dr.more = ['If an echinocandin cannot be used: liposomal amphotericin B, fluconazole (400–800 mg daily) or voriconazole (moderate). Fluconazole as first treatment is only marginally recommended because of failures and resistance.'];
   }
+  if (oneSet(i)){ dr.a = 'Hold, unless it is called real'; dr.rx = []; dr.b = 'Real means a matching source, valve disease or a prosthesis' + (i.org === 'strep' ? ', or a HANDOC score of 3 or more' : '') + '. Then: ' + (i.org === 'strep' ? 'penicillin or ceftriaxone by susceptibility.' : i.sub === 'faecalis' ? DOSE.amp + ', if susceptible.' : 'daptomycin (high dose) or linezolid, with infectious diseases.') + ' Otherwise hold until the repeat set is back.'; dr.tier = 'Doern 2019 · expert practice'; }
   if (i.org === 'skin' && contam(i) === 'judge'){ dr.a = 'Hold until the repeat set is back'; dr.tier = 'Expert practice'; }
   else if (i.org === 'skin' && contam(i) !== 'contam'){ dr.a = i.sub === 'cons' ? 'Vancomycin, then by susceptibility' : 'Choose with infectious diseases'; dr.tier = 'Expert practice'; }
   if (i.org === 'skin' && contam(i) === 'contam'){ dr.a = 'No antibiotic'; dr.cls = 'ok'; dr.tier = 'Expert practice'; }
@@ -528,7 +532,7 @@ function clockSVG(i){
     if (!c.fixedStart) s += '<circle cx="' + x(c.start) + '" cy="' + y + '" r="7" style="fill:var(--card);stroke:var(--ok);stroke-width:3"/>';
     s += '<line x1="' + x(0) + '" x2="' + x(0) + '" y1="' + (y - 44) + '" y2="' + (y - 10) + '" style="stroke:var(--ink)"/>' + tx(x(0), y - 50, 'First positive: day 0', {a: 'start', s: 11.5});
     var last = c.start + c.min - 1;
-    s += '<line x1="' + x(last + 1) + '" x2="' + x(last + 1) + '" y1="' + (y - 26) + '" y2="' + (y - 10) + '" style="stroke:var(--ink)"/>' + tx(Math.min(R, x(last + 1)), y - 32, c.fixedStart ? 'Last dose: treatment day ' + c.min + (c.max > c.min ? ' or later' : '') : 'Last dose: day ' + last + (c.max > c.min ? ' to ' + (c.start + c.max - 1) : ''), {a: 'end', s: 11.5});
+    s += '<line x1="' + x(last + 1) + '" x2="' + x(last + 1) + '" y1="' + (y - 26) + '" y2="' + (y - 10) + '" style="stroke:var(--ink)"/>' + (function(){ var lt = c.fixedStart ? 'Last dose: treatment day ' + c.min + (c.max > c.min ? ' or later' : '') : 'Last dose: day ' + last + (c.max > c.min ? ' to ' + (c.start + c.max - 1) : ''), lx = Math.min(R, x(last + 1)); return lx - lt.length * 6.4 < L ? tx(L, y - 32, lt, {a: 'start', s: 11.5}) : tx(lx, y - 32, lt, {a: 'end', s: 11.5}); })();
     if (!c.fixedStart) s += tx(x(c.start) + 10, y + 62, 'Cleared day ' + c.start + ' = treatment day 1', {a: 'start', c: 'var(--ok)', s: 11});
     else s += tx(x(0), y + 62, 'Day 1 = first day of an active drug', {a: 'start', c: 'var(--muted)', s: 11});
     if (c.oral) s += '<path d="M' + x(c.oral.day) + ' ' + (y - 9) + ' l-5 -8 h10 z" style="fill:var(--ink)"/>' + tx(x(c.oral.day) + 8, y - 14, c.oral.label, {a: 'start', s: 10.5, c: 'var(--muted)'});
@@ -651,7 +655,7 @@ function drawInputs(){
 }
 function chk(x){ return '<label class="chk"><input type="checkbox" data-flag="' + x[0] + '"' + (st.f[x[0]] ? ' checked' : '') + '>' + esc(x[1]) + (x[2] ? '<span class="k">' + x[2] + '</span>' : '') + '</label>'; }
 function drawDays(){
-  var c = clockOf(st), show = st.org !== 'gnr' && st.org !== 'gram' && !(st.org === 'skin' && (contam(st) === 'contam' || contam(st) === 'judge'));
+  var c = clockOf(st), show = st.org !== 'gnr' && st.org !== 'gram' && !(st.org === 'skin' && (contam(st) === 'contam' || contam(st) === 'judge')) && !oneSet(st);
   $('daysq').hidden = !show; $('days').hidden = !show;
   var d = [1,2,3,4,5,6,7].map(function(n){ return [n, 'Day ' + n]; }).concat([['pos','Still positive']]);
   $('days').innerHTML = d.map(function(x){ return '<button class="pill" type="button" data-clear="' + x[0] + '" aria-pressed="' + (String(st.clear) === String(x[0])) + '">' + x[1] + '</button>'; }).join('');
