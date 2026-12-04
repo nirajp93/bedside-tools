@@ -222,6 +222,7 @@ footer{max-width:760px;margin:0 auto;padding:12px 16px 40px;font-size:13px;color
 #app-trainer ul{margin:6px 0;padding-left:20px}
 #app-trainer li{margin:3px 0}
 #app-trainer .small{font-size:12px;color:var(--mute)}
+#s-results.need .tabs,#s-results.need h3,#s-results.need #barrier{display:none}
 </style>
 </head>
 <body>
@@ -250,12 +251,12 @@ footer{max-width:760px;margin:0 auto;padding:12px 16px 40px;font-size:13px;color
 <section id="s-patient">
 <h2>1. Patient profile</h2>
 <div class="grid">
-<label class="f">Age (years)<input type="number" id="age" min="10" max="60" placeholder="25"></label>
-<label class="f">Cigarettes per day<input type="number" id="cigs" min="0" max="80" value="0"></label>
-<label class="f">BMI<input type="number" id="bmi" min="12" max="80" step="0.1" placeholder="25"></label>
-<label class="f">Systolic BP<input type="number" id="sbp" min="60" max="260" placeholder="110"></label>
-<label class="f">Diastolic BP<input type="number" id="dbp" min="30" max="160" placeholder="70"></label>
-<label class="f">Weight (kg) <span class="small">for EC dosing</span><input type="number" id="wt" min="30" max="250" placeholder="66"></label>
+<label class="f">Age (years)<input type="number" id="age" min="10" max="60" inputmode="numeric"></label>
+<label class="f">Cigarettes per day <span class="small">0 if none</span><input type="number" id="cigs" min="0" max="80" inputmode="numeric"></label>
+<label class="f">BMI<input type="number" id="bmi" min="12" max="80" step="0.1" inputmode="decimal"></label>
+<label class="f">Systolic BP<input type="number" id="sbp" min="60" max="260" inputmode="numeric"></label>
+<label class="f">Diastolic BP<input type="number" id="dbp" min="30" max="160" inputmode="numeric"></label>
+<label class="f">Weight (kg) <span class="small">for EC dosing</span><input type="number" id="wt" min="30" max="250" inputmode="decimal"></label>
 </div>
 <div class="row"><span class="l">Nulliparous (never delivered)</span><select id="nullip"><option value="0">No</option><option value="1">Yes</option></select></div>
 <div class="row"><span class="l">Postpartum status</span><select id="pp"><option value="none">Not postpartum</option><option value="lt21">&lt;21 days</option><option value="21_29">21–29 days</option><option value="30_42">30–42 days</option><option value="gt42">&gt;42 days (&lt;6 mo)</option></select></div>
@@ -910,7 +911,7 @@ function buildConds(){
  $("prefs").innerHTML=PREFS.map(([k,l])=>`<button class="chip" data-k="${k}">${l}</button>`).join("");
  $("prefs").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{const k=b.dataset.k;state.prefs.has(k)?state.prefs.delete(k):state.prefs.add(k);b.classList.toggle("on")});
  const PQ=[["p1","Within 7 days of the start of a normal period"],["p2","No sex since the start of her last normal period"],["p3","Correct, consistent use of a reliable method"],["p4","Within 7 days of an abortion or miscarriage"],["p5","Within 4 weeks postpartum"],["p6","Fully or nearly fully breastfeeding (≥85% of feeds), amenorrheic, <6 months postpartum"],["p7","Negative urine hCG today"]];
- $("preg").innerHTML=PQ.map(([k,l])=>`<div class="row"><span class="l">${l}</span><select id="${k}"><option value="0">No</option><option value="1">Yes</option></select></div>`).join("");
+ $("preg").innerHTML=PQ.map(([k,l])=>`<div class="row"><span class="l">${l}</span><select id="${k}"><option value="">Not asked</option><option value="0">No</option><option value="1">Yes</option></select></div>`).join("");
  PQ.forEach(([k])=>$(k).onchange=pregEval);
 }
 
@@ -976,13 +977,27 @@ function evaluate(){
  if(parseInt($("c_ckd").value)>0)hr.push("CKD");
  if(hr.length)alerts.push({t:"danger",m:`Pregnancy itself is high-risk here (${hr.join(", ")}). Favor the most effective methods and document the counseling.`});
  if(cat[5]>=3&&cat[6]>=3)alerts.push({t:"warn",m:"Estrogen-containing methods are category 3 or 4. Every progestin-only and non-hormonal option below remains available."});
- if(cat.every(c=>c<=2))alerts.push({t:"ok",m:"No condition restricts any method (all category 1–2). The choice is driven by her priorities."});
+ if(cat.every(c=>c<=2))alerts.push({t:"ok",m:"Nothing entered restricts any method (all category 1–2). The choice is driven by her priorities."});
  return {cat,why,alerts};
 }
 
-function render(){
- const {cat,why,alerts}=evaluate();
+/* Each of these can make estrogen MEC 3 or 4, so a blank is never read as normal. */
+const NEED=[["age","age"],["cigs","cigarettes per day (0 if none)"],["sbp","systolic BP"],["dbp","diastolic BP"]];
+let shown=false;
+function render(scroll){
+ shown=true;
  $("s-results").classList.remove("hidden");$("s-start").classList.remove("hidden");
+ const missing=NEED.filter(([id])=>num(id)===null).map(x=>x[1]);
+ $("s-results").classList.toggle("need",missing.length>0);
+ if(missing.length){
+  $("alerts").innerHTML=`<div class="note warn"><b>Not entered: ${missing.join(", ")}.</b> Each can make estrogen-containing methods category 3 or 4 (smoking at 35 or older, blood pressure 140/90 or higher), so no categories are shown until they are filled in.</div>`;
+  ["rank","table","barrier"].forEach(id=>$(id).innerHTML="");
+  pregEval();
+  if(scroll!==false)$("s-results").scrollIntoView({behavior:"smooth"});
+  return;
+ }
+ const {cat,why,alerts}=evaluate();
+ if(num("bmi")===null)alerts.push({t:"",m:"BMI not entered: categories assume it is under 30 (obesity makes estrogen methods category 2)."});
  $("alerts").innerHTML=alerts.map(a=>`<div class="note ${a.t}">${a.m}</div>`).join("");
  const intent=$("intent").value;
  const rows=METH.map((m,i)=>{
@@ -1014,14 +1029,17 @@ function render(){
  const sti=state.prefs.has("sti");
  $("barrier").innerHTML=(sti?`<div class="note warn">STI protection was selected: only condoms provide it. Recommend condoms in addition to whichever method above she chooses, plus STI screening and PrEP counseling.</div>`:"")+BARRIER.map(b=>`<div class="row"><span class="l"><b>${b.n}</b><br><span class="small">${b.note}</span></span><span class="badge" style="background:var(--bg);color:var(--ink2)">${b.fail}%</span></div>`).join("");
  pregEval();
- $("s-results").scrollIntoView({behavior:"smooth"});
+ if(scroll!==false)$("s-results").scrollIntoView({behavior:"smooth"});
 }
 
 function pregEval(){
  const anyYes=["p1","p2","p3","p4","p5","p6"].some(k=>$(k)&&$(k).value==="1");
  const hcg=$("p7")&&$("p7").value==="1";
+ const open=["p1","p2","p3","p4","p5","p6","p7"].filter(k=>$(k)&&$(k).value==="").length;
  let m;
- if(anyYes)m=`<div class="note ok">Reasonably certain she is not pregnant. Start any method today; use backup per the table below.</div>`;
+ /* A verdict needs an answer: until one criterion is met, every question must be answered before "none met" is said. */
+ if(!anyYes&&open)m=`<div class="note">Answer the questions above (${open} not asked yet). One "Yes" is enough to start today.</div>`;
+ else if(anyYes)m=`<div class="note ok">Reasonably certain she is not pregnant. Start any method today; use backup per the table below.</div>`;
  else if(hcg)m=`<div class="note warn">Negative hCG alone does not exclude a conception in the last ~2 weeks. Quick-start implant, DMPA, pills, patch, or ring now (no harm to an early pregnancy), backup 7 days, repeat hCG in 2–4 weeks. Defer an elective IUD, or place a copper IUD if she qualifies for EC (sex within 5 days); an LNG 52-mg IUD is an off-label alternative.</div>`;
  else m=`<div class="note danger">No criterion met and no pregnancy test documented. Do a urine hCG and ask about unprotected sex in the last 5 days before choosing a start plan.</div>`;
  $("pregout").innerHTML=m;
@@ -1045,9 +1063,11 @@ function ecAdvise(){
 }
 
 buildConds();
-$("run").onclick=render;
+$("run").onclick=()=>render();
+/* Once shown, results follow every change, so a corrected value never leaves an old ranking on screen. */
+["s-patient","s-cond","s-pref"].forEach(id=>{const el=$(id);["input","change","click"].forEach(ev=>el.addEventListener(ev,e=>{if(shown&&(ev!=="click"||e.target.closest(".chip")))setTimeout(()=>render(false),0)}))});
 $("ecrun").onclick=ecAdvise;
-$("reset").onclick=()=>{APP.querySelectorAll("input").forEach(i=>i.value=i.id==="cigs"?"0":"");APP.querySelectorAll("select").forEach(s=>s.selectedIndex=0);state.prefs.clear();APP.querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));$("s-results").classList.add("hidden");$("s-start").classList.add("hidden");$("ecout").innerHTML="";window.scrollTo({top:0,behavior:"smooth"})};
+$("reset").onclick=()=>{shown=false;APP.querySelectorAll("input").forEach(i=>i.value="");APP.querySelectorAll("select").forEach(s=>s.selectedIndex=0);state.prefs.clear();APP.querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));$("s-results").classList.add("hidden");$("s-start").classList.add("hidden");$("ecout").innerHTML="";window.scrollTo({top:0,behavior:"smooth"})};
 APP.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{APP.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));t.classList.add("on");$("rank").classList.toggle("hidden",t.dataset.v!=="rank");$("table").classList.toggle("hidden",t.dataset.v!=="table")});
 
 })();
