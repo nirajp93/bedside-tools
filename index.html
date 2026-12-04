@@ -89,6 +89,7 @@
   .cont .name{font-size:21px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
   .cont .desc{font-size:14px;color:var(--muted)}
   .cont .desc b{font-weight:500;color:var(--ink)}
+  .cont .why{margin-top:2px;font-variant-numeric:tabular-nums}
   .go{flex:none;width:44px;height:44px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--accent-ink)}
   .cont-alt{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px 0 18px;border-top:1px solid var(--line);background:var(--bg);font-size:13px;color:var(--muted)}
   .cont-alt b{font-weight:500;color:var(--ink)}
@@ -251,7 +252,7 @@
 
 <script src="/search.js"></script>
 <script>
-  const { TOOLS, ask, words } = window.BT_SEARCH;
+  const { TOOLS, ask, words, labNote } = window.BT_SEARCH;
 
   /* Offline: each time the home page opens with a connection, save the current copy of every live tool,
      so a tool works without signal even if it was never opened on this device. Same store as /sw.js. */
@@ -403,7 +404,7 @@
       : `${open(t, 'row')}<span class="txt"><span class="name"><span>${mark(t.name, r.hit)}</span></span><span class="desc">${esc(t.desc)}</span></span>${t.live ? `<span class="tag">${esc(t.spec)}</span>` : soon}${close(t)}`;
   }
   function renderSearch(question){
-    const { best, rest } = ask(question);
+    const r = ask(question), { best, rest } = r, note = labNote(r);
     if (!best && !rest.length){
       main.innerHTML = `<div class="empty">No tool covers that yet.<br><a href="#all" data-clear>See all ${TOOLS.length} tools</a></div>`;
       return;
@@ -412,11 +413,12 @@
     if (best){
       const t = best.d.t, sec = best.d.sec;
       card = `<div class="cont">${open(t, 'cont-main', sec && sec[1])}
-          <span class="txt"><span class="eyebrow">${t.live ? 'Best match' : 'Not built yet'}${sec ? ' · ' + esc(t.name) : ''}</span><span class="name">${esc(sec ? sec[0] : t.name)}</span><span class="desc">${esc(sec ? t.desc : t.desc)}</span></span>
+          <span class="txt"><span class="eyebrow">${t.live ? 'Best match' : 'Not built yet'}${sec ? ' · ' + esc(t.name) : ''}</span><span class="name">${esc(sec ? sec[0] : t.name)}</span>${sec ? '' : `<span class="desc">${esc(t.desc)}</span>`}${note.line ? `<span class="desc why">${esc(note.line)}</span>` : ''}</span>
           ${t.live ? `<span class="go">${arrow}</span>` : ''}
         ${close(t)}</div>`;
     }
     main.innerHTML = `<div class="stack">
+      ${note.hint ? `<p class="hint">${esc(note.hint)}</p>` : ''}
       ${card}
       ${rest.length ? `<section><h2 class="eyebrow" style="padding-bottom:8px">${best ? 'Also relevant' : 'Closest matches'}</h2><div class="rows">${rest.map(resultRow).join('')}</div></section>` : ''}
       <p class="hint">Matching happens on this device. Nothing you type is sent or saved.</p>

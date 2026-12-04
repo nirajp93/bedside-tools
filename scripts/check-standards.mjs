@@ -183,6 +183,50 @@ for (const t of tools) if (t.live && !slugs.includes(t.slug)) add('error', 'sear
 const dup = tools.map(t => t.slug).filter((s, i, a) => a.indexOf(s) !== i);
 if (dup.length) add('error', 'search.js', 'home-entry', `duplicate slugs: ${[...new Set(dup)].join(', ')}`);
 
+/* Search routing: a lab with its value must open the tool for its side, never the opposite one.
+   [question, best match ('slug', 'slug#anchor', or null for no best match), results that must not appear at all]. */
+const ROUTES = [
+  ['potassium 6.5', 'hyperkalemia', ['electrolytes#k']],
+  ['k 6.5', 'hyperkalemia', ['electrolytes#k']],
+  ['K+ 7.1', 'hyperkalemia', ['electrolytes#k']],
+  ['k of 5.9', 'hyperkalemia', ['electrolytes#k']],
+  ['high potassium', 'hyperkalemia', ['electrolytes#k']],
+  ['k 6.5 ecg', 'hyperkalemia#ecg', ['electrolytes#k']],
+  ['k 6.5 hemolyzed', 'hyperkalemia#pseudo', ['electrolytes#k']],
+  ['k 2.9', 'electrolytes#k', ['hyperkalemia']],
+  ['potassium 3.1', 'electrolytes#k', ['hyperkalemia']],
+  ['low potassium', 'electrolytes#k', ['hyperkalemia']],
+  ['k 3.0 on furosemide', 'electrolytes#k', ['hyperkalemia']],
+  ['dka k 3.2', 'dka', ['hyperkalemia']],
+  ['k 4.2', null, []],
+  ['potassium', null, []],
+  ['na 118', 'hyponatremia', []],
+  ['sodium 121', 'hyponatremia', []],
+  ['na 120 seizure', 'hyponatremia', []],
+  ['na 155', null, ['hyponatremia']],
+  ['ca 13', 'calcium', ['electrolytes#ca']],
+  ['calcium 12.5', 'calcium', ['electrolytes#ca']],
+  ['ca 7.5', 'electrolytes#ca', []],
+  ['ca 19-9', null, []],
+  ['mg 1.2', 'electrolytes#mg', []],
+  ['phos 1.5', 'electrolytes#phos', []],
+  ['glucose 45', 'cross-cover#pg-hypoglycemia', ['cross-cover#pg-hyperglycemia']],
+  ['blood sugar 40', 'cross-cover#pg-hypoglycemia', ['cross-cover#pg-hyperglycemia']],
+  ['glucose 600', 'cross-cover#pg-hyperglycemia', ['cross-cover#pg-hypoglycemia']],
+  ['2 mg lorazepam', 'sedation#d-lor', []],
+];
+try {
+  const box = { window: {} };
+  vm.runInNewContext(read('search.js'), box);
+  const S = box.window.BT_SEARCH;
+  const ref = r => r && r.d.t.slug + (r.d.sec ? '#' + r.d.sec[1] : '');
+  for (const [q, want, never] of ROUTES) {
+    const r = S.ask(q), got = ref(r.best), all = [got, ...r.rest.map(ref)].filter(Boolean);
+    if (got !== want) add('error', 'search.js', 'search-routing', `"${q}" best match is ${got || 'none'}; expected ${want || 'none'}`);
+    for (const n of never) if (all.includes(n)) add('error', 'search.js', 'search-routing', `"${q}" lists ${n}, the tool for the other side`);
+  }
+} catch (e) { add('error', 'search.js', 'search-routing', 'search.js did not run: ' + e.message); }
+
 for (const f of ['index.html', 'theme.js', 'search.js', 'labs.js', 'sw.js', 'manifest.webmanifest', 'CNAME'])
   if (existsSync(join(ROOT, f)) && AUTHOR.test(read(f))) add('error', f, 'author', 'contains author-identifying text');
 for (const f of ['/', '/theme.js', '/search.js', '/labs.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/fonts/atkinson-hyperlegible-next.woff2', '/fonts/atkinson-hyperlegible-mono.woff2', '/fonts/source-serif-4.woff2'])

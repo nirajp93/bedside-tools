@@ -20,6 +20,9 @@ Errors (fail the run):
 - author-identifying text in any served file
 - page over 300 KB
 - a tool folder with no home-page entry; a `live: true` entry with no folder; duplicate slugs
+- search routing: each lab question in `ROUTES` ("k 6.5", "na 118", "glucose 45") must give its expected best
+  match, and never list the tool for the other side (high potassium must never offer Potassium repletion). When
+  a lab is added to `LABS` in `search.js`, add its questions here
 
 Warnings: page over 200 KB, emoji, a folder whose entry is not `live: true`, an entry with no `sections`.
 

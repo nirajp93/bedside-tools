@@ -2,7 +2,7 @@
    The home page loads this file directly (<script src="/search.js">); /theme.js loads it on a tool page the first
    time the search button in the navigation bar is tapped, and /sw.js keeps it for offline use.
    Everything here runs on the device: no request is made and nothing typed is saved.
-   Exposes window.BT_SEARCH = { TOOLS, ask, words, esc }. */
+   Exposes window.BT_SEARCH = { TOOLS, ask, words, esc, labNote }. */
 (function () {
   /* ── Tool list ────────────────────────────────────────────────────────────
      To publish a tool: put it at /<slug>/index.html and set live: true here.
@@ -207,7 +207,7 @@
     chf:'heart failure', hf:'heart failure', hfref:'heart failure gdmt', ef:'ejection', dm:'diabetes', sugar:'glucose', gtt:'drip', subq:'subcutaneous', sq:'subcutaneous', sc:'subcutaneous',
     preop:'surgery perioperative', periop:'perioperative preop surgery', perioperative:'preop surgery', operation:'surgery', procedure:'surgery', surgical:'surgery', clearance:'preop risk',
     dose:'dosing', doses:'dose dosing', dosing:'dose', replete:'repletion replace', repletion:'replete replace', replace:'repletion', hold:'stop', stop:'hold',
-    deescalate:'narrowing narrow', stepdown:'oral', po:'oral', bleed:'bleeding', bleeding:'bleed', shock:'cardioversion', quiz:'practice', cases:'practice', case:'practice'
+    deescalate:'narrowing narrow', hemolyzed:'hemolysis pseudohyperkalemia', hemolysed:'hemolysis pseudohyperkalemia', stepdown:'oral', po:'oral', bleed:'bleeding', bleeding:'bleed', shock:'cardioversion', quiz:'practice', cases:'practice', case:'practice'
   };
   const words = text => String(text).toLowerCase().replace(/[₀-₉]/g, c => String(c.charCodeAt(0) - 8320))
     .replace(/\bhow long\b/g, 'duration').replace(/\b(how|too|so) (fast|quickly)\b/g, 'fast rate').replace(/\b(went|gone|go|goes|came|come|shot) up\b/g, 'rise').replace(/\b(rose|risen|rising|jumped)\b/g, 'rise').replace(/\bacute kidney injury\b/g, 'aki').replace(/\bheart attack\b/g, 'mi').replace(/\bblood thinners?\b/g, 'anticoagulant').replace(/\bwide[- ]complex\b/g, 'wide').replace(/\bnarrow[- ]complex\b/g, 'narrow')
@@ -228,9 +228,10 @@
     DOCS.push({ t, own: [t.name, t.desc, t.keys], bag: bag([[t.name, 3], [t.desc, 2], [t.keys, 2], [t.spec, 1]]), n: words(t.name).length });
     if (t.live) (t.sections || []).forEach(sec => DOCS.push({ t, sec, own: [sec[0], sec[2]], bag: bag([[sec[0], 3], [sec[2], 2.2], [t.name, 2.2], [t.keys, 1.8], [t.desc, 1]]), n: words(sec[0]).length }));
   });
+  DOCS.forEach(d => { d.mine = bag(d.own.map(x => [x, 1])); });
   // How common each word is, counted from a tool's or section's own words (not the ones a section borrows from its tool).
   const DF = new Map();
-  DOCS.forEach(d => bag(d.own.map(x => [x, 1])).forEach((w, tok) => DF.set(tok, (DF.get(tok) || 0) + 1)));
+  DOCS.forEach(d => d.mine.forEach((w, tok) => DF.set(tok, (DF.get(tok) || 0) + 1)));
   const VOCAB = [...DF.keys()];
   const idf = tok => Math.log(1 + DOCS.length / (DF.get(tok) || 0.5));
   // Same word, or the same word with a different ending ("anticoagulate" and "anticoagulation").
@@ -252,8 +253,62 @@
     });
     return out;
   }
+  /* ── Lab values ──────────────────────────────────────────────────────────
+     "K 6.5" and "potassium 3.1" share every word but need opposite tools, so a lab with its value (or with
+     high/low, or hyper-/hypo-) is routed by range before word matching can pick a side.
+     lo/hi are routing cut-offs, not treatment thresholds: each is the one the tool it routes to already uses
+     (potassium above 5.0, AHA 2025, as in Hyperkalemia; potassium under 3.5, magnesium under 1.8 and phosphate
+     under 2.5, Electrolyte repletion; calcium 8.5 to 10.5 mg/dL, Calcium; sodium under 135, Hyponatremia;
+     glucose under 70 and over 180 mg/dL, ADA Standards of Care, as in Diabetes and Cross-cover).
+     min/max: a value outside them is read as something else (a different unit, "CA 19-9") and is not routed.
+     low/high: where each side goes ('slug' for a whole tool, 'slug#anchor' for a section; null: no tool yet). */
+  const LABS = [
+    { name:'potassium', unit:'mEq/L', words:'k potassium', hyper:'hyperkalemia hyperkalaemia hyperk', hypo:'hypokalemia hypokalaemia hypok', min:1, max:10, lo:3.5, hi:5.0, low:'electrolytes#k', high:'hyperkalemia' },
+    { name:'sodium', unit:'mEq/L', words:'na sodium', hyper:'hypernatremia hypernatraemia', hypo:'hyponatremia hyponatraemia', min:95, max:200, lo:135, hi:145, low:'hyponatremia', high:null },
+    { name:'calcium', unit:'mg/dL', words:'ca calcium', hyper:'hypercalcemia hypercalcaemia', hypo:'hypocalcemia hypocalcaemia', min:4, max:18, lo:8.5, hi:10.5, low:'electrolytes#ca', high:'calcium' },
+    { name:'magnesium', unit:'mg/dL', words:'mg mag magnesium', hyper:'hypermagnesemia hypermagnesaemia', hypo:'hypomagnesemia hypomagnesaemia', min:0.2, max:10, lo:1.8, hi:2.4, low:'electrolytes#mg', high:null },
+    { name:'phosphate', unit:'mg/dL', words:'phos phosphate phosphorus po4', hyper:'hyperphosphatemia hyperphosphataemia', hypo:'hypophosphatemia hypophosphataemia', min:0.3, max:20, lo:2.5, hi:4.5, low:'electrolytes#phos', high:null },
+    { name:'glucose', unit:'mg/dL', words:'glucose sugar bg fsbg cbg', hyper:'hyperglycemia hyperglycaemia', hypo:'hypoglycemia hypoglycaemia', min:10, max:3000, lo:70, hi:180, low:'cross-cover#pg-hypoglycemia', high:'cross-cover#pg-hyperglycemia' }
+  ].map(L => ({ ...L, words: new Set(L.words.split(' ')), hyper: new Set(L.hyper.split(' ')), hypo: new Set(L.hypo.split(' ')) }));
+  const UP = new Set('high higher elevated raised rising rise up increased'.split(' ')), DOWN = new Set('low lower decreased dropping dropped falling fell down'.split(' '));
+  const BETWEEN = new Set('of is was at = now still level'.split(' '));
+  const LABFILL = new Set('blood serum plasma level lab labs value result repeat recheck point care poc fingerstick finger stick'.split(' '));
+  // The first lab in the question with its value or direction: { L, value, dir: 'high' | 'low' | 'normal', to }.
+  function reading(question){
+    const raw = words(question);
+    for (let i = 0; i < raw.length; i++){
+      const w = raw[i];
+      for (const L of LABS){
+        if (L.hyper.has(w) || L.hypo.has(w)) return finish(L, null, L.hyper.has(w) ? 'high' : 'low');
+        if (!L.words.has(w)) continue;
+        // The value after the name ("k 6.5", "potassium of 6.5"), or right before a spelled-out name ("6.5 potassium").
+        let j = i + 1; while (j < raw.length && j <= i + 2 && BETWEEN.has(raw[j])) j++;
+        let v = j < raw.length && isNum(raw[j]) ? +raw[j] : null;
+        if (v === null && w.length > 3 && i && isNum(raw[i - 1])) v = +raw[i - 1];
+        if (v !== null && v >= L.min && v <= L.max) return finish(L, v, v > L.hi ? 'high' : v < L.lo ? 'low' : 'normal');
+        const near2 = raw.slice(Math.max(0, i - 2), i + 3);
+        if (near2.some(x => UP.has(x))) return finish(L, null, 'high');
+        if (near2.some(x => DOWN.has(x))) return finish(L, null, 'low');
+      }
+    }
+    return null;
+  }
+  function finish(L, value, dir){
+    const to = dir === 'high' ? L.high : dir === 'low' ? L.low : null;
+    const away = dir === 'high' ? L.low : dir === 'low' ? L.high : null;   // the other side's tool: never offered for this reading
+    return { L, value, dir, to, away, text: L.name + (value !== null ? ' ' + value + ' ' + L.unit : '') + ' · ' + (dir === 'normal' ? 'in range' : dir) };
+  }
+  const docFor = ref => { const [slug, a] = ref.split('#'); return DOCS.find(d => d.t.slug === slug && (a ? d.sec && d.sec[1] === a : !d.sec)); };
+  const inRef = (d, ref) => { const [slug, a] = ref.split('#'); return d.t.slug === slug && (!a || (d.sec && d.sec[1] === a)); };
+
   // here: the slug of the tool the question is asked from; its parts win a near-tie (the reader is probably asking about it).
   function ask(question, here){
+    const lab = reading(question);
+    const res = askWords(question, here, lab);
+    res.lab = lab;
+    return res;
+  }
+  function askWords(question, here, lab){
     const qs = ideas(question);
     if (!qs.length) return { best: null, rest: [], hit: new Set() };
     // How much each idea is worth: the rarest of its forms that the site knows.
@@ -278,7 +333,7 @@
       if (!real) return { d, score: 0 };   // matched only on filler such as "dose" or "treatment"
       const cover = got / total;
       return { d, cover, hit, score: score * (0.35 + 0.65 * cover) * (1 + 0.3 * label / Math.max(d.n, 1)) * (d.t.live ? 1 : 0.8) * (here && d.t.slug === here ? 1.15 : 1) };
-    }).filter(r => r.score > 0).sort((a, b) => b.score - a.score);
+    }).filter(r => r.score > 0 && !(lab && lab.away && inRef(r.d, lab.away))).sort((a, b) => b.score - a.score);
     if (!scored.length) return { best: null, rest: [], hit: new Set() };
     // A tool whose several parts fit the question is more likely its topic than one with a single lucky match:
     // each tool counts its best three matches (1, 1/2, 1/4), and the leading tool's best match goes first.
@@ -292,13 +347,45 @@
     if (!top.d.t.live){ const liveOne = scored.find(r => r.d.t.live && r.score >= top.score * 0.6); if (liveOne) top = liveOne; }
     // When a whole tool comes first but one of its sections answers the question about as well, lead with the section.
     if (!top.d.sec && qs.length > 1){ const part = scored.find(r => r.d.sec && r.d.t === top.d.t && r.cover >= top.cover && r.score >= top.score * 0.65); if (part) top = part; }
-    // Confident enough for a "best match": most of the question is accounted for, by words that carry weight.
-    const sure = top.cover >= 0.5 && top.score >= 4;
+    // Confident enough for a "best match": most of the question is accounted for, by words that carry weight,
+    // and the best answer from any other tool is clearly behind (otherwise the list is shown as equals).
+    // ("potassium" alone fits Electrolyte repletion and Hyperkalemia about equally: neither is the best match.)
+    const rival = [...agg.keys()].filter(t => t !== top.d.t).sort((x, y) => tsc(y) - tsc(x))[0];
+    let sure = top.cover >= 0.5 && top.score >= 4 && (!rival || tsc(top.d.t) >= tsc(rival) * 1.1);
+    // A lab with its value or direction: its range decides. Words win only inside the routed tool ("k 6.5 ecg"
+    // opens the ECG section of Hyperkalemia), or when the rest of the question names another tool that also
+    // covers this lab ("dka k 3.2" stays with DKA's potassium gate).
+    let fits = () => true;
+    if (lab){
+      const labWords = new Set([...lab.L.words, ...lab.L.hyper, ...lab.L.hypo, ...UP, ...DOWN]);
+      // The rest of the question: words that are not the lab, its direction or filler, and that the result matched.
+      const other = qs.filter(q => !labWords.has(q.w) && !LABFILL.has(q.w) && !GENERIC.has(q.w) && !(ALIAS[q.w] || '').split(' ').some(a => labWords.has(a)));
+      const says = r => other.some(q => q.forms.some(([f]) => [...r.d.mine.keys()].some(tok => near(f, tok))));   // its own words, not its tool's
+      const target = lab.to && docFor(lab.to);
+      const same = lab.dir === 'high' ? lab.L.hyper : lab.L.hypo, opp = lab.dir === 'high' ? lab.L.hypo : lab.L.hyper;
+      const has = (r, set) => [...set].some(w => r.d.bag.has(w));
+      // Covers this lab, and not only its other side (a section on high potassium is no answer to "k 3.0").
+      const keepsLab = r => (r.d.bag.has(lab.L.name) || [...lab.L.words].some(w => w.length > 3 && r.d.bag.has(w))) && !(has(r, opp) && !has(r, same));
+      // Practice cases, trial cards and Learn chapters teach; they do not take a routed lab off its tool.
+      const teaches = r => r.d.t.spec === 'Learn' || (r.d.sec && /^(learn|trials?|practice)\b/i.test(r.d.sec[0]));
+      // The strongest answer that does the work at the bedside: in the routed tool, or another that covers this lab.
+      const close = scored.filter(r => r.score >= top.score * 0.7 && !teaches(r) && says(r));
+      const inTool = target && close.find(r => r.d.t === target.t);
+      const elsewhere = close.find(r => r.cover >= 0.6 && keepsLab(r));
+      // Other results must be about this lab, or about the rest of the question ("k" alone also finds vitamin K).
+      fits = r => keepsLab(r) || says(r);
+      if (!target) sure = false;
+      else if (top.d === target || (top.d.t === target.t && says(top) && !teaches(top))) sure = true;
+      else if (inTool) { top = inTool; sure = true; }
+      else if (elsewhere) { top = elsewhere; sure = true; lab.also = target; }
+      else { top = scored.find(r => r.d === target) || { d: target, score: scored[0].score, cover: 1, hit: new Set() }; sure = true; }
+    }
     const perTool = new Map(), rest = [];
     const seen = new Set(sure && top.d.sec ? [top.d.t.slug + '#' + top.d.sec[1]] : []);
     for (const r of scored){
       if (rest.length >= 7) break;
       if (r.score < scored[0].score * 0.45) break;
+      if (!fits(r)) continue;
       if (sure && r === top) continue;
       if (r.d.sec){ const key = r.d.t.slug + '#' + r.d.sec[1]; if (seen.has(key)) continue; seen.add(key); }
       if (sure && r.d.t === top.d.t && !r.d.sec) continue;                 // the tool itself, when one of its sections is the best match
@@ -307,8 +394,20 @@
       if (n >= 3) continue;
       perTool.set(r.d.t, n + 1); rest.push(r);
     }
+    // The routed tool stays in view when the rest of the question led elsewhere.
+    if (lab && lab.also && !rest.some(r => r.d === lab.also)) rest.unshift({ d: lab.also, score: top.score, cover: 1, hit: new Set() });
     return { best: sure ? top : null, rest };
   }
 
-  window.BT_SEARCH = { TOOLS, ask, words, esc };
+  // What a lab in the question was read as, for the results: line (under the best match) or hint (no best match).
+  function labNote(r){
+    const lab = r && r.lab;
+    if (!lab) return {};
+    const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+    if (lab.dir === 'normal') return { hint: cap(lab.L.name) + ' ' + lab.value + ' ' + lab.L.unit + ' is in the usual range, so no tool is picked for it.' };
+    if (!lab.to) return { hint: cap(lab.dir) + ' ' + lab.L.name + ': no tool covers it yet. These are the closest matches.' };
+    return { line: 'Read as ' + lab.text };
+  }
+
+  window.BT_SEARCH = { TOOLS, ask, words, esc, labNote };
 })();
