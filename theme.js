@@ -49,14 +49,14 @@
   var TOOL = !!SLUG && SLUG.indexOf('.') < 0;
   if (TOOL) root.classList.add('bt-has-bar'); // before first paint, so nothing moves when the bar is added
 
-  var DARK = '--bg:#0F0F11;--card:#1A1A1E;--ink:#F2F2F3;--muted:#A6A6AE;--line:#2A2A30;--accent:#AFBEFF;--accent-ink:#0F0F11;--warn:#FFB877;--warnbg:#3A2A14;--fill:#232328;--body:#34343C;--ok:#8FD694;--okbg:#16301A;--bad:#FF9B93;--badbg:#3A1A18;--scrim:rgba(0,0,0,.6);--ecg-paper:#1D1718;--ecg-grid:#3A2A2B;--ecg-grid5:#5C3A3B;--ecg-ink:#F2F2F3;--hrt-surface:#B4756A;--hrt-muscle:#96564C;--hrt-cavity:#33201E;--hrt-art:#C4584D;--hrt-vein:#5E82AD;--hrt-cor:#5E0F0A;--hrt-node:#F2C744;--hrt-risk:#BDB4FF;--hrt-line:#E9C9C2;--us-bg:#050506;--us-mark:#FFC857;--us-ink:#F2F2F3;--us-halo:#050506;--xtal-y:#F2C744;--xtal-b:#7FA8F0;--accent-bg:#232A4A;--mec2:#C0DD97;--mec2bg:#27400F;--bc-hormone:#7F77DD;--bc-copper:#D08A4A;--bc-skin:#B8946F;color-scheme:dark';
+  var DARK = '--field:#3A3A42;--mark:#5C4A00;--bg:#0F0F11;--card:#1A1A1E;--ink:#F2F2F3;--muted:#A6A6AE;--line:#2A2A30;--accent:#AFBEFF;--accent-ink:#0F0F11;--warn:#FFB877;--warnbg:#3A2A14;--fill:#232328;--body:#34343C;--ok:#8FD694;--okbg:#16301A;--bad:#FF9B93;--badbg:#3A1A18;--scrim:rgba(0,0,0,.6);--ecg-paper:#1D1718;--ecg-grid:#3A2A2B;--ecg-grid5:#5C3A3B;--ecg-ink:#F2F2F3;--hrt-surface:#B4756A;--hrt-muscle:#96564C;--hrt-cavity:#33201E;--hrt-art:#C4584D;--hrt-vein:#5E82AD;--hrt-cor:#5E0F0A;--hrt-node:#F2C744;--hrt-risk:#BDB4FF;--hrt-line:#E9C9C2;--us-bg:#050506;--us-mark:#FFC857;--us-ink:#F2F2F3;--us-halo:#050506;--xtal-y:#F2C744;--xtal-b:#7FA8F0;--accent-bg:#232A4A;--mec2:#C0DD97;--mec2bg:#27400F;--bc-hormone:#7F77DD;--bc-copper:#D08A4A;--bc-skin:#B8946F;color-scheme:dark';
   var RANGE = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
   var css =
     '@font-face{font-family:"Atkinson Hyperlegible Next";font-style:normal;font-weight:200 800;font-display:swap;src:url(/fonts/atkinson-hyperlegible-next.woff2) format("woff2");unicode-range:' + RANGE + '}' +
     '@font-face{font-family:"Atkinson Hyperlegible Mono";font-style:normal;font-weight:200 800;font-display:swap;src:url(/fonts/atkinson-hyperlegible-mono.woff2) format("woff2");unicode-range:' + RANGE + '}' +
     '@font-face{font-family:"Source Serif 4";font-style:normal;font-weight:200 900;font-display:swap;src:url(/fonts/source-serif-4.woff2) format("woff2");unicode-range:' + RANGE + '}' +
     ':root{--sans:"Atkinson Hyperlegible Next",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"Atkinson Hyperlegible Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--serif:"Source Serif 4",Georgia,"Times New Roman",serif}' +
-    ':root{--accent-ink:#FFFFFF;--fill:#F2F2F0;--body:#E3E3E8;--ok:#2E7D32;--okbg:#EAF4EB;--bad:#B3261E;--badbg:#FBEAE8;--scrim:rgba(17,17,19,.5);--ecg-paper:#FFF8F6;--ecg-grid:#F3C9C4;--ecg-grid5:#E59A92;--ecg-ink:#111113;--hrt-surface:#EBB7AA;--hrt-muscle:#CF8173;--hrt-cavity:#F6D9D2;--hrt-art:#D9675B;--hrt-vein:#8FB0D6;--hrt-cor:#9E1B14;--hrt-node:#F2C744;--hrt-risk:#3F3A78;--hrt-line:#5A2A22;--us-bg:#050506;--us-mark:#FFC857;--us-ink:#F2F2F3;--us-halo:#050506;--xtal-y:#E8B400;--xtal-b:#2F6FD6;--accent-bg:#EAEEFC;--mec2:#4D7C17;--mec2bg:#EEF5E4;--bc-hormone:#AFA9EC;--bc-copper:#C47A3D;--bc-skin:#E8C9A8;color-scheme:light}' +
+    ':root{--field:#DCDCE0;--mark:#FFF1B8;--accent-ink:#FFFFFF;--fill:#F2F2F0;--body:#E3E3E8;--ok:#2E7D32;--okbg:#EAF4EB;--bad:#B3261E;--badbg:#FBEAE8;--scrim:rgba(17,17,19,.5);--ecg-paper:#FFF8F6;--ecg-grid:#F3C9C4;--ecg-grid5:#E59A92;--ecg-ink:#111113;--hrt-surface:#EBB7AA;--hrt-muscle:#CF8173;--hrt-cavity:#F6D9D2;--hrt-art:#D9675B;--hrt-vein:#8FB0D6;--hrt-cor:#9E1B14;--hrt-node:#F2C744;--hrt-risk:#3F3A78;--hrt-line:#5A2A22;--us-bg:#050506;--us-mark:#FFC857;--us-ink:#F2F2F3;--us-halo:#050506;--xtal-y:#E8B400;--xtal-b:#2F6FD6;--accent-bg:#EAEEFC;--mec2:#4D7C17;--mec2bg:#EEF5E4;--bc-hormone:#AFA9EC;--bc-copper:#C47A3D;--bc-skin:#E8C9A8;color-scheme:light}' +
     '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){' + DARK + '}}' +
     ':root[data-theme="dark"]{' + DARK + '}' +
     '.bt-theme{display:inline-grid;grid-template-columns:repeat(3,auto);gap:4px;padding:4px;margin-top:8px;background:var(--line);border-radius:12px}' +
@@ -121,6 +121,7 @@
     '.bt-find-row svg{flex:none;color:var(--muted)}' +
     '.bt-find-name{display:block;font-weight:500}' +
     '.bt-find-desc{display:block;font-size:13px;color:var(--muted)}' +
+    '::placeholder{color:var(--muted);opacity:1}' +
     '.bt-find-why{margin-top:2px;font-variant-numeric:tabular-nums}' +
     '.bt-find-here{font-family:var(--mono);font-size:11px;color:var(--accent);white-space:nowrap}' +
     '.bt-find mark{background:var(--accent-bg);color:inherit;border-radius:3px}' +
@@ -287,7 +288,7 @@
     dlg.setAttribute('aria-label', 'Search bedside.tools');
     dlg.innerHTML = '<div class="bt-find-top"><label class="bt-find-field">' + icon +
       '<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Ask a question or search</span>' +
-      '<input type="search" placeholder="Ask a question or search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></label>' +
+      '<input type="search" placeholder="Ask anything, e.g. K 6.5" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></label>' +
       '<button type="button" class="bt-find-x">Cancel</button></div><div class="bt-find-out" aria-live="polite"></div>';
     document.body.appendChild(dlg);
     var q = dlg.querySelector('input'), out = dlg.querySelector('.bt-find-out');
