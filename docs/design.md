@@ -9,7 +9,10 @@ This file adds how a page is **composed**, so seventy-odd tools stop sharing one
 ink on a white page, one teal spot colour (`--accent`, #00708A light / #62C3D6 dark) and its pale tint
 (`--accent-bg`), hairline rules rather than boxes, small square corners, the bedside.tools wordmark in
 Source Serif 4, everything else in Atkinson, section heads in teal mono caps. The home page and the shared shell
-(navigation bar, search) are on it; tool bodies move onto it in batches. Tokens and components are recorded in
+(navigation bar, search) are on it; tool bodies move onto it in batches. A tool joins by adding
+`data-look="handbook"` to its `<html>` tag: `theme.js` then gives its `.card`s the handbook corners, its choice
+buttons (`.pill`, `.chip`, `.sbtn`, `.rchip`, `.lpill`) square ruled boxes with the selected one in ink, and its
+`.tabs` row an ink underline under the selected tab. Check the tool in light and dark before marking it. Tokens and components are recorded in
 `/DESIGN.md` at the repo root (with `.impeccable/design.json`); this file stays the rulebook for composition.
 
 **Status.** Rules marked **[now]** apply to every new build and every redesign. Rules marked **[planned]**
@@ -32,7 +35,7 @@ need a site-wide change first (named in brackets); do not build them into a tool
 ## Composition: the order of a tool page [now]
 
 1. Title and one-line purpose.
-2. Tab bar at the top: text tabs with an accent underline on the selected tab, never pills, never at the
+2. Tab bar at the top: text tabs with an underline on the selected tab (ink on handbook tools), never pills, never at the
    bottom. Up to five fit a phone; more scroll sideways (theme.js fades the edge). Tools with a `nav.tabs` row
    keep it sticky under the site bar (`top:var(--bt-bar,0px)`). **[now, every tool]**
 3. **Hero**, full width, in its `Example` state, with its zone scale and two to four labelled rows.
