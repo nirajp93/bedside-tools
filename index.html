@@ -71,9 +71,9 @@
   .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
   .tile{min-height:84px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;justify-content:flex-start;gap:4px}
   .tile .name{font-size:15px;font-weight:600;line-height:1.25;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-  .tile .desc{font-size:13px;line-height:1.35;color:var(--muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+  .tile .desc{font-size:13px;line-height:1.35;color:var(--muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
   a.tile:hover,a.row:hover{border-color:var(--field)}
-  .soon{flex:none;font-family:var(--mono);font-size:10px;font-weight:500;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 5px;letter-spacing:.02em}
+  .soon{flex:none;font-family:var(--mono);font-size:12px;font-weight:500;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 5px;letter-spacing:.02em}
   [aria-disabled="true"] .name>span:first-child,[aria-disabled="true"] .desc{opacity:.62}
 
   .all-link{min-height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:15px;font-weight:500}
@@ -98,6 +98,8 @@
   .tries{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
   .try{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--field);background:var(--card);font-size:14px;cursor:pointer}
   .hint{margin:0;font-size:13px;color:var(--muted)}
+  .back{min-height:44px;display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:500;color:var(--muted)}
+  .back svg{transform:rotate(180deg)}
 
   /* Add to Home Screen: shown at the bottom until the site is installed (see the script at the end). */
   .install{margin-top:20px}
@@ -364,6 +366,10 @@
   function renderRotation(){
     const list = SHIFTS[shift].tools.map(s => bySlug[s]).filter(Boolean);
     main.innerHTML = `<div class="stack">
+      <div><a class="back" href="#home">${chevron} Home</a>
+        <div class="shifts" role="group" aria-label="Current rotation">
+          ${Object.entries(SHIFTS).map(([k, v]) => `<button class="shift" type="button" data-shift="${k}" aria-pressed="${k === shift}">${v.label}</button>`).join('')}
+        </div></div>
       <section><h2 class="eyebrow" style="padding-bottom:8px">All ${list.length} for ${esc(SHIFTS[shift].label.toLowerCase())}</h2>
       <div class="rows">${list.map(t => row(t, '', `<span class="tag">${esc(t.spec)}</span>`)).join('')}</div></section>
       <a class="all-link" href="#all">All ${TOOLS.length} tools, by specialty ${chevron}</a>
@@ -440,7 +446,7 @@
 
   main.addEventListener('click', e => {
     const s = e.target.closest('[data-shift]');
-    if (s){ shift = s.dataset.shift; store.set('bt-shift', shift); renderHome(); main.querySelector('[data-shift="' + shift + '"]').focus(); return; }
+    if (s){ shift = s.dataset.shift; store.set('bt-shift', shift); location.hash === '#rotation' ? renderRotation() : renderHome(); main.querySelector('[data-shift="' + shift + '"]').focus(); return; }
     if (e.target.closest('[data-forget]')){ store.set('bt-last', null); renderHome(); main.querySelector('[data-shift="' + shift + '"]').focus(); return; }
     const tr = e.target.closest('[data-try]');
     if (tr){ q.value = tr.dataset.try; render(); q.focus(); return; }
@@ -457,7 +463,7 @@
   });
 
   // "See all tools" under an empty search result: clear the question so the list shows.
-  document.addEventListener('click', e => { if (e.target.closest('[data-clear]')) q.value = ''; }, true);
+  document.addEventListener('click', e => { if (!e.target.closest('[data-clear]')) return; q.value = ''; if (location.hash === '#all'){ e.preventDefault(); render(); window.scrollTo(0, 0); } }, true);
 
   // Coming back from a tool with the Back button can restore this page without reloading it: redraw the banner.
   window.addEventListener('pageshow', e => { if (e.persisted) render(); });
