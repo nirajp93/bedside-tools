@@ -206,7 +206,7 @@ details .trial{margin:8px 0 12px}
 .crit{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}
 .crit:first-of-type{border-top:0}
 .crit b{font-family:var(--mono);font-size:13.5px;white-space:nowrap}
-.crit .y{color:var(--bad)}.crit .n{color:var(--ok)}.crit .q{color:var(--muted)}
+.crit .y{color:var(--ink)}.crit .n{color:var(--muted);font-weight:400}.crit .q{color:var(--muted)}
 .zones{display:flex;gap:3px;margin:10px 0 4px}
 .zones span{flex:1;text-align:center;font-family:var(--mono);font-size:11.5px;padding:7px 2px;border-radius:8px;background:var(--fill);color:var(--muted)}
 .zones span.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
@@ -535,7 +535,9 @@ function card(o){
     (o.more ? '<details><summary>More</summary>' + o.more + (o.tier || []).map(function(t){ return '<span class="tier">' + t + '</span>'; }).join('') + '</details>' : '') + '</div>';
 }
 function empty(t){ return '<div class="card"><p class="empty">' + t + '</p></div>'; }
-function crit(name, val, met){ return '<div class="crit"><span>' + name + '</span><b class="' + (met === true ? 'y' : met === false ? 'n' : 'q') + '">' + val + '</b></div>'; }
+// Whether a criterion is met is said in words: colour here would read as danger even when meeting it is reassuring.
+function crit(name, val, met, w){ w = w || ['met', 'not met']; return '<div class="crit"><span>' + name + '</span><b class="' + (met === true ? 'y' : met === false ? 'n' : 'q') + '">' + val + (met === true && w[0] ? ' · ' + w[0] : met === false && w[1] ? ' · ' + w[1] : '') + '</b></div>'; }
+var HI = ['high', 'normal'], LO = ['low', 'normal'], ODDS = ['raises the odds', 'lowers the odds'];
 function fmt(n){ return Number(n).toLocaleString('en-US'); }
 var EP = 'Expert practice';
 
@@ -577,10 +579,10 @@ function renderPleural(){
   }
   if (L.type){
     var names = ['Protein, fluid ÷ serum (above 0.5)', 'LDH, fluid ÷ serum (above 0.6)', 'Fluid LDH above ⅔ of the serum upper limit'];
-    var rows = L.c.map(function(c, i){ var v = c.v === null ? 'not entered' : i === 2 ? (c.met ? 'yes' : 'no') + ' (cut ' + fmt(c.v) + ')' : c.v.toFixed(2); return crit(names[i], v, c.met); }).join('');
+    var rows = L.c.map(function(c, i){ var v = c.v === null ? 'not entered' : i === 2 ? 'cut ' + fmt(c.v) : c.v.toFixed(2); return crit(names[i], v, c.met); }).join('');
     var hfLikely = D && (D.hf || D.liver);
     h += card({ id: 'pl-light', label: 'Transudate or exudate (Light\'s criteria)',
-      head: L.type === 'exudate' ? (hfLikely ? 'Exudate by Light\'s, but probably a transudate' : 'Exudate') : L.type === 'transudate' ? 'Transudate' : 'No criterion met yet', cls: L.type === 'exudate' && !hfLikely ? 'bad' : '',
+      head: L.type === 'exudate' ? (hfLikely ? 'Exudate by Light\'s, but probably a transudate' : 'Exudate') : L.type === 'transudate' ? 'Transudate' : 'No criterion met yet', cls: '',
       sub: L.type === 'incomplete' ? 'A transudate needs all three criteria checked and negative. Add the missing values.' : '', body: rows,
       why: L.type === 'exudate' ? (hfLikely ? (D.hf ? PLWHY.hf : PLWHY.liver) : PLWHY.ex) : L.type === 'transudate' ? PLWHY.tr : null,
       chips: [chip('starling', L.type === 'exudate' ? 2 : 1, 'Why fluid collects')],
@@ -735,11 +737,11 @@ function renderCsf(){
       pleo: ['Pleocytosis: add the differential', '', null, 1]
     }[r.pattern];
     var rows = [];
-    rows.push(crit('White cells' + (r.pred !== null ? ' (after the blood correction)' : ''), r.wbcAdj === null ? '—' : fmt(r.wbcAdj) + '/µL', r.wbcAdj >= 5));
-    if (f.neutSet) rows.push(crit('Neutrophils', f.neut + '%', f.neut >= 50));
-    if (r.ratio !== null) rows.push(crit('CSF ÷ serum glucose (below about 0.44 is low)', r.ratio.toFixed(2), r.ratio < 0.44));
-    else if (isFinite(f.glu)) rows.push(crit('CSF glucose (add serum glucose)', f.glu + ' mg/dL', f.glu < 34 ? true : null));
-    if (isFinite(f.prot)) rows.push(crit('Protein (under 50 mg/dL normal)', f.prot + ' mg/dL', f.prot >= 50));
+    rows.push(crit('White cells' + (r.pred !== null ? ' (after the blood correction)' : ''), r.wbcAdj === null ? '—' : fmt(r.wbcAdj) + '/µL', r.wbcAdj >= 5, HI));
+    if (f.neutSet) rows.push(crit('Neutrophils', f.neut + '%', f.neut >= 50, HI));
+    if (r.ratio !== null) rows.push(crit('CSF ÷ serum glucose (below about 0.44 is low)', r.ratio.toFixed(2), r.ratio < 0.44, LO));
+    else if (isFinite(f.glu)) rows.push(crit('CSF glucose (add serum glucose)', f.glu + ' mg/dL', f.glu < 34 ? true : null, LO));
+    if (isFinite(f.prot)) rows.push(crit('Protein (under 50 mg/dL normal)', f.prot + ' mg/dL', f.prot >= 50, HI));
     var sub = { neutnormglu: 'Early viral meningitis can start with neutrophils, but so can early bacterial meningitis: treat as bacterial until cultures and a repeat tap say otherwise.', lymph: 'Add CSF glucose with a serum glucose drawn at the same time to separate viral from TB or fungal; a CSF value alone can mislead.', viral: 'Enteroviruses most often; also HSV, HIV, Lyme, syphilis, and early or partly treated bacterial meningitis. About 10% of bacterial meningitis is lymphocyte-predominant (older and immunocompromised patients are also at higher risk of Listeria), and cryptococcal meningitis often has a normal glucose: send cryptococcal antigen if immunocompromised.', tbfungal: 'Send mycobacterial culture and PCR, cryptococcal antigen, cytology. Partly treated bacterial meningitis can look like this; if it cannot be excluded, treat it while you wait.', acellular: 'High protein alone: Guillain-Barré, spinal block, diabetes; low glucose alone needs a repeat with a serum level.' }[r.pattern] || '';
     h += card({ id: 'cs-pattern', label: 'Pattern', head: P[0], cls: P[1], sub: sub, body: rows.join('') + (r.spanos.length ? '<div class="guard"><b>Bacterial features (Spanos):</b> ' + r.spanos.join('; ') + '. ' + (r.pattern === 'tbfungal' || r.pattern === 'lymph' || r.pattern === 'viral' ? 'These cut-offs came from a bacterial-versus-viral cohort; with lymphocytes they also fit TB, fungal or carcinomatous meningitis.' : '') + '</div>' : ''),
       why: P[2], chips: [chip('csf', P[3], 'Four CSF patterns')],
@@ -774,8 +776,8 @@ function renderJoint(){
     var septic = f.gram || (r.lr && r.lr.lr >= 7.7);
     var head = f.gram ? 'Organisms on Gram stain: septic arthritis' : r.lr ? { normal: 'Normal count', noninflammatory: 'Noninflammatory', inflammatory: 'Inflammatory', septic: 'Septic range' }[r.band] : 'Add the white cell count';
     var rows = [];
-    if (r.lr) rows.push(crit('White cells ' + fmt(f.wbc) + '/µL (' + r.lr.band + ')', 'LR ' + r.lr.lr, r.lr.lr > 1));
-    if (r.pmnLR) rows.push(crit('Neutrophils ' + f.pmn + '% (90% or more)', 'LR ' + r.pmnLR, r.pmnLR > 1));
+    if (r.lr) rows.push(crit('White cells ' + fmt(f.wbc) + '/µL (' + r.lr.band + ')', 'LR ' + r.lr.lr, r.lr.lr > 1, ODDS));
+    if (r.pmnLR) rows.push(crit('Neutrophils ' + f.pmn + '% (90% or more)', 'LR ' + r.pmnLR, r.pmnLR > 1, ODDS));
     h += card({ id: 'jt-septic', label: 'Septic arthritis?', head: head, cls: septic ? 'bad' : '', body: rows.join('') + (r.lr ? '<p class="mini">These likelihood ratios are for counts above each line, so they pool everything higher: a count just over a line is weaker evidence than its ratio suggests. Weigh them against how septic the patient looks.</p>' : ''),
       list: septic ? ['Treat as septic arthritis: blood cultures, antibiotics, and drainage (orthopedics or repeated aspiration).'] : r.band === 'inflammatory' ? ['Inflammatory range: crystals, reactive or rheumatoid arthritis, but infection is not excluded, especially gonococcal or partly treated. Wait for the culture.'] : null,
       guard: ['A count never rules infection out on its own: gonococcal, partly treated or early infection can be lower, and the Gram stain misses about half or more of septic joints. Culture every tap.'],
