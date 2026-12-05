@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-look="handbook" data-ds="2">
+<html lang="en" data-ds="2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -508,7 +508,8 @@ function clockRows(i){
 <script id="figs">
 var FM = 'font-family:var(--mono)';
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + label + '" class="fig">'; }
-function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + FM + ';font-size:' + (o.s || 11.5) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
+function fsVar(px){ return px <= 12.5 ? 'var(--fs-xs)' : px <= 13.5 ? 'var(--fs-sm)' : px <= 14.5 ? 'var(--fs-ui)' : px <= 15.5 ? 'var(--fs-md)' : px <= 16.5 ? 'var(--fs-base)' : px <= 18.5 ? 'var(--fs-lg)' : 'var(--fs-xl)'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + FM + ';font-size:' + fsVar(o.s || 12) + ';font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
 function box(x, y, w, h, st){ var s = st === 'hot' ? 'fill:var(--card);stroke:var(--accent);stroke-width:2.5' : st === 'bad' ? 'fill:var(--badbg);stroke:var(--bad);stroke-width:1.5' : st === 'ok' ? 'fill:var(--okbg);stroke:var(--ok);stroke-width:1.5' : st === 'warn' ? 'fill:var(--warnbg);stroke:var(--warn);stroke-width:1.5' : st === 'dim' ? 'fill:var(--fill);stroke:var(--line);stroke-width:1.5' : 'fill:var(--card);stroke:var(--muted);stroke-width:1.5'; return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="8" style="' + s + '"/>'; }
 
 /* The clock hero */
@@ -531,13 +532,14 @@ function clockSVG(i){
     s += '<line x1="' + x(0) + '" x2="' + x(0) + '" y1="' + (y - 44) + '" y2="' + (y - 10) + '" style="stroke:var(--ink)"/>' + tx(x(0), y - 50, 'First positive: day 0', {a: 'start', s: 11.5});
     var last = c.start + c.min - 1;
     s += '<line x1="' + x(last + 1) + '" x2="' + x(last + 1) + '" y1="' + (y - 26) + '" y2="' + (y - 10) + '" style="stroke:var(--ink)"/>' + (function(){ var lt = c.fixedStart ? 'Last dose: treatment day ' + c.min + (c.max > c.min ? ' or later' : '') : 'Last dose: day ' + last + (c.max > c.min ? ' to ' + (c.start + c.max - 1) : ''), lx = Math.min(R, x(last + 1)); return lx - lt.length * 6.4 < L ? tx(L, y - 32, lt, {a: 'start', s: 11.5}) : tx(lx, y - 32, lt, {a: 'end', s: 11.5}); })();
-    if (!c.fixedStart) s += tx(x(c.start) + 10, y + 62, 'Cleared day ' + c.start + ' = treatment day 1', {a: 'start', c: 'var(--ok)', s: 11});
+    if (!c.fixedStart){ var cl = 'Cleared day ' + c.start + ' = treatment day 1', clx = x(c.start) + 10;   // keep it inside the drawing: anchor it at the right edge when it would run off
+      s += clx + cl.length * 7.6 > R ? tx(R, y + 62, cl, {a: 'end', c: 'var(--ok)', s: 11}) : tx(clx, y + 62, cl, {a: 'start', c: 'var(--ok)', s: 11}); }
     else s += tx(x(0), y + 62, 'Day 1 = first day of an active drug', {a: 'start', c: 'var(--muted)', s: 11});
     if (c.oral) s += '<path d="M' + x(c.oral.day) + ' ' + (y - 9) + ' l-5 -8 h10 z" style="fill:var(--ink)"/>' + tx(x(c.oral.day) + 8, y - 14, c.oral.label, {a: 'start', s: 10.5, c: 'var(--muted)'});
   } else if (c.pending){
     s += '<rect x="' + x(0) + '" y="' + (y - 9) + '" width="' + (R - x(0)) + '" height="18" rx="4" style="fill:var(--badbg);stroke:var(--bad);stroke-dasharray:5 4"/>' + tx(x(0), y - 18, 'Still positive: clock not started', {a: 'start', c: 'var(--bad)', w: 600});
   } else {
-    s += tx((L + R) / 2, y - 22, c.label, {w: 600});
+    s += tx((L + R) / 2, y - 36, c.label, {w: 600});
     if (i.org === 'gram') s += '<path d="M' + x(2) + ' ' + (y - 9) + ' l-5 -8 h10 z" style="fill:var(--ink)"/>' + tx(x(2) + 8, y - 12, 'Repeat cultures', {a: 'start', s: 10.5, c: 'var(--muted)'});
   }
   return s + '</svg>';
@@ -565,12 +567,13 @@ var FIGS = {
     st = st || 'one';
     var rows = [['S. aureus, S. lugdunensis', 'r', 'r', 'r'], ['Gram-negative rods, yeast', 'r', 'r', 'r'], ['Beta-hemolytic strep, pneumococcus', 'r', 'r', 'r'], ['Viridans strep, enterococci', 'q', 'r', 'r'], ['Coag-negative staph', 'c', 'r', 'q'], ['Corynebacterium, Cutibacterium', 'c', 'r', 'q'], ['Bacillus, Micrococcus', 'c', 'r', 'q']];
     var col = {one: 1, two: 2, pro: 3}[st];
-    var s = svgOpen('0 0 360 ' + (40 + rows.length * 30), 'Real or contaminant grid');
+    var s = svgOpen('0 0 360 ' + (40 + rows.length * 30 + (st === 'pro' ? 16 : 0)), 'Real or contaminant grid');
     rows.forEach(function(r, k){ var y = 14 + k * 30, v = r[col];
       s += tx(8, y + 18, r[0], {a: 'start', s: 11});
       s += box(258, y + 2, 94, 24, v === 'r' ? 'bad' : v === 'c' ? 'ok' : 'warn') + tx(305, y + 18, v === 'r' ? 'Treat' : v === 'c' ? 'Contaminant' : 'Judgment', {s: 11, w: 600, c: v === 'r' ? 'var(--bad)' : v === 'c' ? 'var(--ok)' : 'var(--warn)'});
     });
-    s += tx(180, 30 + rows.length * 30, st === 'one' ? 'One set: skin flora is usually from the draw' : st === 'two' ? 'Two sets: the same organism twice is real' : 'With a prosthesis, repeat before dismissing one set', {s: 11, c: 'var(--muted)'});
+    if (st === 'pro') s += tx(180, 30 + rows.length * 30, 'With a prosthesis, repeat before', {s: 11, c: 'var(--muted)'}) + tx(180, 46 + rows.length * 30, 'dismissing one set', {s: 11, c: 'var(--muted)'});
+    else s += tx(180, 30 + rows.length * 30, st === 'one' ? 'One set: skin flora is usually from the draw' : 'Two sets: the same organism twice is real', {s: 11, c: 'var(--muted)'});
     return s + '</svg>';
   }},
   risk: {t: 'S. aureus risk map', states: [['key','Key factors'],['oth','Other factors']], draw: function(st){
@@ -616,10 +619,10 @@ var FIGS = {
   cand: {t: 'Candida: who needs eyes and an echo', states: [['eye','Eye exam'],['echo','Echo']], draw: function(st){
     st = st || 'eye';
     var L = st === 'eye' ? ['Eye symptoms', 'Persistent candidemia', 'Immunosuppression', 'Cannot report symptoms'] : ['Signs of endocarditis', 'Persistent candidemia', 'Valve disease', 'Cardiac device'];
-    var s = svgOpen('0 0 360 220', st === 'eye' ? 'Who needs an eye exam' : 'Who needs an echo');
+    var s = svgOpen('0 0 360 ' + (st === 'eye' ? 232 : 220), st === 'eye' ? 'Who needs an eye exam' : 'Who needs an echo');
     s += tx(180, 20, st === 'eye' ? 'Dilated eye exam if any:' : 'Echo if any:', {w: 700});
     L.forEach(function(t, k){ s += box(40, 34 + k * 40, 280, 32, 'hot') + tx(180, 55 + k * 40, t, {s: 12}); });
-    s += tx(180, 210, st === 'eye' ? 'IDSA 2016: every non-neutropenic patient, week 1' : 'Global guideline 2025', {s: 11, c: 'var(--muted)'});
+    s += st === 'eye' ? tx(180, 206, 'IDSA 2016: every non-neutropenic', {s: 11, c: 'var(--muted)'}) + tx(180, 222, 'patient, week 1', {s: 11, c: 'var(--muted)'}) : tx(180, 210, 'Global guideline 2025', {s: 11, c: 'var(--muted)'});
     return s + '</svg>';
   }}
 };
