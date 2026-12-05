@@ -605,9 +605,11 @@ var CASES = [
 </script>
 <script id="figs">
 /* Figures: site-drawn SVG, shared colour names only. Schematic, not to scale. */
-var FM = 'font-family:var(--mono)';
+var FM = 'font-family:var(--mono)', FSn = 'font-family:var(--sans)';
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + label + '" class="fig">'; }
-function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + FM + ';font-size:' + (o.s || 11.5) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
+/* Diagram label sizes go through the site's type scale (docs/design.md, Type and shape): nothing under 12 px. */
+function fsVar(px){ return px <= 12.5 ? 'var(--fs-xs)' : px <= 13.5 ? 'var(--fs-sm)' : px <= 14.5 ? 'var(--fs-ui)' : px <= 15.5 ? 'var(--fs-md)' : px <= 16.5 ? 'var(--fs-base)' : px <= 18.5 ? 'var(--fs-lg)' : 'var(--fs-xl)'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FSn : FM) + ';font-size:' + fsVar(o.s || 11.5) + ';font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
 function rect(x, y, w, h, st){ var s = st === 'hot' ? 'fill:var(--card);stroke:var(--accent);stroke-width:2.5' : st === 'dim' ? 'fill:var(--fill);stroke:var(--line);stroke-width:1.5' : st === 'ok' ? 'fill:var(--okbg);stroke:var(--ok);stroke-width:2' : st === 'bad' ? 'fill:var(--badbg);stroke:var(--bad);stroke-width:2' : 'fill:var(--card);stroke:var(--muted);stroke-width:1.5'; return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" style="' + s + '"/>'; }
 function arrow(x1, y1, x2, y2, hot){ var c = hot ? 'var(--accent)' : 'var(--muted)'; var a = Math.atan2(y2 - y1, x2 - x1), l = 7; return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:' + c + ';stroke-width:' + (hot ? 2.5 : 1.5) + '"/><path d="M' + x2 + ' ' + y2 + ' L' + (x2 - l * Math.cos(a - 0.45)) + ' ' + (y2 - l * Math.sin(a - 0.45)) + ' L' + (x2 - l * Math.cos(a + 0.45)) + ' ' + (y2 - l * Math.sin(a + 0.45)) + ' Z" style="fill:' + c + '"/>'; }
 function chain(boxes, st, tags, vbh, label){
@@ -641,8 +643,8 @@ function phasesSVG(k){
   var S = PHS[k], h = svgOpen('0 0 360 220', 'Early and late phases of acute pancreatitis');
   h += '<line x1="20" y1="170" x2="340" y2="170" style="stroke:var(--muted);stroke-width:1.5"/>';
   [['0', 20], ['48 h', 66], ['1 wk', 130], ['2 wk', 190], ['4 wk', 300]].forEach(function(t){ h += '<line x1="' + t[1] + '" y1="166" x2="' + t[1] + '" y2="174" style="stroke:var(--muted);stroke-width:1.5"/>' + tx(t[1], 190, t[0], {s: 10.5, c: 'var(--muted)'}); });
-  h += rect(20, 20, 150, 56, 'hot') + tx(95, 42, 'Early phase', {w: 700}) + tx(95, 60, 'organ failure, SIRS', {s: 10.5, c: 'var(--muted)'});
-  h += rect(150, 92, 190, 56, S.loc ? 'hot' : 'dim') + tx(245, 114, 'Late phase', {w: 700, c: S.loc ? 'var(--ink)' : 'var(--muted)'}) + tx(245, 132, S.loc ? 'collections, necrosis, infection' : 'does not happen in mild', {s: 10.5, c: 'var(--muted)'});
+  h += rect(20, 20, 150, 56, 'hot') + tx(95, 42, 'Early phase', {w: 700}) + tx(95, 60, 'organ failure, SIRS', {sans: 1, s: 10.5, c: 'var(--muted)'});
+  h += rect(118, 92, 220, 56, S.loc ? 'hot' : 'dim') + tx(228, 114, 'Late phase', {w: 700, c: S.loc ? 'var(--ink)' : 'var(--muted)'}) + tx(228, 132, S.loc ? 'collections, necrosis, infection' : 'does not happen in mild', {sans: 1, s: 10.5, c: 'var(--muted)'});
   if (S.of) {
     var x2 = S.of === 1 ? 60 : 120;
     h += '<rect x="24" y="152" width="' + (x2 - 24) + '" height="10" rx="5" style="fill:' + (S.of === 2 ? 'var(--bad)' : 'var(--warn)') + '"/>' + tx(S.of === 2 ? 126 : 66, 161, S.of === 2 ? 'organ failure over 48 h' : 'resolved by 48 h', {a: 'start', s: 10.5, w: 600, c: S.of === 2 ? 'var(--bad)' : 'var(--warn)'});
@@ -666,8 +668,8 @@ function collSVG(k){
   h += '<ellipse cx="260" cy="100" rx="58" ry="40" style="fill:' + fill + ';stroke:' + str + ';stroke-width:5"/>';
   if (k !== 'int') { [[86, 92], [108, 108], [98, 84], [248, 92], [270, 108], [262, 84]].forEach(function(p){ h += '<rect x="' + p[0] + '" y="' + p[1] + '" width="12" height="9" rx="2" style="fill:var(--muted)"/>'; }); }
   if (k === 'inf') { [[118, 86], [76, 110], [280, 86], [236, 112]].forEach(function(p){ h += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5" style="fill:var(--card);stroke:var(--bad);stroke-width:1.5"/>'; }); }
-  h += tx(100, 158, S.a.length > 26 ? S.a.slice(0, S.a.lastIndexOf(' ', 24)) : S.a, {s: 10.5, w: 600}) + (S.a.length > 26 ? tx(100, 172, S.a.slice(S.a.lastIndexOf(' ', 24) + 1), {s: 10.5, w: 600}) : '');
-  h += tx(260, 158, S.b.length > 26 ? S.b.slice(0, S.b.lastIndexOf(' ', 24)) : S.b, {s: 10.5, w: 600}) + (S.b.length > 26 ? tx(260, 172, S.b.slice(S.b.lastIndexOf(' ', 24) + 1), {s: 10.5, w: 600}) : '');
+  function two(x, t){ if (t.length <= 16) return tx(x, 162, t, {sans: 1, s: 10.5, w: 600}); var i = t.lastIndexOf(' ', Math.ceil(t.length / 2) + 3); return tx(x, 158, t.slice(0, i), {sans: 1, s: 10.5, w: 600}) + tx(x, 173, t.slice(i + 1), {sans: 1, s: 10.5, w: 600}); }
+  h += two(100, S.a) + two(260, S.b);
   return h + '</svg>';
 }
 
@@ -690,7 +692,7 @@ function stoneSVG(k){
   var bd = S.inf ? 'var(--bad)' : S.duct ? 'var(--warn)' : 'var(--muted)';
   h += '<path d="M90 20 L90 70 Q90 120 170 150" style="fill:none;stroke:' + bd + ';stroke-width:' + (S.duct ? 14 : 9) + ';stroke-linecap:round"/>';
   h += '<path d="M330 150 L190 152" style="fill:none;stroke:var(--muted);stroke-width:7;stroke-linecap:round"/>';
-  h += '<rect x="150" y="160" width="60" height="44" rx="8" style="fill:var(--fill);stroke:var(--muted);stroke-width:1.5"/>' + tx(180, 186, 'duodenum', {s: 10.5, c: 'var(--muted)'});
+  h += '<rect x="146" y="160" width="68" height="44" rx="8" style="fill:var(--fill);stroke:var(--muted);stroke-width:1.5"/>' + tx(180, 186, 'duodenum', {sans: 1, s: 10.5, c: 'var(--muted)'});
   h += '<line x1="180" y1="150" x2="180" y2="162" style="stroke:var(--muted);stroke-width:6"/>';
   if (k === 'pass') h += '<circle cx="196" cy="196" r="6" style="fill:var(--ink)"/>' + tx(232, 200, 'passed', {s: 10.5, a: 'start', c: 'var(--muted)'});
   else h += '<circle cx="180" cy="152" r="8" style="fill:var(--ink)"/>';
