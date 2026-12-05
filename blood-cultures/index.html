@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en" data-ds="2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Positive Blood Cultures · bedside.tools</title>
+<meta name="description" content="A positive blood culture: real or contaminant, what to order in the next 24 hours, which drug, and when the clock starts and stops.">
+<script src="/theme.js"></script>
+<style>
+:root{--bg:#F6F8F8;--card:#FFFFFF;--ink:#13191B;--muted:#505A5D;--line:#DCE2E3;--accent:#00708A;--warn:#9A3B00;--warnbg:#FFF6EC}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:var(--fs-base);line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+a{color:var(--accent)}
+.back{font-size:var(--fs-ui);text-decoration:none;display:inline-block;min-height:44px;line-height:44px}
+h1{font-size:var(--fs-2xl);margin:4px 0 4px;letter-spacing:-.01em}
+.purpose{color:var(--muted);margin:0 0 16px}
+.tabs{display:flex;gap:6px;margin-bottom:16px;border-bottom:1px solid var(--line);position:sticky;top:var(--bt-bar,0px);z-index:6;background:var(--bg)}
+.tab{flex:1;min-width:0;min-height:44px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;padding:0 4px;font:inherit;font-size:var(--fs-md);font-weight:500;color:var(--muted);cursor:pointer}
+.tab[aria-selected="true"]{border-bottom-color:var(--accent);color:var(--ink);font-weight:600}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:16px;margin-bottom:14px;scroll-margin-top:calc(var(--bt-bar,0px) + 56px)}
+.label{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:0;text-transform:none;border:1px solid var(--accent);color:var(--accent);border-radius:var(--r-pill);padding:1px 9px}
+.tag.mine{border-color:var(--line);color:var(--muted)}
+.sub{color:var(--muted);font-size:var(--fs-ui);margin:0 0 10px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.pill{min-height:44px;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:var(--r-pill);padding:0 13px;font:inherit;font-size:var(--fs-ui);background:var(--card);color:var(--muted);cursor:pointer}
+.pill[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-bg);font-weight:600}
+.grp{font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin:12px 0 6px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:var(--fs-md);border-top:1px solid var(--line);cursor:pointer}
+.chk:first-child{border-top:0}
+.chk input{width:20px;height:20px;accent-color:var(--accent);flex:none;margin:0}
+.chk .k{margin-left:auto;font-family:var(--mono);font-size:var(--fs-xs);color:var(--warn);letter-spacing:.05em}
+.chk.auto{color:var(--muted);cursor:default}
+.chk.auto .k{color:var(--muted)}
+button:focus-visible,summary:focus-visible,a:focus-visible,.chk:focus-within,.pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ans{font-size:var(--fs-lg);font-weight:700;line-height:1.3;margin:0 0 6px}
+.ans.bad{color:var(--bad)}.ans.ok{color:var(--ok)}
+.body{margin:0 0 6px;font-size:var(--fs-md)}
+.whyline{margin:10px 0 0;font-size:var(--fs-ui);color:var(--muted)}
+.whyline b{color:var(--ink);font-weight:600}
+.kv{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px 12px;font-size:var(--fs-md);margin:6px 0 0}
+.kv dt{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:3px}
+.kv dd{margin:0}
+.rx{font-family:var(--mono);font-size:var(--fs-base);font-weight:600;display:block;margin:2px 0}
+.guard i{font-style:normal;font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--warn);margin-right:8px}
+.guard.bad i{color:var(--bad)}
+.tier{display:inline-block;font-family:var(--mono);font-size:var(--fs-xs);border:1px solid var(--line);border-radius:var(--r-pill);padding:2px 8px;color:var(--muted);margin:6px 6px 0 0}
+details.more{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
+summary{cursor:pointer;color:var(--accent);font-weight:600;min-height:44px;line-height:44px}
+details.more p{margin:0 0 8px;font-size:var(--fs-md)}
+.chips{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--fill);color:var(--ink);font:inherit;font-size:var(--fs-ui);cursor:pointer;text-align:left}
+.chip svg{flex:none;color:var(--accent)}
+.fig{display:block;width:100%;height:auto}
+.days{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.days .pill{min-width:44px;justify-content:center;padding:0 10px;font-family:var(--mono)}
+.rows{display:grid;gap:8px;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.rows div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;font-size:var(--fs-ui)}
+.rows dt{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding-top:2px}
+.rows dd{margin:0}
+.score{display:flex;align-items:baseline;gap:10px;margin:4px 0 6px}
+.score b{font-family:var(--mono);font-size:var(--fs-2xl)}
+.nar{display:grid;gap:0}
+.nar .c{display:grid;grid-template-columns:minmax(0,1fr);padding:8px 0;border-top:1px solid var(--line)}
+.nar .c:first-child{border-top:0}
+.nar .n{font-weight:600}
+.nar .r{font-size:var(--fs-ui);color:var(--muted)}
+.nar .c.out .n{color:var(--muted);text-decoration:line-through}
+.nar .c.hit .n{color:var(--bad)}
+.res{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:90vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:8px 16px 24px;max-width:600px;margin:0 auto}
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:20}
+.sheethead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sheethead h2{font-size:var(--fs-lg);margin:0}
+.xbtn{min-height:44px;min-width:64px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.lmap{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px}
+.lmap button{min-height:44px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-ui);padding:0 12px;cursor:pointer;text-align:left}
+.lmap button[aria-current="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.lmap button.seen{background:var(--fill)}
+.lmap span{color:var(--muted);font-family:var(--mono);font-size:var(--fs-sm)}
+.chap h2,.chap .read{font-family:var(--serif)}
+.chap h2{font-size:var(--fs-xl);line-height:1.3;margin:0 0 8px}
+.chap .read{font-size:var(--fs-base);line-height:1.6;margin:10px 0 0}
+.figcap{font-size:var(--fs-ui);color:var(--muted);margin:6px 0 0}
+.figcap b{font-family:var(--mono);font-weight:600;color:var(--ink)}
+details.deeper{margin-top:12px;border-top:1px solid var(--line)}
+.dpx div{margin:0 0 10px}
+.dpx .dl{display:block;font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.dpx p{margin:2px 0 0;font-family:var(--serif);font-size:var(--fs-base);line-height:1.6}
+.trial button{min-height:44px;border:0;background:none;color:var(--accent);font:inherit;font-weight:600;padding:0;cursor:pointer;text-align:left}
+.tq{font-family:var(--serif);font-size:var(--fs-base);margin:0 0 6px;font-weight:600}
+.tt{font-family:var(--serif);font-size:var(--fs-md);line-height:1.6;margin:0 0 6px}
+.case .opts{display:grid;gap:8px;margin-top:10px}
+.case .opts button{min-height:44px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font:inherit;text-align:left;padding:8px 12px;cursor:pointer}
+.case .opts button.right{border-color:var(--ok);background:var(--okbg)}
+.case .opts button.wrong{border-color:var(--bad);background:var(--badbg)}
+.fb{margin:10px 0 0;font-size:var(--fs-md)}
+.fb b.ok{color:var(--ok)}.fb b.bad{color:var(--bad)}
+.lnk{min-height:44px;border:0;background:none;color:var(--accent);font:inherit;font-weight:600;padding:0;cursor:pointer}
+footer{margin-top:28px;border-top:1px solid var(--line);padding-top:16px;font-size:var(--fs-sm);color:var(--muted)}
+footer p{margin:0 0 8px}
+@media (min-width:1000px){.wrap{max-width:1040px}.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.mgrid>.col{min-width:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="/">← bedside.tools</a>
+<h1>Positive blood cultures</h1>
+<p class="purpose">Real or not, what to order now, which drug, and when the clock starts and stops.</p>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" id="t-tool" aria-selected="true" aria-controls="p-tool">Manage</button>
+  <button class="tab" role="tab" id="t-learn" aria-selected="false" aria-controls="p-learn">Learn</button>
+  <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
+</div>
+
+<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool">
+  <div class="card" id="clock">
+    <p class="label"><span>The clock</span><span class="tag" id="extag">Example</span></p>
+    <div id="clockfig"></div>
+    <p class="grp" id="daysq">Repeat cultures first negative on</p>
+    <div class="days" id="days"></div>
+    <dl class="rows" id="clockrows"></dl>
+  </div>
+  <div class="mgrid">
+    <div class="col">
+      <div class="card" id="patient">
+        <p class="label"><span>Your patient</span></p>
+        <p class="grp" id="org-q">What grew</p>
+        <div class="pills" id="orgs"></div>
+        <p class="grp" id="sub-q">Which one</p>
+        <div class="pills" id="subs"></div>
+        <p class="grp">Blood culture sets positive</p>
+        <div class="pills" id="sets"></div>
+        <div id="flags"></div>
+      </div>
+    </div>
+    <div class="col" id="out"></div>
+  </div>
+  <div class="card" id="focus">
+    <p class="label"><span>S. aureus: where is the focus?</span></p>
+    <p class="sub">Send first: repeat cultures at 48 hours, TTE, and an exam of the spine, joints, skin and every line. Send next: TEE when a trigger is present, MRI for back pain, body imaging when the source stays unknown. Tap a result to see what it makes less likely (expert practice).</p>
+    <div class="res" id="focusres"></div>
+    <div class="nar" id="focusnar"></div>
+  </div>
+</div>
+
+<div class="panel" id="p-learn" role="tabpanel" aria-labelledby="t-learn">
+  <div class="card" id="learn-map">
+    <p class="label"><span>The path of a bacteremia</span><span class="tag" id="lmtag">Example</span></p>
+    <div class="lmap" id="lmap"></div>
+    <p class="sub" id="lmseen">Chapters seen this visit: 0 of 6</p>
+  </div>
+  <div class="card chap" id="learn-gram"><p class="label">1 · The lab call</p><h2>The Gram stain comes before the name</h2><div data-figure="gram"></div><p class="read">The first call is a shape and a stain, hours before the organism is named. Clusters of gram-positive cocci are staphylococci, and S. aureus is the one that cannot wait; chains and pairs are streptococci or enterococci; yeast is Candida until proven otherwise.</p></div>
+  <div class="card chap" id="learn-real"><p class="label">2 · Real or contaminant</p><h2>Skin organisms in one bottle are usually the needle, not the patient</h2><div data-figure="ladder"></div><p class="read">A contaminant comes from skin at the draw, so it grows in one set and not the others. A pathogen in the blood grows in every set drawn. Some organisms are never dismissed: S. aureus, S. lugdunensis, beta-hemolytic streptococci, pneumococcus, gram-negative rods and yeast. Viridans streptococci and enterococci in one set need a repeat before they are called either way.</p></div>
+  <div class="card chap" id="learn-sa"><p class="label">3 · S. aureus</p><h2>Why S. aureus seeds, and who needs a TEE</h2><div data-figure="seed"></div><p class="read">S. aureus sticks to valves, bone, joints and plastic, so a short bacteremia can leave a focus behind. The 2026 IDSA/ESCMID statements sort patients by three key risk factors, then decide TEE and imaging by what is present.</p></div>
+  <div class="card chap" id="learn-clock"><p class="label">4 · The clock</p><h2>Day 1 is the first negative culture</h2><div data-figure="clock"></div><p class="read">For S. aureus and Candida, days of antibiotics while the blood is still positive do not count toward cure, because the infection is still seeding: the count starts on the day cultures clear. Gram-negative rods are different: day 1 is the first day of an active drug.</p></div>
+  <div class="card chap" id="learn-gnr"><p class="label">5 · Gram-negative rods</p><h2>Seven days is enough once the source is controlled</h2><div data-figure="gnr"></div><p class="read">Gram-negative bacteremia usually comes from the urine or the abdomen and clears once that source is treated. BALANCE found 7 days noninferior to 14 in hospitalised patients without severe immunosuppression or a focus needing longer treatment.</p></div>
+  <div class="card chap" id="learn-cand"><p class="label">6 · Candida</p><h2>Candida: line out, look at the eyes and the heart when at risk</h2><div data-figure="cand"></div><p class="read">Candida lives on catheters, so a line left in keeps reseeding the blood. The 2025 global guideline asks for an eye exam and an echo in the patients most at risk, not in everyone; IDSA 2016 asked for an eye exam in every non-neutropenic patient.</p></div>
+  <div class="card" id="learn-trials"><p class="label">Trials, oldest first</p><div id="trials"></div><p class="sub" style="margin-top:10px"><button class="lnk" type="button" id="to-prac">Practise with six cases →</button></p></div>
+</div>
+
+<div class="panel" id="p-prac" role="tabpanel" aria-labelledby="t-prac">
+  <div id="practice"></div>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t" hidden>
+  <div class="sheethead"><h2 id="sheet-t"></h2><button class="xbtn" type="button" id="sheet-x">Close</button></div>
+  <div id="sheet-b"></div>
+</div>
+
+<footer>
+  <p>For education only. Not a substitute for clinical judgment. Infectious diseases consultation is advised for S. aureus and Candida in the blood. Adjust drug choice to your institution's antibiogram and formulary; doses are for normal kidney function (see Empiric antibiotics for kidney dosing).</p>
+  <p>Last reviewed: 2026-12-05</p>
+  <p>Sources: IDSA/ESCMID 2026 Consensus Statements on Staphylococcus aureus Bacteremia, Part 1 (risk groups, follow-up cultures, TTE and TEE, imaging, 14-day duration; labelled consensus). SNAP trial, MSSA domain, Lee et al., N Engl J Med 2026 (cefazolin). ASHP/IDSA/PIDS/SIDP 2020 vancomycin guideline (AUC dosing). IDSA 2011 MRSA guideline (daptomycin). BALANCE, N Engl J Med 2025 (7 days for bacteremia; noninferiority RCT). IDSA guidance on antimicrobial-resistant gram-negative infections, 2026 update (ESBL, AmpC). ECMM/ISHAM/ASM Global Guideline for Candidiasis, Lancet Infect Dis 2025 (strength: strong, moderate or marginal as shown). IDSA 2016 candidiasis guideline (eye exam, shown as a difference). IDSA 2009 intravascular catheter infection guideline, Mermel et al. 2023 Duke-ISCVID endocarditis criteria. HANDOC, Sunnerhagen et al., Clin Infect Dis 2018, and Fourré et al., Clin Infect Dis 2024. DENOVA, Berge et al., Infection 2019. AAFP FPIN 2026 (7 days for uncomplicated gram-negative bacteremia, SOR A). UCSF IDMP gram-negative bloodstream infection guideline 2025 (institutional; oral step-down). AHA 2015 infective endocarditis statement (enterococcal regimens). Doern et al., Clin Microbiol Rev 2019 (contaminants). Rows marked expert practice are the tool's own rule.</p>
+  <p>Privacy: everything runs in your browser. Nothing you enter is sent anywhere or stored, and there are no analytics. Do not enter names, record numbers, or dates of birth.</p>
+</footer>
+</div>
+
+<script id="engine">
+/* ---------- Data ---------- */
+var ORGS = [['gram','Gram stain only'],['sa','S. aureus'],['gnr','Gram-negative rod'],['strep','Streptococcus'],['ent','Enterococcus'],['cand','Candida'],['skin','Skin flora']];
+var SUBS = {
+  gram: [['gpcc','GPC in clusters'],['gpch','GPC in pairs or chains'],['gnr','Gram-negative rods'],['yeast','Yeast'],['gpr','Gram-positive rods']],
+  sa: [['mssa','MSSA'],['mrsa','MRSA']],
+  gnr: [['plain','Susceptible Enterobacterales'],['esbl','ESBL (ceftriaxone-resistant E. coli or Klebsiella)'],['ampc','Enterobacter, K. aerogenes, C. freundii, Hafnia'],['pseudo','Pseudomonas']],
+  strep: [['mutsan','S. mutans or sanguinis group'],['gall','S. gallolyticus (bovis group)'],['mitis','S. mitis, salivarius or other viridans'],['ang','S. anginosus group'],['pneumo','S. pneumoniae'],['bhs','Beta-hemolytic (A, B, C, G)']],
+  ent: [['faecalis','E. faecalis'],['faecium','E. faecium or VRE']],
+  cand: [['any','Any Candida species']],
+  skin: [['cons','Coag-negative staph'],['coryne','Corynebacterium'],['cuti','Cutibacterium'],['bacillus','Bacillus'],['micro','Micrococcus']]
+};
+var FLAGS = {
+  common: [['line','Central line in place']],
+  sa: [['comm','Community onset','KEY'],['dev','Prosthetic valve, pacemaker, ICD or LVAD','KEY'],['valve','Valve disease or prior endocarditis'],['pwid','Injection drug use'],['graft','Vascular graft'],['prior90','S. aureus bacteremia in the past 90 days'],['deep','Signs of a deep or metastatic focus'],['embol','Embolic events'],['multi','More than one separate focus'],['unknown','Source unknown']],
+  gnr: [['ctrl','Source controlled and improving'],['immuno','Neutropenia under 500 or a transplant'],['deepg','Endovascular, bone, joint, CNS or undrained focus']],
+  strep: [['valve','Heart murmur or valve disease'],['dur7','Symptoms 7 days or longer'],['poly','More than one species grew'],['comm','Community-acquired']],
+  ent: [['dur7','Symptoms 7 days or longer'],['embol','Embolic events'],['unknown','Source unknown'],['valve','Valve disease'],['murmur','Murmur heard']],
+  cand: [['eyes','Eye symptoms'],['immuno','Immunosuppressed or neutropenic'],['nocom','Cannot report symptoms'],['iesigns','Signs of endocarditis (new murmur, skin lesions)'],['valve','Valve disease'],['dev','Cardiac device']],
+  skin: [['prosth','Prosthetic valve, cardiac device or vascular graft']],
+  gram: []
+};
+var FOCUS = [['none','None found'],['ie','Endocarditis'],['bone','Bone or joint'],['abscess','Abscess or other deep focus'],['cns','Brain or spinal cord']];
+var DOSE = {
+  cefazolin: 'Cefazolin 2 g IV every 8 hours',
+  naf: 'Nafcillin or oxacillin 2 g IV every 4 hours',
+  vanco: 'Vancomycin: AUC-guided dosing (target AUC 400–600) with pharmacy; if critically ill, consider a 20–35 mg/kg loading dose by actual body weight, no more than 3 g',
+  dapto: 'Daptomycin 6 mg/kg IV daily (many centres use 8–10 mg/kg; expert practice)',
+  mero: 'Meropenem 1–2 g IV every 8 hours (3-hour infusion), or ertapenem 1 g IV daily',
+  cefepime: 'Cefepime 2 g IV over 30 minutes as a loading dose, then 2 g IV every 8 hours, infused over 3 hours',
+  amp: 'Ampicillin 2 g IV every 4 hours',
+  anid: 'Anidulafungin 200 mg on day 1, then 100 mg daily',
+  casp: 'Caspofungin 70 mg on day 1, then 50 mg daily',
+  mica: 'Micafungin 100 mg daily',
+  reza: 'Rezafungin 400 mg in week 1, then 200 mg weekly'
+};
+var WHY = {
+  never: 'This organism is never treated as a contaminant, even in one set.',
+  gnrreal: 'Gram-negative rods are almost never contaminants, so even one set is treated as real.',
+  contam: 'Skin organisms in one set are usually contamination from the draw.',
+  real2: 'The same organism in two or more separate sets means it was in the blood, not on the skin.',
+  prosth: 'With prosthetic material, skin organisms can cause endocarditis, so one set is repeated before it is dismissed.',
+  key: 'These features make endocarditis more likely, so the panel suggests TEE even after a normal TTE.',
+  p48: 'Bacteremia at 48 hours or later is a key risk factor for a hidden focus.',
+  lowsa: 'With no risk factor and a good-quality normal TTE, the panel suggests TEE may be unnecessary.',
+  consider: 'This raises the chance of endocarditis, so the panel suggests considering TEE.',
+  cefaz: 'In SNAP, cefazolin was no worse than flucloxacillin or cloxacillin, with less kidney injury.',
+  clock: 'Day 1 is the first negative culture: for this organism, days of bacteremia before clearance do not count toward the course.',
+  gnr7: 'In BALANCE, 7 days was noninferior to 14 in patients without severe immunosuppression or a focus needing longer treatment.',
+  esbl: 'ESBL enzymes break down ceftriaxone and cefepime; carbapenems resist them.',
+  ampc: 'These organisms can switch on an AmpC enzyme during treatment that destroys ceftriaxone; cefepime is more stable against it.',
+  candline: 'Candida grows on catheters, so leaving the line lets the infection persist.',
+  handochi: 'A HANDOC score of 3 or more marks a risk of endocarditis high enough to need an echo.',
+  handoclo: 'A HANDOC score of 2 or less had a negative predictive value of 98% for endocarditis.',
+  denovahi: 'A DENOVA score of 3 or more caught every endocarditis case in its derivation and validation.',
+  denovalo: 'With DENOVA under 3, TEE can usually be skipped unless something else points to endocarditis.',
+  pending: 'The clock cannot start while cultures are still positive: find and remove the source first.'
+};
+var EXAMPLE = {org: 'sa', sub: 'mssa', sets: '2', clear: 2, focus: 'none', f: {comm: true}};
+function fresh(){ return {org: 'sa', sub: 'mssa', sets: '2', clear: 2, focus: 'none', f: {}}; }
+
+/* ---------- Engine ---------- */
+function has(o, k){ return !!(o.f && o.f[k]); }
+function p48(i){ return i.clear === 'pos' || i.clear >= 3; }
+function saRisk(i){
+  var key = [], oth = [];
+  if (has(i, 'comm')) key.push('community onset');
+  if (p48(i)) key.push('positive at 48 h or later');
+  if (has(i, 'dev')) key.push('intracardiac device');
+  [['valve','valve disease'],['pwid','injection drug use'],['graft','vascular graft'],['prior90','S. aureus bacteremia in the past 90 days'],['deep','signs of a deep focus'],['embol','embolic events'],['multi','more than one focus'],['unknown','unknown source']].forEach(function(x){ if (has(i, x[0])) oth.push(x[1]); });
+  if (i.focus && i.focus !== 'none' && oth.indexOf('signs of a deep focus') < 0) oth.push('a focus found');
+  return {key: key, oth: oth, inc: key.length + oth.length > 0};
+}
+function saTee(i){
+  var t = [];
+  if (has(i, 'dev')) t.push('intracardiac device');
+  if (has(i, 'valve')) t.push('valve disease or prior endocarditis');
+  if (p48(i)) t.push('positive culture at 48 h or later');
+  if (has(i, 'embol')) t.push('embolic events');
+  if (has(i, 'multi')) t.push('more than one separate focus');
+  var c = [];
+  if (has(i, 'comm')) c.push('community onset');
+  if (has(i, 'pwid')) c.push('injection drug use');
+  return {yes: t, consider: c};
+}
+function handoc(i){
+  var a = {mutsan: 1, gall: 1, mitis: 0, ang: -1}[i.sub];
+  var parts = [['H', has(i, 'valve') ? 1 : 0, 'murmur or valve disease'], ['A', a, 'species group'], ['N', i.sets === '2' ? 1 : 0, 'two or more positive sets'], ['D', has(i, 'dur7') ? 1 : 0, 'symptoms 7 days or more'], ['O', has(i, 'poly') ? 0 : 1, 'only one species'], ['C', has(i, 'comm') ? 1 : 0, 'community-acquired']];
+  return {score: parts.reduce(function(s, p){ return s + p[1]; }, 0), parts: parts};
+}
+function denova(i){
+  var parts = [['D', has(i, 'dur7'), 'symptoms 7 days or more'], ['E', has(i, 'embol'), 'embolization'], ['N', i.sets === '2', 'two or more positive sets'], ['O', has(i, 'unknown'), 'origin unknown'], ['V', has(i, 'valve'), 'valve disease'], ['A', has(i, 'murmur'), 'auscultated murmur']];
+  return {score: parts.filter(function(p){ return p[1]; }).length, parts: parts};
+}
+function oneSet(i){ return ((i.org === 'strep' && i.sub !== 'pneumo' && i.sub !== 'bhs' && i.sub !== 'gall') || i.org === 'ent') && i.sets === '1'; }
+function contam(i){
+  if (i.org !== 'skin') return null;
+  if (i.sets === '2') return has(i, 'prosth') ? 'prosth' : 'real';
+  return has(i, 'prosth') ? 'judge' : 'contam';
+}
+/* The clock: what bar to draw. start = calendar day that is day 1 of treatment; min and max = days of treatment. */
+function clockOf(i){
+  var c = {start: null, min: 0, max: 0, label: '', oral: null, pending: false, none: false, fixedStart: false};
+  var cl = i.clear;
+  function fromClear(){ if (cl === 'pos'){ c.pending = true; return false; } c.start = cl; return true; }
+  if (i.org === 'gram'){ c.none = true; c.label = 'Name the organism to start the clock'; return c; }
+  if (i.org === 'sa'){
+    if (!fromClear()) return c;
+    if (i.focus === 'none'){ c.min = c.max = 14; c.label = '14 days'; }
+    else { c.min = 28; c.max = 42; c.label = 'Usually 4–6 weeks'; }
+    return c;
+  }
+  if (i.org === 'gnr'){
+    c.start = 0; c.fixedStart = true;
+    if (has(i, 'ctrl') && !has(i, 'immuno') && !has(i, 'deepg')){ c.min = c.max = 7; c.label = '7 days'; c.oral = {day: 2, label: 'Oral once stable 48 h'}; }
+    else { c.min = 7; c.max = 14; c.label = 'Longer than 7: set by the focus'; c.open = true; }
+    return c;
+  }
+  if (i.org === 'cand'){
+    if (!fromClear()) return c;
+    c.min = c.max = 14; c.label = '14 days'; c.oral = {day: Math.max(5, cl), label: 'Oral azole: day 5 or later'}; return c;
+  }
+  if (i.org === 'strep' || i.org === 'ent'){
+    if (oneSet(i)){ c.none = true; c.label = 'No clock until a repeat set is back'; return c; }
+    if (!fromClear()) return c;
+    c.min = 7; c.max = 14; c.label = '7–14 days'; return c;
+  }
+  if (i.org === 'skin'){
+    var k = contam(i);
+    if (k === 'contam'){ c.none = true; c.label = 'No clock: probably a contaminant'; return c; }
+    if (k === 'judge'){ c.none = true; c.label = 'No clock until a repeat set is back'; return c; }
+    if (!fromClear()) return c;
+    if (i.sub === 'cons' && !has(i, 'prosth')){ c.min = 5; c.max = 7; c.label = '5–7 days with the line out'; return c; }
+    c.none = true; c.label = 'Duration set with infectious diseases'; return c;
+  }
+  return c;
+}
+function lastDay(c, n){ return c.start + n - 1; }
+
+function cards(i){
+  var out = [];
+  var risk = i.org === 'sa' ? saRisk(i) : null;
+  /* 1. Real or contaminant */
+  var r = {id: 'real', t: 'Real or contaminant', chips: [['ladder', '', 'Real or contaminant, by organism']]};
+  if (i.org === 'gram'){
+    var g = {gpcc: ['Assume S. aureus until named', 'Staphylococci in clusters: most are skin coag-negative staph, but S. aureus cannot wait for the name.'], gpch: ['Probably real', 'Streptococci or enterococci. Viridans streptococci in one set can be contaminants; wait for the name.'], gnr: ['Real. Treat.', 'Gram-negative rods are almost never contaminants.'], yeast: ['Real. Treat.', 'Yeast in blood is never a contaminant.'], gpr: ['Often a contaminant', 'Usually Corynebacterium, Cutibacterium or Bacillus from skin; Listeria in older, pregnant or immunocompromised patients.']}[i.sub];
+    r.a = g[0]; r.b = g[1]; r.cls = i.sub === 'gpr' ? '' : 'bad';
+    r.why = i.sub === 'yeast' ? WHY.never : i.sub === 'gnr' ? WHY.gnrreal : null;
+    r.tier = 'Expert practice';
+  } else if (i.org === 'skin'){
+    var k = contam(i);
+    if (k === 'contam'){ r.a = 'Probably a contaminant'; r.cls = 'ok'; r.b = 'One set out of two or more, no prosthetic material.'; r.why = WHY.contam; if (has(i, 'line') && i.sub === 'cons') r.guard = ['Check', 'With a central line, repeat cultures from the line and a peripheral vein before treating or pulling it (IDSA 2009, A-II).']; }
+    else if (k === 'judge'){ r.a = 'Judgment: repeat before dismissing'; r.cls = ''; r.b = 'One set, with a prosthetic valve, cardiac device or graft in place. Repeat 2 sets before any antibiotic; treat if a repeat set grows the same organism.'; r.why = WHY.prosth; }
+    else if (k === 'prosth'){ r.a = 'Treat as real'; r.cls = 'bad'; r.b = 'Two or more sets, with a prosthetic valve, cardiac device or graft in place: evaluate for endocarditis.'; r.why = WHY.real2; }
+    else { r.a = 'Treat as real'; r.cls = 'bad'; r.b = 'Two or more separate sets grew the same organism.'; r.why = WHY.real2; }
+    r.more = ['Common contaminants: coagulase-negative staphylococci, Corynebacterium, Cutibacterium acnes, Bacillus (not anthracis) and Micrococcus (Doern 2019). S. lugdunensis is the exception among coag-negative staph: a typical endocarditis organism like S. aureus (2023 Duke-ISCVID).', 'With an intracardiac prosthesis, coag-negative staph, C. striatum and C. jeikeium, and C. acnes count as typical endocarditis organisms, still in two or more sets (2023 Duke-ISCVID). Repeating one set before dismissing it is expert practice.'];
+    r.tier = 'IDSA 2009 · Duke-ISCVID 2023 · expert practice';
+  } else if (i.org === 'strep' && i.sub === 'gall'){
+    r.a = 'Real. Treat.'; r.cls = 'bad'; r.b = i.sets === '1' ? 'S. gallolyticus is rarely a contaminant: treat as real unless clearly otherwise. It is a typical endocarditis organism.' : ''; r.why = i.sets === '1' ? null : WHY.real2; r.tier = 'Duke-ISCVID 2023';
+  } else if ((i.org === 'strep' && i.sub !== 'pneumo' && i.sub !== 'bhs') || i.org === 'ent'){
+    if (i.sets === '1'){ r.a = 'Judgment: repeat cultures'; r.b = (i.org === 'ent' ? 'Enterococci' : 'Viridans streptococci') + ' in one set can be a contaminant or a true pathogen. Repeat 2 sets; treat as real with a matching source, valve disease or a prosthesis' + (i.org === 'strep' ? ', or a HANDOC score of 3 or more' : '') + '.'; r.tier = 'Doern 2019 · expert practice'; }
+    else { r.a = 'Real. Treat.'; r.cls = 'bad'; r.why = WHY.real2; r.tier = 'Doern 2019 · Duke-ISCVID 2023'; }
+  } else {
+    r.a = 'Real. Treat.'; r.cls = 'bad'; r.why = i.org === 'gnr' ? WHY.gnrreal : WHY.never; r.tier = 'Duke-ISCVID 2023 · expert practice';
+    if (i.org === 'sa') r.b = 'S. aureus in any blood culture, even one set.';
+  }
+  out.push(r);
+
+  /* 2. Next 24 hours */
+  var n = {id: 'next', t: 'Next 24 hours', kv: [], more: [], chips: []};
+  if (i.org === 'gram'){
+    var gn = {gpcc: [['Drug', DOSE.vanco], ['Then', 'If a rapid test shows S. aureus without mecA: switch to cefazolin. If coag-negative staph in one set: see Skin flora.'], ['Cultures', 'Repeat 2 sets before or with the switch']], gpch: [['Drug', 'Cover the likely source. Ceftriaxone does not cover enterococci: add ampicillin or vancomycin if enterococcus is plausible (urinary or biliary source, valve disease).'], ['Cultures', 'Repeat 2 sets']], gnr: [['Drug', 'Start or keep the regimen for the suspected source (Empiric antibiotics). ESBL history: a carbapenem.'], ['Source', 'Urine, abdomen, biliary tree, lines']], yeast: [['Drug', 'Echinocandin now (doses under Candida)'], ['Line', 'Remove a central line as early as safely possible'], ['Consult', 'Infectious diseases']], gpr: [['Cultures', 'Repeat 2 sets before treating'], ['Drug', 'None yet, unless Listeria is plausible (older, pregnant, immunocompromised): ampicillin']]}[i.sub];
+    n.kv = gn; n.tier = 'Expert practice';
+  }
+  if (i.org === 'sa'){
+    var tee = saTee(i);
+    var intense = p48(i) || has(i, 'dev') || has(i, 'graft') || has(i, 'deep') || (i.focus && i.focus !== 'none');
+    var intenseCS = p48(i) || has(i, 'deep') || (i.focus && i.focus !== 'none');   // the panel's triggers; device or graft alone is the tool's own (expert practice)
+    n.kv.push(['Cultures', intense ? '2 sets every 24 hours until negative on 2 days in a row' + (intenseCS ? '' : ' (device or graft: expert practice)') : 'At least 2 sets at 48 hours, then 1–2 sets every 24–48 hours until negative. Daily 2 sets if symptoms continue.']);
+    n.kv.push(['Echo', i.focus === 'ie' ? 'Endocarditis found: TEE to look for complications, with cardiology and cardiac surgery' : tee.yes.length ? 'TTE now. TEE as well, even if the TTE is normal: ' + tee.yes.join(', ') + '.' : tee.consider.length ? 'TTE now. Consider TEE (' + tee.consider.join(', ') + '), weighing TTE quality and whether it would change treatment.' : risk.inc ? 'TTE now. Increased risk (' + risk.oth.join(', ') + '): decide on TEE with infectious diseases rather than omitting it.' : 'TTE now. TEE may be unnecessary if the TTE is good quality and normal.']);
+    n.kv.push(['Source', (has(i, 'line') ? 'Remove the central line now. ' : '') + 'Examine the spine, joints, skin and every line.' + (risk.inc && has(i, 'unknown') ? ' Source still unknown: whole-body imaging (such as FDG-PET/CT) or CT chest and abdomen with venous duplex.' : '')]);
+    n.kv.push(['Consult', 'Infectious diseases (strongly encouraged)']);
+    n.why = tee.yes.length ? (p48(i) && tee.yes.length === 1 ? WHY.p48 : WHY.key) : tee.consider.length ? tee.consider.join(' and ').replace(/^./, function(x){ return x.toUpperCase(); }) + (tee.consider.length > 1 ? ' raise' : ' raises') + ' the chance of endocarditis, so the panel suggests considering TEE.' : risk.inc ? 'The panel allows skipping TEE only when no increased-risk feature is present.' : WHY.lowsa;
+    if (i.focus === 'ie') n.why = 'Endocarditis is already found, so TEE now looks for abscess, perforation and other complications that change surgery and duration.';
+    n.risk = risk;
+    n.more = ['Key risk factors (2026): community onset, a positive culture at or after 48 hours, an intracardiac device. Other risk factors: valve disease, injection drug use, endovascular graft, S. aureus bacteremia in the past 90 days, embolic events, more than one non-contiguous focus, unknown focus. Any of these, or signs of a deep-seated or metastatic focus, makes the bacteremia increased risk; the panel notes the framework still needs validation.', 'Clinical prediction scores may help decide to omit TEE but should not replace judgment.', 'Neither whole-body FDG-PET/CT nor targeted imaging is preferred over the other.'];
+    n.tier = 'IDSA/ESCMID 2026 · consensus';
+    n.chips = [['risk', '', 'S. aureus risk map'], ['seed', '', 'Where S. aureus seeds']];
+  }
+  if (i.org === 'gnr'){
+    n.kv.push(['Cultures', has(i, 'ctrl') && !has(i, 'deepg') ? 'Repeat cultures are not needed to confirm clearance if improving. Repeat if not improving, endovascular or uncontrolled source.' : 'Repeat cultures: not improving or source not controlled.']);
+    n.kv.push(['Source', 'Find and control it: urine (obstruction), abdomen, biliary tree, lines.' + (has(i, 'line') ? ' Remove a short-term central line.' : '')]);
+    n.tier = 'UCSF IDMP 2025 (institutional) · IDSA 2009 for lines';
+  }
+  if (i.org === 'strep'){
+    if (i.sub === 'pneumo'){ n.kv.push(['Source', 'Pneumonia and meningitis: lumbar puncture if any neurological sign']); n.tier = 'Expert practice'; }
+    else if (i.sub === 'bhs'){ n.kv.push(['Source', 'Skin and soft tissue, joints; look for necrotizing infection']); n.tier = 'Expert practice'; }
+    else {
+      var h = handoc(i); n.score = {name: 'HANDOC', v: h.score, parts: h.parts, cut: 3};
+      n.kv.push(['Echo', h.score >= 3 || has(i, 'valve') ? 'Echo now (TTE, and TEE if it would change treatment)' : 'Echo may be omitted unless something else suggests endocarditis']);
+      if (i.sub === 'gall') n.kv.push(['Colon', 'Colonoscopy: S. gallolyticus is linked to colorectal tumours']);
+      n.kv.push(['Cultures', 'Repeat 2 sets to show clearance']);
+      n.why = h.score >= 3 ? WHY.handochi : has(i, 'valve') ? 'Valve disease or a murmur calls for an echo whatever the score.' : WHY.handoclo;
+      n.tier = 'HANDOC 2018, validated 2024 · expert practice';
+      n.chips = [['seed', 'ie', 'Where bacteria seed']];
+    }
+  }
+  if (i.org === 'ent'){
+    if (i.sub === 'faecalis'){
+      if (oneSet(i)){ n.kv.push(['Echo', 'Decide after the repeat sets: DENOVA needs 2 or more positive sets']); n.tier = 'DENOVA 2019 · expert practice'; } else {
+      var d = denova(i); n.score = {name: 'DENOVA', v: d.score, parts: d.parts.map(function(p){ return [p[0], p[1] ? 1 : 0, p[2]]; }), cut: 3};
+      n.kv.push(['Echo', d.score >= 3 ? 'TEE' : 'TEE usually not needed']);
+      n.why = d.score >= 3 ? WHY.denovahi : WHY.denovalo;
+      n.more = ['DENOVA was derived and validated in monomicrobial E. faecalis bacteremia.']; n.tier = 'DENOVA 2019 · expert practice'; }
+    } else { n.kv.push(['Echo', 'TTE; TEE if valve disease, persistent bacteremia or embolic signs']); n.tier = 'Expert practice'; }
+    n.kv.push(['Cultures', 'Repeat 2 sets to show clearance']);
+    n.kv.push(['Source', 'Urine, biliary tree, abdomen, lines.' + (has(i, 'line') ? ' Remove a short-term central line.' : '')]);
+  }
+  if (i.org === 'cand'){
+    var eye = [];
+    if (has(i, 'eyes')) eye.push('eye symptoms');
+    if (i.clear === 'pos') eye.push('persistent candidemia');
+    if (has(i, 'immuno')) eye.push('immunosuppression');
+    if (has(i, 'nocom')) eye.push('cannot report symptoms');
+    var echo = [];
+    if (has(i, 'iesigns')) echo.push('signs of endocarditis');
+    if (i.clear === 'pos') echo.push('persistent candidemia');
+    if (has(i, 'valve')) echo.push('valve disease');
+    if (has(i, 'dev')) echo.push('cardiac device');
+    n.kv.push(['Line', has(i, 'line') ? 'Remove it as early as possible (within 48–72 hours) when safe' : 'No central line: look for another source']);
+    n.kv.push(['Cultures', 'Daily until negative on 3 days in a row']);
+    n.kv.push(['Eyes', eye.length ? 'Dilated eye exam: ' + eye.join(', ') + '.' : 'The 2025 guideline advises it for eye symptoms, persistent candidemia, immunosuppression, or inability to report symptoms; no routine exam otherwise.']);
+    n.kv.push(['Echo', echo.length ? 'Echo: ' + echo.join(', ') + '.' : 'Not required without a risk feature']);
+    n.kv.push(['Consult', 'Infectious diseases (strongly recommended)']);
+    n.guard = ['Differs', 'IDSA 2016 recommended a dilated eye exam for every non-neutropenic patient with candidemia in the first week (neutropenic patients after count recovery). The 2025 global guideline limits it to the groups above.'];
+    if (has(i, 'line')) n.why = WHY.candline;
+    n.tier = 'Global candidiasis guideline 2025 · line removal strong';
+    n.chips = [['seed', 'cand', 'Where Candida seeds']];
+  }
+  if (i.org === 'skin'){
+    var k2 = contam(i);
+    if (k2 === 'contam') n.kv.push(['Cultures', 'Repeat only if the picture does not fit. No antibiotic for a contaminant.']);
+    else if (k2 === 'judge') n.kv.push(['Cultures', 'Repeat 2 sets now, from separate sites, before any antibiotic']);
+    else {
+      if (has(i, 'line')) n.kv.push(['Line', i.sub === 'cons' ? 'Remove it, or keep it with lock therapy if it cannot come out' : 'Remove it']);
+      n.kv.push(['Echo', has(i, 'prosth') ? 'Echo, usually TEE: with prosthetic material these organisms are endocarditis-typical' : 'Echo if bacteremia persists or a valve is abnormal']);
+      n.kv.push(['Cultures', 'Repeat 2 sets to show clearance']);
+    }
+    n.tier = 'IDSA 2009 · Duke-ISCVID 2023 · expert practice';
+  }
+  if (n.kv.length) out.push(n);
+
+  /* 3. Drug */
+  var dr = {id: 'drug', t: 'Drug', rx: [], more: []};
+  if (i.org === 'sa'){
+    if (i.sub === 'mssa'){
+      if (i.focus === 'cns'){ dr.rx = [DOSE.naf]; dr.b = 'Cefazolin reaches the brain and spinal fluid less well; choose with infectious diseases.'; dr.tier = 'Expert practice'; }
+      else { dr.rx = [DOSE.cefazolin]; dr.why = WHY.cefaz; dr.b = 'Every 6 hours was allowed in SNAP for critical illness or endocarditis. Nafcillin or oxacillin are the US alternatives (not studied in SNAP).'; dr.tier = 'SNAP 2026 (RCT)'; dr.more = ['SNAP, penicillin-resistant MSSA: 90-day mortality 15% with cefazolin and 17% with flucloxacillin or cloxacillin (adjusted odds ratio 0.81; noninferior). Acute kidney injury 13.9% and 19.6%.']; }
+    } else {
+      dr.rx = [DOSE.vanco, DOSE.dapto]; dr.b = 'Vancomycin or daptomycin. Not daptomycin when the lung is the source: lung surfactant inactivates it.'; dr.tier = 'ASHP/IDSA 2020 · IDSA 2011';
+    }
+    dr.guard = ['Oral', 'Switching to oral for S. aureus is decided with infectious diseases; trials of partial oral therapy are ongoing.'];
+    if (i.clear === 'pos' || p48(i)) dr.guard2 = ['Persistent', 'Still positive at 48 hours or later: look again for a source and drain it. Any change of drug or combination is decided with infectious diseases.'];
+  }
+  if (i.org === 'gnr'){
+    if (i.sub === 'plain'){ dr.a = 'Narrow to the narrowest active drug on the report'; dr.tier = 'Expert practice'; }
+    if (i.sub === 'esbl'){ dr.rx = [DOSE.mero]; dr.why = WHY.esbl; dr.b = 'Not piperacillin-tazobactam or cefepime for bacteremia, even if reported susceptible. Critically ill or low albumin: meropenem or imipenem rather than ertapenem.'; dr.tier = 'IDSA AMR guidance 2026'; }
+    if (i.sub === 'ampc'){ dr.rx = [DOSE.cefepime]; dr.why = WHY.ampc; dr.b = 'Cefepime is preferred when the cefepime MIC is 8 or less and no ESBL gene is found. Continuing ceftriaxone may be reasonable in a non-severe infection once the source is controlled and the patient is improving.'; dr.tier = 'IDSA AMR guidance 2026'; }
+    if (i.sub === 'pseudo'){ dr.a = 'Choose by the susceptibility report'; dr.b = 'Difficult-to-treat resistance: involve infectious diseases.'; dr.tier = 'IDSA AMR guidance 2026'; }
+    dr.oral = i.sub === 'pseudo' ? 'Oral step-down, if susceptible: ciprofloxacin 750 mg twice daily or levofloxacin 750 mg daily.' : 'Oral step-down, if susceptible: levofloxacin 750 mg daily, ciprofloxacin 750 mg twice daily, or TMP-SMX (2 DS tablets twice daily, targeting 8–10 mg/kg/day of trimethoprim).' + (i.sub === 'plain' ? ' High-dose oral beta-lactams are an option for susceptible organisms.' : i.sub === 'esbl' ? ' Not an oral beta-lactam.' : '');
+    dr.more = ['Oral switch once there have been 48 hours of active IV therapy, the patient has been stable for 48 hours (no pressors, no fever without antipyretics), and can take and absorb tablets (UCSF IDMP, institutional).'];
+  }
+  if (i.org === 'strep'){ dr.a = 'Penicillin or ceftriaxone by susceptibility'; dr.b = i.sub === 'pneumo' ? 'Meningitis doses differ: see Empiric antibiotics.' : 'If endocarditis is found, the regimen and duration change.'; dr.tier = 'Expert practice'; }
+  if (i.org === 'ent'){
+    if (i.sub === 'faecalis'){ dr.rx = [DOSE.amp]; dr.b = 'If susceptible. Endocarditis: ampicillin plus ceftriaxone (or plus gentamicin), with infectious diseases.'; dr.tier = 'AHA 2015 · expert practice'; }
+    else { dr.a = 'Daptomycin (high dose) or linezolid'; dr.b = 'Choose with infectious diseases by the susceptibility report.'; dr.tier = 'Expert practice'; }
+  }
+  if (i.org === 'cand'){
+    dr.a = 'An echinocandin, any of:'; dr.rx = [DOSE.anid, DOSE.casp, DOSE.mica, DOSE.reza]; dr.b = 'They cover the same species; choose by cost, liver function, weight and interactions. Send susceptibility testing on every isolate.'; dr.tier = 'Global guideline 2025 · strong';
+    dr.oral = 'Oral step-down to fluconazole or voriconazole after 5 days or more of echinocandin, when all are true: stable, cultures cleared, not neutropenic, source controlled, able to take tablets, susceptible.';
+    dr.more = ['If an echinocandin cannot be used: liposomal amphotericin B, fluconazole (400–800 mg daily) or voriconazole (moderate). Fluconazole as first treatment is only marginally recommended because of failures and resistance.'];
+  }
+  if (oneSet(i)){ dr.a = 'Hold, unless it is called real'; dr.rx = []; dr.b = 'Real means a matching source, valve disease or a prosthesis' + (i.org === 'strep' ? ', or a HANDOC score of 3 or more' : '') + '. Then: ' + (i.org === 'strep' ? 'penicillin or ceftriaxone by susceptibility.' : i.sub === 'faecalis' ? DOSE.amp + ', if susceptible.' : 'daptomycin (high dose) or linezolid, with infectious diseases.') + ' Otherwise hold until the repeat set is back.'; dr.tier = 'Doern 2019 · expert practice'; }
+  if (i.org === 'skin' && contam(i) === 'judge'){ dr.a = 'Hold until the repeat set is back'; dr.tier = 'Expert practice'; }
+  else if (i.org === 'skin' && contam(i) !== 'contam'){ dr.a = i.sub === 'cons' ? 'Vancomycin, then by susceptibility' : 'Choose with infectious diseases'; dr.tier = 'Expert practice'; }
+  if (i.org === 'skin' && contam(i) === 'contam'){ dr.a = 'No antibiotic'; dr.cls = 'ok'; dr.tier = 'Expert practice'; }
+  if (dr.a || dr.rx.length) out.push(dr);
+
+  /* 4. Clock */
+  var c = clockOf(i), ck = {id: 'days', t: 'Clock', more: []};
+  if (c.pending){ ck.a = 'Not started: cultures still positive'; ck.cls = 'bad'; ck.b = 'Repeat cultures until negative; the first negative culture is day 1.'; ck.why = WHY.pending; }
+  else if (c.none){ ck.a = c.label; }
+  else if (i.org === 'gnr'){
+    ck.a = c.open ? 'Longer than 7 days, set by the focus' : '7 days from the first day of active therapy';
+    ck.b = c.open ? 'BALANCE did not include this patient: severe immunosuppression or a focus that needs longer.' : 'Last dose on day 7 of active therapy.';
+    ck.why = c.open ? (has(i, 'immuno') ? 'BALANCE excluded neutropenia and transplant recipients, so its 7-day result does not apply.' : has(i, 'deepg') ? 'A deep, endovascular or undrained focus needs longer treatment than bacteremia alone.' : 'The 7-day course assumes the source is controlled and the patient is improving.') : WHY.gnr7; ck.tier = c.open ? 'Expert practice' : 'BALANCE 2025 (RCT) · AAFP 2026 SOR A';
+  } else {
+    var end = c.min === c.max ? 'last dose day ' + lastDay(c, c.min) : 'last dose day ' + lastDay(c, c.min) + ' to ' + lastDay(c, c.max);
+    ck.a = c.label + ' from day ' + c.start + ': ' + end;
+    ck.why = WHY.clock;
+    if (i.org === 'sa'){
+      if (i.focus === 'none'){ ck.b = (risk.inc ? 'Increased risk' : 'Low risk') + ', no metastatic focus: 14 days.' + (has(i, 'dev') || has(i, 'graft') || p48(i) ? ' Consider longer with a retained device, a recent graft, prolonged bacteremia or an incomplete workup.' : ''); ck.tier = 'IDSA/ESCMID 2026 · consensus'; }
+      else { ck.b = 'A focus sets the duration; agree it with infectious diseases.'; ck.tier = 'IDSA 2009 · expert practice'; }
+      ck.more = ['If source control happens after the cultures clear, day 1 can be the day the source is removed.'];
+    }
+    if (i.org === 'cand'){ ck.b = 'From the first of 3 negative cultures in a row, with no deep focus.'; ck.tier = 'Global guideline 2025'; }
+    if (i.org === 'strep' || i.org === 'ent'){ ck.b = 'Without endocarditis and with the source controlled. Endocarditis needs weeks.'; ck.tier = 'Expert practice'; }
+    if (i.org === 'skin'){ ck.b = 'Line removed. Kept with lock therapy: 10–14 days.'; ck.tier = 'IDSA 2009'; }
+  }
+  ck.chips = i.org === 'gnr' ? [['gnr', '', 'Seven or fourteen days']] : c.none ? [] : [['clock', '', 'Why day 1 is clearance']];
+  out.push(ck);
+  return out;
+}
+
+/* Rows under the clock, computed from the same engine */
+function clockRows(i){
+  var c = clockOf(i);
+  if (i.org === 'gram') return [['Happening', 'The organism is not named yet; the Gram stain says which family.'], ['Why the rule', 'Durations depend on the organism and on when cultures clear.'], ['Bedside', 'Repeat cultures now, so clearance can be dated later.']];
+  if (c.pending) return [['Happening', 'The blood is still positive: something is still seeding it.'], ['Why the rule', 'For this organism, treatment days before clearance do not count toward the course.'], ['Bedside', 'Look again for a line, an abscess, a valve or a clot.']];
+  if (i.org === 'gnr') return [['Happening', c.open ? 'A focus or host factor puts this patient outside the 7-day trial.' : 'Source controlled; the blood clears quickly once it is.'], ['Why the rule', c.open ? 'Duration follows the focus.' : '7 days was noninferior to 14 in BALANCE.'], ['Bedside', 'Day 1 is the first day of an active drug; switch to oral when stable.']];
+  if (c.none) return [['Happening', 'No treatment course is set by this tool here.'], ['Why the rule', i.org === 'skin' ? 'One set of skin flora is usually from the draw.' : 'Duration depends on the focus.'], ['Bedside', i.org === 'skin' ? 'Repeat cultures if the picture does not fit.' : 'Agree it with infectious diseases.']];
+  var happen = 'Cultures cleared on day ' + c.start + '.' + (i.org === 'sa' && p48(i) ? ' Positive at 48 hours: a key risk factor.' : '');
+  var rule = i.org === 'sa' ? (i.focus === 'none' ? '14 days from clearance with no focus (IDSA/ESCMID 2026).' : 'A focus sets a longer course.') : i.org === 'cand' ? '14 days from the first of 3 negative cultures (2025 guideline).' : 'Usual course counted from the first negative culture.';
+  return [['Happening', happen], ['Why the rule', rule], ['Bedside', 'Tap a later day if the repeat culture stayed positive.']];
+}
+</script>
+
+<script id="figs">
+var FM = 'font-family:var(--mono)';
+function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + label + '" class="fig">'; }
+function fsVar(px){ return px <= 12.5 ? 'var(--fs-xs)' : px <= 13.5 ? 'var(--fs-sm)' : px <= 14.5 ? 'var(--fs-ui)' : px <= 15.5 ? 'var(--fs-md)' : px <= 16.5 ? 'var(--fs-base)' : px <= 18.5 ? 'var(--fs-lg)' : 'var(--fs-xl)'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + FM + ';font-size:' + fsVar(o.s || 12) + ';font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
+function box(x, y, w, h, st){ var s = st === 'hot' ? 'fill:var(--card);stroke:var(--accent);stroke-width:2.5' : st === 'bad' ? 'fill:var(--badbg);stroke:var(--bad);stroke-width:1.5' : st === 'ok' ? 'fill:var(--okbg);stroke:var(--ok);stroke-width:1.5' : st === 'warn' ? 'fill:var(--warnbg);stroke:var(--warn);stroke-width:1.5' : st === 'dim' ? 'fill:var(--fill);stroke:var(--line);stroke-width:1.5' : 'fill:var(--card);stroke:var(--muted);stroke-width:1.5'; return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="8" style="' + s + '"/>'; }
+
+/* The clock hero */
+function clockSVG(i){
+  var c = clockOf(i), W = 360, H = 150, L = 16, R = W - 16, y = 78;
+  var endMax = c.start != null && c.max ? c.start + c.max : 16;
+  var D = Math.max(16, endMax + 1), step = D > 30 ? 7 : D > 18 ? 4 : 2;
+  function x(d){ return L + (R - L) * d / D; }
+  var s = svgOpen('0 0 ' + W + ' ' + H, 'Treatment clock');
+  s += '<line x1="' + L + '" x2="' + R + '" y1="' + y + '" y2="' + y + '" style="stroke:var(--line);stroke-width:2"/>';
+  for (var d = 0; d <= D; d += step){ s += '<line x1="' + x(d) + '" x2="' + x(d) + '" y1="' + (y + 13) + '" y2="' + (y + 18) + '" style="stroke:var(--muted)"/>' + tx(x(d), y + 31, d, {c: 'var(--muted)', s: 11}); }
+  s += tx(R, y + 46, 'calendar day from the first positive culture', {a: 'end', c: 'var(--muted)', s: 10.5});
+  if (c.start != null && !c.none){
+    if (!c.fixedStart && c.start > 0) s += '<rect x="' + x(0) + '" y="' + (y - 9) + '" width="' + (x(c.start) - x(0)) + '" height="18" rx="4" style="fill:var(--badbg);stroke:var(--bad)"/>';
+    s += '<rect x="' + x(c.start) + '" y="' + (y - 9) + '" width="' + (x(c.start + c.min) - x(c.start)) + '" height="18" rx="4" style="fill:var(--accent)"/>';
+    if (c.max > c.min) s += '<rect x="' + x(c.start + c.min) + '" y="' + (y - 9) + '" width="' + (x(c.start + c.max) - x(c.start + c.min)) + '" height="18" rx="4" style="fill:var(--accent-bg);stroke:var(--accent);stroke-dasharray:4 3"/>';
+    var mid = (x(c.start) + x(c.start + c.min)) / 2;
+    if (x(c.start + c.min) - x(c.start) > 60) s += tx(mid, y + 4.5, c.min === c.max ? c.min + ' days' : c.min + '–' + c.max, {c: 'var(--accent-ink)', w: 600, s: 12});
+    if (!c.fixedStart) s += '<circle cx="' + x(c.start) + '" cy="' + y + '" r="7" style="fill:var(--card);stroke:var(--ok);stroke-width:3"/>';
+    s += '<line x1="' + x(0) + '" x2="' + x(0) + '" y1="' + (y - 44) + '" y2="' + (y - 10) + '" style="stroke:var(--ink)"/>' + tx(x(0), y - 50, 'First positive: day 0', {a: 'start', s: 11.5});
+    var last = c.start + c.min - 1;
+    s += '<line x1="' + x(last + 1) + '" x2="' + x(last + 1) + '" y1="' + (y - 26) + '" y2="' + (y - 10) + '" style="stroke:var(--ink)"/>' + (function(){ var lt = c.fixedStart ? 'Last dose: treatment day ' + c.min + (c.max > c.min ? ' or later' : '') : 'Last dose: day ' + last + (c.max > c.min ? ' to ' + (c.start + c.max - 1) : ''), lx = Math.min(R, x(last + 1)); return lx - lt.length * 6.4 < L ? tx(L, y - 32, lt, {a: 'start', s: 11.5}) : tx(lx, y - 32, lt, {a: 'end', s: 11.5}); })();
+    if (!c.fixedStart){ var cl = 'Cleared day ' + c.start + ' = treatment day 1', clx = x(c.start) + 10;   // keep it inside the drawing: anchor it at the right edge when it would run off
+      s += clx + cl.length * 7.6 > R ? tx(R, y + 62, cl, {a: 'end', c: 'var(--ok)', s: 11}) : tx(clx, y + 62, cl, {a: 'start', c: 'var(--ok)', s: 11}); }
+    else s += tx(x(0), y + 62, 'Day 1 = first day of an active drug', {a: 'start', c: 'var(--muted)', s: 11});
+    if (c.oral) s += '<path d="M' + x(c.oral.day) + ' ' + (y - 9) + ' l-5 -8 h10 z" style="fill:var(--ink)"/>' + tx(x(c.oral.day) + 8, y - 14, c.oral.label, {a: 'start', s: 10.5, c: 'var(--muted)'});
+  } else if (c.pending){
+    s += '<rect x="' + x(0) + '" y="' + (y - 9) + '" width="' + (R - x(0)) + '" height="18" rx="4" style="fill:var(--badbg);stroke:var(--bad);stroke-dasharray:5 4"/>' + tx(x(0), y - 18, 'Still positive: clock not started', {a: 'start', c: 'var(--bad)', w: 600});
+  } else {
+    s += tx((L + R) / 2, y - 36, c.label, {w: 600});
+    if (i.org === 'gram') s += '<path d="M' + x(2) + ' ' + (y - 9) + ' l-5 -8 h10 z" style="fill:var(--ink)"/>' + tx(x(2) + 8, y - 12, 'Repeat cultures', {a: 'start', s: 10.5, c: 'var(--muted)'});
+  }
+  return s + '</svg>';
+}
+
+var FIGS = {
+  gram: {t: 'Gram stain to likely organism', states: [['gpcc','Clusters'],['gpch','Chains'],['gnr','Rods'],['yeast','Yeast']], draw: function(st){
+    st = st || 'gpcc';
+    var s = svgOpen('0 0 360 210', 'Gram stain shapes and likely organisms');
+    function dots(cx, cy, pat){ var o = ''; pat.forEach(function(p){ o += '<circle cx="' + (cx + p[0]) + '" cy="' + (cy + p[1]) + '" r="6" style="fill:var(--accent)"/>'; }); return o; }
+    var cols = [['gpcc', 45, 'Clusters', 'Staph'], ['gpch', 135, 'Chains', 'Strep, entero'], ['gnr', 225, 'Rods', 'Gram-neg'], ['yeast', 315, 'Yeast', 'Candida']];
+    cols.forEach(function(c){
+      var on = c[0] === st; s += box(c[1] - 40, 20, 80, 90, on ? 'hot' : 'dim');
+      if (c[0] === 'gpcc') s += dots(c[1], 62, [[-10,-10],[2,-12],[12,-4],[-12,2],[0,0],[10,8],[-4,12],[-14,14]]);
+      if (c[0] === 'gpch') s += dots(c[1], 62, [[-24,-18],[-14,-10],[-4,-2],[6,6],[16,14],[26,22]]);
+      if (c[0] === 'gnr') s += '<rect x="' + (c[1] - 22) + '" y="50" width="20" height="8" rx="4" style="fill:var(--bad)"/><rect x="' + (c[1] + 2) + '" y="66" width="20" height="8" rx="4" style="fill:var(--bad)"/><rect x="' + (c[1] - 12) + '" y="80" width="20" height="8" rx="4" style="fill:var(--bad)"/>';
+      if (c[0] === 'yeast') s += '<ellipse cx="' + (c[1] - 6) + '" cy="60" rx="12" ry="9" style="fill:var(--accent)"/><ellipse cx="' + (c[1] + 10) + '" cy="70" rx="7" ry="5" style="fill:var(--accent)"/>';
+      s += tx(c[1], 128, c[2], {w: on ? 700 : 400}) + tx(c[1], 146, c[3], {s: 10.5, c: 'var(--muted)'});
+    });
+    var msg = {gpcc: ['Treat as S. aureus until named:', 'vancomycin now'], gpch: ['Ceftriaxone misses enterococci', ''], gnr: ['Never a contaminant:', 'treat the source'], yeast: ['Echinocandin, line out,', 'infectious diseases consult']}[st];
+    s += tx(180, 176, msg[0], {w: 600, s: 12}) + (msg[1] ? tx(180, 194, msg[1], {w: 600, s: 12}) : '');
+    return s + '</svg>';
+  }},
+  ladder: {t: 'Real or contaminant, by organism', states: [['one','1 set positive'],['two','2 or more sets'],['pro','1 set + prosthesis']], draw: function(st){
+    st = st || 'one';
+    var rows = [['S. aureus, S. lugdunensis', 'r', 'r', 'r'], ['Gram-negative rods, yeast', 'r', 'r', 'r'], ['Beta-hemolytic strep, pneumococcus', 'r', 'r', 'r'], ['Viridans strep, enterococci', 'q', 'r', 'r'], ['Coag-negative staph', 'c', 'r', 'q'], ['Corynebacterium, Cutibacterium', 'c', 'r', 'q'], ['Bacillus, Micrococcus', 'c', 'r', 'q']];
+    var col = {one: 1, two: 2, pro: 3}[st];
+    var s = svgOpen('0 0 360 ' + (40 + rows.length * 30 + (st === 'pro' ? 16 : 0)), 'Real or contaminant grid');
+    rows.forEach(function(r, k){ var y = 14 + k * 30, v = r[col];
+      s += tx(8, y + 18, r[0], {a: 'start', s: 11});
+      s += box(258, y + 2, 94, 24, v === 'r' ? 'bad' : v === 'c' ? 'ok' : 'warn') + tx(305, y + 18, v === 'r' ? 'Treat' : v === 'c' ? 'Contaminant' : 'Judgment', {s: 11, w: 600, c: v === 'r' ? 'var(--bad)' : v === 'c' ? 'var(--ok)' : 'var(--warn)'});
+    });
+    if (st === 'pro') s += tx(180, 30 + rows.length * 30, 'With a prosthesis, repeat before', {s: 11, c: 'var(--muted)'}) + tx(180, 46 + rows.length * 30, 'dismissing one set', {s: 11, c: 'var(--muted)'});
+    else s += tx(180, 30 + rows.length * 30, st === 'one' ? 'One set: skin flora is usually from the draw' : 'Two sets: the same organism twice is real', {s: 11, c: 'var(--muted)'});
+    return s + '</svg>';
+  }},
+  risk: {t: 'S. aureus risk map', states: [['key','Key factors'],['oth','Other factors']], draw: function(st){
+    st = st || 'key';
+    var s = svgOpen('0 0 360 260', 'S. aureus risk factors');
+    s += tx(180, 18, 'Any factor = increased risk', {w: 700});
+    var key = ['Community onset', 'Positive at 48 h or later', 'Intracardiac device'];
+    key.forEach(function(k, j){ s += box(10 + j * 116, 30, 108, 54, st === 'key' ? 'hot' : 'dim') + tx(64 + j * 116, 54, k.split(' ').slice(0, 2).join(' '), {s: 11, w: 600}) + tx(64 + j * 116, 70, k.split(' ').slice(2).join(' ') || ' ', {s: 11, w: 600}); });
+    s += tx(180, 102, 'Key: also trigger TEE (device, 48 h) or consider TEE (community onset)', {s: 10.5, c: 'var(--muted)'});
+    var oth = ['Valve disease', 'Injection drug use', 'Vascular graft', 'Prior SAB < 90 d', 'Deep focus signs', 'Embolic events', 'Over 1 focus', 'Unknown source'];
+    oth.forEach(function(k, j){ var cx = 10 + (j % 4) * 87, cy = 116 + Math.floor(j / 4) * 44; s += box(cx, cy, 81, 36, st === 'oth' ? 'hot' : 'dim') + tx(cx + 40.5, cy + 22, k, {s: 10.5}); });
+    s += tx(180, 224, 'TEE even after a normal TTE: device, valve disease,', {s: 10.5, c: 'var(--muted)'}) + tx(180, 240, '48 h positive, emboli, more than one focus', {s: 10.5, c: 'var(--muted)'});
+    return s + '</svg>';
+  }},
+  seed: {t: 'Where bacteria seed', states: [['sa','S. aureus'],['ie','Streptococci'],['cand','Candida']], draw: function(st){
+    st = st || 'sa';
+    var sites = {sa: ['valve','spine','joint','line','abscess'], ie: ['valve'], cand: ['valve','eye','line']}[st];
+    var s = svgOpen('0 0 360 270', 'Body outline with seeding sites');
+    s += '<circle cx="120" cy="34" r="20" style="fill:var(--fill);stroke:var(--muted)"/>';
+    s += '<rect x="92" y="58" width="56" height="110" rx="20" style="fill:var(--fill);stroke:var(--muted)"/>';
+    s += '<rect x="96" y="166" width="20" height="90" rx="9" style="fill:var(--fill);stroke:var(--muted)"/><rect x="124" y="166" width="20" height="90" rx="9" style="fill:var(--fill);stroke:var(--muted)"/>';
+    s += '<rect x="66" y="62" width="18" height="88" rx="9" style="fill:var(--fill);stroke:var(--muted)"/><rect x="156" y="62" width="18" height="88" rx="9" style="fill:var(--fill);stroke:var(--muted)"/>';
+    var P = {eye: [112, 30, 'Eye: chorioretinitis'], valve: [128, 88, 'Heart valve: endocarditis'], line: [100, 70, 'Central line'], spine: [120, 140, 'Spine: discitis, abscess'], joint: [134, 216, 'Joint: septic arthritis'], abscess: [106, 122, 'Abscess: kidney, psoas']};
+    var k = 0;
+    Object.keys(P).forEach(function(id){ var p = P[id], on = sites.indexOf(id) >= 0; if (!on) return; var ly = 30 + k * 40; k++;
+      s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="7" style="fill:var(--bad)"/><line x1="' + (p[0] + 7) + '" y1="' + p[1] + '" x2="186" y2="' + ly + '" style="stroke:var(--bad)"/>' + tx(190, ly + 4, p[2].split(': ')[0], {a: 'start', s: 11.5, w: 600}) + (p[2].split(': ')[1] ? tx(190, ly + 18, p[2].split(': ')[1], {a: 'start', s: 10.5, c: 'var(--muted)'}) : ''); });
+    return s + '</svg>';
+  }},
+  clock: {t: 'Why day 1 is clearance', states: [['sa','S. aureus'],['late','Cleared day 5'],['cand','Candida']], draw: function(st){
+    st = st || 'sa';
+    var i = st === 'cand' ? {org: 'cand', sub: 'any', sets: '2', clear: 3, focus: 'none', f: {}} : {org: 'sa', sub: 'mssa', sets: '2', clear: st === 'late' ? 5 : 2, focus: 'none', f: {}};
+    return clockSVG(i) + '<p class="figcap">' + (st === 'late' ? 'Cleared on day 5: the same 14 days end three days later, on day 18.' : st === 'cand' ? 'Candida: 14 days from the first of 3 negative cultures in a row.' : 'Cleared on day 2: 14 days end on day 15.') + '</p>';
+  }},
+  gnr: {t: 'Seven or fourteen days', states: [['7','7 days'],['14','14 days']], draw: function(st){
+    st = st || '7';
+    var s = svgOpen('0 0 360 170', 'BALANCE trial result');
+    s += tx(180, 20, 'BALANCE: death by 90 days', {w: 700});
+    var a = [['7 days', 14.5], ['14 days', 16.1]];
+    a.forEach(function(r, k){ var y = 40 + k * 46, on = (k === 0) === (st === '7'); s += tx(10, y + 18, r[0], {a: 'start', w: on ? 700 : 400}) + '<rect x="80" y="' + y + '" width="' + (r[1] * 12) + '" height="26" rx="4" style="fill:' + (on ? 'var(--accent)' : 'var(--fill)') + ';stroke:var(--accent)"/>' + tx(88 + r[1] * 12, y + 18, r[1] + '%', {a: 'start', w: 600}); });
+    s += tx(180, 152, 'Difference −1.6 points: 7 days noninferior', {s: 11, c: 'var(--muted)'});
+    return s + '</svg>';
+  }},
+  cand: {t: 'Candida: who needs eyes and an echo', states: [['eye','Eye exam'],['echo','Echo']], draw: function(st){
+    st = st || 'eye';
+    var L = st === 'eye' ? ['Eye symptoms', 'Persistent candidemia', 'Immunosuppression', 'Cannot report symptoms'] : ['Signs of endocarditis', 'Persistent candidemia', 'Valve disease', 'Cardiac device'];
+    var s = svgOpen('0 0 360 ' + (st === 'eye' ? 232 : 220), st === 'eye' ? 'Who needs an eye exam' : 'Who needs an echo');
+    s += tx(180, 20, st === 'eye' ? 'Dilated eye exam if any:' : 'Echo if any:', {w: 700});
+    L.forEach(function(t, k){ s += box(40, 34 + k * 40, 280, 32, 'hot') + tx(180, 55 + k * 40, t, {s: 12}); });
+    s += st === 'eye' ? tx(180, 206, 'IDSA 2016: every non-neutropenic', {s: 11, c: 'var(--muted)'}) + tx(180, 222, 'patient, week 1', {s: 11, c: 'var(--muted)'}) : tx(180, 210, 'Global guideline 2025', {s: 11, c: 'var(--muted)'});
+    return s + '</svg>';
+  }}
+};
+</script>
+
+<script>
+(function(){
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+var ICON = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 11 L7 7 L9 9 L12 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+var st = JSON.parse(JSON.stringify(EXAMPLE)), isEx = true;
+function touch(){ if (isEx){ st = fresh(); isEx = false; $('extag').textContent = 'Your values'; $('extag').className = 'tag mine'; $('lmtag').hidden = true; } }
+
+function pills(host, list, sel, attr){ $(host).innerHTML = list.map(function(x){ return '<button class="pill" type="button" data-' + attr + '="' + x[0] + '" aria-pressed="' + (String(x[0]) === String(sel)) + '">' + esc(x[1]) + '</button>'; }).join(''); }
+function drawInputs(){
+  pills('orgs', ORGS, st.org, 'org');
+  var subs = SUBS[st.org];
+  $('sub-q').hidden = subs.length < 2; $('subs').hidden = subs.length < 2;
+  pills('subs', subs, st.sub, 'sub');
+  pills('sets', [['1','1 set'],['2','2 or more']], st.sets, 'sets');
+  var fl = (FLAGS[st.org] || []).concat(FLAGS.common);
+  var h = '';
+  if (st.org === 'sa'){
+    h += '<p class="grp">Risk factors</p>';
+    h += fl.slice(0, 1).map(chk).join('');
+    h += '<label class="chk auto"><input type="checkbox" disabled' + (p48(st) ? ' checked' : '') + '>Positive at 48 h or later (from the clock)<span class="k">KEY</span></label>';
+    h += fl.slice(1).map(chk).join('');
+    h += '<p class="grp">Focus found</p><div class="pills" id="focs">' + FOCUS.map(function(x){ return '<button class="pill" type="button" data-focus="' + x[0] + '" aria-pressed="' + (st.focus === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>';
+  } else if (fl.length){ h += '<p class="grp">' + (st.org === 'strep' ? 'HANDOC items and patient' : st.org === 'ent' ? 'DENOVA items and patient' : 'Patient') + '</p>' + fl.map(chk).join(''); }
+  $('flags').innerHTML = h;
+}
+function chk(x){ return '<label class="chk"><input type="checkbox" data-flag="' + x[0] + '"' + (st.f[x[0]] ? ' checked' : '') + '>' + esc(x[1]) + (x[2] ? '<span class="k">' + x[2] + '</span>' : '') + '</label>'; }
+function drawDays(){
+  var c = clockOf(st), show = st.org !== 'gnr' && st.org !== 'gram' && !(st.org === 'skin' && (contam(st) === 'contam' || contam(st) === 'judge')) && !oneSet(st);
+  $('daysq').hidden = !show; $('days').hidden = !show;
+  var d = [1,2,3,4,5,6,7].map(function(n){ return [n, 'Day ' + n]; }).concat([['pos','Still positive']]);
+  $('days').innerHTML = d.map(function(x){ return '<button class="pill" type="button" data-clear="' + x[0] + '" aria-pressed="' + (String(st.clear) === String(x[0])) + '">' + x[1] + '</button>'; }).join('');
+  $('clockfig').innerHTML = clockSVG(st);
+  $('clockrows').innerHTML = clockRows(st).map(function(r){ return '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('');
+}
+function chip(c){ return '<button class="chip" type="button" data-fig="' + c[0] + '" data-state="' + c[1] + '">' + ICON + esc(c[2]) + '</button>'; }
+function cardHTML(c){
+  var h = '<div class="card" id="' + c.id + '"><p class="label"><span>' + esc(c.t) + '</span></p>';
+  if (c.a) h += '<p class="ans ' + (c.cls || '') + '">' + esc(c.a) + '</p>';
+  if (c.rx) h += c.rx.map(function(r){ return '<span class="rx">' + esc(r) + '</span>'; }).join('');
+  if (c.score) h += '<div class="score"><b>' + c.score.v + '</b><span>' + esc(c.score.name) + ' points; ' + c.score.cut + ' or more = echo</span></div>';
+  if (c.risk) h += '<p class="ans ' + (c.risk.inc ? 'bad' : 'ok') + '">' + (c.risk.inc ? 'Increased risk' : 'Low risk') + '</p><p class="body">' + (c.risk.inc ? esc([].concat(c.risk.key, c.risk.oth).join(', ').replace(/^./, function(x){ return x.toUpperCase(); })) + '.' : 'No risk factor entered.') + '</p>';
+  if (c.b) h += '<p class="body">' + esc(c.b) + '</p>';
+  if (c.kv && c.kv.length) h += '<dl class="kv">' + c.kv.map(function(k){ return '<dt>' + esc(k[0]) + '</dt><dd>' + esc(k[1]) + '</dd>'; }).join('') + '</dl>';
+  if (c.oral) h += '<div class="guard"><i>Oral</i>' + esc(c.oral) + '</div>';
+  if (c.guard) h += '<div class="guard"><i>' + esc(c.guard[0]) + '</i>' + esc(c.guard[1]) + '</div>';
+  if (c.guard2) h += '<div class="guard bad"><i>' + esc(c.guard2[0]) + '</i>' + esc(c.guard2[1]) + '</div>';
+  if (c.why) h += '<p class="whyline"><b>Why:</b> ' + esc(c.why) + '</p>';
+  var more = (c.more || []).slice();
+  if (c.score) more.unshift(c.score.parts.map(function(p){ return p[0] + ' ' + (p[1] > 0 ? '+' : '') + p[1] + ' (' + p[2] + ')'; }).join(' · '));
+  if (more.length || c.tier){ h += '<details class="more"><summary>More</summary>' + more.map(function(m){ return '<p>' + esc(m) + '</p>'; }).join('') + (c.tier ? '<span class="tier">' + esc(c.tier) + '</span>' : '') + '</details>'; }
+  if (c.chips && c.chips.length) h += '<div class="chips">' + c.chips.map(chip).join('') + '</div>';
+  return h + '</div>';
+}
+/* Narrowing workup: where is the S. aureus focus? */
+var CAUSES = [['ie','Endocarditis'],['spine','Vertebral osteomyelitis or epidural abscess'],['joint','Septic arthritis'],['line','Line infection'],['clot','Septic thrombophlebitis'],['deep','Kidney, psoas or other deep abscess']];
+var RESULTS = [['tte','TTE normal, good quality', {ie: 'Less likely, but a normal TTE does not exclude it when a TEE trigger is present'}, []],['tee','TEE normal', {ie: 'Unlikely; a prosthetic valve or device, or continuing suspicion, may need a repeat TEE or PET/CT'}, []],['back','No back pain, spine not tender', {spine: 'Less likely; spinal foci can be painless, so image if pain or weakness appears'}, []],['joints','No hot or swollen joint', {joint: 'Less likely: a septic joint is usually hot, swollen or painful to move'}, []],['noline','No line, or line out and cleared', {line: 'No device left to seed the blood'}, ['line']],['clear2','Cleared within 48 hours', {clot: 'Less likely: infected clots tend to keep cultures positive', deep: 'Less likely: an undrained abscess tends to keep cultures positive'}, []],['mri','MRI spine: discitis', {spine: 'Found: a spinal focus needs a longer course and possibly drainage'}, []]];
+var fr = {};
+function drawNarrow(){
+  $('focus').hidden = st.org !== 'sa';
+  $('focusres').innerHTML = RESULTS.map(function(r){ return '<button class="pill" type="button" data-res="' + r[0] + '" aria-pressed="' + !!fr[r[0]] + '">' + esc(r[1]) + '</button>'; }).join('');
+  $('focusnar').innerHTML = CAUSES.map(function(c){ var why = '', out = false, hit = false; RESULTS.forEach(function(r){ if (!fr[r[0]]) return; if (r[2][c[0]]){ why = r[2][c[0]]; } if (r[3].indexOf(c[0]) >= 0) out = true; if (r[0] === 'mri' && c[0] === 'spine') hit = true; }); return '<div class="c' + (out && !hit ? ' out' : '') + (hit ? ' hit' : '') + '"><span class="n">' + esc(c[1]) + '</span><span class="r">' + esc(why || 'Still on the list') + '</span></div>'; }).join('');
+}
+function render(){ drawInputs(); drawDays(); $('out').innerHTML = cards(st).map(cardHTML).join(''); drawNarrow(); drawMapTag(); }
+
+document.addEventListener('click', function(e){
+  var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
+  if (t.hasAttribute('data-org')){ var o = t.getAttribute('data-org'); touch(); st.org = o; st.sub = SUBS[o][0][0]; st.f = {}; if (o === 'gnr') st.f.ctrl = true; render(); return; }
+  if (t.hasAttribute('data-sub')){ touch(); st.sub = t.getAttribute('data-sub'); render(); return; }
+  if (t.hasAttribute('data-sets')){ touch(); st.sets = t.getAttribute('data-sets'); render(); return; }
+  if (t.hasAttribute('data-clear')){ touch(); var v = t.getAttribute('data-clear'); st.clear = v === 'pos' ? 'pos' : +v; render(); return; }
+  if (t.hasAttribute('data-focus')){ touch(); st.focus = t.getAttribute('data-focus'); render(); return; }
+  if (t.hasAttribute('data-res')){ var r = t.getAttribute('data-res'); fr[r] = !fr[r]; drawNarrow(); return; }
+});
+document.addEventListener('change', function(e){ var t = e.target; if (!t.hasAttribute || !t.hasAttribute('data-flag')) return; var k = t.getAttribute('data-flag'), on = t.checked; touch(); st.f[k] = on; render(); });
+
+/* Tabs */
+var tabs = [['t-tool','p-tool'],['t-learn','p-learn'],['t-prac','p-prac']];
+function show(t){ tabs.forEach(function(p){ var on = p[0] === t; $(p[0]).setAttribute('aria-selected', String(on)); $(p[1]).classList.toggle('on', on); }); }
+tabs.forEach(function(p){ $(p[0]).addEventListener('click', function(){ show(p[0]); }); });
+function fromHash(){ var id = location.hash.slice(1); if (!id || id.indexOf('fig-') === 0) return; var el = $(id); if (!el) return; var pan = el.closest('.panel'); if (pan) tabs.forEach(function(p){ if (p[1] === pan.id) show(p[0]); }); el.scrollIntoView(); }
+window.addEventListener('hashchange', fromHash);
+
+/* Figures and the sheet */
+var lastFocus = null;
+function mountFig(host, id, state){
+  var F = FIGS[id];
+  function draw(k){ host.innerHTML = '<div class="pills" style="margin-top:8px">' + F.states.map(function(s){ return '<button class="pill" type="button" data-fst="' + s[0] + '" aria-pressed="' + (s[0] === k) + '">' + esc(s[1]) + '</button>'; }).join('') + '</div>' + F.draw(k); }
+  draw(state || F.states[0][0]);
+  host.onclick = function(e){ var b = e.target.closest && e.target.closest('[data-fst]'); if (b) draw(b.getAttribute('data-fst')); };
+}
+function openSheet(fig, state){ lastFocus = document.activeElement; $('sheet-t').textContent = FIGS[fig].t; mountFig($('sheet-b'), fig, state); $('scrim').hidden = false; $('sheet').hidden = false; $('sheet').scrollTop = 0; $('sheet-x').focus(); }
+function closeSheet(){ if ($('sheet').hidden) return; $('scrim').hidden = true; $('sheet').hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+$('sheet-x').addEventListener('click', closeSheet); $('scrim').addEventListener('click', closeSheet);
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeSheet(); });
+document.addEventListener('click', function(e){ var c = e.target.closest && e.target.closest('.chip[data-fig]'); if (c && FIGS[c.getAttribute('data-fig')]) openSheet(c.getAttribute('data-fig'), c.getAttribute('data-state')); });
+[].forEach.call(document.querySelectorAll('[data-figure]'), function(h){ mountFig(h, h.getAttribute('data-figure')); });
+
+/* Learn map */
+var CH = [['learn-gram','Lab call'],['learn-real','Real?'],['learn-sa','S. aureus'],['learn-clock','Clock'],['learn-gnr','Gram-negatives'],['learn-cand','Candida']], seen = {};
+function drawMapTag(){
+  var orgCh = {gram: 'learn-gram', skin: 'learn-real', sa: 'learn-sa', gnr: 'learn-gnr', cand: 'learn-cand', strep: 'learn-real', ent: 'learn-real'}[st.org];
+  $('lmap').innerHTML = CH.map(function(c, k){ return (k ? '<span>→</span>' : '') + '<button type="button" data-go="' + c[0] + '" aria-current="' + (c[0] === orgCh) + '" class="' + (seen[c[0]] ? 'seen' : '') + '">' + esc(c[1]) + (c[0] === orgCh ? ' · ' + esc(ORGS.filter(function(o){ return o[0] === st.org; })[0][1]) : '') + '</button>'; }).join('');
+  $('lmseen').textContent = 'Chapters seen this visit: ' + Object.keys(seen).length + ' of 6';
+}
+$('lmap').addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-go]'); if (!b) return; var id = b.getAttribute('data-go'); seen[id] = true; drawMapTag(); $(id).scrollIntoView(); });
+$('to-prac').addEventListener('click', function(){ show('t-prac'); window.scrollTo(0, 0); });
+
+/* Trials */
+var TRIALS = [
+  {id: 'balance', q: 'Seven days or fourteen for bacteremia?', d: 'BALANCE. Randomized noninferiority trial, 74 hospitals in 7 countries; 3608 hospitalized patients with bloodstream infection, 55% in the ICU. Excluded: severe immunosuppression (neutropenia, transplant), S. aureus and fungal bacteremia, and a focus needing prolonged treatment.', r: 'Death by 90 days 14.5% with 7 days and 16.1% with 14 days (difference −1.6 points, 95.7% CI −4.0 to 0.8). Noninferior.', c: 'Supports 7 days for uncomplicated gram-negative bacteremia once the source is controlled.', cite: 'BALANCE Investigators. N Engl J Med 2025;392:1065', doi: '10.1056/NEJMoa2404991'},
+  {id: 'snap', q: 'Cefazolin or an antistaphylococcal penicillin for MSSA bacteremia?', d: 'SNAP, MSSA domain. Adaptive platform RCT, 91 sites in 8 countries; adults with penicillin-resistant MSSA bacteremia given cefazolin or flucloxacillin/cloxacillin.', r: '90-day mortality 15% with cefazolin and 17% with the penicillin (adjusted odds ratio 0.81, 95% credible interval 0.59–1.12; noninferior). Acute kidney injury 13.9% and 19.6%.', c: 'Cefazolin is a first-line drug for MSSA bacteremia.', cite: 'Lee TC et al. N Engl J Med 2026;394:2329', doi: '10.1056/NEJMoa2506905'}
+];
+$('trials').innerHTML = TRIALS.map(function(t){ return '<div class="trial"><p class="tq">' + esc(t.q) + '</p><button type="button" data-trial="' + t.id + '">Open the trial card</button><div id="tr-' + t.id + '" hidden><p class="tt">' + esc(t.d) + '</p><p class="tt"><b>Result:</b> ' + esc(t.r) + '</p><p class="tt"><b>What it changed:</b> ' + esc(t.c) + '</p><p class="tt">' + esc(t.cite) + '. <a href="https://doi.org/' + t.doi + '">doi:' + t.doi + '</a></p></div></div>'; }).join('');
+$('trials').addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-trial]'); if (!b) return; var d = $('tr-' + b.getAttribute('data-trial')); d.hidden = !d.hidden; b.textContent = d.hidden ? 'Open the trial card' : 'Close the trial card'; });
+
+/* Practice: each case runs through the same engine */
+var CASES = [
+  {v: 'Coagulase-negative staph grows in 1 of 2 sets on day 1. No line, no prosthesis, afebrile.', i: {org: 'skin', sub: 'cons', sets: '1', clear: 2, focus: 'none', f: {}}, card: 'real', q: 'What next?', opts: [['contam', 'Probably a contaminant: no antibiotic'], ['vanc', 'Start vancomycin for 7 days'], ['tee', 'Order a TEE']], ans: function(o){ return contam(o) === 'contam' ? 'contam' : 'vanc'; }},
+  {v: 'MSSA bacteremia, community onset. TTE is good quality and normal. Repeat cultures turn negative on day 2.', i: {org: 'sa', sub: 'mssa', sets: '2', clear: 2, focus: 'none', f: {comm: true}}, card: 'next', q: 'TEE?', opts: [['yes', 'TEE even after the normal TTE'], ['consider', 'Consider TEE'], ['no', 'TEE may be unnecessary']], ans: function(o){ var t = saTee(o); return t.yes.length ? 'yes' : t.consider.length ? 'consider' : 'no'; }},
+  {v: 'MRSA from a short-term central line, hospital onset. Line removed. Repeat cultures negative on day 2. TTE normal. No other risk factor.', i: {org: 'sa', sub: 'mrsa', sets: '2', clear: 2, focus: 'none', f: {}}, card: 'days', q: 'Last day of treatment?', opts: [['15', 'Day 15 (14 days from clearance)'], ['14', 'Day 14 (14 days from the first positive)'], ['43', 'Day 43 (6 weeks)']], ans: function(o){ var c = clockOf(o); return String(lastDay(c, c.min)); }},
+  {v: 'E. coli bacteremia from pyelonephritis. Afebrile and eating on day 3; ultrasound shows no obstruction. Not immunosuppressed.', i: {org: 'gnr', sub: 'plain', sets: '2', clear: 2, focus: 'none', f: {ctrl: true}}, card: 'days', q: 'Total duration?', opts: [['7', '7 days, oral once stable'], ['14', '14 days IV'], ['rep', 'Repeat cultures, then decide']], ans: function(o){ var c = clockOf(o); return c.open ? 'rep' : String(c.min); }},
+  {v: 'E. faecalis in 2 of 2 sets, source unknown, symptoms for 10 days, no murmur, no valve disease, no emboli.', i: {org: 'ent', sub: 'faecalis', sets: '2', clear: 2, focus: 'none', f: {unknown: true, dur7: true}}, card: 'next', q: 'TEE?', opts: [['yes', 'Yes: DENOVA 3 or more'], ['no', 'No: DENOVA under 3']], ans: function(o){ return denova(o).score >= 3 ? 'yes' : 'no'; }},
+  {v: 'Candida glabrata from a PICC. No eye symptoms, not immunosuppressed, can talk. Cultures negative from day 3.', i: {org: 'cand', sub: 'any', sets: '2', clear: 3, focus: 'none', f: {line: true}}, card: 'next', q: 'Eye exam under the 2025 guideline?', opts: [['no', 'Not required'], ['yes', 'Yes, everyone gets one']], ans: function(o){ return (o.clear === 'pos' || has(o, 'eyes') || has(o, 'immuno') || has(o, 'nocom')) ? 'yes' : 'no'; }}
+];
+$('practice').innerHTML = CASES.map(function(c, k){ return '<div class="card case" id="case-' + (k + 1) + '"><p class="label"><span>Case ' + (k + 1) + '</span></p><p class="body">' + esc(c.v) + '</p><p class="body"><b>' + esc(c.q) + '</b></p><div class="opts">' + c.opts.map(function(o){ return '<button type="button" data-case="' + k + '" data-opt="' + o[0] + '">' + esc(o[1]) + '</button>'; }).join('') + '</div><div class="fb" id="fb-' + k + '"></div></div>'; }).join('');
+$('practice').addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('button'); if (!b) return;
+  if (b.hasAttribute('data-load')){ var c0 = CASES[+b.getAttribute('data-load')]; touch(); st = JSON.parse(JSON.stringify(c0.i)); render(); show('t-tool'); window.scrollTo(0, 0); return; }
+  if (!b.hasAttribute('data-case')) return;
+  var k = +b.getAttribute('data-case'), c = CASES[k], right = c.ans(c.i);
+  [].forEach.call(b.parentNode.children, function(x){ x.classList.remove('right', 'wrong'); if (x.getAttribute('data-opt') === right) x.classList.add('right'); });
+  if (b.getAttribute('data-opt') !== right) b.classList.add('wrong');
+  var cc = cards(c.i).filter(function(x){ return x.id === c.card; })[0] || {}, w = cc.why || cc.a || '';
+  if (c.card === 'next' && c.i.org === 'cand') w = 'Under the 2025 guideline an eye exam is for eye symptoms, persistent candidemia, immunosuppression, or a patient who cannot report symptoms.';
+  $('fb-' + k).innerHTML = (b.getAttribute('data-opt') === right ? '<b class="ok">Right.</b> ' : '<b class="bad">Not quite.</b> ') + esc(w) + ' <button class="lnk" type="button" data-load="' + k + '">Open in the tool</button>';
+});
+
+render();
+fromHash();
+})();
+</script>
+<script id="deeper-data">
+(function(){ var D = {
+"learn-gram": [["Mechanism", "Gram-positive organisms keep crystal violet in a thick cell wall and stain purple; gram-negative organisms have a thin wall and an outer membrane and stain pink. The shape and arrangement then narrow the genus: staphylococci divide in several planes and form clusters, streptococci divide in one plane and form chains."], ["Why it matters", "The stain arrives hours to a day before the name and the susceptibilities, so the first dose is chosen from it. Clusters are treated as S. aureus because a delay there costs the most."], ["Common trap", "Reading gram-positive cocci in clusters as reassurance because most are coagulase-negative staph. That is true on average, but the patient in front of you may be the one with S. aureus."]],
+"learn-real": [["Mechanism", "Contaminants enter the bottle from the skin or the tubing during the draw, so they appear in one set and not in a set drawn from another site. Organisms truly in the blood are sampled by every set."], ["Why it matters", "Treating a contaminant costs days of vancomycin, a line removal, and sometimes a TEE, and can cause harm; missing a real coag-negative staph on a prosthetic valve costs far more. The number of sets and the presence of prosthetic material separate the two."], ["Common trap", "Dismissing a single set when the organism is never a contaminant. S. aureus, S. lugdunensis, yeast in one set are real; gram-negative rods almost always are."]],
+"learn-sa": [["Mechanism", "S. aureus carries surface proteins that bind fibrinogen, fibronectin and collagen, so it sticks to damaged valves, bone and joints, and to plastic and metal. It can also survive inside host cells, which helps it persist and relapse."], ["Why it matters", "A focus that is missed means relapse or death, so every adult gets a TTE and repeat cultures, and the key risk factors decide who also needs a TEE or body imaging."], ["Common trap", "Calling S. aureus bacteremia uncomplicated because the patient feels better. The 2026 statements drop that label; risk comes from the factors present, not from how the patient looks on day 3."]],
+"learn-clock": [["Mechanism", "While bacteria are still in the blood they keep reaching new sites. Once cultures clear, the drug is working on what remains in the tissues."], ["Why it matters", "Counting from clearance makes the course longer when bacteremia lasts longer, which is the patient at higher risk of a hidden focus."], ["Common trap", "For S. aureus and Candida, counting from the first dose or the first positive culture. With a slow clearance, that ends treatment days too early."]],
+"learn-gnr": [["Mechanism", "Most gram-negative bacteremia comes from a single source, often the urinary tract, that antibiotics or drainage control quickly; these organisms rarely seed valves or bone the way S. aureus does."], ["Why it matters", "Shorter courses mean fewer side effects, less C. difficile and less resistance, without more deaths, once the source is controlled."], ["Common trap", "Applying 7 days to everyone. BALANCE excluded severe immunosuppression, and an undrained abscess, bone or endovascular infection needs longer."]],
+"learn-cand": [["Mechanism", "Candida forms biofilm on catheters, which shields it from antifungals and keeps releasing yeast into the blood. In the blood it can seed the choroid and retina and the heart valves."], ["Why it matters", "Removing the line shortens candidemia, and finding eye or valve disease changes the drug and the duration to weeks."], ["Common trap", "Treating Candida in one blood culture as a contaminant. Yeast in the blood is always treated."]]
+};
+  function add(){ Object.keys(D).forEach(function(id){ var c = document.getElementById(id); if (!c || c.querySelector(":scope > .deeper")) return; var d = document.createElement("details"); d.className = "deeper"; d.innerHTML = "<summary>Go deeper: mechanism and rationale</summary><div class=\"dpx\">" + D[id].map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>"; c.appendChild(d); }); }
+  add();
+})();
+</script>
+</body>
+</html>
