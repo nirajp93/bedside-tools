@@ -651,7 +651,9 @@ $('altbox').innerHTML = Object.keys(SWAPS).map(function(k){ return '<div class="
 
 /* SVG helpers */
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + esc(label) + '" class="fig">'; }
-function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + (o.s || 11) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
+/* Diagram label sizes go through the site's type scale (docs/design.md, Type and shape): nothing under 12 px. */
+function fsVar(px){ return px <= 12.5 ? 'var(--fs-xs)' : px <= 13.5 ? 'var(--fs-sm)' : px <= 14.5 ? 'var(--fs-ui)' : px <= 15.5 ? 'var(--fs-md)' : px <= 16.5 ? 'var(--fs-base)' : px <= 18.5 ? 'var(--fs-lg)' : 'var(--fs-xl)'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + fsVar(o.s || 11) + ';font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
 function pth(d, c, w, extra){ return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round"' + (extra || '') + '/>'; }
 
 /* 1. Action potential over the ECG */
@@ -751,7 +753,7 @@ function tdpSVG(k){
 /* 2. Rate correction (interactive, through the engine formulas) */
 var RATE = {}; /* chip figure: drawn from the current inputs */
 function rateSVG(qt, hr){
-  var W = 340, H = 200, L = 40, R = 330, T = 14, B = 160;
+  var W = 340, H = 214, L = 40, R = 324, T = 28, B = 174;
   var x = function(v){ return L + (v - 40) / (150 - 40) * (R - L); };
   var lo = 280, hi = 640, y = function(v){ return B - (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * (B - T); };
   var h = svgOpen('0 0 ' + W + ' ' + H, 'Corrected QT across heart rates for a QT of ' + qt + ' ms');
@@ -766,7 +768,7 @@ function rateSVG(qt, hr){
     h += pth(d, cols[k], k === 'baz' ? 2.5 : 2);
   });
   h += pth('M' + x(hr) + ' ' + T + ' L' + x(hr) + ' ' + B, 'var(--ink)', 1.5);
-  h += tx(L + 6, T + 12, 'Bazett', {a: 'start', s: 11, w: 700, c: 'var(--bad)'}) + tx(L + 66, T + 12, 'Fridericia', {a: 'start', s: 11, w: 700, c: 'var(--accent)'}) + tx(L + 146, T + 12, 'Framingham', {a: 'start', s: 11, w: 700, c: 'var(--ok)'});
+  h += tx(L, 12, 'Bazett', {a: 'start', s: 11, w: 700, c: 'var(--bad)'}) + tx(L + 58, 12, 'Fridericia', {a: 'start', s: 11, w: 700, c: 'var(--accent)'}) + tx(L + 146, 12, 'Framingham', {a: 'start', s: 11, w: 700, c: 'var(--ok)'});
   return h + '</svg>';
 }
 function mountRate(host, qt0, hr0){

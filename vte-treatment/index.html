@@ -564,27 +564,29 @@ function switchRule(from, to, x){
 /* Figures. Drawn for this site; data shared with the engine above. */
 var FS = 'font-family:var(--sans)', FM = 'font-family:var(--mono)';
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + label + '" class="fig">'; }
-function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + (o.s || 11) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
+/* Diagram label sizes go through the site's type scale (docs/design.md, Type and shape): nothing under 12 px. */
+function fsVar(px){ return px <= 12.5 ? 'var(--fs-xs)' : px <= 13.5 ? 'var(--fs-sm)' : px <= 14.5 ? 'var(--fs-ui)' : px <= 15.5 ? 'var(--fs-md)' : px <= 16.5 ? 'var(--fs-base)' : px <= 18.5 ? 'var(--fs-lg)' : 'var(--fs-xl)'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + fsVar(o.s || 11) + ';font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
 function bx(x, y, w, h, t1, t2, st){
   var fill = st === 'hot' ? 'var(--warnbg)' : st === 'on' ? 'var(--card)' : 'var(--fill)', stroke = st === 'hot' ? 'var(--warn)' : st === 'on' ? 'var(--accent)' : 'var(--line)';
   return '<g' + (st === 'dim' ? ' opacity=".74"' : '') + '><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="' + fill + '" stroke="' + stroke + '"' + (st === 'hot' || st === 'on' ? ' stroke-width="2"' : '') + '/>' +
-    tx(x + w / 2, y + (t2 ? h / 2 - 2 : h / 2 + 4), t1, {sans: 1, s: 12, w: 600}) + (t2 ? tx(x + w / 2, y + h / 2 + 12, t2, {s: 10.5, c: 'var(--muted)'}) : '') + '</g>';
+    tx(x + w / 2, y + (t2 ? h / 2 - 2 : h / 2 + 4), t1, {sans: 1, s: 12, w: 600}) + (t2 ? tx(x + w / 2, y + h / 2 + 12, t2, {sans: 1, s: 10.5, c: 'var(--muted)'}) : '') + '</g>';
 }
 function mk(p){ return '<defs>' + [['n','var(--muted)'],['u','var(--warn)'],['x','var(--bad)'],['a','var(--accent)']].map(function(k){ return '<marker id="' + p + k[0] + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="' + k[1] + '"/></marker>'; }).join('') + '</defs>'; }
 function ar(d, k, p, w){ var c = k === 'u' ? 'var(--warn)' : k === 'x' ? 'var(--bad)' : k === 'a' ? 'var(--accent)' : 'var(--muted)'; return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + (w || (k === 'n' ? 2 : 3)) + '"' + (k === 'x' ? ' stroke-dasharray="5 4"' : '') + ' marker-end="url(#' + p + k + ')"/>'; }
 function blockMark(x, y){ return '<path d="M' + (x - 7) + ' ' + (y - 7) + 'L' + (x + 7) + ' ' + (y + 7) + 'M' + (x + 7) + ' ' + (y - 7) + 'L' + (x - 7) + ' ' + (y + 7) + '" stroke="var(--bad)" stroke-width="3" stroke-linecap="round"/>'; }
 
 var PHASES = {
-  apix: {n: 'Apixaban', b: [['10 mg','twice daily, 7 d'],['5 mg','twice daily'],['2.5 mg','twice daily']], line: 'One drug from the first dose. The double dose for 7 days stands in for the heparin lead-in. The 2.5 mg dose is for those who continue past 6 months.'},
-  riva: {n: 'Rivaroxaban', b: [['15 mg','twice daily, 21 d'],['20 mg','daily, with food'],['10 mg','once daily']], line: 'One drug from the first dose. The twice-daily start lasts 21 days, three times as long as apixaban\'s. The 10 mg dose is for those who continue past 6 months.'},
+  apix: {n: 'Apixaban', b: [['10 mg, 7 d','twice daily'],['5 mg','twice daily'],['2.5 mg','twice daily']], line: 'One drug from the first dose. The double dose for 7 days stands in for the heparin lead-in. The 2.5 mg dose is for those who continue past 6 months.'},
+  riva: {n: 'Rivaroxaban', b: [['15 mg, 21 d','twice daily'],['20 mg','daily, with food'],['10 mg','once daily']], line: 'One drug from the first dose. The twice-daily start lasts 21 days, three times as long as apixaban\'s. The 10 mg dose is for those who continue past 6 months.'},
   hep: {n: 'Dabigatran or edoxaban', b: [['Injectable','5–10 days'],['Then the tablet','full dose'],['Same tablet','if continuing']], line: 'Two drugs in sequence: LMWH or heparin, then dabigatran 150 mg twice daily or edoxaban 60 mg daily. Their trials gave heparin first (a median of 9 days before dabigatran, 7 before edoxaban), so that is how they are licensed.'},
   warf: {n: 'Warfarin', b: [['LMWH + warfarin','5 days or more'],['warfarin','INR 2.0–3.0'],['warfarin','INR 2.0–3.0']], line: 'Two drugs overlapping. The injectable covers the days warfarin needs to take effect.'}
 };
 function phasesSVG(k){
   var s = PHASES[k], h = svgOpen('0 0 340 150', 'Treatment phases: ' + s.n);
-  var xs = [6, 118, 230], names = ['Start', 'To 3–6 months', 'Extended'];
+  var xs = [4, 116, 228], names = ['Start', 'To 3–6 months', 'Extended'];
   h += '<path d="M10 30H330" stroke="var(--line)" stroke-width="2"/>';
-  xs.forEach(function(x, n){ h += '<circle cx="' + (x + 52) + '" cy="30" r="5" fill="' + (n === 0 ? 'var(--accent)' : 'var(--card)') + '" stroke="var(--accent)" stroke-width="2"/>' + tx(x + 52, 16, names[n], {s: 10.5, c: 'var(--muted)'}) + bx(x, 48, 104, 60, s.b[n][0], s.b[n][1], n === 0 ? 'on' : null); });
+  xs.forEach(function(x, n){ h += '<circle cx="' + (x + 54) + '" cy="30" r="5" fill="' + (n === 0 ? 'var(--accent)' : 'var(--card)') + '" stroke="var(--accent)" stroke-width="2"/>' + tx(x + 54, 16, names[n], {s: 10.5, c: 'var(--muted)'}) + bx(x, 48, 108, 60, s.b[n][0], s.b[n][1], n === 0 ? 'on' : null); });
   h += tx(170, 132, 'the first weeks carry the highest risk of recurrence', {sans: 1, s: 11, c: 'var(--muted)'});
   return h + '</svg>';
 }
@@ -608,7 +610,7 @@ function cascSVG(k, p){
   if (s.iia === 1) h += blockMark(184, 174);
   if (s.dxa) h += blockMark(22, 98) + tx(22, 126, 'drug', {s: 10.5, c: 'var(--bad)', w: 700});
   if (s.diia) h += blockMark(22, 176) + tx(22, 204, 'drug', {s: 10.5, c: 'var(--bad)', w: 700});
-  if (s.liver) h += bx(214, 8, 118, 44, 'Liver', 'makes fewer factors', 'hot') + ar('M214 26H186', 'x', p);
+  if (s.liver) h += bx(214, 8, 118, 44, 'Liver makes', 'fewer factors', 'hot') + ar('M214 26H186', 'x', p);
   return h + '</svg>';
 }
 var BRIDGE = {
@@ -620,9 +622,9 @@ var HALF = [['Factor VII', 5, '4–6 h', 0], ['Protein C', 8, '8 h', 1], ['Facto
 function bridgeSVG(k){
   var s = BRIDGE[k], h = svgOpen('0 0 340 228', 'Warfarin and clotting factor levels: ' + s.n);
   HALF.forEach(function(f, n){ var y = 10 + n * 32, frac = Math.pow(0.5, s.t / f[1]), w = Math.max(3, 150 * frac);
-    h += tx(4, y + 15, f[0], {a: 'start', sans: 1, s: 12, w: 600}) + tx(4, y + 27, 'half-life ' + f[2], {a: 'start', s: 10.5, c: 'var(--muted)'});
+    h += tx(4, y + 13, f[0], {a: 'start', sans: 1, s: 12, w: 600}) + tx(4, y + 28, 'half-life ' + f[2], {a: 'start', sans: 1, s: 10.5, c: 'var(--muted)'});
     h += '<rect x="110" y="' + (y + 4) + '" width="150" height="16" rx="4" fill="var(--fill)"/><rect x="110" y="' + (y + 4) + '" width="' + w + '" height="16" rx="4" fill="' + (f[3] ? 'var(--ok)' : 'var(--accent)') + '"/>' + tx(268, y + 16, Math.round(frac * 100) + '%', {a: 'start', s: 11}); });
-  h += tx(170, 221, 'schematic: as if synthesis stopped completely', {s: 10.5, c: 'var(--muted)'});
+  h += tx(170, 221, 'schematic: as if synthesis stopped completely', {sans: 1, s: 10.5, c: 'var(--muted)'});
   return h + '</svg><div class="key" style="display:flex;gap:12px;font-size:var(--fs-xs);color:var(--muted);margin-top:4px"><span><i style="display:inline-block;width:8px;height:8px;border-radius:var(--r-xs);background:var(--accent);margin-right:4px"></i>clotting factor</span><span><i style="display:inline-block;width:8px;height:8px;border-radius:var(--r-xs);background:var(--ok);margin-right:4px"></i>natural anticoagulant</span></div>';
 }
 var RV = {
@@ -632,12 +634,12 @@ var RV = {
   e: {n: 'Category E', hot: [0, 1, 2, 3, 4, 5], line: 'Low pressure starves the right ventricle\'s own coronary supply, which weakens it further. The loop feeds itself.'},
   lysis: {n: 'Reperfusion', hot: [], open: 1, line: 'Dissolving or removing the clot drops afterload, the first box, and every step after it recovers.'}
 };
-var RVBOX = [[120, 4, 'RV afterload ↑', 'clot in the way'], [232, 62, 'RV dilates', 'wall tension ↑'], [232, 150, 'RV output ↓', 'ischemic, weak'], [120, 208, 'LV preload ↓', 'output falls'], [8, 150, 'Blood pressure ↓', ''], [8, 62, 'RV perfusion ↓', 'coronary flow ↓']];
+var RVBOX = [[120, 4, 'RV afterload ↑', 'clot in the way'], [232, 62, 'RV dilates', 'wall tension ↑'], [232, 150, 'RV output ↓', 'ischemic, weak'], [120, 208, 'LV preload ↓', 'output falls'], [2, 150, 'Blood pressure ↓', ''], [2, 62, 'RV perfusion ↓', 'coronary flow ↓']];
 function rvSVG(k, p){
   var s = RV[k], h = svgOpen('0 0 340 256', 'Right ventricular failure in pulmonary embolism: ' + s.n) + mk(p);
   var paths = ['M222 30L258 58', 'M282 108V146', 'M258 196L224 220', 'M118 220L82 196', 'M58 146V108', 'M82 58L118 30'];
   paths.forEach(function(d, n){ var on = s.hot.indexOf(n) >= 0 && s.hot.indexOf((n + 1) % 6) >= 0; h += ar(d, on ? 'u' : 'n', p, on ? 3 : 1.5); });
-  RVBOX.forEach(function(b, n){ h += bx(b[0], b[1], 100, 44, b[2], b[3], s.hot.indexOf(n) >= 0 ? 'hot' : (n === 0 && s.open ? 'on' : null)); });
+  RVBOX.forEach(function(b, n){ h += bx(b[0], b[1], b[0] === 2 ? 112 : 100, 44, b[2], b[3], s.hot.indexOf(n) >= 0 ? 'hot' : (n === 0 && s.open ? 'on' : null)); });
   h += tx(170, 124, s.open ? 'clot removed' : k === 'e' ? 'self-feeding loop' : k === 'ok' ? 'RV coping' : '', {sans: 1, s: 12, w: 700, c: s.open ? 'var(--accent)' : k === 'e' ? 'var(--warn)' : 'var(--muted)'});
   if (s.open) h += blockMark(170, 26);
   return h + '</svg>';
