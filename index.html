@@ -14,18 +14,16 @@
 <style>
   :root{--bg:#F6F8F8; --card:#FFFFFF; --ink:#13191B; --muted:#505A5D; --line:#DCE2E3; --accent:#00708A; --warn:#9A3B00; --warnbg:#FFF6EC}
 
-  /* The home page is the handbook: one white page of ruled entries, found by asking or by the thumb index. */
+  /* The home page is the handbook: one white page of ruled entries, found by asking or by the index at the bottom edge. */
   *{box-sizing:border-box}
   body{margin:0;background:var(--card);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
   a{color:inherit;text-decoration:none}
   button{font:inherit;color:inherit}
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .wrap{max-width:960px;margin:0 auto;padding:0 16px}
-  body.idx .wrap{padding-right:56px}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
   header .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
-  body.idx header .top{margin-right:56px;padding-right:0}
   .brand{display:inline-flex;align-items:center;min-height:44px;font-family:var(--serif);font-size:24px;font-weight:700;letter-spacing:-.015em}
   .navlink{min-height:44px;display:inline-flex;align-items:center;font-size:14px;color:var(--muted);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
   .navlink:hover{color:var(--ink);text-decoration-color:currentColor}
@@ -94,14 +92,22 @@
   .back{min-height:44px;display:inline-flex;align-items:center;gap:4px;font-size:15px;font-weight:600;color:var(--accent)}
   .back svg{transform:rotate(180deg)}
 
-  /* The thumb index: every specialty as a tab on the page edge. Tap one, or drag along the edge to scrub. */
-  .thumb{position:fixed;z-index:5;top:0;right:0;bottom:0;width:44px;display:none;flex-direction:column;gap:1px;padding:0 0 env(safe-area-inset-bottom);background:var(--card);touch-action:none;-webkit-user-select:none;user-select:none}
-  body.idx .thumb{display:flex}
-  .thumb button{flex:1 1 0;min-height:0;width:100%;padding:0 2px;border:0;border-radius:var(--r-sm) 0 0 var(--r-sm);background:var(--accent);color:var(--accent-ink);font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.02em;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden}
-  .thumb button[aria-current="true"]{background:var(--ink);color:var(--card);transform:translateX(-8px);width:calc(100% + 8px)}
-  .thumb .full{display:none}
-  .scrub{position:fixed;z-index:6;right:56px;top:0;padding:8px 14px;border-radius:var(--r-sm);background:var(--ink);color:var(--card);font-size:17px;font-weight:700;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(-50%) translateX(8px);box-shadow:0 6px 18px rgba(0,0,0,.18);transition:opacity .12s,transform .18s cubic-bezier(.16,1,.3,1)}
-  .scrub.on{opacity:1;transform:translateY(-50%)}
+  /* The index: a button at the bottom edge, in reach of either thumb, opens every specialty in a sheet.
+     The same list sits on the page above the specialties. */
+  .ixbtn{position:fixed;z-index:5;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));height:52px;padding:0 18px 0 16px;display:none;align-items:center;gap:10px;border:0;border-radius:var(--r-ctl);background:var(--ink);color:var(--card);font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  body.idx .ixbtn{display:flex}
+  body.idx{padding-bottom:84px}
+  .ixbtn .ab{font-family:var(--mono);font-size:12px;letter-spacing:.08em;opacity:.8}
+  .ixbtn .ab:empty{display:none}
+  .specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .specs button{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font-size:15px;font-weight:600;line-height:1.25;text-align:left;cursor:pointer}
+  .specs .n{flex:none;font-size:14px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+  .specs button[aria-current="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+  .specs button[aria-current="true"] .n{color:var(--card)}
+  .specs button:hover{border-color:var(--ink)}
+  .ixlist{margin:14px 0 14px}
+  .ix-close{width:100%;height:48px;border-radius:var(--r-ctl);border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font-size:15px;font-weight:600;cursor:pointer}
+  @media (min-width:800px){.specs{grid-template-columns:repeat(3,minmax(0,1fr))}.ixsheet .specs{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .spec{scroll-margin-top:12px}
 
   /* Add to Home Screen: shown at the bottom until the site is installed (see the script at the end). */
@@ -128,7 +134,6 @@
 
   footer{margin-top:40px}
   footer .wrap{padding-top:16px;padding-bottom:24px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-start;font-size:13px;color:var(--muted);border-top:2px solid var(--ink)}
-  body.idx footer .wrap{margin-right:56px;padding-right:0}
   .disc{flex:1 1 280px;max-width:620px}
   .disc summary{min-height:44px;display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--ink);cursor:pointer;list-style:none}
   .disc summary::-webkit-details-marker{display:none}
@@ -143,19 +148,10 @@
   .theme button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
 
   @media (min-width:800px){
-    body.idx .wrap{padding-right:16px}
-    body.idx header .top,body.idx footer .wrap{margin-right:auto;padding-right:16px}
-    body.idx{padding-right:60px}
-    .thumb{width:60px;right:max(0px,calc(50vw - 480px - 60px));background:transparent}
-    .thumb button{font-size:13px}
-    .thumb button:hover{background:var(--ink);color:var(--card)}
     .row{grid-template-columns:minmax(0,19rem) minmax(0,1fr)}
     .brand{font-size:28px}
-    .scrub{display:none}
   }
-  @media (max-width:799px) and (max-height:560px){body.idx .thumb{display:none}body.idx .wrap,body.idx header .top,body.idx footer .wrap{padding-right:16px;margin-right:auto}}
   @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-  @media (prefers-reduced-motion:reduce){.scrub{transition:none}}
 </style>
 </head>
 <body>
@@ -178,8 +174,12 @@
 
 <h1 class="sr">bedside.tools: clinical tools for residents</h1>
 <main class="wrap" id="main"></main>
-<nav class="thumb" id="thumb" aria-label="Jump to specialty"></nav>
-<div class="scrub" id="scrub" aria-hidden="true"></div>
+<button class="ixbtn" id="ixBtn" type="button" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Index<span class="ab" id="ixAb" aria-hidden="true"></span></button>
+<dialog class="sheet ixsheet" id="ixSheet" aria-labelledby="ixTitle">
+  <h2 id="ixTitle">Jump to specialty</h2>
+  <nav class="ixlist" id="ixList" aria-labelledby="ixTitle"></nav>
+  <button class="ix-close" type="button" data-close>Close</button>
+</dialog>
 <p class="sr" id="status" role="status" aria-live="polite"></p>
 
 <section class="wrap install" id="install" aria-label="Install" hidden>
@@ -303,7 +303,7 @@
   const open = (t, cls, hash) => t.live ? `<a class="${cls}" href="/${t.slug}/${hash ? '#' + hash : ''}">` : `<div class="${cls}" aria-disabled="true">`;
   const close = t => t.live ? '</a>' : '</div>';
 
-  /* Specialties in handbook order, with the short name each one wears on its thumb-index tab. */
+  /* Specialties in handbook order, with the short name the Index button shows while you are in it. */
   const SPECS = [
     ['Ward workflow','WARD'], ['Critical care','CRIT'], ['Cardiology','CARD'], ['Nephrology','NEPH'], ['Endocrine','ENDO'],
     ['GI & liver','GI'], ['Hematology','HEME'], ['Infectious disease','ID'], ['Oncology','ONC'], ['Toxicology','TOX'],
@@ -345,7 +345,7 @@
   function specSections(){
     return specList().map(([s], i) => {
       const items = TOOLS.filter(t => t.spec === s);
-      return `<section class="sec spec" id="spec-${i}">
+      return `<section class="sec spec" id="spec-${i}" tabindex="-1">
           <h2><span>${esc(s)}</span><span class="n">${tally(items)}</span></h2>
           <div class="rows">${items.map(t => row(t, '')).join('')}</div>
         </section>`;
@@ -366,9 +366,10 @@
         ${list.length > top.length ? `<a class="more" href="#rotation">All for ${esc(SHIFTS[shift].label.toLowerCase())}: ${tally(list)} ${chevron}</a>` : ''}
       </section>
       <h2 class="big" id="all" tabindex="-1">All ${LIVE} tools, by specialty</h2>
+      <nav aria-labelledby="all">${specGrid('')}</nav>
       ${specSections()}
     </div>`;
-    thumbOn(true);
+    indexOn(true);
   }
 
   // Every tool for the chosen rotation, in the rotation's order.
@@ -380,43 +381,49 @@
       <section class="sec"><h2><span>All for ${esc(SHIFTS[shift].label.toLowerCase())}</span><span class="n">${tally(list)}</span></h2>
       <div class="rows">${list.map(t => row(t, '', esc(t.spec))).join('')}</div></section>
     </div>`;
-    thumbOn(false);
+    indexOn(false);
   }
 
-  /* The thumb index. Tapping a tab jumps to that specialty; dragging along the edge scrubs through them,
-     showing the full name beside the finger. The tab of the specialty on screen is marked. */
-  const thumb = document.getElementById('thumb'), scrub = document.getElementById('scrub');
-  thumb.innerHTML = specList().map(([s, ab], i) => `<button type="button" data-jump="spec-${i}" aria-label="${esc(s)}"><span class="ab" aria-hidden="true">${esc(ab)}</span><span class="full" aria-hidden="true">${esc(s)}</span></button>`).join('');
-  let spy = null;
-  function thumbOn(on){
-    document.body.classList.toggle('idx', on);
-    if (spy) { spy.disconnect(); spy = null; }
-    if (!on || !('IntersectionObserver' in window)) return;
-    spy = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return;
-      thumb.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', String(b.dataset.jump === e.target.id))); }),
-      { rootMargin: '0px 0px -75% 0px' });
-    main.querySelectorAll('.spec').forEach(el => spy.observe(el));
+  /* The index. The Index button at the bottom edge opens every specialty in a sheet, with the one on screen
+     marked; the button names it too. The same list sits on the page under "All N tools". */
+  const ixBtn = document.getElementById('ixBtn'), ixAb = document.getElementById('ixAb');
+  const ixSheet = document.getElementById('ixSheet'), ixList = document.getElementById('ixList');
+  function specGrid(cur){
+    return `<div class="specs">${specList().map(([s], i) => {
+      const n = TOOLS.filter(t => t.spec === s && t.live).length;
+      return `<button type="button" data-jump="spec-${i}"${cur === 'spec-' + i ? ' aria-current="true"' : ''}>${esc(s)}<span class="n">${n}</span></button>`;
+    }).join('')}</div>`;
   }
-  function jump(id){ const el = document.getElementById(id); if (el) el.scrollIntoView({ block: 'start', behavior: 'auto' }); }
-  let dragging = false, lastJump = '';
-  function scrubAt(x, y){
-    const b = document.elementFromPoint(x, y);
-    const tab = b && b.closest && b.closest('.thumb button');
-    if (!tab) return;
-    scrub.textContent = tab.getAttribute('aria-label');
-    scrub.style.top = y + 'px';
-    scrub.classList.add('on');
-    if (tab.dataset.jump !== lastJump) { lastJump = tab.dataset.jump; jump(lastJump); }
+  let current = '';
+  function track(){
+    if (!document.body.classList.contains('idx')) return;
+    let id = '';
+    main.querySelectorAll('.spec').forEach(el => { if (el.getBoundingClientRect().top <= innerHeight * .25) id = el.id; });
+    if (id === current) return;
+    current = id;
+    const sp = id ? specList()[+id.slice(5)] : null;
+    ixAb.textContent = sp ? sp[1] : '';
   }
-  thumb.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'mouse') return; // a mouse clicks; a finger scrubs
-    dragging = true; lastJump = ''; thumb.setPointerCapture(e.pointerId); scrubAt(e.clientX, e.clientY); e.preventDefault();
+  let ticking = false;
+  addEventListener('scroll', () => { if (!ticking){ ticking = true; requestAnimationFrame(() => { ticking = false; track(); }); } }, { passive: true });
+  function indexOn(on){ document.body.classList.toggle('idx', on); current = '?'; track(); if (!on) ixAb.textContent = ''; }
+  function jump(id){
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ block: 'start', behavior: 'instant' });
+    el.focus({ preventScroll: true });
+  }
+  ixBtn.addEventListener('click', () => {
+    if (!ixSheet.showModal){ jump('all'); return; }
+    ixList.innerHTML = specGrid(current);
+    ixSheet.showModal();
+    (ixList.querySelector('[aria-current="true"]') || ixList.querySelector('button')).focus();
   });
-  thumb.addEventListener('pointermove', e => { if (dragging) scrubAt(Math.min(e.clientX, innerWidth - 4), e.clientY); });
-  const endScrub = () => { dragging = false; scrub.classList.remove('on'); };
-  thumb.addEventListener('pointerup', endScrub);
-  thumb.addEventListener('pointercancel', endScrub);
-  thumb.addEventListener('click', e => { const b = e.target.closest('[data-jump]'); if (b && !lastJump) jump(b.dataset.jump); lastJump = ''; });
+  ixSheet.addEventListener('click', e => {
+    if (e.target === ixSheet || e.target.closest('[data-close]')){ ixSheet.close(); return; }
+    const b = e.target.closest('[data-jump]');
+    if (b){ ixSheet.close(); jump(b.dataset.jump); }
+  });
 
   // Bold the words of a label that matched the question.
   const mark = (text, hit) => String(text).split(/([^A-Za-z0-9₀-₉.]+)/).map(p => { const w = words(p)[0]; return w && hit.has(w) ? '<mark>' + esc(p) + '</mark>' : esc(p); }).join('');
@@ -427,7 +434,7 @@
       : `${open(t, 'row')}<span class="name">${mark(t.name, r.hit)}${t.live ? '' : soon}</span><span class="desc">${esc(t.desc)}</span>${close(t)}`;
   }
   function renderSearch(question){
-    thumbOn(false);
+    indexOn(false);
     const r = ask(question), { best, rest } = r, note = labNote(r);
     if (!best && !rest.length){
       main.innerHTML = `<div class="empty">No tool covers that yet. Try one of these, or <a href="#all" data-clear>see all ${LIVE} tools</a>.
@@ -475,6 +482,7 @@
     const tr = e.target.closest('[data-try]');
     if (tr){ q.value = tr.dataset.try; render(); q.focus(); return; }
     const j = e.target.closest('[data-jump]');
+    if (j) jump(j.dataset.jump);
   });
   q.addEventListener('input', () => { render(); window.scrollTo(0, 0); });
   clearBtn.addEventListener('click', () => { q.value = ''; render(); q.focus(); });

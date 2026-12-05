@@ -28,7 +28,7 @@ need a site-wide change first (named in brackets); do not build them into a tool
    they move into an evidence column at the card's right edge (`.has-src` / `.res-src`, see `hyperkalemia`). **[now]**
 5. **Colour means clinical state.** `--bad` act now, `--warn` act soon or caution, `--ok` in range or correct,
    each with a word. `--accent` (teal) marks what can be tapped, plus the handbook's own furniture: section
-   heads and thumb-index tabs. It never marks a clinical state. **[now]**
+   heads. It never marks a clinical state. **[now]**
 6. **Link, don't repeat.** Doses live in the tool that owns them; exam findings link to the exam figure. **[now]**
 
 ## Composition: the order of a tool page [now]
@@ -120,7 +120,7 @@ under 12 px. A tool marks itself as on this system with `<html lang="en" data-ds
 | `--fs-num` | 30 px | The hero's big number |
 
 Corners (squarer since the handbook redesign): `--r-xs` 2 px (thin bars, ticks), `--r-sm` 4 px (small tags,
-tinted entries, thumb-index tabs), `--r-ctl` 6 px (controls, fields, boxes inside a card), `--r-card` 8 px (cards),
+tinted entries), `--r-ctl` 6 px (controls, fields, boxes inside a card), `--r-card` 8 px (cards),
 `--r-sheet` 12 px (top of a bottom sheet), `--r-pill` 999 px. `0` and `50%` (circles) stay as they are.
 
 On `data-ds="2"` tools, `theme.js` owns the **guard** (`.guard`, `.guard.bad`, `data-word="Trap"` to change the word)
@@ -167,4 +167,4 @@ leave the drawing, crowd their box (under 3 units of room) or collide; it should
 - More than one disclosure per card.
 - A dose restated from another tool instead of linked.
 - Emoji, gradients, a second accent hue.
-- Shadows, except on something that floats over the page (the scrub label beside the thumb index).
+- Shadows, except on something that floats over the page (the Index button on the home page).

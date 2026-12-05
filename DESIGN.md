@@ -1,6 +1,6 @@
 ---
 name: bedside.tools
-description: A white-coat pocket handbook for internal medicine residents, thumb-indexed, in black ink with one teal spot colour.
+description: A white-coat pocket handbook for internal medicine residents, with a thumb-reach index, in black ink with one teal spot colour.
 colors:
   spot-teal: "#00708A"
   spot-tint: "#E3F0F2"
@@ -120,13 +120,17 @@ components:
     textColor: "{colors.spot-teal}"
     typography: "{typography.label}"
     padding: "0 0 6px"
-  thumb-tab:
-    backgroundColor: "{colors.spot-teal}"
-    textColor: "{colors.spot-ink}"
-    typography: "{typography.label-tab}"
-    rounded: "{rounded.sm}"
-    width: "44px"
-  thumb-tab-current:
+  index-button:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
+    rounded: "{rounded.ctl}"
+    height: "52px"
+  specialty-cell:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.ctl}"
+    height: "48px"
+  specialty-cell-current:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.paper}"
   nav-bar:
@@ -151,7 +155,7 @@ components:
 
 **Creative North Star: "The Pocket Handbook"**
 
-bedside.tools is the reference a resident keeps in a white coat: one printed book, thumb-indexed, set in near-black ink on white paper with a single teal spot colour. Entries are ruled lines in a table, not tiles in a grid; sections are announced by small teal mono capitals the way a handbook prints its running heads; the edge of the book carries a full-height index you can tap or drag along. The reader finds an entry by asking (the search field is the front door) or by thumbing the edge.
+bedside.tools is the reference a resident keeps in a white coat: one printed book with a thumb-reach index, set in near-black ink on white paper with a single teal spot colour. Entries are ruled lines in a table, not tiles in a grid; sections are announced by small teal mono capitals the way a handbook prints its running heads; the edge of the book carries a full-height index you can tap or drag along. The reader finds an entry by asking (the search field is the front door) or by thumbing the edge.
 
 The system is dense but calm: 16 px body text, 44 px targets, hairlines instead of boxes, small square-ish corners (2 to 6 px on almost everything). Depth comes from rules and one pale tint, not from shadows. Dark mode is the same book under a night light: a blue-black page, soft ink that is never pure white, and a lighter teal.
 
@@ -162,7 +166,7 @@ This record is taken from the shipped shell (`theme.js`) and home page (`index.h
 - Ruled entries (1 px ink rule on top, hairlines between) instead of cards.
 - 2 px ink rule under the wordmark and the navigation bar; 1.5 px ink stroke on controls.
 - Serif only for the wordmark and long reading text; Atkinson sans for every entry and control; Atkinson mono caps for section heads and index tabs.
-- Flat: no shadows except the transient scrub label beside the thumb index.
+- Flat: no shadows except the floating Index button.
 - Light and dark are equal citizens.
 
 ## Colors
@@ -172,12 +176,12 @@ Near-black ink on white paper, cool grey-teal neutrals, and one deep teal spot c
 ### Primary
 - **Handbook Teal** (spot-teal): the one spot colour. Thumb-index tabs, section heads, link text (Back, Cancel, "All for …"), the search field's focus stroke, the focus ring, the Continue and best-match arrows, the install icon tile.
 - **Teal Wash** (spot-tint): the pale tint of the spot colour. Fills the Continue entry and the best-match result, highlights matched words (`mark`), text selection, and the search focus halo.
-- **On-Teal White** (spot-ink): text and glyphs on a teal fill (thumb tabs, the + tile).
+- **On-Teal White** (spot-ink): text and glyphs on a teal fill (the + tile).
 
 ### Neutral
 - **Paper** (paper): the home page's ground and every control's fill. On tools it is the card surface.
 - **Page Tint** (page-tint): the tool page ground, the navigation bar, and the browser `theme-color`.
-- **Ink** (ink): text, every structural rule (wordmark rule, nav-bar rule, table top rule, control strokes), and the selected state of switches and the current thumb tab (ink fill, paper text).
+- **Ink** (ink): text, every structural rule (wordmark rule, nav-bar rule, table top rule, control strokes), and the selected state of switches the Index button, and the current specialty in the index (ink fill, paper text).
 - **Muted Ink** (muted-ink): one-line purposes under entry names, counts, hints, the search glyph, "Soon" tags.
 - **Hairline** (hairline): rules between entries and around the search overlay's list.
 - **Field Stroke** (field-stroke): the 1 px border of secondary pill-like buttons (the "try" suggestions).
@@ -216,7 +220,7 @@ All three faces are self-hosted from `/fonts/`. The type family is an open decis
 - **Body small** (400, 14 px, line height 1.4, muted ink): one-line purposes, hints. Never clamped: purposes wrap in full, because they carry clinical scope.
 - **Reading** (Source Serif 4 400, 16 px, line height 1.6): trial cards and Learn chapters inside tools.
 - **Label** (Mono 700, 13 px, 0.12em, uppercase, teal): section heads, with the count at right in the sans face (14 px, muted, lowercase, no tracking), e.g. "4 · 1 coming".
-- **Label tab** (Mono 700, 12 px, 0.02em, uppercase): thumb-index abbreviations (WARD, CRIT, CARD …); 13 px at 800 px and wider. Mono 12 px is also the "Soon" tag and the spec tag in rotation lists.
+- **Label tab** (Mono 700, 12 px, 0.02em, uppercase): the specialty abbreviation on the Index button (WARD, CRIT, CARD …). Mono 12 px is also the "Soon" tag and the spec tag in rotation lists.
 
 The shared scale in `theme.js` is `--fs-xs` 12, `--fs-sm` 13, `--fs-ui` 14, `--fs-md` 15, `--fs-base` 16, `--fs-lg` 18, `--fs-xl` 21, `--fs-2xl` 26, `--fs-num` 30 px.
 
@@ -229,7 +233,7 @@ The shared scale in `theme.js` is `--fs-xs` 12, `--fs-sm` 13, `--fs-ui` 14, `--f
 
 A single column, 960 px maximum, 16 px side gutter, phones first at 390 px. The home page stacks its blocks with a 22 px gap: wordmark row, search field (14 px below), Continue, rotation switch, the rotation's first eight entries, then every specialty as its own ruled section.
 
-The thumb index is a fixed 44 px strip on the right edge, top to bottom, with 1 px gaps between equal-height tabs; the column reserves 56 px on that side while it shows. At 800 px and wider the strip is 60 px, sits just outside the 960 px column, and the entry table becomes two columns (name at 19rem, purpose beside it). On a short landscape phone (under 560 px tall) the strip hides and the gutter returns to 16 px. The strip only appears on the home view; search results and the rotation list hide it.
+At 800 px and wider the entry table becomes two columns (name at 19rem, purpose beside it). The Index button floats 16 px from the bottom-right corner (above the safe area) on the home view only; search results and the rotation list hide it, and the page keeps 84 px of room below so the last entry clears it.
 
 Entries are 48 px minimum with 10 px vertical padding. The tool navigation bar is 48 px, sticky, centred to 1120 px; tools offset their own sticky rows with `top: var(--bt-bar)`.
 
@@ -238,14 +242,14 @@ Entries are 48 px minimum with 10 px vertical padding. The tool navigation bar i
 Flat. Depth is carried by rules and tint: a 2 px ink rule closes the header and the navigation bar, a 1 px ink rule opens each table, hairlines separate entries, and the teal wash lifts Continue and the best match off the page. Modal sheets and the search overlay sit over a scrim (`--scrim`), not a shadow.
 
 ### Shadow Vocabulary
-- **Scrub label** (`box-shadow: 0 6px 18px rgba(0,0,0,.18)`): only on the floating label that names a specialty beside the finger while it drags along the thumb index. Phones only; hidden at 800 px and wider.
+- **Index button** (`box-shadow: 0 6px 18px rgba(0,0,0,.18)`): the only element that floats over the page.
 
 ### Named Rules
 **The Ruled-Not-Boxed Rule.** Group with a rule, not a box. A new list is a ruled table (ink rule on top, hairlines between), never a grid of cards.
 
 ## Shapes
 
-Small, nearly square corners. Controls and fields use 6 px (`--r-ctl`); Continue, best match, thumb tabs and icon tiles 4 px (`--r-sm`); highlight marks 2 px; the install sheet's top 12 px (`--r-sheet`). Thumb tabs round only their inner (left) corners so they read as tabs cut into the page edge. Controls are stroked in ink at 1.5 px; table rules are 1 px; header rules 2 px. The full scale is `--r-xs` 2, `--r-sm` 4, `--r-ctl` 6, `--r-card` 8, `--r-sheet` 12, `--r-pill` 999 px.
+Small, nearly square corners. Controls and fields use 6 px (`--r-ctl`); Continue, best match and icon tiles 4 px (`--r-sm`); highlight marks 2 px; the install sheet's top 12 px (`--r-sheet`). Thumb tabs round only their inner (left) corners so they read as tabs cut into the page edge. Controls are stroked in ink at 1.5 px; table rules are 1 px; header rules 2 px. The full scale is `--r-xs` 2, `--r-sm` 4, `--r-ctl` 6, `--r-card` 8, `--r-sheet` 12, `--r-pill` 999 px.
 
 ## Components
 
@@ -275,8 +279,8 @@ Four equal cells (Wards, Nights, ICU, Clinic) inside one 1.5 px ink stroke at 6 
 ### Search overlay
 Full screen on phones, a 680 px sheet with 12 px corners and a hairline border at 720 px and wider, over the scrim. The sticky top holds the field and a teal Cancel; results follow the home page's pattern (teal-wash best match, teal mono section head, ruled rows with muted chevrons) and end with the privacy line.
 
-### Thumb index (signature)
-The handbook's edge. A full-height strip of teal tabs, one per specialty in handbook order, abbreviated in mono caps. The specialty on screen is tracked by scroll position and its tab turns ink and steps 8 px out of the edge. Tap a tab to jump; on touch, drag along the strip to scrub, with the full name floating beside the finger. A mouse clicks; at 800 px and wider tabs turn ink on hover.
+### Index (signature)
+The handbook's index, in reach of the thumb. An ink Index button sits at the bottom edge; it names the specialty on screen in mono caps (CRIT, CARD …) once the reader is in the specialty list. Tapping it opens a bottom sheet of every specialty in handbook order, two columns of 48 px cells with the live tool count, the current one in ink; tap one to jump there. The same cells sit on the page under "All N tools, by specialty" (three columns at 800 px and wider). It replaced a full-height strip of tabs on the right edge (2026-12-05): the top tabs were out of a thumb's reach, it suited only the right hand, and it took 56 px from every line.
 
 ## Do's and Don'ts
 
@@ -292,7 +296,7 @@ The handbook's edge. A full-height strip of teal tabs, one per specialty in hand
 ### Don't:
 - **Don't** build a grid of calculator tiles or cards on the home page or in lists.
 - **Don't** add a second accent hue, a decorative gradient fill, or emoji (the edge fade on a sideways tab row is a mask, not a fill).
-- **Don't** use shadows for depth; the scrub label is the only shadow.
+- **Don't** use shadows for depth; the floating Index button is the only shadow.
 - **Don't** set the serif on controls, entry names or numbers.
 - **Don't** set any text under 12 px.
 - **Don't** use pure white text in dark mode; night ink is the lightest text.
