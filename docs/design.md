@@ -8,11 +8,10 @@ This file adds how a page is **composed**, so seventy-odd tools stop sharing one
 **The look (since 2026-12-04): the pocket handbook.** The site reads as one printed white-coat reference:
 ink on a white page, one teal spot colour (`--accent`, #00708A light / #62C3D6 dark) and its pale tint
 (`--accent-bg`), hairline rules rather than boxes, small square corners, the bedside.tools wordmark in
-Source Serif 4, everything else in Atkinson, section heads in teal mono caps. The home page and the shared shell
-(navigation bar, search) are on it; tool bodies move onto it in batches. A tool joins by adding
-`data-look="handbook"` to its `<html>` tag: `theme.js` then gives its `.card`s the handbook corners, its choice
+Source Serif 4, everything else in Atkinson, section heads in teal mono caps. It is the only look: the home page, the shared shell
+(navigation bar, search) and every tool body. `theme.js` gives every page's `.card`s the handbook corners, its choice
 buttons (`.pill`, `.chip`, `.sbtn`, `.rchip`, `.lpill`) square ruled boxes with the selected one in ink, and its
-`.tabs` row an ink underline under the selected tab. Check the tool in light and dark before marking it. Tokens and components are recorded in
+`.tabs` row an ink underline under the selected tab. A new tool gets all of this by using those class names. Tokens and components are recorded in
 `/DESIGN.md` at the repo root (with `.impeccable/design.json`); this file stays the rulebook for composition.
 
 **Status.** Rules marked **[now]** apply to every new build and every redesign. Rules marked **[planned]**
