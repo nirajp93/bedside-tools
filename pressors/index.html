@@ -677,10 +677,10 @@ function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" 
 function bx(x, y, w, h, t1, t2, st){
   var fill = st === 'hot' ? 'var(--warnbg)' : st === 'on' ? 'var(--card)' : 'var(--fill)', stroke = st === 'hot' ? 'var(--warn)' : st === 'on' ? 'var(--accent)' : 'var(--line)';
   return '<g' + (st === 'dim' ? ' opacity=".74"' : '') + '><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="' + fill + '" stroke="' + stroke + '"' + (st === 'hot' || st === 'on' ? ' stroke-width="2"' : '') + '/>' +
-    tx(x + w / 2, y + (t2 ? h / 2 - 2 : h / 2 + 4), t1, {sans: 1, s: 12, w: 600}) + (t2 ? tx(x + w / 2, y + h / 2 + 12, t2, {sans: 1, s: 12, c: 'var(--muted)'}) : '') + '</g>';
+    tx(x + w / 2, y + (t2 ? h / 2 - 3 : h / 2 + 4), t1, {sans: 1, s: 12, w: 600}) + (t2 ? tx(x + w / 2, y + h / 2 + 13, t2, {sans: 1, s: 12, c: 'var(--muted)'}) : '') + '</g>';
 }
 
-var RKEYS = ['a1','b1','b2','d1','v1','at1','pde','no'];
+var RKEYS = ['a1','b1','b2','d1','v1','at1','pde','no'], RWRAP = {pde: 1};
 var RECEPT = {};
 ['ne','vaso','epi','phen','dopa','dobu','mil','ang','mb'].forEach(function(k){ RECEPT[k] = {n: AG[k].n, line: AG[k].use}; });
 RECEPT.mil.line = 'Milrinone raises output and relaxes vessels by blocking PDE-3, with no catecholamine receptor involved. Resistance and pressure fall.';
@@ -688,8 +688,10 @@ function receptSVG(k){
   var A = AG[k], s = svgOpen('0 0 360 258', 'Receptors and effects of ' + A.n);
   RKEYS.forEach(function(r, n){
     var col = n % 4, row = Math.floor(n / 4), x = 2 + col * 89, y = 8 + row * 62, v = A.rec[r] || 0;
-    s += bx(x, y, 87, 54, RECN[r][0] + (v ? ' ' + '+++'.slice(0, v) : ''), '', v ? 'on' : 'dim');
-    s += '<g' + (v ? '' : ' opacity=".74"') + '>' + tx(x + 43.5, y + 46, RECN[r][1], {sans: 1, s: 10.5, c: 'var(--muted)'}) + '</g>';
+    var sub = RECN[r][1], two = RWRAP[r] ? [sub.slice(0, sub.indexOf(' ')), sub.slice(sub.indexOf(' ') + 1)] : null;
+    s += '<g' + (v ? '' : ' opacity=".74"') + '><rect x="' + x + '" y="' + y + '" width="87" height="60" rx="10" fill="' + (v ? 'var(--card)' : 'var(--fill)') + '" stroke="' + (v ? 'var(--accent)' : 'var(--line)') + '"' + (v ? ' stroke-width="2"' : '') + '/>' +
+      tx(x + 43.5, y + 21, RECN[r][0] + (v ? ' ' + '+++'.slice(0, v) : ''), {sans: 1, s: 12, w: 600}) +
+      (two ? tx(x + 43.5, y + 37, two[0], {sans: 1, s: 12, c: 'var(--muted)'}) + tx(x + 43.5, y + 53, two[1], {sans: 1, s: 12, c: 'var(--muted)'}) : tx(x + 43.5, y + 41, sub, {sans: 1, s: 12, c: 'var(--muted)'})) + '</g>';
   });
   s += tx(6, 150, 'WHAT IT DOES', {a: 'start', s: 10.5, c: 'var(--muted)'});
   EFFN.forEach(function(e, n){
@@ -711,12 +713,20 @@ var MAPD = {
   ana: {n: 'Anaphylaxis', hot: ['res','fill'], note: {res: 'vessels dilated', fill: 'fluid leaks out'}, line: 'Mediators dilate vessels and make them leak, so both resistance and filling fall. Epinephrine reverses it; fluid replaces the leak.'}
 };
 function mapSVG(k){
-  var M = MAPD[k], s = svgOpen('0 0 360 150', 'Pressure equals output times resistance: ' + M.n);
-  function b(x, id, t){ return bx(x, 34, 100, 50, t, M.note[id] || '', M.hot.indexOf(id) >= 0 ? 'hot' : 'on'); }
-  s += b(4, 'fill', 'Filling') + tx(117, 64, '→', {s: 16}) + b(130, 'out', 'Output') + tx(243, 64, '×', {s: 16}) + b(256, 'res', 'Resistance');
+  var M = MAPD[k], s = svgOpen('0 0 360 162', 'Pressure equals output times resistance: ' + M.n);
+  /* a box of 100 with its note on one line, or split at the middle space over two when longer than 15 characters */
+  function b(x, id, t){
+    var st = M.hot.indexOf(id) >= 0 ? 'hot' : 'on', n = M.note[id] || '', L = [n];
+    if (n.length > 15){ var sp = [], i = -1; while ((i = n.indexOf(' ', i + 1)) >= 0) sp.push(i); var c = sp.sort(function(a, z){ return Math.abs(a - n.length / 2) - Math.abs(z - n.length / 2); })[0]; L = [n.slice(0, c), n.slice(c + 1)]; }
+    var o = '<rect x="' + x + '" y="34" width="100" height="62" rx="10" fill="' + (st === 'hot' ? 'var(--warnbg)' : 'var(--card)') + '" stroke="' + (st === 'hot' ? 'var(--warn)' : 'var(--accent)') + '" stroke-width="2"/>';
+    o += tx(x + 50, n ? 52 : 69, t, {sans: 1, s: 12, w: 600});
+    L.forEach(function(l, j){ if (l) o += tx(x + 50, (L.length > 1 ? 68 : 71) + j * 16, l, {sans: 1, s: 12, c: 'var(--muted)'}); });
+    return o;
+  }
+  s += b(4, 'fill', 'Filling') + tx(117, 70, '→', {s: 16}) + b(130, 'out', 'Output') + tx(243, 70, '×', {s: 16}) + b(256, 'res', 'Resistance');
   s += tx(180, 20, 'what fails is outlined', {s: 10.5, c: 'var(--muted)'});
-  s += '<rect x="110" y="104" width="140" height="38" rx="10" fill="var(--fill)" stroke="var(--line)"/>' + tx(180, 127, 'Mean pressure ↓', {sans: 1, s: 12.5, w: 600});
-  s += '<path d="M180 86V102" stroke="var(--muted)" stroke-width="2" fill="none"/>';
+  s += '<rect x="110" y="116" width="140" height="38" rx="10" fill="var(--fill)" stroke="var(--line)"/>' + tx(180, 139, 'Mean pressure ↓', {sans: 1, s: 12.5, w: 600});
+  s += '<path d="M180 98V114" stroke="var(--muted)" stroke-width="2" fill="none"/>';
   return s + '</svg>';
 }
 
@@ -731,7 +741,7 @@ function ladderSVG(k){
   var rows = [['Norepinephrine','first drug'],['+ Vasopressin','0.03 units/min'],['+ Epinephrine','still below target'],['+ Dobutamine','pressure fine, heart failing']];
   rows.forEach(function(r, n){ s += bx(6, 176 - n * 56, 160 + n * 22, 46, r[0], r[1], L.st[n]); });
   s += bx(246, 64, 108, 102, 'Hydrocortisone', '200 mg a day', L.at >= 2 ? 'on' : 'dim');
-  s += '<g' + (L.at >= 2 ? '' : ' opacity=".74"') + '>' + tx(300, 146, 'if the need', {s: 12, c: 'var(--muted)'}) + tx(300, 160, 'persists', {s: 12, c: 'var(--muted)'}) + '</g>';
+  s += '<g' + (L.at >= 2 ? '' : ' opacity=".74"') + '>' + tx(300, 143, 'if the need', {s: 12, c: 'var(--muted)'}) + tx(300, 159, 'persists', {s: 12, c: 'var(--muted)'}) + '</g>';
   return s + '</svg>';
 }
 

@@ -322,13 +322,14 @@ function figThy(k){
   var s = THY[k], g = '';
   var col = function(v){ return v === 'hi' ? 'var(--bad)' : v === 'lo' ? 'var(--accent)' : v === 'fail' ? 'var(--warn)' : 'var(--line)'; };
   g += box(20, 6, 150, 36) + T(95, 29, 'Hypothalamus: TRH', {a:'middle', f:11});
-  g += box(20, 66, 150, 40, {st:col(s.p), sw:2, dash:s.p === 'fail'}) + T(95, 84, 'Pituitary', {a:'middle', w:600}) + T(95, 99, 'TSH ' + s.tsh, {a:'middle', f:10.5, c:'var(--muted)'});
-  g += box(20, 130, 150, 40, {st:col(s.g), sw:2}) + T(95, 148, 'Thyroid', {a:'middle', w:600}) + T(95, 163, 'makes T4', {a:'middle', f:10.5, c:'var(--muted)'});
-  g += box(20, 194, 150, 30) + T(95, 214, 'Tissues: T4 → T3', {a:'middle', f:11});
-  g += arrow(95, 42, 95, 64) + arrow(95, 106, 95, 128, {w:s.p === 'lo' || s.p === 'fail' ? 1 : s.p === 'hi' ? 3.5 : 2, op:s.p === 'fail' ? 0.5 : 1}) + arrow(95, 170, 95, 192);
-  g += '<path d="M170 150 C 205 150 205 86 174 86" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>' + T(208, 122, 'T4 feeds back (−)', {f:10.5, c:'var(--muted)'});
-  if (s.assay){ g += box(222, 150, 118, 64, {st:'var(--warn)', sw:2}) + T(281, 170, 'The test tube', {a:'middle', w:600, f:11}) + T(281, 186, 'biotin blocks', {a:'middle', f:10.5}) + T(281, 200, 'antibody capture', {a:'middle', f:10.5}); }
-  return svg('0 0 350 230', 'Hypothalamus, pituitary and thyroid feedback loop in the state: ' + s.n, g);
+  var tsh = 'TSH ' + s.tsh, cut = tsh.indexOf(' or ', 0) > 12 ? tsh.lastIndexOf(' or ') : -1;
+  g += box(20, 66, 150, 56, {st:col(s.p), sw:2, dash:s.p === 'fail'}) + T(95, 85, 'Pituitary', {a:'middle', w:600}) + (cut > 0 ? T(95, 101, tsh.slice(0, cut), {a:'middle', f:10.5, c:'var(--muted)'}) + T(95, 117, tsh.slice(cut + 1), {a:'middle', f:10.5, c:'var(--muted)'}) : T(95, 106, tsh, {a:'middle', f:10.5, c:'var(--muted)'}));
+  g += box(20, 146, 150, 40, {st:col(s.g), sw:2}) + T(95, 164, 'Thyroid', {a:'middle', w:600}) + T(95, 179, 'makes T4', {a:'middle', f:10.5, c:'var(--muted)'});
+  g += box(20, 210, 150, 30) + T(95, 230, 'Tissues: T4 → T3', {a:'middle', f:11});
+  g += arrow(95, 42, 95, 64) + arrow(95, 122, 95, 144, {w:s.p === 'lo' || s.p === 'fail' ? 1 : s.p === 'hi' ? 3.5 : 2, op:s.p === 'fail' ? 0.5 : 1}) + arrow(95, 186, 95, 208);
+  g += '<path d="M170 166 C 205 166 205 94 174 94" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>' + T(208, 133, 'T4 feeds back (−)', {f:10.5, c:'var(--muted)'});
+  if (s.assay){ g += box(214, 164, 128, 72, {st:'var(--warn)', sw:2}) + T(278, 185, 'The test tube', {a:'middle', w:600, f:11}) + T(278, 203, 'biotin blocks', {a:'middle', f:10.5}) + T(278, 220, 'antibody capture', {a:'middle', f:10.5}); }
+  return svg('0 0 350 246', 'Hypothalamus, pituitary and thyroid feedback loop in the state: ' + s.n, g);
 }
 
 /* --- F4 bilirubin path --- */
@@ -360,13 +361,13 @@ var B12 = {
 function figB12(k){
   var s = B12[k], g = '';
   g += T(10, 18, 'Reaction 1 (needs B12)', {f:11, c:'var(--muted)'});
-  g += box(6, 26, 120, 40, {st:s.r1 ? 'var(--line)' : 'var(--bad)', sw:s.r1 ? 1.5 : 2}) + T(66, 44, 'Methylmalonyl-', {a:'middle', f:10.5}) + T(66, 58, 'CoA (MMA)', {a:'middle', f:10.5});
+  g += box(6, 26, 120, 40, {st:s.r1 ? 'var(--line)' : 'var(--bad)', sw:s.r1 ? 1.5 : 2}) + T(66, 42, 'Methylmalonyl-', {a:'middle', f:10.5}) + T(66, 58, 'CoA (MMA)', {a:'middle', f:10.5});
   g += box(224, 26, 120, 40) + T(284, 50, 'Succinyl-CoA', {a:'middle', f:10.5});
   g += arrow(128, 46, 222, 46, {w:2, op:s.r1 ? 1 : 0.5, dash:!s.r1}) + T(175, 40, 'B12', {a:'middle', f:11, w:600});
   if (!s.r1) g += gate(175, 54);
   g += T(10, 98, 'Reaction 2 (needs B12 and folate)', {f:11, c:'var(--muted)'});
   g += box(6, 106, 120, 40, {st:s.r2 ? 'var(--line)' : 'var(--bad)', sw:s.r2 ? 1.5 : 2}) + T(66, 130, 'Homocysteine', {a:'middle', f:10.5});
-  g += box(224, 106, 120, 40) + T(284, 124, 'Methionine', {a:'middle', f:10.5}) + T(284, 138, '→ DNA synthesis', {a:'middle', f:10.5, c:'var(--muted)'});
+  g += box(224, 106, 120, 40) + T(284, 122, 'Methionine', {a:'middle', f:10.5}) + T(284, 138, '→ DNA synthesis', {a:'middle', f:10.5, c:'var(--muted)'});
   g += arrow(128, 126, 222, 126, {w:2, op:s.r2 ? 1 : 0.5, dash:!s.r2}) + T(175, 120, 'B12 + folate', {a:'middle', f:11, w:600});
   if (!s.r2) g += gate(175, 134);
   return svg('0 0 350 156', 'Two B12-dependent reactions, state: ' + s.n, g);

@@ -721,7 +721,7 @@ var FIGS = {
       }
       h += '<polyline points="' + pts.map(function(p){ return p.join(','); }).join(' ') + '" style="fill:none;stroke:var(--accent);stroke-width:2.5"/>';
       h += '<line x1="20" y1="160" x2="340" y2="160" style="stroke:var(--muted);stroke-width:1.5"/>';
-      h += tx(26, 36, 'cumulative balance', {a: 'start', c: 'var(--muted)', s: 11});
+      h += tx(20, 13, 'cumulative balance', {a: 'start', c: 'var(--muted)', s: 11});
       h += tx(180, 196, 'time', {c: 'var(--muted)', s: 10.5});
       return h + '</svg>';
     }},
@@ -797,21 +797,21 @@ var FIGS = {
         return h + '</svg>';
       }
       var S = ['Out of shock? No sign of low flow', 'Stop maintenance; concentrate infusions', 'Diuretic with a daily target', 'Ultrafiltration if another reason, or not enough'];
-      S.forEach(function(t, j){ var y = 8 + j * 48; h += rect(20, y, 320, 36, j === 2 ? 'hot' : 'on') + tx(180, y + 23, t, {s: 11.5}); if (j < 3) h += arrow(180, y + 37, 180, y + 55, false); });
+      S.forEach(function(t, j){ var y = 8 + j * 48, c = t.length > 42 ? t.indexOf(', ') : -1; h += rect(20, y, 320, c > 0 ? 44 : 36, j === 2 ? 'hot' : 'on') + (c > 0 ? tx(180, y + 19, t.slice(0, c + 1), {s: 11.5}) + tx(180, y + 35, t.slice(c + 2), {s: 11.5}) : tx(180, y + 23, t, {s: 11.5})); if (j < 3) h += arrow(180, y + 37, 180, y + 55, false); });
       return h + '</svg>';
     }},
   tests: {t: 'Which test is valid', states: ['spont', 'ctrl8', 'ctrl6', 'af', 'trig'], data: {}, svg: null}
 };
 TROWS.forEach(function(r){ FIGS.tests.data[r.k] = {n: r.n.replace(', regular rhythm', '').replace(' (lung protective)', ''), line: r.n + '.'}; });
 FIGS.tests.svg = function(k){
-  var R = TROWS.filter(function(r){ return r.k === k; })[0], h = svgOpen('0 0 360 ' + (R.c.length * 62 + 6), 'Which fluid-responsiveness tests are valid');
+  var R = TROWS.filter(function(r){ return r.k === k; })[0], h = svgOpen('0 0 360 ' + (R.c.length * 66 + 6), 'Which fluid-responsiveness tests are valid');
   R.c.forEach(function(c, j){
-    var y = 4 + j * 62, col = c[0] === 'y' ? 'var(--ok)' : c[0] === 'w' ? 'var(--warn)' : 'var(--muted)';
-    h += '<rect x="4" y="' + y + '" width="352" height="54" rx="10" style="fill:var(--card);stroke:' + col + ';stroke-width:' + (c[0] === 'n' ? 1.5 : 2.5) + '"/>';
+    var y = 4 + j * 66, col = c[0] === 'y' ? 'var(--ok)' : c[0] === 'w' ? 'var(--warn)' : 'var(--muted)';
+    h += '<rect x="4" y="' + y + '" width="352" height="58" rx="10" style="fill:var(--card);stroke:' + col + ';stroke-width:' + (c[0] === 'n' ? 1.5 : 2.5) + '"/>';
     h += tx(16, y + 20, TCOLS[j] + ': ' + (c[0] === 'y' ? 'valid' : c[0] === 'w' ? 'caveat' : 'not valid'), {a: 'start', s: 12, w: 700, c: col});
     var words = c[1].split(' '), l1 = '', l2 = ''; words.forEach(function(w){ if ((l1 + ' ' + w).length < 50 && !l2) l1 += (l1 ? ' ' : '') + w; else l2 += (l2 ? ' ' : '') + w; });
     if (l2.length > 52) l2 = l2.slice(0, 50) + '…';
-    h += tx(16, y + 36, l1, {a: 'start', s: 10.5, sans: true}) + tx(16, y + 49, l2, {a: 'start', s: 10.5, sans: true});
+    h += tx(16, y + 36, l1, {a: 'start', s: 10.5, sans: true}) + tx(16, y + 51, l2, {a: 'start', s: 10.5, sans: true});
   });
   return h + '</svg>';
 };
