@@ -651,7 +651,7 @@ $('altbox').innerHTML = Object.keys(SWAPS).map(function(k){ return '<div class="
 
 /* SVG helpers */
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + esc(label) + '" class="fig">'; }
-function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + (o.s || 11) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + Math.max(12, o.s || 12) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
 function pth(d, c, w, extra){ return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round"' + (extra || '') + '/>'; }
 
 /* 1. Action potential over the ECG */
@@ -663,7 +663,7 @@ var AP = {
 };
 function apSVG(k){
   var s = AP[k], p = s.plat, x0 = 40;
-  var h = svgOpen('0 0 340 230', 'Ventricular action potential above an ECG beat: ' + s.n);
+  var h = svgOpen('0 0 340 236', 'Ventricular action potential above an ECG beat: ' + s.n);
   h += tx(8, 18, 'Cell', {a: 'start', s: 10.5, c: 'var(--muted)'}) + tx(8, 138, 'ECG', {a: 'start', s: 10.5, c: 'var(--muted)'});
   /* action potential: rest at y 100, peak 26, plateau 40 */
   var endPlat = 150 + p, endRep = 200 + p;
@@ -756,7 +756,7 @@ function rateSVG(qt, hr){
   var lo = 280, hi = 640, y = function(v){ return B - (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * (B - T); };
   var h = svgOpen('0 0 ' + W + ' ' + H, 'Corrected QT across heart rates for a QT of ' + qt + ' ms');
   [300, 400, 500, 600].forEach(function(v){ h += pth('M' + L + ' ' + y(v) + ' L' + R + ' ' + y(v), 'var(--line)', 1) + tx(L - 4, y(v) + 4, v, {a: 'end', s: 10.5, c: 'var(--muted)'}); });
-  [40, 60, 85, 100, 150].forEach(function(v){ h += tx(x(v), B + 14, v, {s: 10.5, c: 'var(--muted)'}); });
+  [40, 60, 85, 100, 150].forEach(function(v){ h += tx(Math.min(x(v), W - 13), B + 14, v, {s: 10.5, c: 'var(--muted)'}); });
   h += tx((L + R) / 2, B + 30, 'heart rate /min', {s: 10.5, c: 'var(--muted)'});
   h += '<rect x="' + x(60) + '" y="' + T + '" width="' + (x(85) - x(60)) + '" height="' + (B - T) + '" fill="var(--fill)"/>';
   h += pth('M' + L + ' ' + y(500) + ' L' + R + ' ' + y(500), 'var(--bad)', 1, ' stroke-dasharray="4 4"') + tx(R, y(500) - 4, '500', {a: 'end', s: 10.5, c: 'var(--bad)'});
@@ -766,7 +766,7 @@ function rateSVG(qt, hr){
     h += pth(d, cols[k], k === 'baz' ? 2.5 : 2);
   });
   h += pth('M' + x(hr) + ' ' + T + ' L' + x(hr) + ' ' + B, 'var(--ink)', 1.5);
-  h += tx(L + 6, T + 12, 'Bazett', {a: 'start', s: 11, w: 700, c: 'var(--bad)'}) + tx(L + 66, T + 12, 'Fridericia', {a: 'start', s: 11, w: 700, c: 'var(--accent)'}) + tx(L + 146, T + 12, 'Framingham', {a: 'start', s: 11, w: 700, c: 'var(--ok)'});
+  h += tx(L + 6, T + 12, 'Bazett', {a: 'start', s: 11, w: 700, c: 'var(--bad)'}) + tx(L + 66, T + 12, 'Fridericia', {a: 'start', s: 11, w: 700, c: 'var(--accent)'}) + tx(L + 152, T + 12, 'Framingham', {a: 'start', s: 11, w: 700, c: 'var(--ok)'});
   return h + '</svg>';
 }
 function mountRate(host, qt0, hr0){

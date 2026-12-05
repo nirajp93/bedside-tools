@@ -743,7 +743,7 @@ window.addEventListener('hashchange', fromHash);
 
 /* SVG helpers */
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + esc(label) + '" class="fig">'; }
-function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + (o.s || 11) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + Math.max(12, o.s || 12) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
 function ln(x1, y1, x2, y2, c, w, dash){ return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (c || 'var(--line)') + '" stroke-width="' + (w || 1) + '"' + (dash ? ' stroke-dasharray="4 3"' : '') + '/>'; }
 function rc(x, y, w, h, f, s){ return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="4" fill="' + f + '"' + (s ? ' stroke="' + s + '"' : '') + '/>'; }
 function r1(v){ return Math.round(v * 10) / 10; }
@@ -755,12 +755,12 @@ var HALF = {
   dab30: {n: 'Dabigatran, CrCl 30–49', hl: 18, off: [2, 4], line: 'About 18 h when CrCl is 30 to 50: fewer half-lives pass each day, so the holds double to 2 and 4 days.'}
 };
 function halfSVG(k, p){
-  var d = HALF[k], X = function(h){ return 44 + h * 2.4; }, Y = function(v){ return 182 - v * 1.5; };
+  var d = HALF[k], X = function(h){ return 44 + h * 2.3; }, Y = function(v){ return 182 - v * 1.5; };
   var s = svgOpen('0 0 340 228', 'Drug left after the last dose: ' + d.n), pts = [];
   for (var h = 0; h <= 120; h += 2) pts.push(X(h).toFixed(1) + ',' + Y(100 * Math.pow(0.5, h / d.hl)).toFixed(1));
   s += ln(44, 32, 44, 182, 'var(--muted)') + ln(44, 182, 332, 182, 'var(--muted)');
   [0, 50, 100].forEach(function(v){ s += tx(38, Y(v) + 4, v + '%', {a: 'end', s: 10.5, c: 'var(--muted)'}) + (v ? ln(44, Y(v), 332, Y(v), 'var(--line)', 1, 1) : ''); });
-  [0, 24, 48, 72, 96, 120].forEach(function(t){ s += tx(X(t), 198, t + ' h', {s: 10.5, c: 'var(--muted)'}); });
+  [0, 24, 48, 72, 96, 120].forEach(function(t){ s += tx(X(t), 202, t + ' h', {s: 10.5, c: 'var(--muted)'}); });
   s += tx(188, 220, 'hours since the last dose', {s: 10.5, c: 'var(--muted)', sans: 1});
   s += rc(44, Y(6.25), 288, Y(3.1) - Y(6.25), 'var(--okbg)') + tx(330, Y(6.25) - 3, '4–5 half-lives', {a: 'end', s: 10.5, c: 'var(--ok)'});
   s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="var(--accent)" stroke-width="2.5"/>';
@@ -779,18 +779,18 @@ function warSVG(k, p){
   if (k === 'stop' || k === 'start'){
     var X = function(dd){ return 44 + dd * 34; }, Y = function(v){ return 180 - v * 1.4; };
     s += ln(44, 34, 44, 180, 'var(--muted)') + ln(44, 180, 330, 180, 'var(--muted)');
-    for (var dd = 0; dd <= 8; dd += 2) s += tx(X(dd), 196, 'day ' + dd, {s: 10.5, c: 'var(--muted)'});
+    for (var dd = 0; dd <= 8; dd += 2) s += tx(X(dd), 200, 'day ' + dd, {s: 10.5, c: 'var(--muted)'});
     s += tx(38, Y(100) + 4, '100%', {a: 'end', s: 10.5, c: 'var(--muted)'}) + tx(38, Y(0) + 4, '0', {a: 'end', s: 10.5, c: 'var(--muted)'});
     function curve(f, c){ var pts = []; for (var t = 0; t <= 8.01; t += 0.25) pts.push(X(t).toFixed(1) + ',' + Y(f(t)).toFixed(1)); return '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + c + '" stroke-width="2.5"/>'; }
     if (k === 'stop'){
       s += curve(function(t){ return 100 * Math.pow(0.5, t * 24 / 40); }, 'var(--accent)') + tx(X(1.2), Y(70), 'warfarin left', {a: 'start', s: 10.5, c: 'var(--accent)'});
       s += ln(X(6), 30, X(6), 180, 'var(--warn)', 1.5, 1) + tx(X(6) - 4, 30, 'procedure, 5 days off', {a: 'end', s: 10.5, c: 'var(--warn)', w: 600}) + tx(X(6) - 4, 44, '≈' + Math.round(100 * Math.pow(0.5, 144 / 40)) + '% left', {a: 'end', s: 10.5, c: 'var(--warn)'});
-      s += tx(186, 214, 'days since the last dose on day −6 (schematic)', {s: 10.5, c: 'var(--muted)', sans: 1});
+      s += tx(186, 216, 'days since the last dose on day −6 (schematic)', {s: 10.5, c: 'var(--muted)', sans: 1});
     } else {
       s += curve(function(t){ return 30 + 70 * Math.pow(0.5, t * 24 / 6); }, 'var(--warn)') + curve(function(t){ return 30 + 70 * Math.pow(0.5, t * 24 / 60); }, 'var(--accent)');
       s += tx(X(0.7), Y(28) + 14, 'factor VII', {a: 'start', s: 10.5, c: 'var(--warn)'}) + tx(X(3.4), Y(62), 'prothrombin (II)', {a: 'start', s: 10.5, c: 'var(--accent)'});
       s += rc(X(4), 34, X(8) - X(4), 12, 'var(--okbg)') + tx(X(6), 44, 'full effect day 4–8', {s: 10.5, c: 'var(--ok)'});
-      s += tx(186, 214, 'days after restarting (schematic factor activity)', {s: 10.5, c: 'var(--muted)', sans: 1});
+      s += tx(186, 216, 'days after restarting (schematic factor activity)', {s: 10.5, c: 'var(--muted)', sans: 1});
     }
     return s + '</svg>';
   }
@@ -818,12 +818,12 @@ var PLT = {
 function pltSVG(k, p){
   var X = function(dd){ return 44 + dd * 27; }, Y = function(v){ return 170 - v * 1.3; }, s = svgOpen('0 0 340 214', 'Platelet function after stopping: ' + PLT[k].n), pts = [];
   s += ln(44, 34, 44, 170, 'var(--muted)') + ln(44, 170, 330, 170, 'var(--muted)');
-  for (var dd = 0; dd <= 10; dd += 2) s += tx(X(dd), 186, dd === 10 ? '10' : 'day ' + dd, {s: 10.5, c: 'var(--muted)'});
+  for (var dd = 0; dd <= 10; dd += 2) s += tx(X(dd), 190, dd === 10 ? '10' : 'day ' + dd, {s: 10.5, c: 'var(--muted)'});
   s += tx(38, Y(100) + 4, '100%', {a: 'end', s: 10.5, c: 'var(--muted)'}) + tx(38, Y(0) + 4, '0', {a: 'end', s: 10.5, c: 'var(--muted)'});
   for (var t = 0; t <= 10; t += 0.25) pts.push(X(t).toFixed(1) + ',' + Y(k === 'irrev' ? Math.min(100, t * 100 / 8.5) : 100 / (1 + Math.exp(-(t - 1.8) * 2))).toFixed(1));
   s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="var(--accent)" stroke-width="2.5"/>';
   (k === 'irrev' ? [[5, 'clopidogrel'], [7, 'prasugrel']] : [[3, '3 days'], [5, '5 days']]).forEach(function(m, j){ s += ln(X(m[0]), 24, X(m[0]), 170, 'var(--warn)', 1.5, 1) + tx(X(m[0]) + (j ? 4 : -4), 160, m[1], {a: j ? 'start' : 'end', s: 10.5, c: 'var(--warn)', w: 600}); });
-  s += tx(186, 206, 'platelet function after the last dose (schematic)', {s: 10.5, c: 'var(--muted)', sans: 1});
+  s += tx(186, 207, 'platelet function after the last dose (schematic)', {s: 10.5, c: 'var(--muted)', sans: 1});
   return s + '</svg>';
 }
 /* 4. Stent timing: each band coloured by the engine's stentPlan. */
@@ -857,7 +857,7 @@ function neurSVG(k, p){
     : [['Apixaban 2.5 mg ×2', neurHold('api', 'proph', 60).h], ['Rivaroxaban 10 mg', neurHold('riv', 'proph', 60).h], ['Riva 10 mg, CrCl <30', neurHold('riv', 'proph', 20).h], ['Dabigatran', neurHold('dab', 'proph', 60).h], ['Enoxaparin', 12]];
   var X = function(h){ return 150 + h * 1.2; }, s = svgOpen('0 0 340 ' + (30 + rows.length * 28 + 20), 'Hold before a spinal or epidural: ' + NEU[k].n);
   rows.forEach(function(r, n){ var y = 30 + n * 28; s += tx(144, y + 14, r[0], {a: 'end', s: 10.5, sans: 1}) + rc(150, y, X(r[1]) - 150, 20, r[1] >= 72 ? 'var(--warn)' : 'var(--accent)') + tx(X(r[1]) + 4, y + 14, r[1] + ' h', {a: 'start', s: 10.5, w: 600}); });
-  s += tx(150, 18, 'hours from the last dose to the needle', {a: 'start', s: 10.5, c: 'var(--muted)', sans: 1});
+  s += tx(8, 18, 'hours from the last dose to the needle', {a: 'start', s: 10.5, c: 'var(--muted)', sans: 1});
   return s + '</svg>';
 }
 var FIGS = {

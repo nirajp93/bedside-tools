@@ -672,11 +672,11 @@ var TRIALS = [
 /* Figures: plain SVG strings in the shared colour names. */
 var FS = 'font-family:var(--sans)', FM = 'font-family:var(--mono)';
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + label + '" class="fig">'; }
-function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + (o.s || 11) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + Math.max(12, o.s || 12) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
 function bx(x, y, w, h, t1, t2, st){
   var fill = st === 'hot' ? 'var(--warnbg)' : st === 'on' ? 'var(--card)' : 'var(--fill)', stroke = st === 'hot' ? 'var(--warn)' : st === 'on' ? 'var(--accent)' : 'var(--line)';
   return '<g' + (st === 'dim' ? ' opacity=".74"' : '') + '><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="' + fill + '" stroke="' + stroke + '"' + (st === 'hot' || st === 'on' ? ' stroke-width="2"' : '') + '/>' +
-    tx(x + w / 2, y + (t2 ? h / 2 - 2 : h / 2 + 4), t1, {sans: 1, s: 12, w: 600}) + (t2 ? tx(x + w / 2, y + h / 2 + 12, t2, {s: 10.5, c: 'var(--muted)'}) : '') + '</g>';
+    tx(x + w / 2, y + (t2 ? h / 2 - 2 : h / 2 + 4), t1, {sans: 1, s: 12, w: 600}) + (t2 ? tx(x + w / 2, y + h / 2 + 12, t2, {sans: 1, s: 12, c: 'var(--muted)'}) : '') + '</g>';
 }
 
 var RKEYS = ['a1','b1','b2','d1','v1','at1','pde','no'];
@@ -686,16 +686,16 @@ RECEPT.mil.line = 'Milrinone raises output and relaxes vessels by blocking PDE-3
 function receptSVG(k){
   var A = AG[k], s = svgOpen('0 0 360 258', 'Receptors and effects of ' + A.n);
   RKEYS.forEach(function(r, n){
-    var col = n % 4, row = Math.floor(n / 4), x = 6 + col * 88, y = 8 + row * 62, v = A.rec[r] || 0;
-    s += bx(x, y, 84, 54, RECN[r][0] + (v ? ' ' + '+++'.slice(0, v) : ''), '', v ? 'on' : 'dim');
-    s += '<g' + (v ? '' : ' opacity=".74"') + '>' + tx(x + 42, y + 46, RECN[r][1], {sans: 1, s: 10.5, c: 'var(--muted)'}) + '</g>';
+    var col = n % 4, row = Math.floor(n / 4), x = 2 + col * 89, y = 8 + row * 62, v = A.rec[r] || 0;
+    s += bx(x, y, 87, 54, RECN[r][0] + (v ? ' ' + '+++'.slice(0, v) : ''), '', v ? 'on' : 'dim');
+    s += '<g' + (v ? '' : ' opacity=".74"') + '>' + tx(x + 43.5, y + 46, RECN[r][1], {sans: 1, s: 10.5, c: 'var(--muted)'}) + '</g>';
   });
   s += tx(6, 150, 'WHAT IT DOES', {a: 'start', s: 10.5, c: 'var(--muted)'});
   EFFN.forEach(function(e, n){
-    var x = 6 + n * 88, v = A.eff[n], up = v.indexOf('↑') === 0, dn = v.indexOf('↓') === 0, none = v.indexOf('not') === 0;
-    s += '<rect x="' + x + '" y="160" width="84" height="64" rx="10" fill="' + (dn ? 'var(--warnbg)' : 'var(--fill)') + '" stroke="' + (dn ? 'var(--warn)' : up ? 'var(--accent)' : 'var(--line)') + '"/>';
-    s += tx(x + 42, 180, e, {sans: 1, s: 11.5, w: 600});
-    s += none ? tx(x + 42, 204, 'not listed', {s: 10.5, c: 'var(--muted)'}) : tx(x + 42, 208, v.replace(' or ', ' / '), {s: 16, w: 600, c: dn ? 'var(--warn)' : 'var(--ink)'});
+    var x = 2 + n * 89, v = A.eff[n], up = v.indexOf('↑') === 0, dn = v.indexOf('↓') === 0, none = v.indexOf('not') === 0;
+    s += '<rect x="' + x + '" y="160" width="87" height="64" rx="10" fill="' + (dn ? 'var(--warnbg)' : 'var(--fill)') + '" stroke="' + (dn ? 'var(--warn)' : up ? 'var(--accent)' : 'var(--line)') + '"/>';
+    s += tx(x + 43.5, 180, e, {sans: 1, s: 11.5, w: 600});
+    s += none ? tx(x + 43.5, 204, 'not listed', {s: 10.5, c: 'var(--muted)'}) : tx(x + 43.5, 208, v.replace(' or ', ' / '), {s: 16, w: 600, c: dn ? 'var(--warn)' : 'var(--ink)'});
   });
   s += tx(180, 246, '+ to +++: strength of effect on that receptor', {s: 10.5, c: 'var(--muted)'});
   return s + '</svg>';
@@ -730,7 +730,7 @@ function ladderSVG(k){
   var rows = [['Norepinephrine','first drug'],['+ Vasopressin','0.03 units/min'],['+ Epinephrine','still below target'],['+ Dobutamine','pressure fine, heart failing']];
   rows.forEach(function(r, n){ s += bx(6, 176 - n * 56, 160 + n * 22, 46, r[0], r[1], L.st[n]); });
   s += bx(246, 64, 108, 102, 'Hydrocortisone', '200 mg a day', L.at >= 2 ? 'on' : 'dim');
-  s += '<g' + (L.at >= 2 ? '' : ' opacity=".74"') + '>' + tx(354, 150, 'if the need persists', {a: 'end', s: 10.5, c: 'var(--muted)'}) + '</g>';
+  s += '<g' + (L.at >= 2 ? '' : ' opacity=".74"') + '>' + tx(300, 146, 'if the need', {s: 12, c: 'var(--muted)'}) + tx(300, 160, 'persists', {s: 12, c: 'var(--muted)'}) + '</g>';
   return s + '</svg>';
 }
 

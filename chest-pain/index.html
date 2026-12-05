@@ -503,11 +503,11 @@ window.addEventListener('hashchange', fromHash);
 
 /* SVG helpers */
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + esc(label) + '" class="fig">'; }
-function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + (o.s || 11) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + Math.max(12, o.s || 12) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
 function bx(x, y, w, h, t1, t2, stt){
   var fill = stt === 'hot' ? 'var(--warnbg)' : stt === 'on' ? 'var(--card)' : 'var(--fill)', stroke = stt === 'hot' ? 'var(--warn)' : stt === 'on' ? 'var(--accent)' : 'var(--line)';
   return '<g' + (stt === 'dim' ? ' opacity=".74"' : '') + '><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="' + fill + '" stroke="' + stroke + '"' + (stt === 'hot' || stt === 'on' ? ' stroke-width="2"' : '') + '/>' +
-    tx(x + w / 2, y + (t2 ? h / 2 - 2 : h / 2 + 4), t1, {sans: 1, s: 12, w: 600}) + (t2 ? tx(x + w / 2, y + h / 2 + 12, t2, {s: 10.5, c: 'var(--muted)'}) : '') + '</g>';
+    tx(x + w / 2, y + (t2 ? h / 2 - 2 : h / 2 + 4), t1, {sans: 1, s: 12, w: 600}) + (t2 ? tx(x + w / 2, y + h / 2 + 12, t2, {sans: 1, s: 12, c: 'var(--muted)'}) : '') + '</g>';
 }
 function mk(p){ return '<defs>' + [['n','var(--muted)'],['a','var(--accent)']].map(function(k){ return '<marker id="' + p + k[0] + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="' + k[1] + '"/></marker>'; }).join('') + '</defs>'; }
 function ar(d, k, p){ var c = k === 'a' ? 'var(--accent)' : 'var(--muted)'; return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="2" marker-end="url(#' + p + k + ')"/>'; }
@@ -523,12 +523,12 @@ function kinY(curve, t){ if (curve === 'none') return 3; if (curve === 'chr') re
 function kinSVG(k, p){
   var K = KIN[k], X0 = 44, W = 270, Y0 = 200, H = 160;
   function px(t){ return X0 + t / 10 * W; } function py(v){ return Y0 - Math.log(v + 1) / Math.log(181) * H; }
-  var h = svgOpen('0 0 340 232', 'Troponin over hours after symptom onset: ' + K.n);
+  var h = svgOpen('0 0 340 236', 'Troponin over hours after symptom onset: ' + K.n);
   h += '<line x1="' + X0 + '" y1="' + Y0 + '" x2="' + (X0 + W) + '" y2="' + Y0 + '" stroke="var(--muted)"/><line x1="' + X0 + '" y1="' + Y0 + '" x2="' + X0 + '" y2="' + (Y0 - H - 6) + '" stroke="var(--muted)"/>';
   [0, 2, 4, 6, 8, 10].forEach(function(t){ h += tx(px(t), Y0 + 16, t + ' h', {s: 10.5, c: 'var(--muted)'}); });
   h += tx(X0 + W / 2, Y0 + 30, 'hours since symptom onset', {s: 10.5, c: 'var(--muted)'});
   var lines = [['99th percentile', 20, 'var(--warn)'], ['very low', 5, 'var(--ok)']];
-  lines.forEach(function(l){ var y = py(l[1]); h += '<line x1="' + X0 + '" y1="' + y + '" x2="' + (X0 + W) + '" y2="' + y + '" stroke="' + l[2] + '" stroke-dasharray="5 4"/>' + tx(X0 + W, y - 4, l[0], {a: 'end', s: 10.5, c: l[2]}); });
+  lines.forEach(function(l){ var y = py(l[1]); h += '<line x1="' + X0 + '" y1="' + y + '" x2="' + (X0 + W) + '" y2="' + y + '" stroke="' + l[2] + '" stroke-dasharray="5 4"/>' + tx(X0 + W, l[1] === 20 ? y + 15 : y - 4, l[0], {a: 'end', s: 10.5, c: l[2]}); });
   ['mi', 'chr', 'none'].forEach(function(cv){
     var d = ''; for (var t = 0; t <= 10.01; t += 0.25) d += (t ? 'L' : 'M') + px(t).toFixed(1) + ' ' + py(kinY(cv, t)).toFixed(1);
     h += '<path d="' + d + '" fill="none" stroke="' + (cv === K.curve ? 'var(--accent)' : 'var(--line)') + '" stroke-width="' + (cv === K.curve ? 3 : 2) + '"/>';

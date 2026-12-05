@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-look="handbook">
+<html lang="en" data-look="handbook" data-ds="2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -589,10 +589,10 @@ function markers(p){ return '<defs><marker id="' + p + 'a" viewBox="0 0 10 10" r
 function box(x, y, w, h, t1, t2, hot, dash){
   var st = hot === 'bad' ? 'var(--bad)' : hot ? 'var(--warn)' : 'var(--line)', fl = hot === 'bad' ? 'var(--badbg)' : hot ? 'var(--warnbg)' : 'var(--fill)';
   return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="' + fl + '" stroke="' + st + '"' + (hot ? ' stroke-width="2"' : '') + (dash ? ' stroke-dasharray="4 3"' : '') + '/>' +
-    '<text x="' + (x + w / 2) + '" y="' + (y + (t2 ? h / 2 - 3 : h / 2 + 4)) + '" text-anchor="middle" style="' + FS + ';font-size:12px;font-weight:600;fill:var(--ink)">' + esc(t1) + '</text>' +
-    (t2 ? '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 12) + '" text-anchor="middle" style="' + FM + ';font-size:10.5px;fill:' + (hot ? (hot === 'bad' ? 'var(--bad)' : 'var(--warn)') : 'var(--muted)') + '">' + esc(t2) + '</text>' : '');
+    '<text x="' + (x + w / 2) + '" y="' + (y + (t2 ? h / 2 - 3 : h / 2 + 4)) + '" text-anchor="middle" style="' + FS + ';font-size:var(--fs-xs);font-weight:600;fill:var(--ink)">' + esc(t1) + '</text>' +
+    (t2 ? '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 12) + '" text-anchor="middle" style="' + FS + ';font-size:var(--fs-xs);fill:' + (hot ? (hot === 'bad' ? 'var(--bad)' : 'var(--warn)') : 'var(--muted)') + '">' + esc(t2) + '</text>' : '');
 }
-function txt(x, y, t, st, anchor){ return '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'middle') + '" style="' + (st || FM + ';font-size:10.5px;fill:var(--muted)') + '">' + esc(t) + '</text>'; }
+function txt(x, y, t, st, anchor){ return '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'middle') + '" style="' + (st || FM + ';font-size:var(--fs-xs);fill:var(--muted)') + '">' + esc(t) + '</text>'; }
 function arrow(x1, y1, x2, y2, p, off){ return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (off ? 'var(--line)' : 'var(--muted)') + '" stroke-width="2"' + (off ? ' stroke-dasharray="4 3"' : '') + ' marker-end="url(#' + p + 'a)"/>'; }
 
 var AXIS = {
@@ -611,7 +611,7 @@ function axisSVG(k, p){
   h += arrow(135, 54, 135, 90, p, S.off) + arrow(135, 134, 135, 170, p, S.off);
   /* brake: cortisol feedback on the left */
   h += '<path d="M70 195 H40 V33 H66" fill="none" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#' + p + 'a)"/><line x1="40" y1="113" x2="66" y2="113" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#' + p + 'a)"/>';
-  h += txt(32, 120, 'brake', FM + ';font-size:var(--fs-xs);fill:var(--muted)', 'end') + txt(58, 28, '−', FS + ';font-size:var(--fs-ui);font-weight:700;fill:var(--ink)') + txt(58, 108, '−', FS + ';font-size:var(--fs-ui);font-weight:700;fill:var(--ink)');
+  h += '<text x="30" y="113" text-anchor="middle" transform="rotate(-90 30 113)" style="' + FM + ';font-size:var(--fs-xs);fill:var(--muted)">brake</text>' + txt(58, 28, '−', FS + ';font-size:var(--fs-ui);font-weight:700;fill:var(--ink)') + txt(58, 108, '−', FS + ';font-size:var(--fs-ui);font-weight:700;fill:var(--ink)');
   if (S.pill){
     h += '<rect x="226" y="' + (S.small ? 104 : 96) + '" width="' + (S.small ? 80 : 104) + '" height="' + (S.small ? 22 : 34) + '" rx="' + (S.small ? 11 : 17) + '" fill="var(--warnbg)" stroke="var(--warn)" stroke-width="2"/>';
     h += txt(226 + (S.small ? 40 : 52), S.small ? 119 : 117, S.small ? 'small dose' : 'steroid', FS + ';font-size:var(--fs-xs);font-weight:600;fill:var(--warn)');
@@ -661,16 +661,16 @@ var LAD = {
   crisis: {n: 'Crisis', s: 3, line: 'Adrenal crisis: hydrocortisone 100 mg IV or IM now, rapid saline, then 200 mg over 24 h until recovered.'}
 };
 function ladSVG(k, p){
-  var h = svgOpen('0 0 340 220', 'Stress dose ladder: ' + LAD[k].n), L = LAD[k].s;
+  var h = svgOpen('0 0 356 236', 'Stress dose ladder: ' + LAD[k].n), L = LAD[k].s;
   var steps = [['Usual dose', 'tablets'], ['Minor', 'HC 40 mg PO'], ['Major', 'HC 100 IV + 200/24 h'], ['Crisis', '100 IV + saline']];
   steps.forEach(function(s, n){
-    var x = 8 + n * 82, hgt = 40 + n * 44, y = 200 - hgt, on = n === L;
-    h += '<rect x="' + x + '" y="' + y + '" width="76" height="' + hgt + '" rx="8" fill="' + (on ? (n === 3 ? 'var(--badbg)' : 'var(--warnbg)') : 'var(--fill)') + '" stroke="' + (on ? (n === 3 ? 'var(--bad)' : 'var(--warn)') : 'var(--line)') + '"' + (on ? ' stroke-width="2"' : '') + '/>';
-    h += txt(x + 38, y + 18, s[0], FS + ';font-size:var(--fs-xs);font-weight:600;fill:var(--ink)');
+    var x = 6 + n * 87, hgt = 40 + n * 44, y = 200 - hgt, on = n === L;
+    h += '<rect x="' + x + '" y="' + y + '" width="84" height="' + hgt + '" rx="8" fill="' + (on ? (n === 3 ? 'var(--badbg)' : 'var(--warnbg)') : 'var(--fill)') + '" stroke="' + (on ? (n === 3 ? 'var(--bad)' : 'var(--warn)') : 'var(--line)') + '"' + (on ? ' stroke-width="2"' : '') + '/>';
+    h += txt(x + 42, y + 18, s[0], FS + ';font-size:var(--fs-xs);font-weight:600;fill:var(--ink)');
     var parts = s[1].split(' + ');
-    parts.forEach(function(t, m){ h += txt(x + 38, y + 34 + m * 13, (m ? '+ ' : '') + t, FM + ';font-size:var(--fs-xs);fill:' + (on ? (n === 3 ? 'var(--bad)' : 'var(--warn)') : 'var(--muted)')); });
+    parts.forEach(function(t, m){ h += txt(x + 42, y + 34 + m * 14, (m ? '+ ' : '') + t, FS + ';font-size:var(--fs-xs);fill:' + (on ? (n === 3 ? 'var(--bad)' : 'var(--warn)') : 'var(--muted)')); });
   });
-  h += txt(170, 215, 'hydrocortisone (HC) per day, ESE/ES 2024 Table 8');
+  h += txt(178, 218, 'hydrocortisone (HC) per day,') + txt(178, 232, 'ESE/ES 2024 Table 8');
   return h + '</svg>';
 }
 

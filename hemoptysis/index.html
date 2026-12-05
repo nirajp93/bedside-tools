@@ -456,7 +456,7 @@ var CASES = [
 /* Figures: site-drawn SVG, shared colour names only. Schematic, not to scale. */
 var FM = 'font-family:var(--mono)';
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + label + '" class="fig">'; }
-function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + FM + ';font-size:' + (o.s || 11.5) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + FM + ';font-size:' + Math.max(12, o.s || 12) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
 function rect(x, y, w, h, st){ var s = st === 'hot' ? 'fill:var(--card);stroke:var(--accent);stroke-width:2.5' : st === 'dim' ? 'fill:var(--fill);stroke:var(--line);stroke-width:1.5' : st === 'ok' ? 'fill:var(--okbg);stroke:var(--ok);stroke-width:2' : st === 'bad' ? 'fill:var(--badbg);stroke:var(--bad);stroke-width:2.5' : 'fill:var(--card);stroke:var(--muted);stroke-width:1.5'; return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" style="' + s + '"/>'; }
 function arrow(x1, y1, x2, y2, hot){ var c = hot === 'bad' ? 'var(--bad)' : hot ? 'var(--accent)' : 'var(--muted)'; var a = Math.atan2(y2 - y1, x2 - x1), l = 7; return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:' + c + ';stroke-width:' + (hot ? 2.5 : 1.5) + '"/><path d="M' + x2 + ' ' + y2 + ' L' + (x2 - l * Math.cos(a - 0.45)) + ' ' + (y2 - l * Math.sin(a - 0.45)) + ' L' + (x2 - l * Math.cos(a + 0.45)) + ' ' + (y2 - l * Math.sin(a + 0.45)) + ' Z" style="fill:' + c + '"/>'; }
 
@@ -470,14 +470,14 @@ var CIRC = {
 function circSVG(k){
   var H = CIRC[k].hot, h = svgOpen('0 0 360 300', 'The two blood supplies of the lung');
   function on(x){ return H.indexOf(x) >= 0; }
-  h += rect(14, 12, 150, 50, on('ao') ? 'hot' : '') + tx(89, 33, 'Aorta', {w: 600}) + tx(89, 50, 'systemic pressure', {s: 10.5, c: 'var(--muted)'});
-  h += rect(196, 12, 150, 50, on('rv') ? 'hot' : '') + tx(271, 33, 'Right ventricle', {w: 600}) + tx(271, 50, 'low pressure', {s: 10.5, c: 'var(--muted)'});
+  h += rect(6, 12, 166, 50, on('ao') ? 'hot' : '') + tx(89, 33, 'Aorta', {w: 600}) + tx(89, 50, 'systemic pressure', {s: 10.5, c: 'var(--muted)'});
+  h += rect(188, 12, 166, 50, on('rv') ? 'hot' : '') + tx(271, 33, 'Right ventricle', {w: 600}) + tx(271, 50, 'low pressure', {s: 10.5, c: 'var(--muted)'});
   h += arrow(89, 62, 89, 96, on('ao')) + arrow(271, 62, 271, 96, on('rv'));
-  h += rect(14, 98, 150, 56, on('ba') ? 'bad' : '') + tx(89, 120, 'Bronchial', {w: 600}) + tx(89, 136, 'arteries', {w: 600}) + tx(89, 150, k === 'norm' ? 'about 1% of flow' : on('ba') ? 'about 90% of bleeds' : '', {s: 10.5, c: on('ba') ? 'var(--bad)' : 'var(--muted)'});
-  h += rect(196, 98, 150, 56, on('pa') ? (k === 'pa' ? 'bad' : 'hot') : '') + tx(271, 120, 'Pulmonary', {w: 600}) + tx(271, 136, 'arteries', {w: 600}) + tx(271, 150, k === 'norm' ? 'about 99% of flow' : k === 'pa' ? 'about 5% of bleeds' : '', {s: 10.5, c: k === 'pa' ? 'var(--bad)' : 'var(--muted)'});
+  h += rect(6, 98, 166, 56, on('ba') ? 'bad' : '') + tx(89, 120, 'Bronchial', {w: 600}) + tx(89, 136, 'arteries', {w: 600}) + tx(89, 150, k === 'norm' ? 'about 1% of flow' : on('ba') ? 'about 90% of bleeds' : '', {s: 10.5, c: on('ba') ? 'var(--bad)' : 'var(--muted)'});
+  h += rect(188, 98, 166, 56, on('pa') ? (k === 'pa' ? 'bad' : 'hot') : '') + tx(271, 120, 'Pulmonary', {w: 600}) + tx(271, 136, 'arteries', {w: 600}) + tx(271, 150, k === 'norm' ? 'about 99% of flow' : k === 'pa' ? 'about 5% of bleeds' : '', {s: 10.5, c: k === 'pa' ? 'var(--bad)' : 'var(--muted)'});
   h += arrow(89, 154, 89, 196, on('ba') ? 'bad' : false) + arrow(271, 154, 271, 196, k === 'pa' ? 'bad' : on('pa'));
-  h += rect(14, 198, 150, 60, on('ba') ? 'bad' : 'dim') + tx(89, 222, 'Airway walls', {w: 600, c: on('ba') ? 'var(--ink)' : 'var(--muted)'}) + tx(89, 240, 'bronchi, cavity walls', {s: 10.5, c: 'var(--muted)'});
-  h += rect(196, 198, 150, 60, on('alv') || k === 'pa' ? 'bad' : 'dim') + tx(271, 222, k === 'pa' ? 'Artery wall' : 'Alveolar', {w: 600, c: on('alv') || k === 'pa' ? 'var(--ink)' : 'var(--muted)'}) + tx(271, 240, k === 'pa' ? 'cavity, tear' : 'capillaries', {s: 10.5, c: 'var(--muted)'});
+  h += rect(6, 198, 166, 60, on('ba') ? 'bad' : 'dim') + tx(89, 222, 'Airway walls', {w: 600, c: on('ba') ? 'var(--ink)' : 'var(--muted)'}) + tx(89, 240, 'bronchi, cavity walls', {s: 10.5, c: 'var(--muted)'});
+  h += rect(188, 198, 166, 60, on('alv') || k === 'pa' ? 'bad' : 'dim') + tx(271, 222, k === 'pa' ? 'Artery wall' : 'Alveolar', {w: 600, c: on('alv') || k === 'pa' ? 'var(--ink)' : 'var(--muted)'}) + tx(271, 240, k === 'pa' ? 'cavity, tear' : 'capillaries', {s: 10.5, c: 'var(--muted)'});
   h += tx(180, 286, k === 'norm' ? 'Both supplies meet in the lung' : k === 'cap' ? 'Bleeding across both lungs' : 'Blood floods the airways', {s: 11, w: 600, c: k === 'norm' ? 'var(--muted)' : 'var(--bad)'});
   return h + '</svg>';
 }

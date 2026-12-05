@@ -564,11 +564,11 @@ function switchRule(from, to, x){
 /* Figures. Drawn for this site; data shared with the engine above. */
 var FS = 'font-family:var(--sans)', FM = 'font-family:var(--mono)';
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + label + '" class="fig">'; }
-function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + (o.s || 11) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + Math.max(12, o.s || 12) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
 function bx(x, y, w, h, t1, t2, st){
   var fill = st === 'hot' ? 'var(--warnbg)' : st === 'on' ? 'var(--card)' : 'var(--fill)', stroke = st === 'hot' ? 'var(--warn)' : st === 'on' ? 'var(--accent)' : 'var(--line)';
   return '<g' + (st === 'dim' ? ' opacity=".74"' : '') + '><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="' + fill + '" stroke="' + stroke + '"' + (st === 'hot' || st === 'on' ? ' stroke-width="2"' : '') + '/>' +
-    tx(x + w / 2, y + (t2 ? h / 2 - 2 : h / 2 + 4), t1, {sans: 1, s: 12, w: 600}) + (t2 ? tx(x + w / 2, y + h / 2 + 12, t2, {s: 10.5, c: 'var(--muted)'}) : '') + '</g>';
+    tx(x + w / 2, y + (t2 ? h / 2 - 2 : h / 2 + 4), t1, {sans: 1, s: 12, w: 600}) + (t2 ? tx(x + w / 2, y + h / 2 + 12, t2, {sans: 1, s: 12, c: 'var(--muted)'}) : '') + '</g>';
 }
 function mk(p){ return '<defs>' + [['n','var(--muted)'],['u','var(--warn)'],['x','var(--bad)'],['a','var(--accent)']].map(function(k){ return '<marker id="' + p + k[0] + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="' + k[1] + '"/></marker>'; }).join('') + '</defs>'; }
 function ar(d, k, p, w){ var c = k === 'u' ? 'var(--warn)' : k === 'x' ? 'var(--bad)' : k === 'a' ? 'var(--accent)' : 'var(--muted)'; return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + (w || (k === 'n' ? 2 : 3)) + '"' + (k === 'x' ? ' stroke-dasharray="5 4"' : '') + ' marker-end="url(#' + p + k + ')"/>'; }
@@ -618,11 +618,11 @@ var BRIDGE = {
 };
 var HALF = [['Factor VII', 5, '4–6 h', 0], ['Protein C', 8, '8 h', 1], ['Factor IX', 24, '24 h', 0], ['Protein S', 30, '30 h', 1], ['Factor X', 60, '48–72 h', 0], ['Factor II', 60, '60 h', 0]];
 function bridgeSVG(k){
-  var s = BRIDGE[k], h = svgOpen('0 0 340 228', 'Warfarin and clotting factor levels: ' + s.n);
-  HALF.forEach(function(f, n){ var y = 10 + n * 32, frac = Math.pow(0.5, s.t / f[1]), w = Math.max(3, 150 * frac);
-    h += tx(4, y + 15, f[0], {a: 'start', sans: 1, s: 12, w: 600}) + tx(4, y + 27, 'half-life ' + f[2], {a: 'start', s: 10.5, c: 'var(--muted)'});
-    h += '<rect x="110" y="' + (y + 4) + '" width="150" height="16" rx="4" fill="var(--fill)"/><rect x="110" y="' + (y + 4) + '" width="' + w + '" height="16" rx="4" fill="' + (f[3] ? 'var(--ok)' : 'var(--accent)') + '"/>' + tx(268, y + 16, Math.round(frac * 100) + '%', {a: 'start', s: 11}); });
-  h += tx(170, 221, 'schematic: as if synthesis stopped completely', {s: 10.5, c: 'var(--muted)'});
+  var s = BRIDGE[k], h = svgOpen('0 0 340 236', 'Warfarin and clotting factor levels: ' + s.n);
+  HALF.forEach(function(f, n){ var y = 8 + n * 34, frac = Math.pow(0.5, s.t / f[1]), w = Math.max(3, 150 * frac);
+    h += tx(4, y + 12, f[0], {a: 'start', sans: 1, s: 12, w: 600}) + tx(4, y + 27, 'half-life ' + f[2], {a: 'start', s: 12, c: 'var(--muted)'});
+    h += '<rect x="138" y="' + (y + 9) + '" width="150" height="16" rx="4" fill="var(--fill)"/><rect x="138" y="' + (y + 9) + '" width="' + w + '" height="16" rx="4" fill="' + (f[3] ? 'var(--ok)' : 'var(--accent)') + '"/>' + tx(296, y + 21, Math.round(frac * 100) + '%', {a: 'start', s: 12}); });
+  h += tx(170, 228, 'schematic: as if synthesis stopped completely', {sans: 1, s: 12, c: 'var(--muted)'});
   return h + '</svg><div class="key" style="display:flex;gap:12px;font-size:var(--fs-xs);color:var(--muted);margin-top:4px"><span><i style="display:inline-block;width:8px;height:8px;border-radius:var(--r-xs);background:var(--accent);margin-right:4px"></i>clotting factor</span><span><i style="display:inline-block;width:8px;height:8px;border-radius:var(--r-xs);background:var(--ok);margin-right:4px"></i>natural anticoagulant</span></div>';
 }
 var RV = {

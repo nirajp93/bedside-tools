@@ -490,7 +490,7 @@ function trachCards(i){
 /* Figures: site-drawn SVG, shared colour names only. Physiology figures are teaching sketches, not patient data. */
 var FM = 'font-family:var(--mono)', FSn = 'font-family:var(--sans)';
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + label + '" class="fig">'; }
-function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FSn : FM) + ';font-size:' + (o.s || 11.5) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FSn : FM) + ';font-size:' + Math.max(12, o.s || 12) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
 function rect(x, y, w, h, st){ var s = st === 'hot' ? 'fill:var(--card);stroke:var(--accent);stroke-width:2.5' : st === 'dim' ? 'fill:var(--fill);stroke:var(--line);stroke-width:1.5' : st === 'bad' ? 'fill:var(--badbg);stroke:var(--bad);stroke-width:2.5' : 'fill:var(--card);stroke:var(--muted);stroke-width:1.5'; return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" style="' + s + '"/>'; }
 function bar(x, y, w, h, hot){ return '<rect x="' + x + '" y="' + y + '" width="' + Math.max(w, 0) + '" height="' + h + '" rx="4" style="fill:' + (hot ? 'var(--accent)' : 'var(--muted)') + '"/>'; }
 function arrow(x1, y1, x2, y2, hot){ var c = hot ? 'var(--accent)' : 'var(--muted)'; var a = Math.atan2(y2 - y1, x2 - x1), l = 7; return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:' + c + ';stroke-width:' + (hot ? 2.5 : 1.5) + '"/><path d="M' + x2 + ' ' + y2 + ' L' + (x2 - l * Math.cos(a - 0.45)) + ' ' + (y2 - l * Math.sin(a - 0.45)) + ' L' + (x2 - l * Math.cos(a + 0.45)) + ' ' + (y2 - l * Math.sin(a + 0.45)) + ' Z" style="fill:' + c + '"/>'; }
@@ -546,10 +546,10 @@ var FIGS = {
     brain: {n: 'Commands', line: 'Unable to follow 4 simple commands: failure about 4 times as likely. With all three risks, every patient in the study failed; with none, 3%.'},
     larynx: {n: 'Larynx', line: 'Edema from the tube narrows the airway once it is out: stridor. A failed cuff leak test flags it; a steroid hours before extubation reduces it.'}},
     svg: function(k){
-      var D = [['Weak cough', 4.8, 'cough'], ['Heavy secretions', 3.0, 'secr'], ['Cannot follow commands', 4.3, 'brain']], h = svgOpen('0 0 360 190', 'Relative risk of extubation failure by airway factor');
+      var D = [['Weak cough', 4.8, 'cough'], ['Heavy secretions', 3.0, 'secr'], ['Cannot follow commands', 4.3, 'brain']], h = svgOpen('0 0 360 194', 'Relative risk of extubation failure by airway factor');
       if (k === 'larynx'){ h += rect(60, 30, 240, 60, 'on') + tx(180, 55, 'cuff leak test', {w: 700}) + tx(180, 74, 'no leak: steroid ≥4 h before', {s: 11, c: 'var(--muted)'}); h += arrow(180, 92, 180, 116, true) + rect(60, 118, 240, 54, 'hot') + tx(180, 142, 'laryngeal edema 22% → 3%', {w: 700}) + tx(180, 160, 'methylprednisolone, François 2007', {s: 10.5, c: 'var(--muted)'}); return h + '</svg>'; }
       D.forEach(function(d, j){ var y = 14 + j * 52, on = d[2] === k; h += tx(20, y + 12, d[0], {a: 'start', s: 12, w: on ? 700 : 400}); h += '<rect x="20" y="' + (y + 20) + '" width="280" height="16" rx="5" style="fill:var(--fill)"/>' + bar(20, y + 20, d[1] / 6 * 280, 16, on) + tx(340, y + 33, '×' + d[1], {a: 'end', s: 12, w: 700}); });
-      h += tx(180, 180, 'relative risk of failure, Salam 2004 (88 patients)', {s: 10.5, c: 'var(--muted)'});
+      h += tx(180, 172, 'relative risk of failure,', {s: 10.5, c: 'var(--muted)'}) + tx(180, 188, 'Salam 2004 (88 patients)', {s: 10.5, c: 'var(--muted)'});
       return h + '</svg>';
     }},
   wind: {t: 'Weaning classes (WIND)', states: ['share', 'death'], data: {

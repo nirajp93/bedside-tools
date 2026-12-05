@@ -1096,7 +1096,7 @@ function endCase(why){
 }
 
 /* ---------- Timeline figure (from the grade) ---------- */
-function tx(x, y, s, sz, cls, anc){ return '<text x="' + x + '" y="' + y + '" font-size="' + (sz || 11) + '"' + (anc ? ' text-anchor="' + anc + '"' : '') + ' fill="var(--' + (cls || 'ink') + ')">' + esc(s) + '</text>'; }
+function tx(x, y, s, sz, cls, anc){ return '<text x="' + x + '" y="' + y + '" font-size="' + Math.max(12, sz || 12) + '"' + (anc ? ' text-anchor="' + anc + '"' : '') + ' fill="var(--' + (cls || 'ink') + ')">' + esc(s) + '</text>'; }
 function timelineSvg(){
   if (!S || !S.g) return '<p class="note">Finish a case to see its timeline.</p>';
   var rows = S.g.rows, W = 340, top = 26, rh = 34, T = Math.max(60, S.t);
@@ -1132,7 +1132,7 @@ function loopSvg(){
   LOOP.forEach(function(s, i){ var a = -Math.PI / 2 + i * 2 * Math.PI / LOOP.length; var x = cx + 122 * Math.cos(a), y = cy + R * Math.sin(a); var on = s[0] === loopOn;
     var w = s[1].length * 6.8 + 18; var bx = Math.max(4, Math.min(346 - w, x - w / 2));
     h += '<rect x="' + bx + '" y="' + (y - 13) + '" width="' + w + '" height="26" rx="13" fill="var(--' + (on ? 'accent' : 'card') + ')" stroke="var(--' + (on ? 'accent' : 'line') + ')"/>';
-    h += '<text x="' + (bx + w / 2) + '" y="' + (y + 4) + '" font-size="11" text-anchor="middle" fill="var(--' + (on ? 'accent-ink' : 'ink') + ')">' + esc(s[1]) + '</text>'; });
+    h += '<text x="' + (bx + w / 2) + '" y="' + (y + 4) + '" font-size="12" text-anchor="middle" fill="var(--' + (on ? 'accent-ink' : 'ink') + ')">' + esc(s[1]) + '</text>'; });
   h += tx(cx, cy - 4, 'End case:', 11, 'muted', 'middle') + tx(cx, cy + 12, 'final orders', 11, 'muted', 'middle');
   return '<svg class="fig" viewBox="0 0 350 236" role="img" aria-label="The CCS loop: orders, move the clock, results and updates, reassess, location, repeated until the case ends.">' + h + '</svg>';
 }
@@ -1155,15 +1155,16 @@ function drawClocks(){
   [].forEach.call(document.querySelectorAll('[data-cl]'), function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-cl') === clk)); });
 }
 function drawScoreFig(){
-  var h = '', y = 40;
-  h += tx(8, 18, 'One essential action, three outcomes', 11, 'muted');
+  var h = '', y = 48;
+  h += tx(8, 16, 'One essential action, three outcomes', 11, 'muted');
   h += '<rect x="20" y="' + y + '" width="140" height="14" rx="3" fill="var(--okbg)" stroke="var(--ok)"/>' + tx(90, y + 32, 'on time', 11, 'ok', 'middle');
   h += '<rect x="160" y="' + y + '" width="90" height="14" rx="3" fill="var(--warnbg)" stroke="var(--warn)"/>' + tx(205, y + 32, 'late', 11, 'warn', 'middle');
   h += tx(300, y + 32, 'missed', 11, 'bad', 'middle') + '<line x1="250" y1="' + (y + 7) + '" x2="340" y2="' + (y + 7) + '" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 3"/>';
   h += '<line x1="20" y1="' + (y - 6) + '" x2="20" y2="' + (y + 20) + '" stroke="var(--ink)"/>' + tx(14, y - 10, 'trigger', 10.5, 'ink');
-  h += tx(8, 104, 'Harmful or not indicated orders count against you', 11, 'muted');
-  h += tx(8, 120, 'separately: good orders do not cancel them.', 11, 'muted');
-  $('fig-score').innerHTML = '<svg class="fig" viewBox="0 0 350 130" role="img" aria-label="An action done inside its window is on time, a little after is late, and after that it is missed.">' + h + '</svg>';
+  h += tx(8, 104, 'Harmful or not indicated orders', 11, 'muted');
+  h += tx(8, 120, 'count against you separately:', 11, 'muted');
+  h += tx(8, 136, 'good orders do not cancel them.', 11, 'muted');
+  $('fig-score').innerHTML = '<svg class="fig" viewBox="0 0 350 146" role="img" aria-label="An action done inside its window is on time, a little after is late, and after that it is missed.">' + h + '</svg>';
 }
 var OPEN = {
   sick:[['1','Monitor, pulse oximetry, IV access'],['2','Oxygen only if saturation is low'],['3','Bedside tests: glucose, ECG, blood gas'],['4','Treat what is already clear'],['5','Labs and imaging; then the right bed']],
@@ -1174,7 +1175,7 @@ var OPENL = {sick:'An unstable patient: monitoring first, then the bedside tests
   well:'A stable office patient: being aggressive scores lower. Confirm, treat at home if safe, book follow-up.'};
 var opk = 'sick';
 function drawOpen(){
-  var h = ''; OPEN[opk].forEach(function(r, i){ var y = 6 + i * 34; h += '<rect x="6" y="' + y + '" width="338" height="28" rx="8" fill="var(--' + (i === 0 ? 'accent' : 'card') + ')" stroke="var(--' + (i === 0 ? 'accent' : 'line') + ')"/>' + '<text x="20" y="' + (y + 18) + '" font-size="11" fill="var(--' + (i === 0 ? 'accent-ink' : 'muted') + ')">' + r[0] + '</text>' + '<text x="38" y="' + (y + 18) + '" font-size="11.5" fill="var(--' + (i === 0 ? 'accent-ink' : 'ink') + ')">' + esc(r[1]) + '</text>'; });
+  var h = ''; OPEN[opk].forEach(function(r, i){ var y = 6 + i * 34; h += '<rect x="6" y="' + y + '" width="338" height="28" rx="8" fill="var(--' + (i === 0 ? 'accent' : 'card') + ')" stroke="var(--' + (i === 0 ? 'accent' : 'line') + ')"/>' + '<text x="20" y="' + (y + 18) + '" font-size="12" fill="var(--' + (i === 0 ? 'accent-ink' : 'muted') + ')">' + r[0] + '</text>' + '<text x="38" y="' + (y + 18) + '" font-size="12" fill="var(--' + (i === 0 ? 'accent-ink' : 'ink') + ')">' + esc(r[1]) + '</text>'; });
   $('fig-open').innerHTML = '<svg class="fig" viewBox="0 0 350 178" role="img" aria-label="An order of priorities for the opening orders.">' + h + '</svg>';
   $('openline').textContent = OPENL[opk];
   [].forEach.call(document.querySelectorAll('[data-op]'), function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-op') === opk)); });

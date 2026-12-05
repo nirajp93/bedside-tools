@@ -577,7 +577,7 @@ function narrowRows(k){
 /* Figures: site-drawn SVG, shared colour names only. */
 var FM = 'font-family:var(--mono)', FSn = 'font-family:var(--sans)';
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + label + '" class="fig">'; }
-function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FSn : FM) + ';font-size:' + (o.s || 11.5) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FSn : FM) + ';font-size:' + Math.max(12, o.s || 12) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
 function rect(x, y, w, h, st){ var s = st === 'hot' ? 'fill:var(--card);stroke:var(--accent);stroke-width:2.5' : st === 'dim' ? 'fill:var(--fill);stroke:var(--line);stroke-width:1.5' : 'fill:var(--card);stroke:var(--muted);stroke-width:1.5'; return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" style="' + s + '"/>'; }
 function arrow(x1, y1, x2, y2, hot){ var c = hot ? 'var(--accent)' : 'var(--muted)'; var a = Math.atan2(y2 - y1, x2 - x1), l = 7; return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:' + c + ';stroke-width:' + (hot ? 2.5 : 1.5) + '"/><path d="M' + x2 + ' ' + y2 + ' L' + (x2 - l * Math.cos(a - 0.45)) + ' ' + (y2 - l * Math.sin(a - 0.45)) + ' L' + (x2 - l * Math.cos(a + 0.45)) + ' ' + (y2 - l * Math.sin(a + 0.45)) + ' Z" style="fill:' + c + '"/>'; }
 
@@ -636,7 +636,7 @@ var FIGS = {
     }},
   clock: {t: 'When each treatment works', states: ['all'], data: {all: {n: 'First 6 hours', line: 'Bars show onset (left edge) to the usual end of effect over the first 6 hours. Calcium and the shifts are temporary; binders and dialysis remove potassium. UKKA rationale text and US labels.'}},
     svg: function(){
-      var X = function(m){ return 130 + m * (220 / 360); };
+      var X = function(m){ return 130 + m * (214 / 360); };
       var h = svgOpen('0 0 360 ' + (40 + CLOCK.length * 34), 'Onset and duration bars for hyperkalemia treatments');
       [0, 60, 120, 240, 360].forEach(function(m){ h += '<line x1="' + X(m) + '" y1="18" x2="' + X(m) + '" y2="' + (24 + CLOCK.length * 34) + '" style="stroke:var(--line);stroke-width:1"/>' + tx(X(m), 14, m === 0 ? '0' : (m / 60) + ' h', {s: 10.5, c: 'var(--muted)'}); });
       CLOCK.forEach(function(c, n){

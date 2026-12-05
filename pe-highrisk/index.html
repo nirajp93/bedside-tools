@@ -552,7 +552,7 @@ function abs1(f){ return f.abs.length > 0; }
 /* Figures: site-drawn SVG, shared colour names only. Schematic, not to scale. */
 var FM = 'font-family:var(--mono)';
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + label + '" class="fig">'; }
-function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + FM + ';font-size:' + (o.s || 11.5) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + FM + ';font-size:' + Math.max(12, o.s || 12) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
 function rect(x, y, w, h, st){ var s = st === 'hot' ? 'fill:var(--card);stroke:var(--accent);stroke-width:2.5' : st === 'dim' ? 'fill:var(--fill);stroke:var(--line);stroke-width:1.5' : st === 'ok' ? 'fill:var(--okbg);stroke:var(--ok);stroke-width:2' : 'fill:var(--card);stroke:var(--muted);stroke-width:1.5'; return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" style="' + s + '"/>'; }
 function arrow(x1, y1, x2, y2, hot){ var c = hot ? 'var(--accent)' : 'var(--muted)'; var a = Math.atan2(y2 - y1, x2 - x1), l = 7; return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:' + c + ';stroke-width:' + (hot ? 2.5 : 1.5) + '"/><path d="M' + x2 + ' ' + y2 + ' L' + (x2 - l * Math.cos(a - 0.45)) + ' ' + (y2 - l * Math.sin(a - 0.45)) + ' L' + (x2 - l * Math.cos(a + 0.45)) + ' ' + (y2 - l * Math.sin(a + 0.45)) + ' Z" style="fill:' + c + '"/>'; }
 
@@ -595,13 +595,13 @@ function septumSVG(k){
 }
 
 /* Intubation: three hits, one per state. */
-var TUB = [['Induction drug', 'vascular tone and pressure fall'], ['Positive pressure', 'venous return falls, afterload rises'], ['Apnea while intubating', 'rising CO2 and low oxygen tighten lung vessels']];
+var TUB = [['Induction drug', 'vascular tone and pressure fall'], ['Positive pressure', 'venous return falls, afterload rises'], ['Apnea while intubating', 'rising CO2 and low oxygen', 'tighten lung vessels']];
 var TUBS = {ind: {n: 'Induction', hot: 0, line: 'Most induction drugs lower vascular tone. Aortic pressure falls, and with it the coronary flow the right ventricle depends on.'},
   ppv: {n: 'Positive pressure', hot: 1, line: 'Positive pressure raises the pressure around the heart and in the lung vessels: less blood returns to the right ventricle, and it must push harder to empty.'},
   apnea: {n: 'Apnea', hot: 2, line: 'During the attempt, carbon dioxide rises and oxygen falls; both constrict lung vessels and raise the afterload further. This is why the guideline grades deep sedation and ventilation as harmful unless needed.'}};
 function tubeSVG(k){
   var S = TUBS[k], h = svgOpen('0 0 360 220', 'Three ways intubation harms a failing right ventricle');
-  for (var n = 0; n < 3; n++){ var y = 12 + n * 68; h += rect(20, y, 320, 52, n === S.hot ? 'hot' : 'dim'); h += tx(180, y + 22, TUB[n][0], {w: 600, c: n === S.hot ? 'var(--ink)' : 'var(--muted)'}) + tx(180, y + 40, TUB[n][1], {s: 10.5, c: n === S.hot ? 'var(--accent)' : 'var(--muted)'}); }
+  for (var n = 0; n < 3; n++){ var y = 8 + n * 70, two = TUB[n].length > 2, sc = n === S.hot ? 'var(--accent)' : 'var(--muted)'; h += rect(20, y, 320, 60, n === S.hot ? 'hot' : 'dim'); h += tx(180, y + (two ? 18 : 24), TUB[n][0], {w: 600, c: n === S.hot ? 'var(--ink)' : 'var(--muted)'}) + tx(180, y + (two ? 35 : 42), TUB[n][1], {c: sc}) + (two ? tx(180, y + 51, TUB[n][2], {c: sc}) : ''); }
   return h + '</svg>';
 }
 

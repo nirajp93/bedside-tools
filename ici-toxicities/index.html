@@ -1015,7 +1015,7 @@ window.addEventListener('hashchange', fromHash);
 
 /* SVG helpers */
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + esc(label) + '" class="fig">'; }
-function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + (o.s || 11) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + Math.max(12, o.s || 12) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
 function bx(x, y, w, h, t1, t2, stt){
   var fill = stt === 'hot' ? 'var(--warnbg)' : stt === 'on' ? 'var(--card)' : 'var(--fill)', stroke = stt === 'hot' ? 'var(--warn)' : stt === 'on' ? 'var(--accent)' : 'var(--line)';
   return '<g' + (stt === 'dim' ? ' opacity=".74"' : '') + '><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="' + fill + '" stroke="' + stroke + '"' + (stt === 'hot' || stt === 'on' ? ' stroke-width="2"' : '') + '/>' + tx(x + w / 2, y + (t2 ? h / 2 - 3 : h / 2 + 4), t1, {sans: 1, s: 12, w: 600}) + (t2 ? tx(x + w / 2, y + h / 2 + 12, t2, {s: 10.5, c: 'var(--muted)'}) : '') + '</g>';
@@ -1079,9 +1079,9 @@ var LADR = {
   g4: {n: 'Grade 4', line: 'Life-threatening: stop permanently (except endocrine toxicity controlled by hormone replacement) and treat as grade 3 (ASCO 2021).'}
 };
 function ladSVG(k){
-  var s = svgOpen('0 0 340 176', 'Grade ladder');
+  var s = svgOpen('0 0 372 176', 'Grade ladder');
   var L = [['g1', 'Continue', 'monitor'], ['g2', 'Hold', '0.5–1 mg/kg'], ['g3', 'Hold', '1–2 mg/kg'], ['g4', 'Stop', 'for good']];
-  L.forEach(function(r, n){ var x = 8 + n * 82, y = 128 - n * 34; s += bx(x, y, 76, 44, r[1], r[2], r[0] === k ? (n >= 2 ? 'hot' : 'on') : 'dim') + tx(x + 38, y - 6, 'G' + (n + 1), {s: 11, w: 700, c: r[0] === k ? 'var(--accent)' : 'var(--muted)'}); });
+  L.forEach(function(r, n){ var x = 4 + n * 92, y = 128 - n * 34; s += bx(x, y, 88, 44, r[1], r[2], r[0] === k ? (n >= 2 ? 'hot' : 'on') : 'dim') + tx(x + 44, y - 6, 'G' + (n + 1), {s: 11, w: 700, c: r[0] === k ? 'var(--accent)' : 'var(--muted)'}); });
   return s + '</svg>';
 }
 
@@ -1169,7 +1169,7 @@ var FEATS = {
   function draw(){
     var v = +$('sl').value, z = E.slZone(v), d = E.ZONES[z];
     $('slv').textContent = 'Prednisone ' + v + ' mg a day · ' + d.n;
-    $('slzones').innerHTML = '<svg viewBox="0 0 340 40" class="fig" role="img" aria-label="Dose bands">' + Z.map(function(b){ var x = 4 + b[1] * 3.32, w = (b[2] - b[1]) * 3.32; return '<rect x="' + x + '" y="6" width="' + w + '" height="16" rx="4" fill="' + (b[0] === z ? 'var(--accent)' : 'var(--fill)') + '" stroke="var(--line)"/>'; }).join('') + '<circle cx="' + (4 + v * 3.32) + '" cy="14" r="7" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>' + [0, 10, 20, 30, 100].map(function(t){ return tx(Math.min(334, Math.max(8, 4 + t * 3.32)), 36, t, {s: 10.5, c: 'var(--muted)'}); }).join('') + '</svg>';
+    $('slzones').innerHTML = '<svg viewBox="0 0 340 40" class="fig" role="img" aria-label="Dose bands">' + Z.map(function(b){ var x = 4 + b[1] * 3.32, w = (b[2] - b[1]) * 3.32; return '<rect x="' + x + '" y="6" width="' + w + '" height="16" rx="4" fill="' + (b[0] === z ? 'var(--accent)' : 'var(--fill)') + '" stroke="var(--line)"/>'; }).join('') + '<circle cx="' + (4 + v * 3.32) + '" cy="14" r="7" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>' + [0, 10, 20, 30, 100].map(function(t){ return t === 100 ? tx(338, 36, t, {a: 'end', s: 10.5, c: 'var(--muted)'}) : tx(Math.max(8, 4 + t * 3.32), 36, t, {s: 10.5, c: 'var(--muted)'}); }).join('') + '</svg>';
     $('sldp').innerHTML = [['What is happening', d.what], ['Why the rule', d.why], ['At the bedside', d.bed]].map(function(r){ return '<div><span class="dl">' + r[0] + '</span><p>' + esc(r[1]) + '</p></div>'; }).join('');
   }
   $('sl').addEventListener('input', draw); draw();

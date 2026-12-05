@@ -519,7 +519,7 @@ $('findseg').addEventListener('click', function(e){ var f = e.target.getAttribut
 
 /* ---------- Figures ---------- */
 function svg(h, vb){ return '<svg class="fig" viewBox="0 0 350 ' + vb + '" role="img" aria-hidden="true">' + h + '</svg>'; }
-function tx(x, y, s, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" font-size="' + (o.z || 11.5) + '" text-anchor="' + (o.a || 'start') + '" fill="' + (o.f || 'var(--ink)') + '"' + (o.b ? ' font-weight="600"' : '') + ' style="font-family:var(--mono)">' + esc(s) + '</text>'; }
+function tx(x, y, s, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" font-size="' + Math.max(12, o.z || 12) + '" text-anchor="' + (o.a || 'start') + '" fill="' + (o.f || 'var(--ink)') + '"' + (o.b ? ' font-weight="600"' : '') + ' style="font-family:var(--mono)">' + esc(s) + '</text>'; }
 var CP = [['Face',['Relaxed','Tense, frowning','Grimacing']],['Body movement',['None','Guarding, slow','Restless, pulling at tubes']],['Ventilator',['Tolerating','Coughing but tolerating','Fighting the ventilator']],['Muscle tension',['Relaxed','Tense, rigid','Very tense or rigid']]];
 var REC = {gaba:{n:'Propofol, benzodiazepines', x:60, r:'GABA-A', line:'They open the GABA-A chloride channel across the brain. Depth has no ceiling: sedation, then anaesthesia, then apnoea.'},
   a2:{n:'Dexmedetomidine', x:140, r:'α2', line:'It switches off the locus coeruleus, the brainstem\'s arousal centre, through α2 receptors. The result resembles sleep: rousable, breathing largely preserved, heart rate slowed.'},
@@ -529,7 +529,7 @@ var FIGS = {
   rec:{t:'Where each drug acts', states:['gaba','a2','mu','nmda'], data:REC, svg:function(k){
     var h = '<rect x="10" y="78" width="330" height="20" rx="10" fill="var(--fill)" stroke="var(--line)"/>' + tx(175, 142, 'receptors in the neuron membrane', {a:'middle', f:'var(--muted)', z:10.5});
     Object.keys(REC).forEach(function(q){ var r = REC[q], on = q === k; h += '<rect x="' + (r.x - 30) + '" y="52" width="60" height="72" rx="10" fill="' + (on ? 'var(--accent)' : 'var(--card)') + '" stroke="' + (on ? 'var(--accent)' : 'var(--muted)') + '" opacity="' + (on ? 1 : 0.8) + '"/>' + tx(r.x, 92, r.r, {a:'middle', b:1, f: on ? 'var(--accent-ink)' : 'var(--ink)', z:12}); });
-    var r = REC[k]; h += '<path d="M' + r.x + ' 22 V46" stroke="var(--accent)" stroke-width="2"/><path d="M' + (r.x - 5) + ' 40 L' + r.x + ' 48 L' + (r.x + 5) + ' 40" fill="none" stroke="var(--accent)" stroke-width="2"/>' + tx(Math.min(Math.max(r.x, 90), 260), 15, r.n, {a:'middle', b:1});
+    var r = REC[k]; h += '<path d="M' + r.x + ' 22 V46" stroke="var(--accent)" stroke-width="2"/><path d="M' + (r.x - 5) + ' 40 L' + r.x + ' 48 L' + (r.x + 5) + ' 40" fill="none" stroke="var(--accent)" stroke-width="2"/>' + tx(Math.min(Math.max(r.x, 102), 260), 15, r.n, {a:'middle', b:1});
     return svg(h, 150); }},
   offset:{t:'Offset after stopping an infusion', states:['h6','h12'], data:{h6:{n:'After 6 hours', line:'After a 6-hour fentanyl infusion the level takes about 200 minutes to halve. Remifentanil takes 3 to 4 minutes however long it ran.', v:200}, h12:{n:'After 12 hours', line:'After 12 hours fentanyl takes about 300 minutes to halve, and it keeps lengthening, unpredictably in organ failure. This is why long infusions wake slowly.', v:300}}, svg:function(k){
     var v = FIGS.offset.data[k].v, sc = 0.8;

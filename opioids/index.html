@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-look="handbook">
+<html lang="en" data-look="handbook" data-ds="2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -519,7 +519,7 @@ function read(){
 /* ---------- figures ---------- */
 var FS = 'font-family:var(--sans)', FM = 'font-family:var(--mono)';
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + esc(label) + '" class="fig">'; }
-function txt(x, y, t, st, anchor){ return '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'middle') + '" style="' + (st || FM + ';font-size:10.5px;fill:var(--muted)') + '">' + esc(t) + '</text>'; }
+function txt(x, y, t, st, anchor){ return '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'middle') + '" style="' + (st || FM + ';font-size:var(--fs-xs);fill:var(--muted)') + '">' + esc(t) + '</text>'; }
 function rect(x, y, w, h, fill, stroke, extra){ return '<rect x="' + x + '" y="' + y + '" width="' + Math.max(0, w) + '" height="' + h + '" rx="4" fill="' + fill + '"' + (stroke ? ' stroke="' + stroke + '"' : '') + (extra || '') + '/>'; }
 
 var CUR = {
@@ -568,8 +568,8 @@ var MTDF = {
   ff75: {n: 'Another table', line: 'Fast Fact #75 uses ratios from 3:1 to 20:1 (dotted) and then cuts again: the tables disagree, which is why methadone needs experience.'}
 };
 function mtdSVG(k){
-  var h = svgOpen('0 0 340 230', 'Methadone dose against oral morphine dose'), X = function(o){ return 46 + o / 1000 * 280; }, Y = function(m){ return 196 - m / 120 * 180; };
-  h += '<line x1="46" y1="196" x2="326" y2="196" stroke="var(--muted)"/><line x1="46" y1="16" x2="46" y2="196" stroke="var(--muted)"/>';
+  var h = svgOpen('0 0 340 230', 'Methadone dose against oral morphine dose'), X = function(o){ return 46 + o / 1000 * 274; }, Y = function(m){ return 196 - m / 120 * 180; };
+  h += '<line x1="46" y1="196" x2="320" y2="196" stroke="var(--muted)"/><line x1="46" y1="16" x2="46" y2="196" stroke="var(--muted)"/>';
   [0, 250, 500, 750, 1000].forEach(function(o){ h += txt(X(o), 210, String(o)); });
   [0, 40, 80, 120].forEach(function(m){ h += txt(40, Y(m) + 4, String(m), null, 'end'); });
   h += txt(186, 226, 'oral morphine mg/day', FM + ';font-size:var(--fs-xs);fill:var(--muted)') + txt(52, 12, 'methadone mg/day', FM + ';font-size:var(--fs-xs);fill:var(--muted)', 'start');
@@ -582,7 +582,7 @@ function mtdSVG(k){
     [[100,3],[300,5],[600,10],[800,12],[1000,15]].forEach(function(r){ pts.push(X(prev) + ',' + Y(prev / r[1]), X(r[0]) + ',' + Y(r[0] / r[1])); prev = r[0]; });
     h += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="var(--warn)" stroke-width="2" stroke-dasharray="3 3"/>' + txt(X(160), Y(64), 'FF #75', FM + ';font-size:var(--fs-xs);fill:var(--warn)');
   }
-  h += '<rect x="46" y="' + Y(40) + '" width="280" height="' + (Y(30) - Y(40)) + '" fill="' + (k === 'cap' ? 'var(--warnbg)' : 'none') + '" stroke="var(--warn)" stroke-dasharray="' + (k === 'cap' ? '0' : '4 3') + '"/>' + txt(52, Y(40) - 5, 'start cap 30–40', FM + ';font-size:var(--fs-xs);font-weight:600;fill:var(--warn)', 'start');
+  h += '<rect x="46" y="' + Y(40) + '" width="274" height="' + (Y(30) - Y(40)) + '" fill="' + (k === 'cap' ? 'var(--warnbg)' : 'none') + '" stroke="var(--warn)" stroke-dasharray="' + (k === 'cap' ? '0' : '4 3') + '"/>' + txt(52, Y(40) - 5, 'start cap 30–40', FM + ';font-size:var(--fs-xs);font-weight:600;fill:var(--warn)', 'start');
   if (curOME != null && curOME <= 1000){ h += '<line x1="' + X(curOME) + '" y1="16" x2="' + X(curOME) + '" y2="196" stroke="var(--ink)" stroke-width="1.5"/>' + txt(X(curOME) + 4, 26, 'yours: ' + Math.round(curOME), FM + ';font-size:var(--fs-xs);font-weight:600;fill:var(--ink)', 'start'); }
   return h + '</svg>';
 }
@@ -599,8 +599,8 @@ function patchSVG(k){
     var p = [], t, v;
     for (t = 0; t <= 144; t += 4){ v = 0.85 * (1 - Math.exp(-t / 22)); p.push(X(t).toFixed(1) + ',' + Y(v).toFixed(1)); }
     h += '<polyline points="' + p.join(' ') + '" fill="none" stroke="var(--accent)" stroke-width="2.5"/>';
-    h += rect(X(18), 24, X(36) - X(18), 136, 'var(--fill)', null, ' fill-opacity=".8"') + txt((X(18) + X(36)) / 2, 36, '18–36 h', FM + ';font-size:var(--fs-xs);font-weight:600;fill:var(--ink)');
-    h += '<line x1="' + X(72) + '" y1="24" x2="' + X(72) + '" y2="160" stroke="var(--warn)" stroke-dasharray="3 3"/>' + txt(X(72) + 4, 150, 'first increase: day 3+', FM + ';font-size:var(--fs-xs);fill:var(--warn)', 'start');
+    h += rect(X(18), 24, X(36) - X(18), 136, 'var(--fill)', null, ' fill-opacity=".8"') + txt((X(18) + X(36)) / 2, 17, '18–36 h', FM + ';font-size:var(--fs-xs);font-weight:600;fill:var(--ink)');
+    h += '<line x1="' + X(72) + '" y1="24" x2="' + X(72) + '" y2="160" stroke="var(--warn)" stroke-dasharray="3 3"/>' + txt(X(72) + 4, 136, 'first increase:', FM + ';font-size:var(--fs-xs);fill:var(--warn)', 'start') + txt(X(72) + 4, 151, 'day 3+', FM + ';font-size:var(--fs-xs);fill:var(--warn)', 'start');
   } else {
     var q = [], s, w;
     for (s = 0; s <= 144; s += 4){ w = 0.8 * Math.pow(0.5, s / 24); q.push(X(s).toFixed(1) + ',' + Y(w).toFixed(1)); }

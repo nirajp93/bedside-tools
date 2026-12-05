@@ -8,6 +8,7 @@
    At phone width, light:
      - every search anchor the home page lists for the tool exists once the page has run
      - buttons, selects, text inputs, tabs and disclosures are at least 44 px tall (warning)
+     - no SVG diagram label is drawn under 12 px
    Offline: opens the home page, lets the service worker save the live tools, goes offline and opens each
    tool again; each must load from the saved copy without errors.
 
@@ -111,6 +112,12 @@ async function phoneChecks(page, tag, slug) {
     const counts = {}; for (const s of small) counts[s] = (counts[s] || 0) + 1;
     add('warn', tag, `${small.length} control(s) under 44 px tall: ` + Object.entries(counts).slice(0, 5).map(([k, n]) => n > 1 ? `${k} ×${n}` : k).join('; '));
   }
+  // Diagram labels: nothing under 12 px, however the size was written (a number passed to a helper, an
+  // attribute, a stylesheet rule). Read from the drawn page, hidden panels included.
+  const tiny = await page.evaluate(() => [...document.querySelectorAll('svg text')]
+    .filter(t => t.textContent.trim() && parseFloat(getComputedStyle(t).fontSize) < 11.95)
+    .map(t => `"${t.textContent.trim().slice(0, 24)}" ${parseFloat(getComputedStyle(t).fontSize)}px`));
+  if (tiny.length) add('error', tag, `${tiny.length} diagram label(s) under 12 px, e.g. ${tiny.slice(0, 3).join(', ')}`);
 }
 
 for (const [w, h, name] of WIDTHS) for (const scheme of SCHEMES) await visit('/', 'home', w, h, scheme);
