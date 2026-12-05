@@ -503,11 +503,13 @@ window.addEventListener('hashchange', fromHash);
 
 /* SVG helpers */
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + esc(label) + '" class="fig">'; }
-function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + (o.s || 11) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
+/* Diagram label sizes go through the site's type scale (docs/design.md, Type and shape): nothing under 12 px. */
+function fsVar(px){ return px <= 12.5 ? 'var(--fs-xs)' : px <= 13.5 ? 'var(--fs-sm)' : px <= 14.5 ? 'var(--fs-ui)' : px <= 15.5 ? 'var(--fs-md)' : px <= 16.5 ? 'var(--fs-base)' : px <= 18.5 ? 'var(--fs-lg)' : 'var(--fs-xl)'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + fsVar(o.s || 11) + ';font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
 function bx(x, y, w, h, t1, t2, stt){
   var fill = stt === 'hot' ? 'var(--warnbg)' : stt === 'on' ? 'var(--card)' : 'var(--fill)', stroke = stt === 'hot' ? 'var(--warn)' : stt === 'on' ? 'var(--accent)' : 'var(--line)';
   return '<g' + (stt === 'dim' ? ' opacity=".74"' : '') + '><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="' + fill + '" stroke="' + stroke + '"' + (stt === 'hot' || stt === 'on' ? ' stroke-width="2"' : '') + '/>' +
-    tx(x + w / 2, y + (t2 ? h / 2 - 2 : h / 2 + 4), t1, {sans: 1, s: 12, w: 600}) + (t2 ? tx(x + w / 2, y + h / 2 + 12, t2, {s: 10.5, c: 'var(--muted)'}) : '') + '</g>';
+    tx(x + w / 2, y + (t2 ? h / 2 - 2 : h / 2 + 4), t1, {sans: 1, s: 12, w: 600}) + (t2 ? tx(x + w / 2, y + h / 2 + 12, t2, {sans: 1, s: 10.5, c: 'var(--muted)'}) : '') + '</g>';
 }
 function mk(p){ return '<defs>' + [['n','var(--muted)'],['a','var(--accent)']].map(function(k){ return '<marker id="' + p + k[0] + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="' + k[1] + '"/></marker>'; }).join('') + '</defs>'; }
 function ar(d, k, p){ var c = k === 'a' ? 'var(--accent)' : 'var(--muted)'; return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="2" marker-end="url(#' + p + k + ')"/>'; }
@@ -533,7 +535,7 @@ function kinSVG(k, p){
     var d = ''; for (var t = 0; t <= 10.01; t += 0.25) d += (t ? 'L' : 'M') + px(t).toFixed(1) + ' ' + py(kinY(cv, t)).toFixed(1);
     h += '<path d="' + d + '" fill="none" stroke="' + (cv === K.curve ? 'var(--accent)' : 'var(--line)') + '" stroke-width="' + (cv === K.curve ? 3 : 2) + '"/>';
   });
-  [K.t0, K.t0 + 1].forEach(function(t, n){ var x = px(t), y = py(kinY(K.curve, t)); h += '<circle cx="' + x + '" cy="' + y + '" r="6" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>' + tx(x, y - 11, n ? 'draw 2' : 'draw 1', {s: 10.5, w: 600}); });
+  [K.t0, K.t0 + 1].forEach(function(t, n){ var x = px(t), y = py(kinY(K.curve, t)); h += '<circle cx="' + x + '" cy="' + y + '" r="6" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>' + tx(n ? x + 4 : x - 4, y - 11, n ? 'draw 2' : 'draw 1', {s: 10.5, w: 600, a: n ? 'start' : 'end'}); });
   h += tx(14, Y0 - H / 2, 'troponin', {s: 10.5, c: 'var(--muted)', a: 'middle'}).replace('<text', '<text transform="rotate(-90 14 ' + (Y0 - H / 2) + ')"');
   return h + '</svg>';
 }
@@ -554,7 +556,7 @@ function mapSVG(k, p){
   h += '<rect x="' + px(c.hi) + '" y="' + (Y0 - H) + '" width="' + (X0 + W - px(c.hi)) + '" height="' + H + '" fill="' + (oi === 'hot' ? 'var(--badbg)' : 'var(--card)') + '" stroke="var(--bad)"/>';
   h += '<rect x="' + X0 + '" y="' + (Y0 - H) + '" width="' + (px(c.hi) - X0) + '" height="' + (py(c.d) - (Y0 - H)) + '" fill="' + (oi === 'hot' ? 'var(--badbg)' : 'var(--card)') + '" stroke="var(--bad)"/>';
   h += '<rect x="' + X0 + '" y="' + py(c.nd) + '" width="' + (px(c.lo) - X0) + '" height="' + (Y0 - py(c.nd)) + '" fill="' + (oo === 'on' ? 'var(--okbg)' : 'var(--card)') + '" stroke="var(--ok)" stroke-width="2"/>';
-  h += tx(px(c.hi) + (X0 + W - px(c.hi)) / 2, Y0 - H / 2, 'rule in', {s: 11, w: 600, c: 'var(--bad)'}) + tx((X0 + px(c.hi)) / 2, Y0 - H + 16, 'rule in (rise)', {s: 11, w: 600, c: 'var(--bad)'}) + tx((X0 + px(c.hi)) / 2 + 20, (py(c.d) + Y0) / 2, 'observe', {s: 11, w: 600, c: 'var(--warn)'});
+  h += tx(px(c.hi) + (X0 + W - px(c.hi)) / 2, Y0 - H / 2, 'rule in', {sans: 1, s: 11, w: 600, c: 'var(--bad)'}) + tx((X0 + px(c.hi)) / 2, Y0 - H + 16, 'rule in (rise)', {s: 11, w: 600, c: 'var(--bad)'}) + tx((X0 + px(c.hi)) / 2 + 20, (py(c.d) + Y0) / 2, 'observe', {s: 11, w: 600, c: 'var(--warn)'});
   h += tx(X0 + 4, py(c.nd) - 6, 'rule out', {a: 'start', s: 10.5, w: 600, c: 'var(--ok)'});
   h += tx(px(c.lo), Y0 + 14, '<' + c.lo, {s: 10.5, c: 'var(--muted)'}) + tx(px(c.hi), Y0 + 14, '≥' + c.hi, {s: 10.5, c: 'var(--muted)'}) + tx(X0 - 6, py(c.nd) + 4, '<' + c.nd, {a: 'end', s: 10.5, c: 'var(--muted)'}) + tx(X0 - 6, py(c.d) + 4, '≥' + c.d, {a: 'end', s: 10.5, c: 'var(--muted)'});
   h += tx(X0 + W / 2, Y0 + 30, 'first value, ng/L (' + a.s + ')', {s: 10.5, c: 'var(--muted)'});
@@ -572,11 +574,11 @@ var LAD = {
 };
 function ladSVG(k, p){
   var h = svgOpen('0 0 340 210', 'Risk tiers and the next step: ' + LAD[k].n) + mk(p);
-  h += bx(110, 8, 120, 40, 'ECG + hs-troponin', '0 h, then 1 or 2 h', 'n');
-  var cols = [['low', 12, 'Low', 'home'], ['mid', 120, 'Intermediate', 'observe'], ['high', 228, 'High', 'admit']];
-  cols.forEach(function(cc){ h += ar('M170 48 L' + (cc[1] + 50) + ' 86', cc[0] === k ? 'a' : 'n', p); h += bx(cc[1], 90, 100, 44, cc[2], cc[3], cc[0] === k ? (cc[0] === 'low' ? 'on' : 'hot') : 'dim'); });
-  var nx = {low: 'follow-up ≤30 d', mid: 'CTA or stress test', high: 'angiography'};
-  cols.forEach(function(cc){ h += ar('M' + (cc[1] + 50) + ' 134 L' + (cc[1] + 50) + ' 160', cc[0] === k ? 'a' : 'n', p); h += bx(cc[1], 164, 100, 36, nx[cc[0]], '', cc[0] === k ? 'on' : 'dim'); });
+  h += bx(90, 8, 160, 40, 'ECG + hs-troponin', '0 h, then 1 or 2 h', 'n');
+  var cols = [['low', 4, 'Low', 'home'], ['mid', 116, 'Intermediate', 'observe'], ['high', 228, 'High', 'admit']];
+  cols.forEach(function(cc){ h += ar('M170 48 L' + (cc[1] + 54) + ' 86', cc[0] === k ? 'a' : 'n', p); h += bx(cc[1], 90, 108, 44, cc[2], cc[3], cc[0] === k ? (cc[0] === 'low' ? 'on' : 'hot') : 'dim'); });
+  var nx = {low: ['Follow-up', 'within 30 d'], mid: ['CTA or', 'stress test'], high: ['Angiography', 'if MI confirmed']};
+  cols.forEach(function(cc){ h += ar('M' + (cc[1] + 54) + ' 134 L' + (cc[1] + 54) + ' 158', cc[0] === k ? 'a' : 'n', p); h += bx(cc[1], 162, 108, 44, nx[cc[0]][0], nx[cc[0]][1], cc[0] === k ? 'on' : 'dim'); });
   return h + '</svg>';
 }
 
@@ -593,10 +595,10 @@ function udSVG(k, p){
   h += ar('M150 44 L80 70', k === 'chronic' ? 'a' : 'n', p) + ar('M190 44 L260 70', k !== 'chronic' ? 'a' : 'n', p);
   h += bx(14, 74, 130, 42, 'Stable', 'chronic injury', k === 'chronic' ? 'on' : 'dim');
   h += bx(196, 74, 130, 42, 'Rise or fall', 'acute injury', k !== 'chronic' ? 'on' : 'dim');
-  h += ar('M240 116 L180 146', k === 'primary' ? 'a' : 'n', p) + ar('M282 116 L290 146', k === 'secondary' ? 'a' : 'n', p) + ar('M220 116 L70 146', k === 'acute' ? 'a' : 'n', p);
-  h += bx(8, 150, 110, 50, 'No ischemia', 'nonischemic injury', k === 'acute' ? 'hot' : 'dim');
-  h += bx(126, 150, 100, 50, 'Primary MI', 'acute coronary', k === 'primary' ? 'hot' : 'dim');
-  h += bx(234, 150, 100, 50, 'Secondary MI', 'supply–demand', k === 'secondary' ? 'hot' : 'dim');
+  h += ar('M240 116 L182 146', k === 'primary' ? 'a' : 'n', p) + ar('M282 116 L286 146', k === 'secondary' ? 'a' : 'n', p) + ar('M220 116 L66 146', k === 'acute' ? 'a' : 'n', p);
+  h += bx(4, 150, 124, 50, 'No ischemia', 'nonischemic injury', k === 'acute' ? 'hot' : 'dim');
+  h += bx(132, 150, 100, 50, 'Primary MI', 'acute coronary', k === 'primary' ? 'hot' : 'dim');
+  h += bx(236, 150, 100, 50, 'Secondary MI', 'supply–demand', k === 'secondary' ? 'hot' : 'dim');
   return h + '</svg>';
 }
 

@@ -275,7 +275,9 @@ function box(x, y, w, h, t1, t2, hot, dim){
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + label + '" class="fig">'; }
 function line(d, v, w, p){ return '<path d="' + d + '" fill="none" stroke="' + vcol(v) + '" stroke-width="' + (w || (v === 'u' ? 4 : v === 'd' ? 1.5 : 2)) + '"' + (v === 'd' || v === 'x' ? ' stroke-dasharray="5 4"' : '') + ' marker-end="url(#' + p + (v || 'n') + ')"/>'; }
 function lab(x, y, t, v, anchor){ var m = v === 'u' ? ' ↑' : v === 'd' ? ' ↓' : v === 'x' ? ' ✕' : ''; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'middle') + '" style="' + FM + ';font-size:var(--fs-xs);fill:' + vcol(v) + ';font-weight:' + (v ? 700 : 400) + '">' + t + m + '</text>'; }
-function tx(x, y, t, size, col, weight, anchor, mono){ return '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'middle') + '" style="' + (mono ? FM : FS) + ';font-size:' + (size || 11) + 'px;fill:' + (col || 'var(--ink)') + ';font-weight:' + (weight || 400) + '">' + t + '</text>'; }
+/* Diagram label sizes go through the site's type scale (docs/design.md, Type and shape): nothing under 12 px. */
+function fsVar(px){ return px <= 12.5 ? 'var(--fs-xs)' : px <= 13.5 ? 'var(--fs-sm)' : px <= 14.5 ? 'var(--fs-ui)' : px <= 15.5 ? 'var(--fs-md)' : px <= 16.5 ? 'var(--fs-base)' : px <= 18.5 ? 'var(--fs-lg)' : 'var(--fs-xl)'; }
+function tx(x, y, t, size, col, weight, anchor, mono){ return '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'middle') + '" style="' + (mono ? FM : FS) + ';font-size:' + fsVar(size || 11) + ';fill:' + (col || 'var(--ink)') + ';font-weight:' + (weight || 400) + '">' + t + '</text>'; }
 function readout(x, y, name, v){ var m = {u: '↑', d: '↓', n: '↔', dd: '↓↓'}[v]; return '<rect x="' + x + '" y="' + y + '" width="150" height="34" rx="8" fill="var(--fill)"' + (v !== 'n' ? ' stroke="var(--warn)" stroke-width="1.5"' : '') + '/>' + tx(x + 10, y + 21, name, 11.5, 'var(--muted)', 400, 'start') + tx(x + 140, y + 22, m, 14, 'var(--ink)', 700, 'end', true); }
 
 var KSTORE = {
@@ -292,7 +294,7 @@ function kstoreSVG(k, p){
   h += '<rect x="26" y="' + (small ? 92 : 44) + '" width="180" height="' + (small ? 56 : 104) + '" rx="10" fill="var(--accent)" opacity="' + (small ? .28 : .22) + '"/>';
   h += tx(116, 34, 'Inside cells', 12, 'var(--ink)', 600) + tx(116, small ? 124 : 100, small ? 'store is low' : 'about 98%', 12, 'var(--ink)', 600, 'middle', true);
   h += '<rect x="262" y="14" width="68" height="150" rx="14" fill="var(--fill)" stroke="var(--line)"/><rect x="274" y="' + (d.s === 'd' ? 134 : d.s === 'u' ? 104 : 122) + '" width="44" height="' + (d.s === 'd' ? 16 : d.s === 'u' ? 46 : 28) + '" rx="6" fill="var(--warn)" opacity=".4"/>';
-  h += tx(296, 34, 'Blood', 12, 'var(--ink)', 600) + tx(296, 60, 'about 2%', 11, 'var(--muted)', 400, 'middle', true);
+  h += tx(296, 34, 'Blood', 12, 'var(--ink)', 600) + tx(296, 60, 'about 2%', 11, 'var(--muted)', 400, 'middle');
   if (d.out) h += line('M224 70 H258', 'u', 4, p) + tx(241, 92, 'K out', 10.5, 'var(--warn)', 700, 'middle', true);
   else h += line('M260 70 H226', d.pump, d.pump === 'u' ? 5 : 2, p) + tx(242, 92, 'pump', 10.5, vcol(d.pump === 'n' ? '' : d.pump), d.pump === 'n' ? 400 : 700, 'middle', true);
   h += readout(10, 190, 'Serum K', d.s) + readout(180, 190, 'Total body K', d.t);
@@ -316,7 +318,7 @@ function kkidSVG(k, p){
   h += line('M56 92 H136', d.na, d.na === 'u' ? 5 : null, p) + tx(54, 84, 'Sodium in', 11, vcol(d.na === 'n' ? '' : d.na), d.na === 'n' ? 400 : 700) + tx(160, 96, 'ENaC', 10.5, 'var(--muted)', 400, 'middle', true);
   h += line('M136 142 H56', d.k, d.k === 'u' ? 5 : null, p) + tx(54, 162, 'Potassium out', 11, vcol(d.k === 'n' ? '' : d.k), d.k === 'n' ? 400 : 700) + tx(161, 146, 'ROMK', 10.5, d.mg ? 'var(--warn)' : 'var(--muted)', d.mg ? 700 : 400, 'middle', true);
   h += line('M286 110 H234', d.al, d.al === 'u' ? 4 : null, p) + tx(291, 96, 'Aldosterone', 11, vcol(d.al === 'n' ? '' : d.al), d.al === 'n' ? 400 : 700);
-  if (d.mg) h += tx(175, 168, 'Mg plug missing', 10.5, 'var(--warn)', 700, 'middle', true);
+  if (d.mg) h += tx(175, 168, 'Mg plug missing', 10.5, 'var(--warn)', 700, 'middle');
   h += readout(10, 210, 'Sodium delivery', d.na) + readout(180, 210, 'K in urine', d.k);
   return h + '</svg>';
 }
@@ -411,7 +413,7 @@ function phosuseSVG(k){
   var d = PHOSUSE[k], names = [['Diaphragm', 'weak breathing'], ['Muscle, heart', 'weakness, rhabdo'], ['Red cells', 'oxygen release'], ['Brain', 'confusion']];
   var h = svgOpen('0 0 340 200', 'What phosphate is for: ' + d.n);
   h += '<circle cx="170" cy="100" r="34" fill="var(--accent)"/>' + tx(170, 97, 'ATP', 14, 'var(--accent-ink)', 700, 'middle', true) + tx(170, 112, 'needs P', 10.5, 'var(--accent-ink)', 400, 'middle', true);
-  [[8, 10], [212, 10], [8, 140], [212, 140]].forEach(function(xy, i){ h += box(xy[0], xy[1], 120, 50, names[i][0], names[i][1], d.hot === i, d.hot >= 0 && d.hot !== i); h += '<path d="M' + (i % 2 ? 212 : 128) + ' ' + (i < 2 ? 60 : 140) + ' L' + (i % 2 ? 196 : 144) + ' ' + (i < 2 ? 78 : 122) + '" stroke="var(--muted)" stroke-width="1.5"/>'; });
+  [[4, 10], [208, 10], [4, 140], [208, 140]].forEach(function(xy, i){ h += box(xy[0], xy[1], 128, 50, names[i][0], names[i][1], d.hot === i, d.hot >= 0 && d.hot !== i); h += '<path d="M' + (i % 2 ? 208 : 132) + ' ' + (i < 2 ? 60 : 140) + ' L' + (i % 2 ? 196 : 144) + ' ' + (i < 2 ? 78 : 122) + '" stroke="var(--muted)" stroke-width="1.5"/>'; });
   return h + '</svg>';
 }
 
@@ -435,8 +437,8 @@ var KRATE = {
 function krateSVG(k, p){
   p = p || 'kr'; var d = KRATE[k], fast = d.r === 20;
   var h = svgOpen('0 0 340 190', 'IV potassium rate: ' + d.n) + markers(p);
-  h += box(8, 66, 82, 50, 'IV KCl', d.r + ' mEq/h', fast) + box(128, 66, 84, 50, 'Blood', 'small', fast) + box(250, 46, 82, 90, 'Cells', 'large store', false);
-  h += line('M92 91 H124', fast ? 'u' : 'n', fast ? 5 : 2.5, p) + line('M214 91 H246', 'n', 2, p);
+  h += box(8, 66, 82, 50, 'IV KCl', d.r + ' mEq/h', fast) + box(128, 66, 84, 50, 'Blood', 'small', fast) + box(244, 46, 92, 90, 'Cells', 'large store', false);
+  h += line('M92 91 H124', fast ? 'u' : 'n', fast ? 5 : 2.5, p) + line('M214 91 H240', 'n', 2, p);
   h += tx(170, 150, fast ? 'level at the heart rises faster' : 'time to spread into cells', 11.5, fast ? 'var(--warn)' : 'var(--muted)', fast ? 700 : 400, 'middle', true) + tx(170, 172, fast ? 'continuous ECG required' : 'no faster through a small vein', 11.5, 'var(--muted)', 400, 'middle', true);
   return h + '</svg>';
 }
