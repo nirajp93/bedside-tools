@@ -729,11 +729,12 @@ window.addEventListener('hashchange', fromHash);
 
 /* ---------- SVG helpers ---------- */
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + esc(label) + '" class="fig">'; }
-function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + (o.s || 11) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
+function fsVar(px){ return px <= 12.5 ? 'var(--fs-xs)' : px <= 13.5 ? 'var(--fs-sm)' : px <= 14.5 ? 'var(--fs-ui)' : px <= 15.5 ? 'var(--fs-md)' : px <= 16.5 ? 'var(--fs-base)' : px <= 18.5 ? 'var(--fs-lg)' : 'var(--fs-xl)'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + fsVar(o.s || 12) + ';font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
 function bx(x, y, w, h, t1, t2, stt){
   var fill = stt === 'hot' ? 'var(--warnbg)' : stt === 'on' ? 'var(--card)' : stt === 'bad' ? 'var(--badbg)' : 'var(--fill)', stroke = stt === 'hot' ? 'var(--warn)' : stt === 'on' ? 'var(--accent)' : stt === 'bad' ? 'var(--bad)' : 'var(--line)';
   return '<g' + (stt === 'dim' ? ' opacity=".74"' : '') + '><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="' + fill + '" stroke="' + stroke + '"' + (stt && stt !== 'dim' ? ' stroke-width="2"' : '') + '/>' +
-    tx(x + w / 2, y + (t2 ? h / 2 - 2 : h / 2 + 4), t1, {sans: 1, s: 12, w: 600}) + (t2 ? tx(x + w / 2, y + h / 2 + 12, t2, {s: 10.5, c: 'var(--muted)'}) : '') + '</g>';
+    tx(x + w / 2, y + (t2 ? h / 2 - 2 : h / 2 + 4), t1, {sans: 1, s: 12, w: 600}) + (t2 ? tx(x + w / 2, y + h / 2 + 12, t2, {sans: 1, s: 10.5, c: 'var(--muted)'}) : '') + '</g>';
 }
 function mk(p){ return '<defs><marker id="' + p + 'a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs>'; }
 function ar(x1, y1, x2, y2, p){ return '<path d="M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2 + '" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#' + p + 'a)"/>'; }
@@ -741,8 +742,8 @@ function ar(x1, y1, x2, y2, p){ return '<path d="M' + x1 + ' ' + y1 + 'L' + x2 +
 /* Risk ladder: four levels with expected CTRCD. */
 var RISKD = {low: {n: 'Low', line: 'No factors, or one 1-point factor. Expected CTRCD under 2%.'}, mod: {n: 'Moderate', line: 'Medium factors totalling 2 to 4 points. Expected 2 to 9%.'}, high: {n: 'High', line: 'Any high factor, or medium points 5 or more. Expected 10 to 19%.'}, vh: {n: 'Very high', line: 'Any very-high factor, such as earlier heart failure or CTRCD. Expected 20% or more.'}};
 function riskSVG(k, p){
-  var s = svgOpen('0 0 340 210', 'Risk ladder, ' + RISKD[k].n), xs = [10, 92, 174, 256], ys = [150, 112, 74, 36];
-  LV.forEach(function(l, n){ var on = l === k; s += '<rect x="' + xs[n] + '" y="' + ys[n] + '" width="74" height="' + (190 - ys[n]) + '" rx="8" fill="' + (on ? (l === 'vh' ? 'var(--badbg)' : l === 'high' ? 'var(--warnbg)' : l === 'low' ? 'var(--okbg)' : 'var(--fill)') : 'var(--fill)') + '" stroke="' + (on ? (l === 'vh' ? 'var(--bad)' : l === 'high' ? 'var(--warn)' : l === 'low' ? 'var(--ok)' : 'var(--accent)') : 'var(--line)') + '" stroke-width="' + (on ? 2 : 1) + '"/>' + tx(xs[n] + 37, ys[n] + 18, RISKD[l].n, {sans: 1, s: 11.5, w: on ? 700 : 500}) + tx(xs[n] + 37, ys[n] + 34, RATE[l], {s: 10.5, c: 'var(--muted)'}); });
+  var s = svgOpen('0 0 340 210', 'Risk ladder, ' + RISKD[k].n), xs = [8, 90, 172, 254], ys = [150, 112, 74, 36];
+  LV.forEach(function(l, n){ var on = l === k; s += '<rect x="' + xs[n] + '" y="' + ys[n] + '" width="78" height="' + (190 - ys[n]) + '" rx="8" fill="' + (on ? (l === 'vh' ? 'var(--badbg)' : l === 'high' ? 'var(--warnbg)' : l === 'low' ? 'var(--okbg)' : 'var(--fill)') : 'var(--fill)') + '" stroke="' + (on ? (l === 'vh' ? 'var(--bad)' : l === 'high' ? 'var(--warn)' : l === 'low' ? 'var(--ok)' : 'var(--accent)') : 'var(--line)') + '" stroke-width="' + (on ? 2 : 1) + '"/>' + tx(xs[n] + 39, ys[n] + 18, RISKD[l].n, {sans: 1, s: 11.5, w: on ? 700 : 500}) + (RATE[l].length > 9 ? tx(xs[n] + 39, ys[n] + 34, RATE[l].slice(0, RATE[l].indexOf(' ')), {s: 10.5, c: 'var(--muted)'}) + tx(xs[n] + 39, ys[n] + 49, RATE[l].slice(RATE[l].indexOf(' ') + 1), {s: 10.5, c: 'var(--muted)'}) : tx(xs[n] + 39, ys[n] + 34, RATE[l], {s: 10.5, c: 'var(--muted)'})); });
   s += tx(170, 205, 'Expected CV toxicity by level (HFA-ICOS, expert guidance)', {sans: 1, s: 11, c: 'var(--muted)'});
   return s + '</svg>';
 }
@@ -759,7 +760,7 @@ var MECH = {
 };
 var MECHZ = {muscle: 'Heart muscle', immune: 'Immune attack on muscle', vessel: 'Arteries', rhythm: 'Atria and rhythm', all: 'Every layer'};
 function mechSVG(k, p){
-  var d = MECH[k], s = svgOpen('0 0 340 250', 'How ' + d.n + ' injures the heart') + mk(p);
+  var d = MECH[k], s = svgOpen('0 0 340 254', 'How ' + d.n + ' injures the heart') + mk(p);
   var z = d.z;
   function on(zz){ return z === 'all' || z === zz || (zz === 'muscle' && z === 'immune'); }
   /* simple heart: ventricles, atria, coronary artery, pericardium */
@@ -772,7 +773,7 @@ function mechSVG(k, p){
   s += tx(125, 207, 'ovals: atria · red line: coronary artery', {sans: 1, s: 11, c: 'var(--muted)'});
   var y = 14;
   d.c.forEach(function(t, n){ s += bx(198, y + n * 62, 138, 44, t.length > 20 ? t.slice(0, t.lastIndexOf(' ', 20)) : t, t.length > 20 ? t.slice(t.lastIndexOf(' ', 20) + 1) : '', n === 2 ? 'hot' : 'on'); if (n < 2) s += ar(267, y + n * 62 + 46, 267, y + n * 62 + 58, p); });
-  s += tx(170, 240, 'Tap a drug: the highlighted part is its target', {s: 10.5, c: 'var(--muted)'});
+  s += tx(170, 232, 'Tap a drug: the highlighted part', {s: 10.5, c: 'var(--muted)'}) + tx(170, 248, 'is its target', {s: 10.5, c: 'var(--muted)'});
   return s + '</svg>';
 }
 
@@ -794,7 +795,7 @@ var DOSE = {d0: {n: 'Under 100', line: 'Low survivor risk on dose alone.'}, d100
 function doseSVG(k, p, val){
   var s = svgOpen('0 0 340 120', 'Cumulative doxorubicin-equivalent dose ladder'), X0 = 16, W = 308;
   function px(v){ return X0 + Math.min(v, 500) / 500 * W; }
-  [['d0', 0, 100], ['d100', 100, 250], ['d250', 250, 400], ['d400', 400, 500]].forEach(function(b){ var on = b[0] === k; s += '<rect x="' + px(b[1]) + '" y="30" width="' + (px(b[2]) - px(b[1])) + '" height="36" fill="' + (on ? (b[0] === 'd400' ? 'var(--badbg)' : b[0] === 'd0' ? 'var(--okbg)' : 'var(--warnbg)') : 'var(--fill)') + '" stroke="' + (on ? 'var(--accent)' : 'var(--line)') + '" stroke-width="' + (on ? 2 : 1) + '"/>' + tx((px(b[1]) + px(b[2])) / 2, 53, DOSE[b[0]].n, {s: 10.5, w: on ? 700 : 400}); });
+  [['d0', 0, 100], ['d100', 100, 250], ['d250', 250, 400], ['d400', 400, 500]].forEach(function(b){ var on = b[0] === k; s += '<rect x="' + px(b[1]) + '" y="30" width="' + (px(b[2]) - px(b[1])) + '" height="36" fill="' + (on ? (b[0] === 'd400' ? 'var(--badbg)' : b[0] === 'd0' ? 'var(--okbg)' : 'var(--warnbg)') : 'var(--fill)') + '" stroke="' + (on ? 'var(--accent)' : 'var(--line)') + '" stroke-width="' + (on ? 2 : 1) + '"/>' + (DOSE[b[0]].n.length * 7.6 > px(b[2]) - px(b[1]) - 4 ? tx((px(b[1]) + px(b[2])) / 2, 45, DOSE[b[0]].n.slice(0, DOSE[b[0]].n.indexOf(' ')), {s: 10.5, w: on ? 700 : 400}) + tx((px(b[1]) + px(b[2])) / 2, 60, DOSE[b[0]].n.slice(DOSE[b[0]].n.indexOf(' ') + 1), {s: 10.5, w: on ? 700 : 400}) : tx((px(b[1]) + px(b[2])) / 2, 53, DOSE[b[0]].n, {s: 10.5, w: on ? 700 : 400})); });
   [0, 100, 250, 400].forEach(function(v){ s += tx(px(v), 82, String(v), {s: 10.5, c: 'var(--muted)'}); });
   if (val != null) s += '<path d="M' + px(val) + ' 26 l-6 -10 h12z" fill="var(--accent)"/>' + tx(Math.min(px(val), 300), 12, val + ' mg/m²', {s: 10.5, w: 700, c: 'var(--accent)'});
   s += tx(170, 108, 'Doxorubicin-equivalent mg/m² (ESC Table 5 and Table 12)', {sans: 1, s: 11, c: 'var(--muted)'});

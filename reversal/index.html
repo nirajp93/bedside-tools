@@ -647,11 +647,12 @@ var TRIALS = [
 /* Figures. Drawn for this site; data shared with the engine above. */
 var FS = 'font-family:var(--sans)', FM = 'font-family:var(--mono)';
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + label + '" class="fig">'; }
-function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + (o.s || 11) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
+function fsVar(px){ return px <= 12.5 ? 'var(--fs-xs)' : px <= 13.5 ? 'var(--fs-sm)' : px <= 14.5 ? 'var(--fs-ui)' : px <= 15.5 ? 'var(--fs-md)' : px <= 16.5 ? 'var(--fs-base)' : px <= 18.5 ? 'var(--fs-lg)' : 'var(--fs-xl)'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + fsVar(o.s || 12) + ';font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
 function bx(x, y, w, h, t1, t2, st){
   var fill = st === 'hot' ? 'var(--warnbg)' : st === 'on' ? 'var(--card)' : 'var(--fill)', stroke = st === 'hot' ? 'var(--warn)' : st === 'on' ? 'var(--accent)' : 'var(--line)';
   return '<g' + (st === 'dim' ? ' opacity=".74"' : '') + '><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="' + fill + '" stroke="' + stroke + '"' + (st === 'hot' || st === 'on' ? ' stroke-width="2"' : '') + '/>' +
-    tx(x + w / 2, y + (t2 ? h / 2 - 2 : h / 2 + 4), t1, {sans: 1, s: 12, w: 600}) + (t2 ? tx(x + w / 2, y + h / 2 + 12, t2, {s: 10.5, c: 'var(--muted)'}) : '') + '</g>';
+    tx(x + w / 2, y + (t2 ? h / 2 - 2 : h / 2 + 4), t1, {sans: 1, s: 12, w: 600}) + (t2 ? tx(x + w / 2, y + h / 2 + 12, t2, {sans: 1, s: 12, c: 'var(--muted)'}) : '') + '</g>';
 }
 function mk(p){ return '<defs>' + [['n','var(--muted)'],['u','var(--warn)'],['a','var(--accent)']].map(function(k){ return '<marker id="' + p + k[0] + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="' + k[1] + '"/></marker>'; }).join('') + '</defs>'; }
 function ar(d, k, p){ var c = k === 'u' ? 'var(--warn)' : k === 'a' ? 'var(--accent)' : 'var(--muted)'; return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="2"' + (k === 'u' ? ' stroke-dasharray="5 4"' : '') + ' marker-end="url(#' + p + k + ')"/>'; }
@@ -681,9 +682,10 @@ var SPEED = {
   vitk: {n: 'Vitamin K', bars: [['IV: 4 to 6 h', 25, ''], ['Oral: 18 to 24 h', 100, '']], cap: 'Hours for the INR to fall (bar = 24 hours)', line: 'Vitamin K fixes nothing in the first hour: by vein the INR falls in 4 to 6 hours, by mouth in 18 to 24. After PCC, whose factor VII lasts 4 to 6 hours, it is what keeps the INR down.'}
 };
 function speedSVG(k){
-  var d = SPEED[k], s = svgOpen('0 0 340 150', d.cap);
-  s += tx(170, 18, d.cap, {s: 10.5, c: 'var(--muted)'});
-  d.bars.forEach(function(b, n){ var y = 36 + n * 52, w = Math.max(4, b[1] * 2.1);
+  var d = SPEED[k], two = d.cap.length > 42, c = d.cap.split(' '), h = two ? Math.ceil(c.length / 2) : c.length, off = two ? 16 : 0, s = svgOpen('0 0 340 ' + (150 + off), d.cap);
+  if (two && /^[\d.]+$/.test(c[h - 1])) h--;   // keep a number with the unit after it
+  s += tx(170, 18, c.slice(0, h).join(' '), {s: 10.5, c: 'var(--muted)'}) + (two ? tx(170, 34, c.slice(h).join(' '), {s: 10.5, c: 'var(--muted)'}) : '');
+  d.bars.forEach(function(b, n){ var y = 36 + off + n * 52, w = Math.max(4, b[1] * 2.1);
     s += tx(8, y + 12, b[0], {a: 'start', sans: 1, s: 12.5, w: 600});
     s += '<rect x="8" y="' + (y + 20) + '" width="210" height="18" rx="6" fill="var(--fill)" stroke="var(--line)"/><rect x="8" y="' + (y + 20) + '" width="' + w + '" height="18" rx="6" fill="' + (n === 0 ? 'var(--accent)' : 'var(--muted)') + '"/>';
     if (b[2]) s += tx(228, y + 34, b[2], {a: 'start', s: 13, w: 600});
@@ -703,15 +705,16 @@ var LEFT = {
 };
 function hr(n){ return r1(n) + ' h'; }
 function leftSVG(k){
-  var d = LEFT[k], pct = [100, 50, 25, 12.5, 6.3, 3.1], s = svgOpen('0 0 340 200', 'Share of ' + d.n + ' left after each half-life');
+  var d = LEFT[k], pct = [100, 50, 25, 12.5, 6.3, 3.1], s = svgOpen('0 0 340 218', 'Share of ' + d.n + ' left after each half-life');
   s += tx(332, 14, 'Share of the dose left', {a: 'end', s: 10.5, c: 'var(--muted)'});
   pct.forEach(function(v, n){ var x = 12 + n * 54, h = v * 1.2, y = 150 - h;
     s += '<rect x="' + x + '" y="' + y + '" width="40" height="' + Math.max(2, h) + '" rx="4" fill="' + (n < 2 ? 'var(--warn)' : n < 4 ? 'var(--muted)' : 'var(--line)') + '"/>';
     s += tx(x + 20, y - 5, (v >= 10 ? Math.round(v) : v) + '%', {s: 10.5, w: 600});
     var t = n === 0 ? 'dose' : d.h[0] === d.h[1] ? hr(d.h[0] * n) : r1(d.h[0] * n) + '–' + r1(d.h[1] * n) + ' h';
-    s += tx(x + 20, 166, t, {s: 10.5}) + tx(x + 20, 180, n === 0 ? '' : n + '×', {s: 10.5, c: 'var(--muted)'});
+    var ty = d.h[0] !== d.h[1] && n % 2 === 0 && n > 0 ? 181 : 166;
+    s += tx(x + 20, ty, t, {s: 10.5}) + tx(x + 20, 197, n === 0 ? '' : n + '×', {s: 10.5, c: 'var(--muted)'});
   });
-  s += tx(170, 196, 'time since last dose · number of half-lives', {s: 10.5, c: 'var(--muted)'});
+  s += tx(170, 213, 'time since last dose · number of half-lives', {s: 10.5, c: 'var(--muted)'});
   return s + '</svg>';
 }
 
@@ -741,13 +744,13 @@ var RESTART = {
   other: {n: 'Other bleeds', x: 110, lab: 'when the bleeding is controlled', line: 'For most bleeds outside the gut and brain: restart when the bleeding is controlled, unless the source is unknown, a procedure is planned or the rebleeding risk is high.'}
 };
 function restartSVG(k, p){
-  var d = RESTART[k], steep = k === 'valve', s = svgOpen('0 0 340 190', 'Schematic of rebleeding risk falling and clot risk rising after an anticoagulant is stopped') + mk(p);
+  var d = RESTART[k], steep = k === 'valve', s = svgOpen('0 0 340 204', 'Schematic of rebleeding risk falling and clot risk rising after an anticoagulant is stopped') + mk(p);
   s += '<path d="M24 20V150H330" fill="none" stroke="var(--line)" stroke-width="2"/>';
   s += '<path d="M24 34C' + (k === 'ich' ? '150 44,230 110,330 132' : '70 60,110 126,330 138') + '" fill="none" stroke="var(--warn)" stroke-width="3"/>';
   s += '<path d="M24 146C' + (steep ? '90 120,170 60,330 30' : '120 138,230 104,330 70') + '" fill="none" stroke="var(--accent)" stroke-width="3"/>';
   s += tx(36, 22, 'risk of rebleeding', {a: 'start', s: 10.5, c: 'var(--warn)'}) + tx(326, steep ? 16 : 54, 'clots while off treatment', {a: 'end', s: 10.5, c: 'var(--accent)'});
   s += '<path d="M' + d.x + ' 62V150" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 4"/>';
-  s += tx(30, 166, 'restart: ' + d.lab, {a: 'start', s: 10.5, w: 600}) + tx(177, 184, 'time since the bleed · schematic, not to scale', {s: 10.5, c: 'var(--muted)'});
+  s += tx(30, 166, 'restart: ' + d.lab, {a: 'start', s: 10.5, w: 600}) + tx(177, 184, 'time since the bleed ·', {s: 10.5, c: 'var(--muted)'}) + tx(177, 200, 'schematic, not to scale', {s: 10.5, c: 'var(--muted)'});
   return s + '</svg>';
 }
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-look="handbook">
+<html lang="en" data-look="handbook" data-ds="2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -499,7 +499,8 @@ var CASES = [
 /* Figures: site-drawn SVG, shared colour names only. */
 var FM = 'font-family:var(--mono)';
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + label + '" class="fig">'; }
-function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + FM + ';font-size:' + (o.s || 11.5) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
+function fsVar(px){ return px <= 12.5 ? 'var(--fs-xs)' : px <= 13.5 ? 'var(--fs-sm)' : px <= 14.5 ? 'var(--fs-ui)' : px <= 15.5 ? 'var(--fs-md)' : px <= 16.5 ? 'var(--fs-base)' : px <= 18.5 ? 'var(--fs-lg)' : 'var(--fs-xl)'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + FM + ';font-size:' + fsVar(o.s || 12) + ';font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
 function ln(x1, y1, x2, y2, c, w, dash){ return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:' + (c || 'var(--muted)') + ';stroke-width:' + (w || 1.5) + (dash ? ';stroke-dasharray:' + dash : '') + '"/>'; }
 function rect(x, y, w, h, st){ var s = st === 'hot' ? 'fill:var(--card);stroke:var(--accent);stroke-width:2.5' : st === 'dim' ? 'fill:var(--fill);stroke:var(--line);stroke-width:1.5' : 'fill:var(--card);stroke:var(--muted);stroke-width:1.5'; return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" style="' + s + '"/>'; }
 function arrow(x1, y1, x2, y2, c, w){ var a = Math.atan2(y2 - y1, x2 - x1), l = 7; return ln(x1, y1, x2, y2, c, w) + '<path d="M' + x2 + ' ' + y2 + ' L' + (x2 - l * Math.cos(a - 0.45)) + ' ' + (y2 - l * Math.sin(a - 0.45)) + ' L' + (x2 - l * Math.cos(a + 0.45)) + ' ' + (y2 - l * Math.sin(a + 0.45)) + ' Z" style="fill:' + c + '"/>'; }
@@ -514,7 +515,7 @@ function autoSVG(k, map){
   h += ln(x0, y0, x1, y0, 'var(--muted)', 1) + ln(x0, y0, x0, y1 - 6, 'var(--muted)', 1);
   [40, 80, 120, 160, 200].forEach(function(t){ h += ln(X(t), y0, X(t), y0 + 5, 'var(--muted)', 1) + tx(X(t), y0 + 18, t, {s: 10.5, c: 'var(--muted)'}); });
   h += tx((x0 + x1) / 2, 230, 'mean arterial pressure, mm Hg', {s: 10.5, c: 'var(--muted)'});
-  h += '<text x="16" y="' + ((y0 + y1) / 2) + '" transform="rotate(-90 16 ' + ((y0 + y1) / 2) + ')" text-anchor="middle" style="' + FM + ';font-size:10.5px;fill:var(--muted)">brain blood flow</text>';
+  h += '<text x="16" y="' + ((y0 + y1) / 2) + '" transform="rotate(-90 16 ' + ((y0 + y1) / 2) + ')" text-anchor="middle" style="' + FM + ';font-size:var(--fs-xs);fill:var(--muted)">brain blood flow</text>';
   ['normal', 'chronic'].forEach(function(kk){ var B = AUTO[kk], pts = []; for (var v = 40; v <= 200; v += 2) pts.push(X(v).toFixed(1) + ',' + Y(flow(v, B)).toFixed(1)); h += '<polyline points="' + pts.join(' ') + '" style="fill:none;stroke:' + (kk === k ? 'var(--accent)' : 'var(--line)') + ';stroke-width:' + (kk === k ? 3 : 2) + '"/>'; });
   h += ln(X(A.ll), y1, X(A.ll), y0, 'var(--warn)', 1.5, '4 3') + tx(X(A.ll) + 4, y1 + 4, 'lower limit ' + A.ll, {a: 'start', s: 10.5, c: 'var(--warn)'});
   if (has(map)){ var m = Math.max(40, Math.min(200, map)); h += '<circle cx="' + X(m) + '" cy="' + Y(flow(m, A)) + '" r="7" style="fill:var(--accent);stroke:var(--card);stroke-width:2"/>'; }
@@ -532,10 +533,10 @@ var FIGS = {
       var D = this.data[k], x0 = 54, x1 = 340, y0 = 190, y1 = 24;
       function X(t){ return t <= 1 ? x0 + t * 110 : t <= 6 ? x0 + 110 + (t - 1) / 5 * 80 : x0 + 190 + (t - 6) / 42 * (x1 - x0 - 190); }
       function Y(v){ return y0 - (v - 100) / 130 * (y0 - y1); }
-      var h = svgOpen('0 0 360 226', 'Systolic pressure over time, ' + D.n);
+      var h = svgOpen('0 0 360 232', 'Systolic pressure over time, ' + D.n);
       [100, 120, 140, 160, 180, 200, 220].forEach(function(v){ h += ln(x0, Y(v), x1, Y(v), 'var(--line)', 1) + tx(x0 - 6, Y(v) + 4, v, {a: 'end', s: 10.5, c: 'var(--muted)'}); });
       [[0, '0'], [1, '1 h'], [6, '6 h'], [48, '48 h']].forEach(function(t){ h += ln(X(t[0]), y0, X(t[0]), y0 + 5, 'var(--muted)', 1) + tx(X(t[0]), y0 + 18, t[1], {s: 10.5, c: 'var(--muted)'}); });
-      h += tx(x1, 222, 'time (not to scale)', {a: 'end', s: 10.5, c: 'var(--muted)'});
+      h += tx(x1, 227, 'time (not to scale)', {a: 'end', s: 10.5, c: 'var(--muted)'});
       h += '<polyline points="' + D.pts.map(function(p){ return X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1); }).join(' ') + '" style="fill:none;stroke:var(--accent);stroke-width:3"/>';
       D.pts.forEach(function(p){ h += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="4.5" style="fill:var(--accent)"/>'; });
       return h + '</svg>';
@@ -561,9 +562,9 @@ var FIGS = {
     svg: function(k){
       var h = svgOpen('0 0 360 200', 'Afterload and the lungs, ' + this.data[k].n), hot = k === 'high';
       h += rect(20, 70, 90, 60, hot ? 'hot' : 'norm') + tx(65, 96, 'lungs', {s: 12, w: 600}) + tx(65, 114, hot ? 'flooded' : k === 'vaso' ? 'clearing' : 'dry', {s: 11, c: hot ? 'var(--warn)' : 'var(--muted)'});
-      h += rect(135, 70, 90, 60, 'norm') + tx(180, 96, 'left heart', {s: 12, w: 600}) + tx(180, 114, hot ? 'cannot empty' : 'empties', {s: 11, c: hot ? 'var(--warn)' : 'var(--muted)'});
+      h += rect(131, 70, 98, 60, 'norm') + tx(180, 96, 'left heart', {s: 12, w: 600}) + tx(180, 114, hot ? 'cannot empty' : 'empties', {s: 11, c: hot ? 'var(--warn)' : 'var(--muted)'});
       h += rect(250, 70, 90, 60, hot ? 'hot' : 'norm') + tx(295, 96, 'arteries', {s: 12, w: 600}) + tx(295, 114, hot ? 'very high' : k === 'vaso' ? 'dilated' : 'normal', {s: 11, c: hot ? 'var(--warn)' : 'var(--muted)'});
-      h += arrow(112, 100, 133, 100, 'var(--muted)', 1.5) + arrow(227, 100, 248, 100, 'var(--muted)', 1.5);
+      h += arrow(112, 100, 129, 100, 'var(--muted)', 1.5) + arrow(231, 100, 248, 100, 'var(--muted)', 1.5);
       if (hot) h += arrow(180, 66, 66, 40, 'var(--warn)', 2.5) + tx(122, 34, 'pressure backs up', {s: 11, c: 'var(--warn)'});
       if (k === 'vaso') h += tx(295, 160, 'afterload down', {s: 11, c: 'var(--accent)'}) + tx(65, 160, 'pressure falls', {s: 11, c: 'var(--accent)'});
       return h + '</svg>';

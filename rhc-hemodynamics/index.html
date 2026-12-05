@@ -438,7 +438,8 @@ var CASES = [
 /* Figures: site-drawn SVG, shared colour names only. Schematic, not to scale. */
 var FM = 'font-family:var(--mono)';
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + label + '" class="fig">'; }
-function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + FM + ';font-size:' + (o.s || 11.5) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
+function fsVar(px){ return px <= 12.5 ? 'var(--fs-xs)' : px <= 13.5 ? 'var(--fs-sm)' : px <= 14.5 ? 'var(--fs-ui)' : px <= 15.5 ? 'var(--fs-md)' : px <= 16.5 ? 'var(--fs-base)' : px <= 18.5 ? 'var(--fs-lg)' : 'var(--fs-xl)'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + FM + ';font-size:' + fsVar(o.s || 12) + ';font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
 function rect(x, y, w, h, st){ var s = st === 'hot' ? 'fill:var(--card);stroke:var(--accent);stroke-width:2.5' : st === 'dim' ? 'fill:var(--fill);stroke:var(--line);stroke-width:1.5' : st === 'ok' ? 'fill:var(--okbg);stroke:var(--ok);stroke-width:2' : st === 'bad' ? 'fill:var(--badbg);stroke:var(--bad);stroke-width:2' : 'fill:var(--card);stroke:var(--muted);stroke-width:1.5'; return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" style="' + s + '"/>'; }
 function arrow(x1, y1, x2, y2, hot){ var c = hot ? 'var(--accent)' : 'var(--muted)'; var a = Math.atan2(y2 - y1, x2 - x1), l = 7; return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:' + c + ';stroke-width:' + (hot ? 2.5 : 1.5) + '"/><path d="M' + x2 + ' ' + y2 + ' L' + (x2 - l * Math.cos(a - 0.45)) + ' ' + (y2 - l * Math.sin(a - 0.45)) + ' L' + (x2 - l * Math.cos(a + 0.45)) + ' ' + (y2 - l * Math.sin(a + 0.45)) + ' Z" style="fill:' + c + '"/>'; }
 
@@ -455,7 +456,7 @@ function pathSVG(k){
   bx.forEach(function(b, n){ h += rect(b[0], 40, 74, 56, n === S.k ? 'hot' : n < S.k ? '' : 'dim') + tx(b[0] + 37, 74, b[1], {w: 700, c: n <= S.k ? 'var(--ink)' : 'var(--muted)'}); if (n < 3) h += arrow(b[0] + 74, 68, b[0] + 86, 68, n < S.k); });
   h += tx(180, 132, S.v, {s: 12, w: 600, c: 'var(--accent)'});
   h += tx(180, 160, 'catheter advanced from a central vein', {s: 10.5, c: 'var(--muted)'});
-  h += tx(180, 180, 'all pressures at end-expiration, zeroed mid-chest', {s: 10.5, c: 'var(--muted)'});
+  h += tx(180, 180, 'all pressures at end-expiration,', {s: 10.5, c: 'var(--muted)'}) + tx(180, 196, 'zeroed mid-chest', {s: 10.5, c: 'var(--muted)'});
   return h + '</svg>';
 }
 

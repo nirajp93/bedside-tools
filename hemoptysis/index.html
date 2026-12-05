@@ -456,7 +456,8 @@ var CASES = [
 /* Figures: site-drawn SVG, shared colour names only. Schematic, not to scale. */
 var FM = 'font-family:var(--mono)';
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + label + '" class="fig">'; }
-function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + FM + ';font-size:' + (o.s || 11.5) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
+function fsVar(px){ return px <= 12.5 ? 'var(--fs-xs)' : px <= 13.5 ? 'var(--fs-sm)' : px <= 14.5 ? 'var(--fs-ui)' : px <= 15.5 ? 'var(--fs-md)' : px <= 16.5 ? 'var(--fs-base)' : px <= 18.5 ? 'var(--fs-lg)' : 'var(--fs-xl)'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + FM + ';font-size:' + fsVar(o.s || 12) + ';font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
 function rect(x, y, w, h, st){ var s = st === 'hot' ? 'fill:var(--card);stroke:var(--accent);stroke-width:2.5' : st === 'dim' ? 'fill:var(--fill);stroke:var(--line);stroke-width:1.5' : st === 'ok' ? 'fill:var(--okbg);stroke:var(--ok);stroke-width:2' : st === 'bad' ? 'fill:var(--badbg);stroke:var(--bad);stroke-width:2.5' : 'fill:var(--card);stroke:var(--muted);stroke-width:1.5'; return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" style="' + s + '"/>'; }
 function arrow(x1, y1, x2, y2, hot){ var c = hot === 'bad' ? 'var(--bad)' : hot ? 'var(--accent)' : 'var(--muted)'; var a = Math.atan2(y2 - y1, x2 - x1), l = 7; return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:' + c + ';stroke-width:' + (hot ? 2.5 : 1.5) + '"/><path d="M' + x2 + ' ' + y2 + ' L' + (x2 - l * Math.cos(a - 0.45)) + ' ' + (y2 - l * Math.sin(a - 0.45)) + ' L' + (x2 - l * Math.cos(a + 0.45)) + ' ' + (y2 - l * Math.sin(a + 0.45)) + ' Z" style="fill:' + c + '"/>'; }
 
@@ -470,14 +471,14 @@ var CIRC = {
 function circSVG(k){
   var H = CIRC[k].hot, h = svgOpen('0 0 360 300', 'The two blood supplies of the lung');
   function on(x){ return H.indexOf(x) >= 0; }
-  h += rect(14, 12, 150, 50, on('ao') ? 'hot' : '') + tx(89, 33, 'Aorta', {w: 600}) + tx(89, 50, 'systemic pressure', {s: 10.5, c: 'var(--muted)'});
-  h += rect(196, 12, 150, 50, on('rv') ? 'hot' : '') + tx(271, 33, 'Right ventricle', {w: 600}) + tx(271, 50, 'low pressure', {s: 10.5, c: 'var(--muted)'});
+  h += rect(6, 12, 166, 50, on('ao') ? 'hot' : '') + tx(89, 33, 'Aorta', {w: 600}) + tx(89, 50, 'systemic pressure', {s: 10.5, c: 'var(--muted)'});
+  h += rect(188, 12, 166, 50, on('rv') ? 'hot' : '') + tx(271, 33, 'Right ventricle', {w: 600}) + tx(271, 50, 'low pressure', {s: 10.5, c: 'var(--muted)'});
   h += arrow(89, 62, 89, 96, on('ao')) + arrow(271, 62, 271, 96, on('rv'));
-  h += rect(14, 98, 150, 56, on('ba') ? 'bad' : '') + tx(89, 120, 'Bronchial', {w: 600}) + tx(89, 136, 'arteries', {w: 600}) + tx(89, 150, k === 'norm' ? 'about 1% of flow' : on('ba') ? 'about 90% of bleeds' : '', {s: 10.5, c: on('ba') ? 'var(--bad)' : 'var(--muted)'});
-  h += rect(196, 98, 150, 56, on('pa') ? (k === 'pa' ? 'bad' : 'hot') : '') + tx(271, 120, 'Pulmonary', {w: 600}) + tx(271, 136, 'arteries', {w: 600}) + tx(271, 150, k === 'norm' ? 'about 99% of flow' : k === 'pa' ? 'about 5% of bleeds' : '', {s: 10.5, c: k === 'pa' ? 'var(--bad)' : 'var(--muted)'});
-  h += arrow(89, 154, 89, 196, on('ba') ? 'bad' : false) + arrow(271, 154, 271, 196, k === 'pa' ? 'bad' : on('pa'));
-  h += rect(14, 198, 150, 60, on('ba') ? 'bad' : 'dim') + tx(89, 222, 'Airway walls', {w: 600, c: on('ba') ? 'var(--ink)' : 'var(--muted)'}) + tx(89, 240, 'bronchi, cavity walls', {s: 10.5, c: 'var(--muted)'});
-  h += rect(196, 198, 150, 60, on('alv') || k === 'pa' ? 'bad' : 'dim') + tx(271, 222, k === 'pa' ? 'Artery wall' : 'Alveolar', {w: 600, c: on('alv') || k === 'pa' ? 'var(--ink)' : 'var(--muted)'}) + tx(271, 240, k === 'pa' ? 'cavity, tear' : 'capillaries', {s: 10.5, c: 'var(--muted)'});
+  h += rect(6, 98, 166, 62, on('ba') ? 'bad' : '') + tx(89, 118, 'Bronchial', {w: 600}) + tx(89, 134, 'arteries', {w: 600}) + tx(89, 153, k === 'norm' ? 'about 1% of flow' : on('ba') ? 'about 90% of bleeds' : '', {s: 10.5, c: on('ba') ? 'var(--bad)' : 'var(--muted)'});
+  h += rect(188, 98, 166, 62, on('pa') ? (k === 'pa' ? 'bad' : 'hot') : '') + tx(271, 118, 'Pulmonary', {w: 600}) + tx(271, 134, 'arteries', {w: 600}) + tx(271, 153, k === 'norm' ? 'about 99% of flow' : k === 'pa' ? 'about 5% of bleeds' : '', {s: 10.5, c: k === 'pa' ? 'var(--bad)' : 'var(--muted)'});
+  h += arrow(89, 160, 89, 196, on('ba') ? 'bad' : false) + arrow(271, 160, 271, 196, k === 'pa' ? 'bad' : on('pa'));
+  h += rect(6, 198, 166, 60, on('ba') ? 'bad' : 'dim') + tx(89, 222, 'Airway walls', {w: 600, c: on('ba') ? 'var(--ink)' : 'var(--muted)'}) + tx(89, 240, 'bronchi, cavity walls', {s: 10.5, c: 'var(--muted)'});
+  h += rect(188, 198, 166, 60, on('alv') || k === 'pa' ? 'bad' : 'dim') + tx(271, 222, k === 'pa' ? 'Artery wall' : 'Alveolar', {w: 600, c: on('alv') || k === 'pa' ? 'var(--ink)' : 'var(--muted)'}) + tx(271, 240, k === 'pa' ? 'cavity, tear' : 'capillaries', {s: 10.5, c: 'var(--muted)'});
   h += tx(180, 286, k === 'norm' ? 'Both supplies meet in the lung' : k === 'cap' ? 'Bleeding across both lungs' : 'Blood floods the airways', {s: 11, w: 600, c: k === 'norm' ? 'var(--muted)' : 'var(--bad)'});
   return h + '</svg>';
 }
@@ -507,8 +508,8 @@ function lungsSVG(k){
   h += '<path d="M172 10 L188 10 L188 74 L220 114 L210 122 L180 88 L166 126 L154 122 L172 74 Z" style="fill:var(--card);stroke:var(--ink);stroke-width:1.5"/>';
   h += tx(96, 250, 'Right lung', {s: 11, w: 600}) + tx(264, 250, 'Left lung', {s: 11, w: 600});
   var tube = 'stroke:var(--accent);stroke-width:5;fill:none;stroke-linecap:round';
-  if (k === 'lr') h += '<path d="M180 2 L180 76 L164 116" style="' + tube + '"/><ellipse cx="167" cy="107" rx="9" ry="6" transform="rotate(-68 167 107)" style="fill:var(--accent);opacity:.75"/>' + tx(102, 92, 'tube in right', {s: 10.5, c: 'var(--accent)', w: 600}) + tx(102, 106, 'mainstem', {s: 10.5, c: 'var(--accent)', w: 600});
-  if (k === 'rl') h += '<path d="M180 2 L180 76 L206 110" style="' + tube + '"/><ellipse cx="200" cy="102" rx="9" ry="6" transform="rotate(52 200 102)" style="fill:var(--accent);opacity:.75"/>' + tx(258, 92, 'tube in left', {s: 10.5, c: 'var(--accent)', w: 600}) + tx(258, 106, 'mainstem', {s: 10.5, c: 'var(--accent)', w: 600});
+  if (k === 'lr') h += '<path d="M180 2 L180 76 L164 116" style="' + tube + '"/><ellipse cx="167" cy="107" rx="9" ry="6" transform="rotate(-68 167 107)" style="fill:var(--accent);opacity:.75"/>' + tx(92, 90, 'tube in right', {s: 10.5, c: 'var(--accent)', w: 600}) + tx(92, 107, 'mainstem', {s: 10.5, c: 'var(--accent)', w: 600});
+  if (k === 'rl') h += '<path d="M180 2 L180 76 L206 110" style="' + tube + '"/><ellipse cx="200" cy="102" rx="9" ry="6" transform="rotate(52 200 102)" style="fill:var(--accent);opacity:.75"/>' + tx(258, 90, 'tube in left', {s: 10.5, c: 'var(--accent)', w: 600}) + tx(258, 107, 'mainstem', {s: 10.5, c: 'var(--accent)', w: 600});
   if (k === 'blocker') h += '<path d="M180 2 L180 60" style="' + tube + '"/><ellipse cx="180" cy="54" rx="7" ry="5" style="fill:var(--accent);opacity:.75"/><path d="M180 4 L180 80 L204 112" style="stroke:var(--warn);stroke-width:2;fill:none"/><ellipse cx="203" cy="110" rx="9" ry="7" style="fill:var(--warn)"/>' + tx(268, 104, 'blocker balloon', {s: 10.5, c: 'var(--warn)', w: 600}) + tx(110, 40, 'tube in trachea', {s: 10.5, c: 'var(--accent)', w: 600});
   h += tx(bl === 'R' ? 108 : 252, 176, 'bleeding', {s: 11, w: 600, c: 'var(--bad)'});
   return h + '</svg>';
