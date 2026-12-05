@@ -132,6 +132,12 @@ Converting an older tool: `node scripts/migrate-tokens.mjs <slug>` maps its size
 its own guard and trial rules and adds `data-ds="2"`; then remove its line from `scripts/standards-baseline.json`
 and check it in light and dark.
 
+Diagram labels follow the same floor: SVG text uses `var(--fs-xs)` or larger, including sizes a drawing helper
+builds in script (map the number through a small helper to a `var(--fs-*)` name; never `font-size:' + n + 'px`).
+At 12 px a label needs its box widened or the layout moved, not a smaller size or a shorter word that changes the
+meaning. `node scripts/check-labels.mjs <base-url> <slug>` clicks through every figure state and lists labels that
+leave the drawing, crowd their box (under 3 units of room) or collide; it should list nothing before a tool joins.
+
 ## Components
 
 - **Zone scale** (teaching.md "Sliders explain themselves"). Zones may name evidence instead of severity

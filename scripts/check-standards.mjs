@@ -80,6 +80,8 @@ function checkTool(slug, entry) {
   if (!/<html\b[^>]*\bdata-ds="2"/i.test(html)) add('error', file, 'design-system', 'not on the current design system yet: run scripts/migrate-tokens.mjs, then add data-ds="2" to <html>');
   else {
     const px = [...html.matchAll(/font-size\s*[:=]\s*["']?([\d.]+)px/gi)].map(m => m[1] + 'px');
+    // Sizes built in script (font-size:' + n + 'px) dodge the scale too.
+    if (/font-size:\s*['"]\s*\+[^;\n]{0,80}\+\s*['"]px/.test(html)) add('error', file, 'type-scale-script', 'builds a px font size in script (font-size:\' + n + \'px), usually for diagram labels; map it to var(--fs-*) so nothing is under 12 px');
     if (px.length) add('error', file, 'type-scale', `${px.length} raw font size(s), e.g. ${[...new Set(px)].slice(0, 4).join(', ')}: use var(--fs-*)`);
     const rad = [...html.matchAll(/border-radius\s*:\s*([^;}"']*\d(?:\.\d+)?px[^;}"']*)/gi)].map(m => m[1].trim());
     if (rad.length) add('error', file, 'radius-scale', `${rad.length} raw corner radius value(s), e.g. ${[...new Set(rad)].slice(0, 3).join(', ')}: use var(--r-*)`);

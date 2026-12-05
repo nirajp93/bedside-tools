@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-look="handbook">
+<html lang="en" data-look="handbook" data-ds="2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -309,13 +309,15 @@ function vcol(v){ return v === 'u' ? 'var(--warn)' : v === 'd' ? 'var(--accent)'
 function markers(p){ return '<defs>' + ['n','u','d','x'].map(function(k){ return '<marker id="' + p + k + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="' + vcol(k) + '"/></marker>'; }).join('') + '</defs>'; }
 function box(x, y, w, h, t1, t2, hot, dim){
   return '<g' + (dim ? ' opacity=".74"' : '') + '><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="' + (hot ? 'var(--warnbg)' : 'var(--fill)') + '" stroke="' + (hot ? 'var(--warn)' : 'var(--line)') + '"' + (hot ? ' stroke-width="2"' : '') + '/>' +
-    '<text x="' + (x + w / 2) + '" y="' + (y + (t2 ? h / 2 - 2 : h / 2 + 4)) + '" text-anchor="middle" style="' + FS + ';font-size:12px;font-weight:600;fill:var(--ink)">' + t1 + '</text>' +
-    (t2 ? '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 12) + '" text-anchor="middle" style="' + FM + ';font-size:10.5px;fill:var(--muted)">' + t2 + '</text>' : '') + '</g>';
+    '<text x="' + (x + w / 2) + '" y="' + (y + (t2 ? h / 2 - 2 : h / 2 + 4)) + '" text-anchor="middle" style="' + FS + ';font-size:var(--fs-xs);font-weight:600;fill:var(--ink)">' + t1 + '</text>' +
+    (t2 ? '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 12) + '" text-anchor="middle" style="' + FM + ';font-size:var(--fs-xs);fill:var(--muted)">' + t2 + '</text>' : '') + '</g>';
 }
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + label + '" class="fig">'; }
 function line(d, v, w, p){ return '<path d="' + d + '" fill="none" stroke="' + vcol(v) + '" stroke-width="' + (w || (v === 'u' ? 4 : v === 'd' ? 1.5 : 2)) + '"' + (v === 'd' || v === 'x' ? ' stroke-dasharray="5 4"' : '') + ' marker-end="url(#' + p + (v || 'n') + ')"/>'; }
-function lab(x, y, t, v, anchor){ var m = v === 'u' ? ' ↑' : v === 'd' ? ' ↓' : v === 'x' ? ' ✕' : ''; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'middle') + '" style="' + FM + ';font-size:10.5px;fill:' + vcol(v) + ';font-weight:' + (v ? 700 : 400) + '">' + t + m + '</text>'; }
-function tx(x, y, t, size, col, weight, anchor, mono){ return '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'middle') + '" style="' + (mono ? FM : FS) + ';font-size:' + (size || 11) + 'px;fill:' + (col || 'var(--ink)') + ';font-weight:' + (weight || 400) + '">' + t + '</text>'; }
+function lab(x, y, t, v, anchor){ var m = v === 'u' ? ' ↑' : v === 'd' ? ' ↓' : v === 'x' ? ' ✕' : ''; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'middle') + '" style="' + FM + ';font-size:var(--fs-xs);fill:' + vcol(v) + ';font-weight:' + (v ? 700 : 400) + '">' + t + m + '</text>'; }
+/* Diagram label sizes go through the site's type scale (docs/design.md, Type and shape): nothing under 12 px. */
+function fsVar(px){ return px <= 12.5 ? 'var(--fs-xs)' : px <= 13.5 ? 'var(--fs-sm)' : px <= 14.5 ? 'var(--fs-ui)' : px <= 15.5 ? 'var(--fs-md)' : px <= 16.5 ? 'var(--fs-base)' : 'var(--fs-lg)'; }
+function tx(x, y, t, size, col, weight, anchor, mono){ return '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'middle') + '" style="' + (mono ? FM : FS) + ';font-size:' + fsVar(size || 12) + ';fill:' + (col || 'var(--ink)') + ';font-weight:' + (weight || 400) + '">' + t + '</text>'; }
 function readout(x, y, name, v){ var m = {u: '↑', d: '↓', n: '↔', dd: '↓↓', un: '↑ or ↔'}[v]; return '<rect x="' + x + '" y="' + y + '" width="150" height="34" rx="8" fill="var(--fill)"' + (v !== 'n' ? ' stroke="var(--warn)" stroke-width="1.5"' : '') + '/>' + tx(x + 10, y + 21, name, 11.5, 'var(--muted)', 400, 'start') + tx(x + 140, y + 22, m, 13, 'var(--ink)', 700, 'end', true); }
 var SYM = {n: '↔', u: '↑', uu: '↑↑', d: '↓', nu: '↔ or ↑', nd: '↔ or ↓', lo: '<200'};
 function strip(names, vals){ return '<div class="labs6 l4">' + names.map(function(n, i){ return '<div class="lab' + (vals[i] !== 'n' ? ' ch' : '') + '"><span>' + n + '</span><b>' + SYM[vals[i]] + '</b></div>'; }).join('') + '</div>'; }
@@ -383,7 +385,7 @@ function osmloopSVG(k, p){
   var h = svgOpen('0 0 340 290', 'Osmotic diuresis: ' + OSMLOOP[k].n) + markers(p);
   h += line('M226 44 C262 54 276 76 278 104', 'u', w, p) + line('M262 158 C254 196 240 214 226 224', 'u', w, p);
   h += line('M114 232 C92 222 74 196 68 160', s ? 'x' : 'u', w, p) + line('M68 104 C72 72 90 52 114 42', s ? 'x' : 'u', w, p);
-  h += box(114, 10, 112, 50, 'High glucose', null, true) + box(200, 106, 132, 52, 'Urine', 'water, Na, K', false) + box(114, 220, 112, 50, 'Volume depletion', null, false) + box(8, 106, 126, 52, 'Kidney', s ? 'filters again' : 'filters less glucose', false);
+  h += box(114, 10, 112, 50, 'High glucose', null, true) + box(200, 106, 132, 52, 'Urine', 'water, Na, K', false) + box(114, 220, 112, 50, 'Volume depletion', null, false) + box(8, 106, 162, 52, 'Kidney', s ? 'filters again' : 'filters less glucose', false);
   if (s) h += '<path d="M170 196 L170 216" fill="none" stroke="var(--accent)" stroke-width="3" marker-end="url(#' + p + 'd)"/><rect x="134" y="168" width="72" height="28" rx="8" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>' + tx(170, 186, 'IV fluids', 12, 'var(--accent)', 600);
   return h + '</svg>';
 }
@@ -395,7 +397,7 @@ var NACORR = {
 function nacorrSVG(k){
   var d = NACORR[k], c = Math.round(d.m + 1.6 * (d.g - 100) / 100), wy = d.g > 400 ? 60 : 96;
   var h = svgOpen('0 0 340 200', 'Measured and corrected sodium: ' + d.n);
-  h += '<rect x="24" y="30" width="120" height="130" rx="14" fill="var(--fill)" stroke="var(--line)"/><rect x="24" y="' + wy + '" width="120" height="' + (160 - wy) + '" rx="14" fill="var(--accent)" opacity=".2"/>' + tx(84, 22, 'Blood', 12, 'var(--ink)', 600) + tx(84, 120, d.g > 400 ? 'extra water held' : 'water has left', 10.5, 'var(--muted)', 400, 'middle', true) + tx(84, 138, 'glucose ' + d.g, 11, 'var(--ink)', 700, 'middle', true);
+  h += '<rect x="16" y="30" width="136" height="130" rx="14" fill="var(--fill)" stroke="var(--line)"/><rect x="16" y="' + wy + '" width="136" height="' + (160 - wy) + '" rx="14" fill="var(--accent)" opacity=".2"/>' + tx(84, 22, 'Blood', 12, 'var(--ink)', 600) + tx(84, 120, d.g > 400 ? 'extra water held' : 'water has left', 10.5, 'var(--muted)', 400, 'middle', true) + tx(84, 138, 'glucose ' + d.g, 11, 'var(--ink)', 700, 'middle', true);
   h += '<rect x="176" y="44" width="150" height="44" rx="10" fill="var(--fill)"/>' + tx(186, 70, 'Measured Na', 11.5, 'var(--muted)', 400, 'start') + tx(316, 71, d.m, 15, 'var(--ink)', 700, 'end', true);
   h += '<rect x="176" y="104" width="150" height="44" rx="10" fill="var(--fill)" stroke="var(--accent)" stroke-width="1.5"/>' + tx(186, 130, 'Corrected Na', 11.5, 'var(--muted)', 400, 'start') + tx(316, 131, c, 15, 'var(--accent)', 700, 'end', true);
   h += tx(170, 188, d.m + ' + 1.6 × (' + d.g + ' − 100) ÷ 100 = ' + c, 11, 'var(--muted)', 400, 'middle', true);
@@ -409,7 +411,7 @@ var CURVES = {
 function curvesSVG(k){
   var st = k === 'stopped', X = function(t){ return 40 + t * 12; };
   var h = svgOpen('0 0 340 220', 'Glucose and ketones over the first day: ' + CURVES[k].n);
-  h += '<path d="M40 20V180H330" fill="none" stroke="var(--line)" stroke-width="2"/>' + tx(40, 198, '0', 10.5, 'var(--muted)', 400, 'middle', true) + tx(X(6), 198, '6 h', 10, 'var(--muted)', 400, 'middle', true) + tx(X(12), 198, '12 h', 10, 'var(--muted)', 400, 'middle', true) + tx(X(24), 198, '24 h', 10, 'var(--muted)', 400, 'middle', true);
+  h += '<path d="M40 20V180H330" fill="none" stroke="var(--line)" stroke-width="2"/>' + tx(40, 198, '0', 10.5, 'var(--muted)', 400, 'middle', true) + tx(X(6), 198, '6 h', 10, 'var(--muted)', 400, 'middle', true) + tx(X(12), 198, '12 h', 10, 'var(--muted)', 400, 'middle', true) + tx(330, 198, '24 h', 10, 'var(--muted)', 400, 'end', true);
   h += '<path d="M40 110H330" stroke="var(--line)" stroke-dasharray="4 4"/>' + tx(326, 104, 'glucose 250', 10.5, 'var(--muted)', 400, 'end', true);
   h += '<path d="M40 30 C70 70 90 104 ' + X(6) + ' 112 C' + X(9) + ' 118 ' + X(14) + ' 120 ' + X(24) + ' 122" fill="none" stroke="var(--accent)" stroke-width="3"/>' + tx(X(18), 138, 'glucose', 11, 'var(--accent)', 700, 'start', true);
   h += '<path d="M40 44 C' + X(4) + ' 70 ' + X(5) + ' 84 ' + X(6) + ' 92 ' + (st ? 'C' + X(9) + ' 96 ' + X(12) + ' 78 ' + X(18) + ' 56' : 'C' + X(9) + ' 120 ' + X(12) + ' 160 ' + X(16) + ' 172 L' + X(24) + ' 174') + '" fill="none" stroke="var(--warn)" stroke-width="3"/>' + tx(st ? X(18) + 4 : X(13) + 4, st ? 50 : 160, 'ketones', 11, 'var(--warn)', 700, 'start', true);

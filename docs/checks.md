@@ -43,6 +43,13 @@ opens each tool; each must load from the saved copy without errors.
 Locally: `npm i --no-save playwright@1 && npx playwright install chromium`, or set `CHROME_PATH` to an
 installed Chrome.
 
+## Diagram label check: `node scripts/check-labels.mjs <base-url> <slug ...>`
+
+Not in CI (a few minutes a tool). Run it when moving a tool's drawings to 12 px labels: it clicks through tabs,
+buttons and figure states at 390 px and lists SVG labels that leave the drawing, have under 3 units of room in
+their box, or collide with another label. The standards check also flags a converted tool that builds a px label
+size in script (`type-scale-script`).
+
 ## Known findings: `scripts/standards-baseline.json`
 
 Findings listed there are reported as "known" and do not fail the run, so a rule can be added before every
