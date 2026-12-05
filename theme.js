@@ -33,8 +33,8 @@
    It also loads /labs.js on pages with a [data-lab-import] block: the shared "Import labs" paste sheet (see labs.js).
    It also sets the type scale (--fs-xs 12 to --fs-num 30) and corner radii (--r-xs to --r-pill), and, for tools marked
    <html data-ds="2">, the shared warning box (.guard, .guard.bad, data-word) and trial card (.trial) styles.
-   It also carries the handbook look for tool bodies (squarer corners, selected choices and tabs in ink)
-   for tools marked <html data-look="handbook">; tools move onto it in batches (docs/design.md). */
+   It also carries the handbook look for every page (squarer corners, selected choices and tabs in ink);
+   there is no other look. */
 (function () {
   var KEY = 'bt-theme';
   var root = document.documentElement;
@@ -145,19 +145,19 @@
     // A tab row wider than the screen fades at the edge that has more.
     '.bt-more-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}' +
     '.bt-more-l{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 36px),transparent)}' +
-    // The handbook look for tool bodies, opt-in per tool (<html data-look="handbook">): squarer
+    // The handbook look, on every page (html:root keeps the old opt-in rules' specificity): squarer
     // corners, choices drawn as ruled boxes, and the selected choice or tab in ink (as on the home page).
-    'html[data-look="handbook"] .card{border-radius:var(--r-card)}' +
-    'html[data-look="handbook"] .tabs{border-bottom-color:var(--ink)}' +
-    'html[data-look="handbook"] .tabs .tab[aria-selected="true"],html[data-look="handbook"] .tabs [role="tab"][aria-selected="true"]{border-bottom-color:var(--ink);color:var(--ink);font-weight:700}' +
-    'html[data-look="handbook"] .pill,html[data-look="handbook"] .chip,html[data-look="handbook"] .sbtn,html[data-look="handbook"] .rchip,html[data-look="handbook"] .lpill{border-radius:var(--r-ctl);border-color:var(--field)}' +
-    'html[data-look="handbook"] .pill[aria-pressed="true"],html[data-look="handbook"] .chip[aria-pressed="true"],html[data-look="handbook"] .sbtn[aria-pressed="true"],html[data-look="handbook"] .rchip[aria-pressed="true"],html[data-look="handbook"] .lpill[aria-pressed="true"],html[data-look="handbook"] .pill[aria-current="true"],html[data-look="handbook"] .chip.on{background:var(--ink);border-color:var(--ink);color:var(--card);font-weight:600}' +
-    'html[data-look="handbook"] .opt{border-radius:var(--r-ctl)}' +
+    'html:root .card{border-radius:var(--r-card)}' +
+    'html:root .tabs{border-bottom-color:var(--ink)}' +
+    'html:root .tabs .tab[aria-selected="true"],html:root .tabs [role="tab"][aria-selected="true"]{border-bottom-color:var(--ink);color:var(--ink);font-weight:700}' +
+    'html:root .pill,html:root .chip,html:root .sbtn,html:root .rchip,html:root .lpill{border-radius:var(--r-ctl);border-color:var(--field)}' +
+    'html:root .pill[aria-pressed="true"],html:root .chip[aria-pressed="true"],html:root .sbtn[aria-pressed="true"],html:root .rchip[aria-pressed="true"],html:root .lpill[aria-pressed="true"],html:root .pill[aria-current="true"],html:root .chip.on{background:var(--ink);border-color:var(--ink);color:var(--card);font-weight:600}' +
+    'html:root .opt{border-radius:var(--r-ctl)}' +
     // Buttons a tool styles under its own names take control corners; small labels take tag corners. Circles stay round.
-    'html[data-look="handbook"] .btn,html[data-look="handbook"] .play,html[data-look="handbook"] .fchip,html[data-look="handbook"] .vk-chip,html[data-look="handbook"] .rowb button,html[data-look="handbook"] .ctx button,html[data-look="handbook"] .chips a,html[data-look="handbook"] .chips button,html[data-look="handbook"] .jump a,html[data-look="handbook"] .casenav button,html[data-look="handbook"] #app-trainer .tab,html[data-look="handbook"] #app-trainer .pill,html[data-look="handbook"] #app-mec .chip,html[data-look="handbook"] #app-guide .chip,html[data-look="handbook"] #app-guide .tabs button,html[data-look="handbook"] #app-guide .seg{border-radius:var(--r-ctl)}' +
-    'html[data-look="handbook"] .tier,html[data-look="handbook"] .flag,html[data-look="handbook"] .badge,html[data-look="handbook"] .tag,html[data-look="handbook"] .st,html[data-look="handbook"] .tp,html[data-look="handbook"] .band,html[data-look="handbook"] #app-mec .badge,html[data-look="handbook"] #app-guide .tier{border-radius:var(--r-sm)}' +
+    'html:root .btn,html:root .play,html:root .fchip,html:root .vk-chip,html:root .rowb button,html:root .ctx button,html:root .chips a,html:root .chips button,html:root .jump a,html:root .casenav button,html:root #app-trainer .tab,html:root #app-trainer .pill,html:root #app-mec .chip,html:root #app-guide .chip,html:root #app-guide .tabs button,html:root #app-guide .seg{border-radius:var(--r-ctl)}' +
+    'html:root .tier,html:root .flag,html:root .badge,html:root .tag,html:root .st,html:root .tp,html:root .band,html:root #app-mec .badge,html:root #app-guide .tier{border-radius:var(--r-sm)}' +
     // A choice that is itself a warning keeps its warning colour when selected (icp: .sbtn.w).
-    'html[data-look="handbook"] .sbtn.w[aria-pressed="true"]{background:var(--warnbg);border-color:var(--warn);color:var(--warn)}' +
+    'html:root .sbtn.w[aria-pressed="true"]{background:var(--warnbg);border-color:var(--warn);color:var(--warn)}' +
     '.bt-more-l.bt-more-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent)}';
   var style = document.createElement('style');
   style.textContent = css;
