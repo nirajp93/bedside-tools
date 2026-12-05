@@ -1015,10 +1015,12 @@ window.addEventListener('hashchange', fromHash);
 
 /* SVG helpers */
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + esc(label) + '" class="fig">'; }
-function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + (o.s || 11) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
+/* Diagram label sizes go through the site's type scale (docs/design.md, Type and shape): nothing under 12 px. */
+function fsVar(px){ return px <= 12.5 ? 'var(--fs-xs)' : px <= 13.5 ? 'var(--fs-sm)' : px <= 14.5 ? 'var(--fs-ui)' : px <= 15.5 ? 'var(--fs-md)' : px <= 16.5 ? 'var(--fs-base)' : px <= 18.5 ? 'var(--fs-lg)' : 'var(--fs-xl)'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + fsVar(o.s || 11) + ';font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
 function bx(x, y, w, h, t1, t2, stt){
   var fill = stt === 'hot' ? 'var(--warnbg)' : stt === 'on' ? 'var(--card)' : 'var(--fill)', stroke = stt === 'hot' ? 'var(--warn)' : stt === 'on' ? 'var(--accent)' : 'var(--line)';
-  return '<g' + (stt === 'dim' ? ' opacity=".74"' : '') + '><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="' + fill + '" stroke="' + stroke + '"' + (stt === 'hot' || stt === 'on' ? ' stroke-width="2"' : '') + '/>' + tx(x + w / 2, y + (t2 ? h / 2 - 3 : h / 2 + 4), t1, {sans: 1, s: 12, w: 600}) + (t2 ? tx(x + w / 2, y + h / 2 + 12, t2, {s: 10.5, c: 'var(--muted)'}) : '') + '</g>';
+  return '<g' + (stt === 'dim' ? ' opacity=".74"' : '') + '><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="' + fill + '" stroke="' + stroke + '"' + (stt === 'hot' || stt === 'on' ? ' stroke-width="2"' : '') + '/>' + tx(x + w / 2, y + (t2 ? h / 2 - 3 : h / 2 + 4), t1, {sans: 1, s: 12, w: 600}) + (t2 ? tx(x + w / 2, y + h / 2 + 12, t2, {sans: 1, s: 10.5, c: 'var(--muted)'}) : '') + '</g>';
 }
 
 /* 1. Brakes (schematic; incidences SITC 2021) */
@@ -1033,14 +1035,14 @@ function brkSVG(k){
   var s = svgOpen('0 0 340 210', 'Two brakes on T cells: ' + BRK[k].n);
   s += '<rect x="6" y="20" width="156" height="150" rx="14" fill="var(--fill)" stroke="var(--line)"/><rect x="178" y="20" width="156" height="150" rx="14" fill="var(--fill)" stroke="var(--line)"/>';
   s += tx(84, 40, 'Lymph node', {s: 11.5, w: 600}) + tx(84, 54, 'activation', {s: 10.5, c: 'var(--muted)'}) + tx(256, 40, 'Tissue, tumor', {s: 11.5, w: 600}) + tx(256, 54, 'effector phase', {s: 10.5, c: 'var(--muted)'});
-  s += '<circle cx="38" cy="110" r="24" fill="var(--card)" stroke="var(--muted)" stroke-width="1.5"/>' + tx(38, 114, 'APC', {s: 10.5});
-  s += '<circle cx="132" cy="110" r="24" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>' + tx(132, 114, 'T cell', {s: 10.5});
-  s += '<circle cx="208" cy="110" r="24" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>' + tx(208, 114, 'T cell', {s: 10.5});
-  s += '<circle cx="302" cy="110" r="24" fill="var(--card)" stroke="var(--muted)" stroke-width="1.5"/>' + tx(302, 114, 'organ', {s: 10.5});
+  s += '<circle cx="38" cy="110" r="24" fill="var(--card)" stroke="var(--muted)" stroke-width="1.5"/>' + tx(38, 114, 'APC', {sans: 1, s: 10.5});
+  s += '<circle cx="132" cy="110" r="24" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>' + tx(132, 114, 'T cell', {sans: 1, s: 10.5});
+  s += '<circle cx="208" cy="110" r="24" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>' + tx(208, 114, 'T cell', {sans: 1, s: 10.5});
+  s += '<circle cx="302" cy="110" r="24" fill="var(--card)" stroke="var(--muted)" stroke-width="1.5"/>' + tx(302, 114, 'organ', {sans: 1, s: 10.5});
   s += '<rect x="74" y="100" width="22" height="20" rx="4" fill="' + (e ? 'var(--warnbg)' : 'var(--card)') + '" stroke="' + (e ? 'var(--warn)' : 'var(--ink)') + '" stroke-width="1.5"' + (e ? ' stroke-dasharray="3 3"' : '') + '/>';
   s += '<rect x="244" y="100" width="22" height="20" rx="4" fill="' + (l ? 'var(--warnbg)' : 'var(--card)') + '" stroke="' + (l ? 'var(--warn)' : 'var(--ink)') + '" stroke-width="1.5"' + (l ? ' stroke-dasharray="3 3"' : '') + '/>';
   s += tx(85, 150, e ? 'CTLA-4: off' : 'CTLA-4: on', {s: 11, w: 600, c: e ? 'var(--warn)' : 'var(--ink)'}) + tx(255, 150, l ? 'PD-1: off' : 'PD-1: on', {s: 11, w: 600, c: l ? 'var(--warn)' : 'var(--ink)'});
-  s += tx(170, 196, (e || l) ? 'Released brake: more T-cell attack, tumor and normal tissue' : 'Both brakes hold self-attack in check', {s: 10.5, c: 'var(--muted)'});
+  s += (e || l) ? tx(170, 190, 'Released brake: more T-cell attack,', {sans: 1, s: 10.5, c: 'var(--muted)'}) + tx(170, 205, 'tumor and normal tissue', {sans: 1, s: 10.5, c: 'var(--muted)'}) : tx(170, 196, 'Both brakes hold self-attack in check', {sans: 1, s: 10.5, c: 'var(--muted)'});
   return s + '</svg>';
 }
 
@@ -1092,7 +1094,7 @@ function thySVG(k){
   var SH = {toxic: 'Thyrotoxic', lownorm: 'Repeat', central: 'Pituitary?', centralq: 'Pituitary?', normal: 'Normal', odd: 'Recheck', sub: 'Subclinical', sub10: 'Treat if', overt: 'Overt hypo'};
   cols.forEach(function(c, j){ s += tx(116 + j * 78, 16, c[1], {s: 10.5, c: 'var(--muted)'}); });
   rows.forEach(function(r, n){
-    s += tx(74, 46 + n * 50, r[1].split(' ')[0], {a: 'end', s: 10.5, c: 'var(--muted)'}) + tx(74, 59 + n * 50, r[1].split(' ').slice(1).join(' '), {a: 'end', s: 10.5, c: 'var(--muted)'});
+    s += tx(74, 44 + n * 50, r[1].split(' ')[0], {a: 'end', s: 10.5, c: 'var(--muted)'}) + tx(74, 60 + n * 50, r[1].split(' ').slice(1).join(' '), {a: 'end', s: 10.5, c: 'var(--muted)'});
     cols.forEach(function(c, j){ var p = E.thyPattern(r[0], c[0]); s += '<g>' + bx(80 + j * 78, 26 + n * 50, 72, 44, SH[p], '', p === k ? (p === 'central' || p === 'centralq' || p === 'toxic' || p === 'overt' ? 'hot' : 'on') : 'dim') + '</g>'; });
   });
   return s + '</svg>';
@@ -1111,7 +1113,7 @@ function triSVG(k){
   s += tx(104, 72, 'Heart', {s: 11.5, w: 600});
   s += tx(236, 72, 'Muscle', {s: 11.5, w: 600});
   s += tx(170, 186, 'Junction', {s: 11.5, w: 600});
-  s += tx(170, 112, 'test', {s: 10.5, w: 700}) + tx(170, 125, 'all 3', {s: 10.5, w: 700});
+  s += tx(170, 110, 'test', {s: 10.5, w: 700}) + tx(170, 126, 'all 3', {s: 10.5, w: 700});
   return s + '</svg>';
 }
 
@@ -1169,7 +1171,7 @@ var FEATS = {
   function draw(){
     var v = +$('sl').value, z = E.slZone(v), d = E.ZONES[z];
     $('slv').textContent = 'Prednisone ' + v + ' mg a day · ' + d.n;
-    $('slzones').innerHTML = '<svg viewBox="0 0 340 40" class="fig" role="img" aria-label="Dose bands">' + Z.map(function(b){ var x = 4 + b[1] * 3.32, w = (b[2] - b[1]) * 3.32; return '<rect x="' + x + '" y="6" width="' + w + '" height="16" rx="4" fill="' + (b[0] === z ? 'var(--accent)' : 'var(--fill)') + '" stroke="var(--line)"/>'; }).join('') + '<circle cx="' + (4 + v * 3.32) + '" cy="14" r="7" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>' + [0, 10, 20, 30, 100].map(function(t){ return tx(Math.min(334, Math.max(8, 4 + t * 3.32)), 36, t, {s: 10.5, c: 'var(--muted)'}); }).join('') + '</svg>';
+    $('slzones').innerHTML = '<svg viewBox="0 0 340 40" class="fig" role="img" aria-label="Dose bands">' + Z.map(function(b){ var x = 4 + b[1] * 3.32, w = (b[2] - b[1]) * 3.32; return '<rect x="' + x + '" y="6" width="' + w + '" height="16" rx="4" fill="' + (b[0] === z ? 'var(--accent)' : 'var(--fill)') + '" stroke="var(--line)"/>'; }).join('') + '<circle cx="' + (4 + v * 3.32) + '" cy="14" r="7" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>' + [0, 10, 20, 30, 100].map(function(t){ return tx(t === 100 ? 338 : Math.max(8, 4 + t * 3.32), 36, t, {s: 10.5, c: 'var(--muted)', a: t === 100 ? 'end' : 'middle'}); }).join('') + '</svg>';
     $('sldp').innerHTML = [['What is happening', d.what], ['Why the rule', d.why], ['At the bedside', d.bed]].map(function(r){ return '<div><span class="dl">' + r[0] + '</span><p>' + esc(r[1]) + '</p></div>'; }).join('');
   }
   $('sl').addEventListener('input', draw); draw();
