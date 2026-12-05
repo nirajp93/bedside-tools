@@ -840,7 +840,8 @@ function vaccineText(age){
 <script id="figs">
 /* Figures: site-drawn SVG, shared colour names only. Each has states; the same figure is used in chips and Learn. */
 var SV = 'xmlns="http://www.w3.org/2000/svg" class="fig" role="img"';
-function T(x, y, s, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="font-family:var(--mono);font-size:' + (o.s || 11) + 'px" fill="' + (o.c || 'var(--ink)') + '"' + (o.w ? ' font-weight="600"' : '') + '>' + s + '</text>'; }
+function fsVar(px){ return px <= 12.5 ? 'var(--fs-xs)' : px <= 13.5 ? 'var(--fs-sm)' : px <= 14.5 ? 'var(--fs-ui)' : px <= 15.5 ? 'var(--fs-md)' : px <= 16.5 ? 'var(--fs-base)' : px <= 18.5 ? 'var(--fs-lg)' : 'var(--fs-xl)'; }
+function T(x, y, s, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="font-family:var(--mono);font-size:' + fsVar(o.s || 12) + '" fill="' + (o.c || 'var(--ink)') + '"' + (o.w ? ' font-weight="600"' : '') + '>' + s + '</text>'; }
 function box(x, y, w, h, on, lab, sub){
   return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="12" fill="' + (on ? 'var(--fill)' : 'var(--card)') + '" stroke="' + (on ? 'var(--accent)' : 'var(--line)') + '" stroke-width="' + (on ? 2 : 1) + '"/>' +
     T(x + w / 2, y + h / 2 - (sub ? 2 : -4), lab, {c: on ? 'var(--accent)' : 'var(--muted)', w: on, s: 12}) + (sub ? T(x + w / 2, y + h / 2 + 14, sub, {c: on ? 'var(--ink)' : 'var(--muted)', s: 10.5}) : '');
@@ -892,10 +893,10 @@ var FIG = {
         T(x(th), 24, 'threshold', {c: 'var(--warn)', s: 10.5}) +
         T(x(g), 92, 'blood ' + (k === 'l' ? '140' : g), {s: 10.5}) +
         '<line x1="' + x(g) + '" y1="66" x2="' + x(g) + '" y2="80" stroke="var(--ink)" stroke-width="1.5"/>' +
-        T(20, 120, 'Glucose in urine', {a: 'start', c: 'var(--muted)', s: 11}) +
-        '<rect x="20" y="128" width="300" height="18" rx="6" fill="var(--fill)"/>' +
-        '<rect x="20" y="128" width="' + Math.min(300, spill * 1.6) + '" height="18" rx="6" fill="var(--warn)"/>' +
-        T(320, 160, k === 'n' ? 'none' : (k === 'l' ? 'less' : 'yes'), {a: 'end', c: 'var(--muted)', s: 10.5}) +
+        T(20, 126, 'Glucose in urine', {a: 'start', c: 'var(--muted)', s: 11}) +
+        '<rect x="20" y="132" width="300" height="18" rx="6" fill="var(--fill)"/>' +
+        '<rect x="20" y="132" width="' + Math.min(300, spill * 1.6) + '" height="18" rx="6" fill="var(--warn)"/>' +
+        T(320, 164, k === 'n' ? 'none' : (k === 'l' ? 'less' : 'yes'), {a: 'end', c: 'var(--muted)', s: 10.5}) +
         T(20, 108, '0', {a: 'start', c: 'var(--muted)', s: 10.5}) + T(320, 108, '300 mg/dL', {a: 'end', c: 'var(--muted)', s: 10.5}) + '</svg>';
     }},
   curves: {title: 'How long each insulin lasts', states: [
@@ -967,12 +968,12 @@ var FIG = {
   hypo: {title: 'Levels of hypoglycemia', states: [{k: 'h', l: 'Levels', c: 'Level 1: under 70 and 54 or more. Level 2: under 54. Level 3: needs another person\'s help, at any number. Treat with glucose (usually 15 g; 5 to 10 g on AID), recheck in 15 minutes and repeat if still low. Any level 2 or 3 event means the plan changes (ADA Table 6.4, 6.15, 6.19).'}],
     svg: function(){
       var y = function(g){ return 20 + (130 - g) * 1.1; };
-      return '<svg ' + SV + ' viewBox="0 0 340 152" aria-label="Glucose levels defining hypoglycemia">' +
+      return '<svg ' + SV + ' viewBox="0 0 340 158" aria-label="Glucose levels defining hypoglycemia">' +
         '<rect x="90" y="' + y(130) + '" width="160" height="' + (y(70) - y(130)) + '" fill="var(--okbg)"/>' + T(170, y(100), 'target range', {c: 'var(--ok)', s: 11}) +
         '<rect x="90" y="' + y(70) + '" width="160" height="' + (y(54) - y(70)) + '" fill="var(--warnbg)"/>' + T(170, y(62) + 4, 'level 1 (54–69)', {c: 'var(--warn)', s: 11}) +
         '<rect x="90" y="' + y(54) + '" width="160" height="' + (y(40) - y(54)) + '" fill="var(--badbg)"/>' + T(170, y(47) + 4, 'level 2 (<54)', {c: 'var(--bad)', s: 11}) +
         T(80, y(70) + 4, '70', {a: 'end', s: 10.5, c: 'var(--muted)'}) + T(80, y(54) + 4, '54', {a: 'end', s: 10.5, c: 'var(--muted)'}) +
-        T(170, y(40) + 18, 'level 3: needs another person\'s help, at any number', {s: 10.5, c: 'var(--bad)'}) + '</svg>';
+        T(170, y(40) + 17, 'level 3: needs another person\'s help,', {s: 10.5, c: 'var(--bad)'}) + T(170, y(40) + 32, 'at any number', {s: 10.5, c: 'var(--bad)'}) + '</svg>';
     }}
 };
 var FIGS = Object.keys(FIG);

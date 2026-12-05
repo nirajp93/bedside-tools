@@ -274,7 +274,8 @@ function sampson(tc, hdl, tg){ var nh = tc - hdl; return tc / 0.948 - hdl / 0.97
 function tgZone(tg){ return tg > 800 ? 'none' : tg >= 400 ? 'samp' : 'both'; }
 
 /* ================= Figures ================= */
-var T = function(x, y, s, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '"' + (o.a ? ' text-anchor="' + o.a + '"' : '') + ' style="font-size:' + (o.f || 11.5) + 'px;fill:' + (o.c || 'var(--ink)') + (o.w ? ';font-weight:' + o.w : '') + '">' + esc(s) + '</text>'; };
+function fsVar(px){ return px <= 12.5 ? 'var(--fs-xs)' : px <= 13.5 ? 'var(--fs-sm)' : px <= 14.5 ? 'var(--fs-ui)' : px <= 15.5 ? 'var(--fs-md)' : px <= 16.5 ? 'var(--fs-base)' : px <= 18.5 ? 'var(--fs-lg)' : 'var(--fs-xl)'; }
+var T = function(x, y, s, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '"' + (o.a ? ' text-anchor="' + o.a + '"' : '') + ' style="font-size:' + fsVar(o.f || 12) + ';fill:' + (o.c || 'var(--ink)') + (o.w ? ';font-weight:' + o.w : '') + '">' + esc(s) + '</text>'; };
 function box(x, y, w, h, o){ o = o || {}; return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="' + (o.fill || 'var(--card)') + '" stroke="' + (o.st || 'var(--line)') + '" stroke-width="' + (o.sw || 1.5) + '"' + (o.dash ? ' stroke-dasharray="4 3"' : '') + '/>'; }
 function arrow(x1, y1, x2, y2, o){ o = o || {}; var w = o.w || 2, c = o.c || 'var(--accent)';
   var ang = Math.atan2(y2 - y1, x2 - x1), hx = x2 - 9 * Math.cos(ang), hy = y2 - 9 * Math.sin(ang);
@@ -300,7 +301,7 @@ function figIron(k){
   g += box(114, 160, 122, 62) + T(175, 180, 'Store', {a:'middle', w:600}) + T(175, 196, 'macrophages', {a:'middle', c:'var(--muted)', f:10.5}) + T(175, 211, '(ferritin)', {a:'middle', c:'var(--muted)', f:10.5});
   g += '<rect x="118" y="' + (218 - 54 * s.full) + '" width="114" height="' + (54 * s.full) + '" rx="6" fill="var(--accent)" opacity=".18"/>';
   var hc = s.hep === 'high' ? 'var(--bad)' : s.hep === 'low' ? 'var(--ok)' : 'var(--ink)';
-  g += box(119, 4, 112, 40, {st:hc}) + T(175, 21, 'Liver: hepcidin', {a:'middle', w:600, f:11}) + T(175, 36, s.hep, {a:'middle', c:hc, f:11});
+  g += box(111, 4, 128, 40, {st:hc}) + T(175, 21, 'Liver: hepcidin', {a:'middle', w:600, f:11}) + T(175, 36, s.hep, {a:'middle', c:hc, f:11});
   g += arrow(96, 95, 125, 95, {w:s.gut, op:s.block ? 0.5 : 1});
   g += arrow(175, 158, 175, 122, {w:s.store, op:s.block ? 0.5 : 1});
   g += arrow(223, 95, 252, 95, {w:s.mar});
@@ -339,13 +340,13 @@ var BILI = {
 };
 function figBili(k){
   var s = BILI[k], g = '';
-  g += box(4, 40, 76, 46) + T(42, 60, 'Old red', {a:'middle', f:11}) + T(42, 75, 'cells', {a:'middle', f:11});
-  g += box(100, 40, 76, 46) + T(138, 60, 'Unconj.', {a:'middle', f:11}) + T(138, 75, 'on albumin', {a:'middle', f:10.5, c:'var(--muted)'});
+  g += box(4, 40, 74, 46) + T(41, 60, 'Old red', {a:'middle', f:11}) + T(41, 75, 'cells', {a:'middle', f:11});
+  g += box(92, 40, 88, 46) + T(136, 60, 'Unconj.', {a:'middle', f:11}) + T(136, 75, 'on albumin', {a:'middle', f:10.5, c:'var(--muted)'});
   g += box(196, 40, 70, 46, {st:s.narrow ? 'var(--warn)' : 'var(--line)', sw:s.narrow ? 2 : 1.5}) + T(231, 60, 'Liver', {a:'middle', w:600, f:11}) + T(231, 75, 'UGT1A1', {a:'middle', f:10.5, c:'var(--muted)'});
   g += box(284, 40, 62, 46) + T(315, 60, 'Bile', {a:'middle', f:11}) + T(315, 75, 'to gut', {a:'middle', f:10.5, c:'var(--muted)'});
-  g += arrow(80, 63, 98, 63, {w:s.a}) + arrow(176, 63, 194, 63, {w:s.b}) + arrow(266, 63, 282, 63, {w:s.c});
+  g += arrow(78, 63, 90, 63, {w:s.a}) + arrow(180, 63, 194, 63, {w:s.b}) + arrow(266, 63, 282, 63, {w:s.c});
   if (k === 'obs') g += gate(275, 63);
-  g += box(150, 124, 120, 40, {st:s.back ? 'var(--bad)' : 'var(--line)', dash:!s.back}) + T(210, 142, 'Conjugated in blood', {a:'middle', f:10.5}) + T(210, 157, s.back ? 'then urine (dark)' : 'little', {a:'middle', f:10.5, c:'var(--muted)'});
+  g += box(126, 124, 168, 40, {st:s.back ? 'var(--bad)' : 'var(--line)', dash:!s.back}) + T(210, 142, 'Conjugated in blood', {a:'middle', f:10.5}) + T(210, 157, s.back ? 'then urine (dark)' : 'little', {a:'middle', f:10.5, c:'var(--muted)'});
   if (s.back) g += arrow(240, 88, 220, 122, {w:s.back, c:'var(--bad)'});
   return svg('0 0 350 172', 'Bilirubin path from red cells to bile, state: ' + s.n, g);
 }
