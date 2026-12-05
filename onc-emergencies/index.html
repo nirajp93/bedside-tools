@@ -748,11 +748,13 @@ window.addEventListener('hashchange', fromHash);
 
 /* SVG helpers */
 function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + esc(label) + '" class="fig">'; }
-function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + (o.s || 11) + 'px;font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
+/* Diagram label sizes go through the site's type scale (docs/design.md, Type and shape): nothing under 12 px. */
+function fsVar(px){ return px <= 12.5 ? 'var(--fs-xs)' : px <= 13.5 ? 'var(--fs-sm)' : px <= 14.5 ? 'var(--fs-ui)' : px <= 15.5 ? 'var(--fs-md)' : px <= 16.5 ? 'var(--fs-base)' : px <= 18.5 ? 'var(--fs-lg)' : 'var(--fs-xl)'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + fsVar(o.s || 11) + ';font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
 function bx(x, y, w, h, t1, t2, stt){
   var fill = stt === 'hot' ? 'var(--warnbg)' : stt === 'on' ? 'var(--card)' : 'var(--fill)', stroke = stt === 'hot' ? 'var(--warn)' : stt === 'on' ? 'var(--accent)' : 'var(--line)';
   return '<g' + (stt === 'dim' ? ' opacity=".74"' : '') + '><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="' + fill + '" stroke="' + stroke + '"' + (stt === 'hot' || stt === 'on' ? ' stroke-width="2"' : '') + '/>' +
-    tx(x + w / 2, y + (t2 ? h / 2 - 3 : h / 2 + 4), t1, {sans: 1, s: 12, w: 600}) + (t2 ? tx(x + w / 2, y + h / 2 + 12, t2, {s: 10.5, c: 'var(--muted)'}) : '') + '</g>';
+    tx(x + w / 2, y + (t2 ? h / 2 - 3 : h / 2 + 4), t1, {sans: 1, s: 12, w: 600}) + (t2 ? tx(x + w / 2, y + h / 2 + 12, t2, {sans: 1, s: 10.5, c: 'var(--muted)'}) : '') + '</g>';
 }
 function mk(p){ return '<defs>' + [['n','var(--muted)'],['a','var(--accent)'],['w','var(--warn)']].map(function(k){ return '<marker id="' + p + k[0] + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="' + k[1] + '"/></marker>'; }).join('') + '</defs>'; }
 function ar(d, k, p){ var c = k === 'a' ? 'var(--accent)' : k === 'w' ? 'var(--warn)' : 'var(--muted)'; return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="2" marker-end="url(#' + p + k + ')"/>'; }
@@ -784,7 +786,7 @@ function ladSVG(k, p){
   s += '<rect x="' + xt + '" y="34" width="' + (x0 + w - xt) + '" height="18" rx="4" fill="' + (k === 'low' ? 'var(--okbg)' : 'var(--fill)') + '" stroke="' + (k === 'low' ? 'var(--ok)' : 'var(--line)') + '"/>';
   s += tx(x0, 70, '0', {s: 10.5, c: 'var(--muted)'}) + tx(xt, 70, '21', {s: 11, w: 700}) + tx(x0 + w, 70, '26', {s: 10.5, c: 'var(--muted)'});
   s += tx((x0 + xt) / 2, 24, 'high risk', {s: 11, c: k === 'high' ? 'var(--warn)' : 'var(--muted)', w: k === 'high' ? 700 : 400}) + tx((xt + x0 + w) / 2, 24, 'low', {s: 11, c: k === 'low' ? 'var(--ok)' : 'var(--muted)', w: k === 'low' ? 700 : 400});
-  if (mScore != null){ var xm = x0 + w * mScore / 26; s += '<path d="M' + xm + ' 56 l-6 10 h12 z" fill="var(--accent)"/>' + tx(xm, 88, 'score ' + mScore, {s: 11, c: 'var(--accent)', w: 600}); }
+  if (mScore != null){ var xm = x0 + w * mScore / 26; s += '<path d="M' + xm + ' 56 l-6 10 h12 z" fill="var(--accent)"/>' + tx(mScore < 4 ? xm - 8 : mScore > 22 ? xm + 8 : xm, 88, 'score ' + mScore, {s: 11, c: 'var(--accent)', w: 600, a: mScore < 4 ? 'start' : mScore > 22 ? 'end' : 'middle'}); }
   return s + '</svg>';
 }
 /* 4. Purine pathway */
@@ -795,18 +797,18 @@ var PUR = {
 };
 function purSVG(k, p){
   var s = svgOpen('0 0 340 236', 'Purine breakdown: nucleic acids to hypoxanthine, xanthine, uric acid, and allantoin') + mk(p);
-  var a = k === 'allo', r = k === 'ras', xo = {s: 10.5, a: 'start', c: a ? 'var(--warn)' : 'var(--muted)'};
+  var a = k === 'allo', r = k === 'ras', xo = {sans: 1, s: 10.5, a: 'start', c: a ? 'var(--warn)' : 'var(--muted)'};
   s += bx(20, 6, 170, 34, 'DNA, RNA', 'from lysed cells', 'on');
   s += ar('M105 40 V54', 'n', p);
   s += bx(20, 56, 170, 30, 'Hypoxanthine', '', 'on');
   s += ar('M105 86 V104', a ? 'w' : 'n', p) + tx(114, 99, a ? 'xanthine oxidase: blocked' : 'xanthine oxidase', xo);
   s += bx(20, 106, 170, 30, 'Xanthine', a ? 'builds up' : '', a ? 'hot' : 'on');
   s += ar('M105 136 V154', a ? 'w' : 'n', p) + tx(114, 149, a ? 'xanthine oxidase: blocked' : 'xanthine oxidase', xo);
-  if (a) s += tx(330, 124, 'allopurinol', {a: 'end', s: 11, w: 700, c: 'var(--warn)'}) + tx(330, 138, 'stops both steps', {a: 'end', s: 10.5, c: 'var(--warn)'});
+  if (a) s += tx(330, 118, 'allopurinol', {a: 'end', sans: 1, s: 11, w: 700, c: 'var(--warn)'}) + tx(330, 132, 'stops both steps', {a: 'end', sans: 1, s: 10.5, c: 'var(--warn)'});
   s += bx(20, 156, 170, 34, 'Uric acid', a ? 'no new; existing stays' : r ? 'cleared within hours' : 'end product in humans', r ? 'dim' : 'on');
   s += ar('M190 173 H232', r ? 'a' : 'n', p);
   s += bx(236, 156, 94, 34, 'Allantoin', 'soluble', r ? 'on' : 'dim');
-  s += tx(283, 210, r ? 'rasburicase' : 'no urate oxidase', {s: 10.5, c: r ? 'var(--accent)' : 'var(--muted)', w: r ? 700 : 400}) + tx(283, 224, r ? '(urate oxidase)' : 'in humans', {s: 10.5, c: r ? 'var(--accent)' : 'var(--muted)'});
+  s += tx(283, 210, r ? 'rasburicase' : 'no urate oxidase', {sans: 1, s: 10.5, c: r ? 'var(--accent)' : 'var(--muted)', w: r ? 700 : 400}) + tx(283, 224, r ? '(urate oxidase)' : 'in humans', {sans: 1, s: 10.5, c: r ? 'var(--accent)' : 'var(--muted)'});
   return s + '</svg>';
 }
 /* 5. Tubule */
