@@ -60,6 +60,8 @@ details p{margin:0 0 8px;font-size:var(--fs-md)}
 .vit{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--mono);font-size:var(--fs-sm);margin-top:2px}
 .vit span b{font-weight:600}
 .vit .chg{color:var(--warn);font-weight:600}
+.vit .dir{margin-left:2px}
+.vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .pres p{margin:0 0 8px;font-size:var(--fs-md)}
 .meds{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .ordbox{position:relative}
@@ -71,6 +73,7 @@ details p{margin:0 0 8px;font-size:var(--fs-md)}
 .pend{list-style:none;margin:6px 0 0;padding:0}
 .pend li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:var(--fs-ui)}
 .pend li:first-child{border-top:0}
+.pend li .xbtn{min-height:44px;padding:0 4px}
 .pend small{font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted);white-space:nowrap}
 .log{display:grid;gap:8px}
 .ent{border-left:3px solid var(--line);padding:4px 0 4px 10px}
@@ -133,7 +136,7 @@ footer p{margin:0 0 8px}
 .steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 @media (min-width:900px){
   .wrap{max-width:1040px}
-  #p-play.on.live{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
+  #p-play.on.live #play{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
   #p-play .side{position:sticky;top:calc(var(--bt-bar,0px) + 8px)}
   #p-cases,#p-learn{max-width:720px;margin:0 auto}
   .stick{margin:0 0 12px;border:1px solid var(--line);border-radius:var(--r-card)}
@@ -197,6 +200,10 @@ footer p{margin:0 0 8px}
           <div class="sugg" id="sugg"></div>
         </div>
         <div class="flash" id="flash" aria-live="polite"></div>
+        <div id="stepwrap" hidden>
+          <p class="label" style="margin-top:10px">Placed since the clock last moved</p>
+          <ul class="pend" id="stepl"></ul>
+        </div>
       </div>
       <div class="card" id="clockcard">
         <p class="label">Move the clock</p>
@@ -954,6 +961,7 @@ function match(q){
   return out.sort(function(a, b){ return b[0] - a[0]; }).slice(0, 8).map(function(x){ return x[1]; });
 }
 function drawSugg(){
+  flash('');
   var q = $('ordq').value, m = match(q);
   if (q.trim().length > 0 && q.trim().length < 3){ $('sugg').innerHTML = '<p class="note">Keep typing: matches appear after three letters.</p>'; return; }
   if (q.trim().length >= 3 && !m.length){ $('sugg').innerHTML = '<p class="note">Not in this simulator\'s list. Try another word for it (for example "heparin" or "cath").</p>'; return; }
@@ -969,12 +977,24 @@ function order(id){
   var hasRes = o.k === 'lab' || o.k === 'img' || o.k === 'ecg' || o.k === 'con' || (o.k === 'proc' && (o.d > 0 || C.res[id]));
   if (hasRes) rec.due = S.t + (o.d || 0);
   S.ord.push(rec);
+  var fired0 = Object.keys(S.fired).length;
   var again = S.all(id).length > 1 ? ' (again)' : '';
   if (hasRes && rec.due === S.t){ addLog(S.t, 'res', o.n, resText(rec)); rec.seen = true; }
   else if (!hasRes) addLog(S.t, 'ord', o.n + again, o.k === 'cou' ? 'Done.' : o.k === 'mon' ? 'Started.' : 'Ordered and given or started.');
   flash('Ordered: <b>' + esc(o.n) + '</b>' + again + (rec.due > S.t ? ' · result in about ' + dur(rec.due - S.t) : ''));
   $('ordq').value = ''; $('sugg').innerHTML = '';
-  settle(); render(); $('ordq').focus();
+  settle(); if (Object.keys(S.fired).length !== fired0) rec.fixed = true;
+  render(); $('ordq').focus();
+}
+/* An order can be cancelled until the clock moves: nothing has happened to the patient yet, so it is removed
+   (and not graded). The chart keeps a line saying it was ordered and cancelled. Once the clock moves it stands. */
+function canCancel(o){ return o.t === S.t && ORD[o.id] && !o.seen && !o.fixed; }
+function cancelOrder(i){
+  if (!S || S.ended) return; var o = S.ord[i]; if (!o || !canCancel(o)) return;
+  S.ord.splice(i, 1);
+  addLog(S.t, 'ord', 'Cancelled: ' + ORD[o.id].n, 'Cancelled before the clock moved: not given and not graded.');
+  flash('Cancelled: <b>' + esc(ORD[o.id].n) + '</b>');
+  render();
 }
 function stopMed(m){ if (S.ended || S.f('stop:' + m) != null) return; S.ord.push({id:'stop:' + m, t:S.t, due:null}); var mm = C.meds.filter(function(x){ return x[0] === m; })[0]; addLog(S.t, 'ord', 'Stopped: ' + mm[1], ''); render(); }
 function moveTo(l){ if (S.ended || S.loc === l) return; S.loc = l; S.ord.push({id:'loc:' + l, t:S.t, due:null}); addLog(S.t, 'upd', 'Moved to ' + LOCN[l], 'Vital signs on arrival: ' + vitStr(C.vit(S, S.t))); settle(); render(); }
@@ -1029,13 +1049,18 @@ function render(){
   $('clock').textContent = clockStr(S.t) + (S.t ? '  (' + dur(S.t) + ')' : '');
   $('locnow').textContent = LOCN[S.loc];
   var v = C.vit(S, S.t), v0 = C.vit(S, 0);
-  function vb(k, n, u){ var ch = String(v[k]) !== String(v0[k]); return '<span' + (ch ? ' class="chg"' : '') + '>' + n + ' <b>' + v[k] + '</b>' + (u || '') + '</span>'; }
+  function vb(k, n, u){ var ch = String(v[k]) !== String(v0[k]); if (!ch) return '<span>' + n + ' <b>' + v[k] + '</b>' + (u || '') + '</span>';
+    var a = parseFloat(v[k]), b = parseFloat(v0[k]), up = a > b, dn = a < b, word = up ? 'up' : dn ? 'down' : 'changed';
+    return '<span class="chg" title="' + word + ' from ' + esc(v0[k]) + (u || '') + ' on arrival">' + n + ' <b>' + v[k] + '</b>' + (u || '') + '<span class="dir" aria-hidden="true">' + (up ? '↑' : dn ? '↓' : '≠') + '</span><span class="vh"> ' + word + ' from ' + esc(v0[k]) + (u || '') + ' on arrival</span></span>'; }
   $('vitals').innerHTML = vb('hr', 'HR', '') + vb('bp', 'BP', '') + vb('rr', 'RR', '') + vb('temp', 'T', ' °C') + vb('spo2', 'SpO2', '');
   $('op-meds').innerHTML = C.meds.length ? '<p class="label" style="margin-top:6px">Current medicines (tap to stop)</p><div class="meds">' + C.meds.map(function(m){ var st = S.f('stop:' + m[0]) != null; return '<button class="sbtn" type="button" data-stop="' + m[0] + '" aria-pressed="' + st + '"' + (st || S.ended ? ' disabled' : '') + '>' + esc(m[1]) + (st ? ': stopped' : '') + '</button>'; }).join('') + '</div>' : '';
   $('examb').innerHTML = '<button class="sbtn" type="button" data-ex="hist">Interval history</button>' + EXAMN.filter(function(x){ return x[0] !== 'rect' || C.exam.rect; }).map(function(x){ return '<button class="sbtn" type="button" data-ex="' + x[0] + '">' + x[1] + '</button>'; }).join('');
   $('advb').innerHTML = [['next','Next result'],[15,'+15 min'],[60,'+1 hour'],[240,'+4 hours'],['morn','Next morning']].map(function(a){ return '<button class="sbtn" type="button" data-adv="' + a[0] + '">' + a[1] + '</button>'; }).join('');
   var pend = S.ord.filter(function(o){ return o.due != null && !o.seen; }).sort(function(a, b){ return a.due - b.due; });
   $('pend').innerHTML = pend.length ? pend.map(function(o){ return '<li><span>' + esc(ORD[o.id].n) + '</span><small>in ' + dur(o.due - S.t) + '</small></li>'; }).join('') : '<li><span class="note">Nothing pending</span></li>';
+  var stp = []; S.ord.forEach(function(o, i){ if (!S.ended && canCancel(o)) stp.push([o, i]); });
+  $('stepwrap').hidden = !stp.length;
+  $('stepl').innerHTML = stp.map(function(x){ var nm = esc(ORD[x[0].id].n); return '<li><span style="align-self:center">' + nm + '</span><button class="xbtn" type="button" data-cancel="' + x[1] + '" aria-label="Cancel ' + nm + '">Cancel</button></li>'; }).join('');
   var locs = C.locs || ['ed','ward','tele','icu','cath'];
   if (C.id !== 'stemi') locs = locs.filter(function(l){ return l !== 'cath'; });
   if (!C.locs) locs = locs.concat(['home']);
@@ -1086,7 +1111,7 @@ function endCase(why){
       return '<div class="kact"><div class="top"><span>' + esc(r.k.l) + '</span><span class="st ' + STC[r.st] + '">' + STN[r.st] + '</span></div><span class="t">' + esc(r.note) + (r.k.by < 9999 ? ' · window ' + (r.k.base ? 'from the trigger: ' : '') + dur(r.k.by) + (r.k.late > r.k.by ? ', late to ' + dur(r.k.late) : '') : '') + '</span><p class="whyline"><b>Why:</b> ' + esc(r.k.why) + '</p></div>'; }).join('') +
     '<details class="more"><summary>More</summary>' + g.rows.map(function(r){ return '<p><b>' + esc(r.k.l) + ':</b> ' + esc(r.k.src) + ' <span class="tier">' + esc(r.k.tier) + '</span></p>'; }).join('') + '</details></div>';
   h += '<div class="card" id="rv-bad"><p class="label">Harmful or not indicated</p>' + (g.bads.length ? g.bads.map(function(x){
-      return '<div class="kact"><div class="top"><span>' + esc(x.b.l) + '</span><span class="st ' + (x.b.kind === 'harm' ? 'harm' : 'ni') + '">' + (x.b.kind === 'harm' ? 'Harmful' : 'Not indicated') + '</span></div><span class="t">at ' + dur(x.t) + '</span><p class="whyline"><b>Why:</b> ' + esc(x.b.why) + '</p></div>'; }).join('') : '<p class="okline">None of the harmful or not-indicated orders this case watches for.</p>') +
+      return '<div class="kact"><div class="top"><span>' + esc(x.b.l) + '</span><span class="st ' + (x.b.kind === 'harm' ? 'harm' : 'ni') + '">' + (x.b.kind === 'harm' ? 'Harmful' : 'Not indicated') + '</span></div><span class="t">at ' + dur(x.t) + '</span><p class="whyline"><b>Why:</b> ' + esc(x.b.why) + '</p></div>'; }).join('') : (S.ord.some(function(o){ return ORD[o.id]; }) ? '<p class="okline">None of the harmful or not-indicated orders this case watches for.</p>' : '<p class="note">No orders were placed, so there is nothing to judge here.</p>')) +
     '<details class="more"><summary>More</summary><p>Watched in this case:</p><ul class="plain">' + C.bad.map(function(b){ return '<li>' + esc(b.l) + ': ' + esc(b.src) + ' <span class="tier">' + esc(b.tier) + '</span></li>'; }).join('') + '</ul></details></div>';
   if (C.trial){ var tr = C.trial; h += '<div class="card" id="rv-trial"><p class="label">Trial behind this case</p><div class="trial"><p><b>' + esc(tr.n) + '</b></p><p><span class="k">Question</span>' + esc(tr.q) + '</p><p><span class="k">Design</span>' + esc(tr.d) + '</p><p><span class="k">Result</span>' + esc(tr.r) + '</p><p><span class="k">What it changed</span>' + esc(tr.c) + '</p><p class="note">' + esc(tr.ref) + '</p></div></div>'; }
   h += '<div class="card"><div class="row" style="margin-top:0"><button class="btn" type="button" data-start="' + C.id + '">Run this case again</button><button class="btn ghost" type="button" id="go-cases2">Another case</button></div></div>';
@@ -1096,23 +1121,24 @@ function endCase(why){
 }
 
 /* ---------- Timeline figure (from the grade) ---------- */
-function tx(x, y, s, sz, cls, anc){ return '<text x="' + x + '" y="' + y + '" font-size="' + (sz || 11) + '"' + (anc ? ' text-anchor="' + anc + '"' : '') + ' fill="var(--' + (cls || 'ink') + ')">' + esc(s) + '</text>'; }
+function fsz(n){ return n > 13 ? 'font-size:var(--fs-sm)' : 'font-size:var(--fs-xs)'; } // labels never below 12 px
+function tx(x, y, s, sz, cls, anc){ return '<text x="' + x + '" y="' + y + '" style="' + fsz(sz || 12) + '"' + (anc ? ' text-anchor="' + anc + '"' : '') + ' fill="var(--' + (cls || 'ink') + ')">' + esc(s) + '</text>'; }
 function timelineSvg(){
   if (!S || !S.g) return '<p class="note">Finish a case to see its timeline.</p>';
-  var rows = S.g.rows, W = 340, top = 26, rh = 34, T = Math.max(60, S.t);
+  var rows = S.g.rows, W = 340, top = 26, rh = 46, T = Math.max(60, S.t);
   var X = function(t){ return 8 + Math.sqrt(Math.max(0, Math.min(t, T)) / T) * (W - 16); };
   var h = '';
   var ticks = [[0,'0'],[15,'15m'],[60,'1h'],[240,'4h'],[720,'12h'],[1440,'24h'],[2880,'48h']].filter(function(k){ return k[0] <= T; });
-  ticks.forEach(function(k, i){ var x = X(k[0]); h += '<line x1="' + x + '" y1="14" x2="' + x + '" y2="' + (top + rows.length * rh) + '" stroke="var(--line)"/>' + tx(Math.min(x + 2, W - 22), 11, k[1], 10.5, 'muted'); });
+  ticks.forEach(function(k, i){ var x = X(k[0]); h += '<line x1="' + x + '" y1="14" x2="' + x + '" y2="' + (top + rows.length * rh) + '" stroke="var(--line)"/>' + tx(Math.min(x + 2, W - 26), 11, k[1], 12, 'muted'); });
   rows.forEach(function(r, i){
-    var y = top + i * rh, b = r.base == null ? 0 : r.base, lab = r.k.l.length > 36 ? r.k.l.slice(0, 35) + '…' : r.k.l;
-    h += tx(8, y + 10, lab, 10.5, 'ink') + tx(W - 8, y + 10, STN[r.st], 10.5, STC[r.st] === 'ok' ? 'ok' : STC[r.st] === 'late' ? 'warn' : 'bad', 'end');
+    var y = top + i * rh, b = r.base == null ? 0 : r.base, lab = r.k.l.length > 44 ? r.k.l.slice(0, 43) + '…' : r.k.l;
+    h += tx(8, y + 12, lab, 12, 'ink') + tx(W - 8, y + 40, STN[r.st], 12, STC[r.st] === 'ok' ? 'ok' : STC[r.st] === 'late' ? 'warn' : 'bad', 'end');
     if (r.base != null && r.base <= S.t && r.k.by < 9999){
       var x0 = X(b), x1 = X(b + r.k.by), x2 = X(b + r.k.late);
-      h += '<rect x="' + x0 + '" y="' + (y + 15) + '" width="' + Math.max(2, x1 - x0) + '" height="8" rx="2" fill="var(--okbg)" stroke="var(--ok)" stroke-width=".8"/>';
-      if (x2 > x1) h += '<rect x="' + x1 + '" y="' + (y + 15) + '" width="' + (x2 - x1) + '" height="8" rx="2" fill="var(--warnbg)" stroke="var(--warn)" stroke-width=".8"/>';
+      h += '<rect x="' + x0 + '" y="' + (y + 18) + '" width="' + Math.max(2, x1 - x0) + '" height="8" rx="2" fill="var(--okbg)" stroke="var(--ok)" stroke-width=".8"/>';
+      if (x2 > x1) h += '<rect x="' + x1 + '" y="' + (y + 18) + '" width="' + (x2 - x1) + '" height="8" rx="2" fill="var(--warnbg)" stroke="var(--warn)" stroke-width=".8"/>';
     }
-    if (r.t != null && r.k.by < 9999){ var xm = X(r.t); h += '<circle cx="' + xm + '" cy="' + (y + 19) + '" r="4.5" fill="var(--' + (STC[r.st] === 'ok' ? 'ok' : STC[r.st] === 'late' ? 'warn' : 'bad') + ')"/>'; }
+    if (r.t != null && r.k.by < 9999){ var xm = X(r.t); h += '<circle cx="' + xm + '" cy="' + (y + 22) + '" r="4.5" fill="var(--' + (STC[r.st] === 'ok' ? 'ok' : STC[r.st] === 'late' ? 'warn' : 'bad') + ')"/>'; }
   });
   var H = top + rows.length * rh + 4;
   return '<svg class="fig" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Timeline: each essential action\'s window (green on time, amber late) and when it was done (dot).">' + h + '</svg><p class="sub">Green band: on time. Amber: late (half credit). Dot: when you did it. The time scale stretches the first hour.</p>';
@@ -1130,10 +1156,10 @@ function loopSvg(){
   var cx = 175, cy = 118, R = 84, h = '';
   h += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="122" ry="' + R + '" fill="none" stroke="var(--line)" stroke-width="2"/>';
   LOOP.forEach(function(s, i){ var a = -Math.PI / 2 + i * 2 * Math.PI / LOOP.length; var x = cx + 122 * Math.cos(a), y = cy + R * Math.sin(a); var on = s[0] === loopOn;
-    var w = s[1].length * 6.8 + 18; var bx = Math.max(4, Math.min(346 - w, x - w / 2));
+    var w = s[1].length * 7.4 + 20; var bx = Math.max(4, Math.min(346 - w, x - w / 2));
     h += '<rect x="' + bx + '" y="' + (y - 13) + '" width="' + w + '" height="26" rx="13" fill="var(--' + (on ? 'accent' : 'card') + ')" stroke="var(--' + (on ? 'accent' : 'line') + ')"/>';
-    h += '<text x="' + (bx + w / 2) + '" y="' + (y + 4) + '" font-size="11" text-anchor="middle" fill="var(--' + (on ? 'accent-ink' : 'ink') + ')">' + esc(s[1]) + '</text>'; });
-  h += tx(cx, cy - 4, 'End case:', 11, 'muted', 'middle') + tx(cx, cy + 12, 'final orders', 11, 'muted', 'middle');
+    h += '<text x="' + (bx + w / 2) + '" y="' + (y + 4) + '" style="' + fsz(12) + '" text-anchor="middle" fill="var(--' + (on ? 'accent-ink' : 'ink') + ')">' + esc(s[1]) + '</text>'; });
+  h += tx(cx, cy - 4, 'End case:', 12, 'muted', 'middle') + tx(cx, cy + 12, 'final orders', 12, 'muted', 'middle');
   return '<svg class="fig" viewBox="0 0 350 236" role="img" aria-label="The CCS loop: orders, move the clock, results and updates, reassess, location, repeated until the case ends.">' + h + '</svg>';
 }
 function drawLoop(){
@@ -1143,27 +1169,28 @@ function drawLoop(){
 var clk = 'ed';
 function drawClocks(){
   var ed = clk === 'ed', h = '';
-  h += tx(8, 22, 'Real time (your exam clock)', 11, 'muted');
+  h += tx(8, 22, 'Real time (your exam clock)', 12, 'muted');
   h += '<rect x="8" y="30" width="334" height="16" rx="4" fill="var(--fill)" stroke="var(--line)"/><rect x="8" y="30" width="334" height="16" rx="4" fill="var(--accent)"/>';
-  h += tx(8, 62, '0', 10.5, 'muted') + tx(342, 62, 'a fixed limit per case', 10.5, 'muted', 'end');
-  h += tx(8, 92, 'Simulated time (the patient\'s clock)', 11, 'muted');
+  h += tx(8, 62, '0', 12, 'muted') + tx(342, 62, 'a fixed limit per case', 12, 'muted', 'end');
+  h += tx(8, 92, 'Simulated time (the patient\'s clock)', 12, 'muted');
   var marks = ed ? [['arrive',0],['labs',.24],['CT',.44],['ICU',.68],['next day',1]] : [['visit',0],['home',.22],['day 3',.46],['week 2',.7],['month 3',1]];
   h += '<line x1="12" y1="112" x2="338" y2="112" stroke="var(--ink)" stroke-width="1.5"/>';
-  marks.forEach(function(m, i){ var x = 12 + m[1] * 326; h += '<circle cx="' + x + '" cy="112" r="4" fill="var(--accent)"/>' + tx(Math.max(12, Math.min(338, x)), 134, m[0], 10.5, 'ink', i === 0 ? 'start' : i === marks.length - 1 ? 'end' : 'middle'); });
+  marks.forEach(function(m, i){ var x = 12 + m[1] * 326; h += '<circle cx="' + x + '" cy="112" r="4" fill="var(--accent)"/>' + tx(Math.max(12, Math.min(338, x)), 134, m[0], 12, 'ink', i === 0 ? 'start' : i === marks.length - 1 ? 'end' : 'middle'); });
   $('fig-clocks').innerHTML = '<svg class="fig" viewBox="0 0 350 150" role="img" aria-label="Real time is a fixed limit per case; simulated time can run from minutes to months.">' + h + '</svg>';
   $('clockline').textContent = ed ? 'An emergency case plays out over minutes to a day of simulated time. Order the urgent things before you move the clock, because every step forward is time the patient waits.' : 'An office case can cover weeks or months: treat, book follow-up, and move the clock to the next visit. Each case has its own real-time limit (the published samples use 10 or 20 minutes), and simulated time can run from minutes to months.';
   [].forEach.call(document.querySelectorAll('[data-cl]'), function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-cl') === clk)); });
 }
 function drawScoreFig(){
-  var h = '', y = 40;
-  h += tx(8, 18, 'One essential action, three outcomes', 11, 'muted');
-  h += '<rect x="20" y="' + y + '" width="140" height="14" rx="3" fill="var(--okbg)" stroke="var(--ok)"/>' + tx(90, y + 32, 'on time', 11, 'ok', 'middle');
-  h += '<rect x="160" y="' + y + '" width="90" height="14" rx="3" fill="var(--warnbg)" stroke="var(--warn)"/>' + tx(205, y + 32, 'late', 11, 'warn', 'middle');
-  h += tx(300, y + 32, 'missed', 11, 'bad', 'middle') + '<line x1="250" y1="' + (y + 7) + '" x2="340" y2="' + (y + 7) + '" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 3"/>';
-  h += '<line x1="20" y1="' + (y - 6) + '" x2="20" y2="' + (y + 20) + '" stroke="var(--ink)"/>' + tx(14, y - 10, 'trigger', 10.5, 'ink');
-  h += tx(8, 104, 'Harmful or not indicated orders count against you', 11, 'muted');
-  h += tx(8, 120, 'separately: good orders do not cancel them.', 11, 'muted');
-  $('fig-score').innerHTML = '<svg class="fig" viewBox="0 0 350 130" role="img" aria-label="An action done inside its window is on time, a little after is late, and after that it is missed.">' + h + '</svg>';
+  var h = '', y = 48;
+  h += tx(8, 18, 'One essential action, three outcomes', 12, 'muted');
+  h += '<rect x="20" y="' + y + '" width="140" height="14" rx="3" fill="var(--okbg)" stroke="var(--ok)"/>' + tx(90, y + 32, 'on time', 12, 'ok', 'middle');
+  h += '<rect x="160" y="' + y + '" width="90" height="14" rx="3" fill="var(--warnbg)" stroke="var(--warn)"/>' + tx(205, y + 32, 'late', 12, 'warn', 'middle');
+  h += tx(300, y + 32, 'missed', 12, 'bad', 'middle') + '<line x1="250" y1="' + (y + 7) + '" x2="340" y2="' + (y + 7) + '" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 3"/>';
+  h += '<line x1="20" y1="' + (y - 6) + '" x2="20" y2="' + (y + 20) + '" stroke="var(--ink)"/>' + tx(14, y - 10, 'trigger', 12, 'ink');
+  h += tx(8, 104, 'Harmful or not indicated orders count', 12, 'muted');
+  h += tx(8, 120, 'against you separately: good orders', 12, 'muted');
+  h += tx(8, 136, 'do not cancel them.', 12, 'muted');
+  $('fig-score').innerHTML = '<svg class="fig" viewBox="0 0 350 146" role="img" aria-label="An action done inside its window is on time, a little after is late, and after that it is missed.">' + h + '</svg>';
 }
 var OPEN = {
   sick:[['1','Monitor, pulse oximetry, IV access'],['2','Oxygen only if saturation is low'],['3','Bedside tests: glucose, ECG, blood gas'],['4','Treat what is already clear'],['5','Labs and imaging; then the right bed']],
@@ -1174,7 +1201,7 @@ var OPENL = {sick:'An unstable patient: monitoring first, then the bedside tests
   well:'A stable office patient: being aggressive scores lower. Confirm, treat at home if safe, book follow-up.'};
 var opk = 'sick';
 function drawOpen(){
-  var h = ''; OPEN[opk].forEach(function(r, i){ var y = 6 + i * 34; h += '<rect x="6" y="' + y + '" width="338" height="28" rx="8" fill="var(--' + (i === 0 ? 'accent' : 'card') + ')" stroke="var(--' + (i === 0 ? 'accent' : 'line') + ')"/>' + '<text x="20" y="' + (y + 18) + '" font-size="11" fill="var(--' + (i === 0 ? 'accent-ink' : 'muted') + ')">' + r[0] + '</text>' + '<text x="38" y="' + (y + 18) + '" font-size="11.5" fill="var(--' + (i === 0 ? 'accent-ink' : 'ink') + ')">' + esc(r[1]) + '</text>'; });
+  var h = ''; OPEN[opk].forEach(function(r, i){ var y = 6 + i * 34; h += '<rect x="6" y="' + y + '" width="338" height="28" rx="8" fill="var(--' + (i === 0 ? 'accent' : 'card') + ')" stroke="var(--' + (i === 0 ? 'accent' : 'line') + ')"/>' + '<text x="20" y="' + (y + 18) + '" style="' + fsz(12) + '" fill="var(--' + (i === 0 ? 'accent-ink' : 'muted') + ')">' + r[0] + '</text>' + '<text x="38" y="' + (y + 18) + '" style="' + fsz(12) + '" fill="var(--' + (i === 0 ? 'accent-ink' : 'ink') + ')">' + esc(r[1]) + '</text>'; });
   $('fig-open').innerHTML = '<svg class="fig" viewBox="0 0 350 178" role="img" aria-label="An order of priorities for the opening orders.">' + h + '</svg>';
   $('openline').textContent = OPENL[opk];
   [].forEach.call(document.querySelectorAll('[data-op]'), function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-op') === opk)); });
@@ -1200,6 +1227,7 @@ document.addEventListener('click', function(e){
   if ((a = t.getAttribute('data-fig'))) { openSheet(a); return; }
   if ((a = t.getAttribute('data-start'))) { start(a); return; }
   if ((a = t.getAttribute('data-ord'))) { order(a); return; }
+  if ((a = t.getAttribute('data-cancel'))) { cancelOrder(+a); return; }
   if ((a = t.getAttribute('data-adv'))) { adv(a === 'next' || a === 'morn' ? a : +a); return; }
   if ((a = t.getAttribute('data-ex'))) { examine(a); return; }
   if ((a = t.getAttribute('data-loc'))) { moveTo(a); return; }
@@ -1211,7 +1239,24 @@ document.addEventListener('click', function(e){
   if (t.id === 'go-cases' || t.id === 'go-cases2') { show('t-cases'); window.scrollTo(0, 0); }
 });
 $('ordq').addEventListener('input', drawSugg);
-$('ordq').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ var m = match($('ordq').value); if (m.length) order(m[0].id); e.preventDefault(); } });
+/* Enter places an order only when it is unambiguous: one match, or a match whose name is exactly what was typed.
+   Otherwise the matches stay up to be tapped, or reached with the arrow keys (Enter on a highlighted one orders it). */
+$('ordq').addEventListener('keydown', function(e){
+  var sg = [].slice.call(document.querySelectorAll('#sugg .sug'));
+  if (e.key === 'ArrowDown' && sg.length){ sg[0].focus(); e.preventDefault(); return; }
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  var q = $('ordq').value.toLowerCase().trim(), m = match(q); if (!m.length) return;
+  var ex = m.filter(function(o){ return o.n.toLowerCase() === q; });
+  if (m.length === 1) order(m[0].id); else if (ex.length === 1) order(ex[0].id);
+  else flash(m.length + ' matches: tap the one you mean (or use the arrow keys, then Enter). Nothing was ordered.');
+});
+$('sugg').addEventListener('keydown', function(e){
+  var sg = [].slice.call(document.querySelectorAll('#sugg .sug')), i = sg.indexOf(document.activeElement); if (i < 0) return;
+  if (e.key === 'ArrowDown'){ if (sg[i + 1]) sg[i + 1].focus(); e.preventDefault(); }
+  else if (e.key === 'ArrowUp'){ (i ? sg[i - 1] : $('ordq')).focus(); e.preventDefault(); }
+  else if (e.key === 'Escape'){ $('ordq').focus(); }
+});
 
 /* ---------- Tabs, pills ---------- */
 var tabs = [['t-cases','p-cases'],['t-play','p-play'],['t-learn','p-learn']];
