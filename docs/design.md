@@ -119,6 +119,10 @@ under 12 px. A tool marks itself as on this system with `<html lang="en" data-ds
 | `--fs-2xl` | 26 px | Tool title |
 | `--fs-num` | 30 px | The hero's big number |
 
+Diagram labels are 12 user units, and a drawing is 340 to 360 units wide. On a phone `theme.js` lets a diagram
+in a card (`svg.fig`, or the `svg` directly inside `.fig`) use 12 px of the card's padding on each side, so a
+390 px screen shows those labels at about 11.6 to 12.3 px. Keep new drawings at most 360 units wide.
+
 Corners (squarer since the handbook redesign): `--r-xs` 2 px (thin bars, ticks), `--r-sm` 4 px (small tags,
 tinted entries), `--r-ctl` 6 px (controls, fields, boxes inside a card), `--r-card` 8 px (cards),
 `--r-sheet` 12 px (top of a bottom sheet), `--r-pill` 999 px. `0` and `50%` (circles) stay as they are.
