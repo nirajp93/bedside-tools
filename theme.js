@@ -147,6 +147,9 @@
     '.bt-more-l{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 36px),transparent)}' +
     // The handbook look, on every page (html:root keeps the old opt-in rules' specificity): squarer
     // corners, choices drawn as ruled boxes, and the selected choice or tab in ink (as on the home page).
+    // Phones: a diagram in a card uses 12 px of the card's padding on each side, so its 12-unit labels
+    // render near 12 px on a 390 px screen (docs/design.md, Type and shape).
+    '@media (max-width:480px){html:root .card:not(.figcard) svg.fig,html:root .card:not(.figcard) .fig>svg{width:calc(100% + 24px);max-width:none;margin-left:-12px;margin-right:-12px}}' +
     'html:root .card{border-radius:var(--r-card)}' +
     'html:root .tabs{border-bottom-color:var(--ink)}' +
     'html:root .tabs .tab[aria-selected="true"],html:root .tabs [role="tab"][aria-selected="true"]{border-bottom-color:var(--ink);color:var(--ink);font-weight:700}' +
