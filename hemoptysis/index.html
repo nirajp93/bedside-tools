@@ -169,6 +169,7 @@ footer p{margin:0 0 8px}
   </div>
   <div class="card" id="severity">
     <p class="label">Airway, oxygen and pressure</p>
+    <p class="sub">Tick each that applies, or "None of the above". The answer waits for one.</p>
     <div class="checks one" id="ticks-f"></div>
     <div class="grid" style="margin-top:12px">
       <div class="field"><label for="vol1">Blood in the last hour (mL)</label><input id="vol1" inputmode="decimal" autocomplete="off"></div>
@@ -239,7 +240,7 @@ var SRC = [['lung','Coughed up'],['unsure','Not sure'],['gi','Looks vomited'],['
 var SIDE = [['unk','Not known'],['right','Right'],['left','Left'],['both','Both lungs, diffuse']];
 var AC = [['none','No anticoagulant'],['warf','Warfarin'],['doac','DOAC'],['hep','Heparin or LMWH']];
 var IMG = [['none','None yet'],['cxr','Chest X-ray only'],['cta','CT angiography done']];
-var TICKS_F = [['f_air','Cannot clear the blood: choking, or needs suctioning'],['f_gas','New or rising oxygen need, or low SpO2'],['f_bp','Low blood pressure or signs of shock'],['f_tube','Already intubated'],['f_res','Poor reserve: severe lung or heart disease']];
+var TICKS_F = [['f_air','Cannot clear the blood: choking, or needs suctioning'],['f_gas','New or rising oxygen need, or low SpO2'],['f_bp','Low blood pressure or signs of shock'],['f_tube','Already intubated'],['f_ok','None of the above: clearing the blood, oxygen and pressure steady'],['f_res','Poor reserve: severe lung or heart disease']];
 var TICKS_P = [['p_ap','Antiplatelet drug (aspirin, clopidogrel, others)'],['p_stent','Recent coronary stent, mechanical valve, or on ECMO']];
 var TICKS_C = [['c_bx','Bronchiectasis or cystic fibrosis'],['c_ca','Lung cancer'],['c_tb','Cavity, or tuberculosis possible'],['c_asp','Fungus ball (aspergilloma)'],['c_pac','Recent PA catheter, chest procedure or trauma'],['c_term','Advanced cancer, comfort-focused goals']];
 var TICKS_D = [['c_diff','Diffuse infiltrates in both lungs'],['c_hb','Hemoglobin falling more than the blood seen'],['c_renal','Kidney injury, blood or red cell casts in urine'],['c_auto','Known vasculitis, lupus or other autoimmune disease'],['c_hsct','Stem-cell transplant or recent chemotherapy'],['c_coc','Cocaine or other inhaled drug']];
@@ -263,7 +264,9 @@ function assess(i){
   small = !!small; volHit = !!volHit;
   var dah = !!(i.c_diff && (i.c_hb || i.c_renal || i.c_auto || i.c_hsct || i.c_coc || i.side === 'both'));
   var unstable = !!(i.f_bp || i.f_gas || (i.f_air && !i.f_tube));
-  return {lt: func || volHit || small, func: func, vol: volHit || small, why: why, dah: dah, unstable: unstable, any: func || has(i.vol1) || has(i.vol24) || i.side !== 'unk'};
+  /* answered: the airway, oxygen and pressure block has an explicit answer (a sign ticked, or "None of the above"). Unticked is not "absent". */
+  var answered = func || !!i.f_ok;
+  return {lt: func || volHit || small, func: func, vol: volHit || small, why: why, dah: dah, unstable: unstable, answered: answered, any: func || has(i.vol1) || has(i.vol24) || i.side !== 'unk' || !!i.f_ok};
 }
 
 function sideWord(s){ return s === 'right' ? 'right' : s === 'left' ? 'left' : ''; }
@@ -271,13 +274,15 @@ function sideWord(s){ return s === 'right' ? 'right' : s === 'left' ? 'left' : '
 function decide(i){
   var A = assess(i), cards = [];
 
-  /* 0. Is it the lung */
+  /* 0. Is it the lung. When the bleed is life-threatening the severity card leads and this card follows the first ten minutes. */
+  var srcCard = null;
   if (i.src === 'gi' || i.src === 'nose'){
     var gi = i.src === 'gi';
-    cards.push({id: 'c-src', label: 'Is it the lung?', head: gi ? 'Probably the stomach: look for an upper GI bleed' : 'Probably the nose or mouth: look there first', sub: gi ? 'Coffee-ground or acidic material, food, nausea, liver disease or melena point to the gut.' : 'Look at the nose, the back of the throat and the gums with a light; blood from the nose can run back and be coughed out.',
+    srcCard = ({id: 'c-src', label: 'Is it the lung?', head: gi ? 'Probably the stomach: look for an upper GI bleed' : 'Probably the nose or mouth: look there first', sub: gi ? 'Coffee-ground or acidic material, food, nausea, liver disease or melena point to the gut.' : 'Look at the nose, the back of the throat and the gums with a light; blood from the nose can run back and be coughed out.',
       guards: ['Either way, blood can cross over: blood swallowed from the airway can be vomited, and blood from the nose can be aspirated. If the patient is coughing blood with a rising oxygen need, treat it as the lung until shown otherwise.'],
       why: gi ? 'Blood from the lung is usually bright red, frothy and alkaline; blood from the stomach is darker, acidic and may hold food.' : 'Upper-airway bleeding is common and is found by looking, not by imaging the chest.',
       links: gi ? [['/gi-bleed/', 'GI bleed']] : [], more: ['Clues from the Ittrich 2017 and Charya 2021 reviews: respiratory blood is bright red, foamy and alkaline; GI blood is hematinized, acidic and may contain food; coffee-ground emesis, chronic liver disease, gingivitis or nasopharyngeal ulcers are clues to a source outside the lung.'], tiers: ['Expert practice (reviews)']});
+    if (!A.lt) cards.push(srcCard);
   }
 
   /* 1. Severity */
@@ -290,14 +295,16 @@ function decide(i){
   } else if ((i.src === 'gi' || i.src === 'nose') && A.any){
     c.head = 'No airway, oxygen or pressure trouble entered';
     c.sub = 'A volume counts here only if the blood is coughed up. Manage the GI or upper-airway bleed; if it turns out to be the lung, switch the answer above to "Coughed up".';
-  } else if (A.any){
+  } else if (A.any && A.answered){
     c.head = 'Not life-threatening yet: watch closely';
     c.sub = 'No sign of airway, oxygen or pressure trouble from what is entered. Keep someone able to manage the airway close, and recheck often.';
     c.why = 'Volume alone does not define the danger: watch the airway, the oxygen and the pressure, because ' + V_SMALL + ' mL can threaten life in a patient with little reserve.';
   } else {
     c.head = 'Start with the airway, the oxygen and the pressure';
-    c.sub = 'Tick what you see above. Bleeding that threatens the airway, the gas exchange or the circulation is life-threatening at any volume.';
+    c.sub = 'Tick what you see above, or "None of the above". Bleeding that threatens the airway, the gas exchange or the circulation is life-threatening at any volume.';
   }
+  /* Not yet assessed: the airway, oxygen and pressure block has no answer and nothing entered makes it life-threatening. */
+  var pend = !A.lt && !A.answered;
   c.more = ['Definitions: no consensus. Rates over ' + V_HOUR + ' mL an hour or over ' + V_DAY + ' mL in 24 hours are generally treated as life-threatening (Kathuria 2020); published thresholds range from 100 to over 1000 mL in 24 hours. A functional definition is more useful: any bleeding that threatens the airway, the gas exchange or the circulation (Charya 2021).', 'Estimates of volume are unreliable, and the hemoglobin falls late: asphyxia comes before anemia.', 'Markers of a worse outcome in cohorts include (Kathuria 2020): chronic alcohol use, blood aspirated into the other lung, mechanical ventilation, a pulmonary artery source, cancer or aspergillosis, and opacities in several lobes.'];
   c.tiers = ['Expert practice (reviews)'];
   cards.push(c);
@@ -307,7 +314,7 @@ function decide(i){
 
   /* 2. First ten minutes */
   var steps = [], sw = sideWord(i.side);
-  if (A.dah && i.side === 'both') steps.push(['Call', 'Pulmonology and ICU now for bronchoscopy and lavage; rheumatology and nephrology the same day.']); else steps.push(['Call', A.lt ? 'Pulmonology or interventional pulmonology, interventional radiology and thoracic surgery now; anesthesia if the airway is at risk; ICU bed.' : 'Tell pulmonology; a monitored bed. Interventional radiology if it does not settle.']);
+  if (A.dah && i.side === 'both') steps.push(['Call', 'Pulmonology and ICU now for bronchoscopy and lavage; rheumatology and nephrology the same day.']); else if (!pend) steps.push(['Call', A.lt ? 'Pulmonology or interventional pulmonology, interventional radiology and thoracic surgery now; anesthesia if the airway is at risk; ICU bed.' : 'Tell pulmonology; a monitored bed. Interventional radiology if it does not settle.']);
   steps.push(['Position', sw ? 'Lie the patient on the ' + sw + ' side, bleeding side down, so blood does not run into the good lung.' : i.side === 'both' ? 'Both sides: sit up; there is no good lung to protect by position.' : 'Side not known: find it (exam, chest X-ray, a known lesion). Once known, bleeding side down.']);
   if (A.lt) steps.push(['Airway', i.f_tube ? 'Already intubated: suction, check the tube size, and get a bronchoscope to the bedside to clear the good lung and find the side.' : i.f_air ? 'Cannot clear the blood: intubate now with the most experienced operator, a large single-lumen tube (8.5 mm or more preferred, 8.0 minimum), two suction units and a bronchoscope ready.' : i.f_gas ? 'Rising oxygen need: high-flow oxygen and prepare to intubate now (most experienced operator, large single-lumen tube, two suction units, bronchoscope). Intubate if they cannot oxygenate or ventilate, become confused, tire, or cannot clear the blood.' : 'Breathing on their own for now: high-flow oxygen, keep upright or side down, and prepare for intubation before it is needed.']);
   steps.push(['Access and blood', 'Two large-bore IV lines; type and crossmatch; CBC, coagulation tests, creatinine and urinalysis.']);
@@ -315,12 +322,14 @@ function decide(i){
   if (i.c_tb) steps.push(['Isolate', 'Tuberculosis possible: airborne isolation room and N95 respirators for staff; bronchoscopy and intubation generate aerosols.']);
   if (!i.f_tube) steps.push(['Cough', 'Keep the cough: avoid heavy sedation while the patient protects their own airway. Suppressing the cough is not supported.']);
   steps.push(['Tranexamic acid', 'Not studied in life-threatening hemoptysis; it can be considered as a temporizing measure before definitive treatment. No dose is given here; see the trial cards.']);
-  cards.push({id: 'c-first', label: 'The first ten minutes', head: !A.lt ? 'Prepare in case it gets worse' : i.side === 'both' ? 'Secure the airway and clear the lungs' : 'Protect the good lung and secure the airway', steps: steps,
+  cards.push({id: 'c-first', label: 'The first ten minutes', head: pend ? 'First steps while you assess' : !A.lt ? 'Prepare in case it gets worse' : i.side === 'both' ? 'Secure the airway and clear the lungs' : 'Protect the good lung and secure the airway', steps: steps,
     why: sw ? 'Blood runs downhill: with the bleeding side down, it stays in the lung that is already bleeding.' : (A.lt ? 'The first job is keeping blood out of the airways that are still working; finding the source comes next.' : null),
     links: [['/airway/', 'Airway and RSI'], ['/reversal/', 'Reversal']],
     chips: i.side === 'both' ? [['fill', '', 'How much fills the airways']] : [['iso', sw === 'left' ? 'lr' : sw === 'right' ? 'rl' : 'down', 'Protect the good lung'], ['plate:pos', '', 'Bleeding side down'], ['fill', '', 'How much fills the airways']],
     more: ['Positioning, tube size, sedation and cough advice are expert practice from the Kathuria 2020, Charya 2021 and Radchenko 2017 reviews. Isolation: CDC 2005 places suspected or confirmed infectious tuberculosis in an airborne infection isolation room with at least N95 protection, and bronchoscopy suites should meet the same standard.', 'Tranexamic acid: Kathuria 2020 notes it has not been studied in life-threatening hemoptysis; Charya 2021 notes nebulized tranexamic acid has been used in moderate, not life-threatening, hemoptysis.'],
     tiers: ['Expert practice', 'Isolation: CDC 2005']});
+  if (srcCard && A.lt) cards.push(srcCard);
+  var firstN = cards.length;
 
   /* 3. Airway and isolation of the bleeding lung */
   if (A.lt){
@@ -335,7 +344,7 @@ function decide(i){
 
   /* 4. Bleeding risk */
   var br = [], bg = [];
-  var revNeed = A.lt ? 'The bleed is life-threatening: reverse now.' : 'Not life-threatening yet: holding the drug may be enough; reverse if it becomes major.';
+  var revNeed = A.lt ? 'The bleed is life-threatening: reverse now.' : pend ? 'Answer the airway, oxygen and pressure questions above: if the bleed is life-threatening, reverse now; if not, holding the drug may be enough.' : 'Not life-threatening yet: holding the drug may be enough; reverse if it becomes major.';
   if (i.ac === 'warf') br.push('Warfarin: hold it. ' + revNeed + ' In a life-threatening bleed reverse at any raised INR (agent and dose: reversal tool).');
   if (i.ac === 'doac') br.push('DOAC: hold it. ' + revNeed + ' Agent depends on the drug (dabigatran or a factor Xa inhibitor): reversal tool.');
   if (i.ac === 'hep') br.push('Heparin or LMWH: stop the infusion or the next dose. ' + revNeed + ' Protamine reverses heparin fully and LMWH partly: reversal tool.');
@@ -398,7 +407,21 @@ function decide(i){
   if (A.dah && i.side === 'both') cards.push({id: 'c-after', label: 'After it stops', head: 'Treat the cause and watch for a relapse', list: ['Alveolar hemorrhage can recur, especially in ANCA vasculitis; a new fall in hemoglobin or new infiltrates is the warning.', 'Follow-up with rheumatology or nephrology for the underlying disease and its maintenance treatment.', 'Restarting an anticoagulant after bland hemorrhage: no source gives a timing. Decide with the team.'], why: 'The capillaries bled because of a disease that is still there.', more: ['Park 2013: recurrent episodes of DAH are described in vasculitis and other causes; treatment is aimed at the cause.'], tiers: ['Expert practice']});
   else cards.push({id: 'c-after', label: 'After it stops', head: 'Treat the cause and watch for a rebleed', list: ['Rebleeding is common, early (incomplete embolization) and again months to years later. It is highest with aspergilloma, tuberculosis and its sequelae (especially active or drug-resistant), sarcoidosis, cystic fibrosis, and cancer.', 'Fungus ball: referral for planned surgery. Repeat embolization is reasonable for recurrence from any cause.', 'No cause found (cryptogenic): about 6% are later found to have lung cancer, so follow-up imaging and smoking cessation.', 'Restarting an anticoagulant: no hemoptysis source gives a timing. Decide with the team, weighing the reason it was started against the rebleed risk.'], why: 'The bleeding vessel came from a disease that is still there, and recurrence after embolization is frequent.', more: ['Kathuria 2020: early recurrence within 2 weeks is usually incomplete embolization, with a second peak at 1 to 2 years; repeat embolization is appropriate for recurrence from all causes; most aspergillomas rebleed if not resected. Charya 2021: 6% of cryptogenic hemoptysis later developed lung cancer, at a mean of 17.3 months.'], tiers: ['Observational', 'Expert practice']});
 
-  return {cards: cards, a: A};
+  /* Until the patient is assessed, everything after the first steps is a general plan, not an answer for this patient. */
+  if (pend) for (var g = firstN; g < cards.length; g++) cards[g].label = 'General plan · ' + cards[g].label;
+  return {cards: cards, a: A, pend: pend};
+}
+
+/* Plausibility: values outside these limits are likely a typo or a unit slip. They still count; the page asks to check them. */
+var PLAUS = {vol1: 2000, vol24: 5000, plt: 2000, inr: 15};
+function plausible(i){
+  var g = [];
+  if (has(i.vol1) && i.vol1 > PLAUS.vol1) g.push('Blood in the last hour ' + i.vol1 + ' mL is above ' + PLAUS.vol1 + ' mL: check the value and unit.');
+  if (has(i.vol24) && i.vol24 > PLAUS.vol24) g.push('Blood in 24 hours ' + i.vol24 + ' mL is above ' + PLAUS.vol24 + ' mL: check the value and unit.');
+  if (has(i.vol1) && has(i.vol24) && i.vol24 < i.vol1) g.push('Blood in 24 hours (' + i.vol24 + ' mL) is less than in the last hour (' + i.vol1 + ' mL): check both values.');
+  if (has(i.plt) && i.plt > PLAUS.plt) g.push('Platelets ' + i.plt + ' is above ' + PLAUS.plt + ' ×10⁹/L: check the value and unit.');
+  if (has(i.inr) && i.inr > PLAUS.inr) g.push('INR ' + i.inr + ' is above ' + PLAUS.inr + ': check the value (a missing decimal point?).');
+  return g;
 }
 
 /* Workup that narrows: tap a result, the causes that do not fit fade. */
@@ -447,7 +470,7 @@ var TRIALS = [
 var CASES = [
   {t: 'Cavity and a cupful of blood', s: 'Age 46, born in a country with high TB rates, 3 weeks of cough and weight loss. Has coughed about 300 mL of bright red blood in 2 hours. SpO2 95% on 2 L, BP 128/76, coughing clear. Chest X-ray: right upper lobe cavity.', q: 'Life-threatening? Next steps?', i: {src: 'lung', vol1: 150, vol24: 300, side: 'right', c_tb: true, img: 'cxr'}, p: 'Life-threatening by volume (over 100 mL in an hour) even though oxygen and pressure hold. Right side down, airborne isolation, team now, and CT angiography to plan embolization; look for a Rasmussen aneurysm.'},
   {t: 'Choking on the ward', s: 'Age 68 with a known left hilar squamous cancer. Sudden large hemoptysis, cannot clear it, SpO2 84% on a non-rebreather, BP 92/50.', q: 'What comes first?', i: {src: 'lung', f_air: true, f_gas: true, f_bp: true, side: 'left', c_ca: true}, p: 'Life-threatening. Left side down; intubate with a large single-lumen tube (8.5 or more), consider advancing into the right mainstem over a bronchoscope or a blocker in the left; bronchoscopy at the bedside before CT. Call interventional radiology and thoracic surgery.'},
-  {t: 'Streaks on apixaban', s: 'Age 72 on apixaban for atrial fibrillation. Blood-streaked sputum, about 30 mL today, SpO2 97% on room air, BP 140/80. Platelets 210, INR 1.1.', q: 'Reverse?', i: {src: 'lung', vol24: 30, ac: 'doac', plt: 210, inr: 1.1}, p: 'Not life-threatening. Hold apixaban; reversal is for a major bleed. Chest X-ray and CT angiography to find the cause.'},
+  {t: 'Streaks on apixaban', s: 'Age 72 on apixaban for atrial fibrillation. Blood-streaked sputum, about 30 mL today, SpO2 97% on room air, BP 140/80. Platelets 210, INR 1.1.', q: 'Reverse?', i: {src: 'lung', f_ok: true, vol24: 30, ac: 'doac', plt: 210, inr: 1.1}, p: 'Not life-threatening. Hold apixaban; reversal is for a major bleed. Chest X-ray and CT angiography to find the cause.'},
   {t: 'Dark material in cirrhosis', s: 'Age 58 with cirrhosis brings up dark, coffee-ground material with food after retching. SpO2 98%, BP 104/60.', q: 'Is this hemoptysis?', i: {src: 'gi'}, p: 'Probably an upper GI bleed: coffee-ground, food, retching. Treat as GI bleeding, while remembering that swallowed blood from the airway can be vomited.'},
   {t: 'Little blood, falling hemoglobin', s: 'Age 63, two weeks of fatigue. A little blood in the sputum, SpO2 86% on 6 L. Hemoglobin 11 to 7.6 in 2 days. Creatinine rising, red cell casts. CT: diffuse ground-glass in both lungs.', q: 'What is this and what do you send?', i: {src: 'lung', f_gas: true, side: 'both', c_diff: true, c_hb: true, c_renal: true, img: 'cta'}, p: 'Diffuse alveolar hemorrhage with a pulmonary-renal syndrome. Bronchoscopy with sequential lavage (secure the airway if needed), ANCA, anti-GBM, ANA, complement, urinalysis, cultures; rheumatology and nephrology; start treatment without waiting for a biopsy. Plasma exchange is debated (ACR against routine use; KDIGO consider with hypoxemia).'}
 ];
@@ -600,6 +623,7 @@ function workupHTML(){
 /* Inputs */
 var st = {src: 'lung', side: 'unk', ac: 'none', img: 'none', t: {}};
 var NUMS = ['vol1', 'vol24', 'plt', 'inr'];
+var FSIGN = ['f_air', 'f_gas', 'f_bp', 'f_tube']; /* "None of the above" clears these, and any of these clears it */
 function read(){
   var i = {src: st.src, side: st.side, ac: st.ac, img: st.img};
   NUMS.forEach(function(k){ var v = parseFloat($(k).value); i[k] = isFinite(v) && v >= 0 && $(k).value.trim() !== '' ? v : null; });
@@ -609,11 +633,11 @@ function read(){
 function seg(host, list, sel){ $(host).innerHTML = list.map(function(x){ return '<button class="sbtn" type="button" data-v="' + x[0] + '" aria-pressed="' + (x[0] === sel) + '">' + esc(x[1]) + '</button>'; }).join(''); }
 function ticks(host, list){ $(host).innerHTML = list.map(function(t){ return '<label class="chk"><input type="checkbox" data-t="' + t[0] + '"' + (st.t[t[0]] ? ' checked' : '') + '>' + esc(t[1]) + '</label>'; }).join(''); }
 function drawInputs(){ seg('srcseg', SRC, st.src); seg('sideseg', SIDE, st.side); seg('acseg', AC, st.ac); seg('imgseg', IMG, st.img); ticks('ticks-f', TICKS_F); ticks('ticks-p', TICKS_P); ticks('ticks-c', TICKS_C); ticks('ticks-d', TICKS_D); }
-function build(i){ var o = decide(i); return {o: o, html: o.cards.map(cardHTML).join('')}; }
+function build(i){ var o = decide(i), pg = plausible(i); return {o: o, html: (pg.length ? '<div id="plaus">' + pg.map(function(g){ return '<div class="guard">' + esc(g) + '</div>'; }).join('') + '</div>' : '') + o.cards.map(cardHTML).join('')}; }
 function render(){ $('out').innerHTML = build(read()).html + workupHTML(); }
 function segClick(host, key){ $(host).addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-v]'); if (b){ st[key] = b.getAttribute('data-v'); drawInputs(); render(); } }); }
 segClick('srcseg', 'src'); segClick('sideseg', 'side'); segClick('acseg', 'ac'); segClick('imgseg', 'img');
-$('inputs').addEventListener('change', function(e){ var t = e.target.getAttribute && e.target.getAttribute('data-t'); if (t){ st.t[t] = e.target.checked; } render(); });
+$('inputs').addEventListener('change', function(e){ var t = e.target.getAttribute && e.target.getAttribute('data-t'); if (t){ st.t[t] = e.target.checked; if (e.target.checked && (t === 'f_ok' || FSIGN.indexOf(t) >= 0)){ (t === 'f_ok' ? FSIGN : ['f_ok']).forEach(function(k){ st.t[k] = false; }); ticks('ticks-f', TICKS_F); var f = document.querySelector('[data-t="' + t + '"]'); if (f) f.focus(); } } render(); });
 $('inputs').addEventListener('input', render);
 $('out').addEventListener('click', function(e){ var w = e.target.closest && e.target.closest('[data-w]'); if (w){ var k = w.getAttribute('data-w'), n = wsel.indexOf(k); if (n >= 0) wsel.splice(n, 1); else wsel.push(k); render(); var b = document.querySelector('[data-w="' + k + '"]'); if (b) b.focus(); } if (e.target.getAttribute && e.target.getAttribute('data-wclear')){ wsel = []; render(); } });
 
