@@ -53,7 +53,9 @@ details p{margin:0 0 8px;font-size:var(--fs-md)}
 .fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 12px;margin-top:6px}
 .field{display:flex;flex-direction:column;gap:2px}
 .field label{font-size:var(--fs-sm);color:var(--muted)}
-.field input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:var(--r-ctl);padding:8px 10px;font:inherit;font-family:var(--mono);background:var(--card);color:var(--ink)}
+.uw{display:flex;align-items:center;gap:6px}
+.uw .u{flex:none;font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted);white-space:nowrap}
+.field input{width:100%;min-width:0;flex:1 1 auto;min-height:44px;border:1px solid var(--line);border-radius:var(--r-ctl);padding:8px 10px;font:inherit;font-family:var(--mono);background:var(--card);color:var(--ink)}
 .line{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .line:first-of-type{border-top:0;padding-top:0}
 .line .k{font-family:var(--mono);font-size:var(--fs-sm);font-weight:600;color:var(--accent);padding-top:2px}
@@ -91,6 +93,7 @@ details p{margin:0 0 8px;font-size:var(--fs-md)}
 .zone span{display:block;background:var(--fill);border-right:1px solid var(--card)}
 .zone span.on{background:var(--accent)}
 .zone span.bad.on{background:var(--warn)}
+.zone span.crit.on{background:var(--bad)}
 .zname{font-family:var(--mono);font-size:var(--fs-sm);font-weight:600}
 input[type=range]{width:100%;min-height:44px;accent-color:var(--accent)}
 .dp{border:1px solid var(--line);border-radius:var(--r-ctl);padding:2px 12px;margin-top:10px}
@@ -142,6 +145,8 @@ footer p{margin:0 0 8px}
     <div class="card" id="signs">
       <p class="label">Herniation signs now? Tap any</p>
       <div class="seg" id="hseg" style="margin-top:0"></div>
+      <p class="sub" style="margin:12px 0 0">Or, on its own</p>
+      <div class="seg" id="gseg" style="margin-top:4px"></div>
     </div>
     <div id="hern"></div>
     <div class="card" id="ladder">
@@ -154,14 +159,15 @@ footer p{margin:0 0 8px}
       <p class="sub" style="margin:0 0 6px">Cause</p>
       <div class="seg" id="cseg" style="margin-top:0"></div>
       <div class="fields">
-        <div class="field"><label for="f-icp">ICP, mm Hg</label><input id="f-icp" class="num" data-k="icp" type="number" inputmode="decimal" placeholder="if monitored"></div>
-        <div class="field"><label for="f-map">MAP, mm Hg</label><input id="f-map" class="num" data-k="map" type="number" inputmode="decimal"></div>
-        <div class="field"><label for="f-paco2">PaCO2, mm Hg</label><input id="f-paco2" data-lab="pco2_a" class="num" data-k="paco2" type="number" inputmode="decimal"></div>
-        <div class="field"><label for="f-temp">Temperature, °C</label><input id="f-temp" class="num" data-k="temp" type="number" inputmode="decimal" step="0.1"></div>
-        <div class="field"><label for="f-na">Sodium, mmol/L</label><input id="f-na" data-lab="na" class="num" data-k="na" type="number" inputmode="decimal"></div>
-        <div class="field"><label for="f-wt">Weight, kg</label><input id="f-wt" class="num" data-k="wt" type="number" inputmode="decimal"></div>
+        <div class="field"><label for="f-icp">ICP, mm Hg</label><span class="uw"><input id="f-icp" class="num" data-k="icp" type="number" inputmode="decimal" placeholder="if monitored"><span class="u" aria-hidden="true">mm Hg</span></span></div>
+        <div class="field"><label for="f-map">MAP, mm Hg</label><span class="uw"><input id="f-map" class="num" data-k="map" type="number" inputmode="decimal"><span class="u" aria-hidden="true">mm Hg</span></span></div>
+        <div class="field"><label for="f-paco2">PaCO2, mm Hg</label><span class="uw"><input id="f-paco2" data-lab="pco2_a" class="num" data-k="paco2" type="number" inputmode="decimal"><span class="u" aria-hidden="true">mm Hg</span></span></div>
+        <div class="field"><label for="f-temp">Temperature, °C</label><span class="uw"><input id="f-temp" class="num" data-k="temp" type="number" inputmode="decimal" step="0.1"><span class="u" aria-hidden="true">°C</span></span></div>
+        <div class="field"><label for="f-na">Sodium, mmol/L</label><span class="uw"><input id="f-na" data-lab="na" class="num" data-k="na" type="number" inputmode="decimal"><span class="u" aria-hidden="true">mmol/L</span></span></div>
+        <div class="field"><label for="f-wt">Weight, kg</label><span class="uw"><input id="f-wt" class="num" data-k="wt" type="number" inputmode="decimal"><span class="u" aria-hidden="true">kg</span></span></div>
       </div>
       <div class="seg" id="tseg"></div>
+      <div id="chk-p"></div>
     </div>
   </div>
   <div>
@@ -188,17 +194,18 @@ footer p{margin:0 0 8px}
     <div data-lab-import class="card" id="osmo-in">
       <p class="label">Labs and the patient</p>
       <div class="fields">
-        <div class="field"><label for="o-wt">Weight, kg</label><input id="o-wt" class="num" data-k="wt" type="number" inputmode="decimal"></div>
-        <div class="field"><label for="o-na">Sodium, mmol/L</label><input id="o-na" data-lab="na" class="num" data-k="na" type="number" inputmode="decimal"></div>
-        <div class="field"><label for="o-cl">Chloride, mmol/L</label><input id="o-cl" data-lab="cl" class="num" data-k="cl" type="number" inputmode="decimal"></div>
-        <div class="field"><label for="o-osm">Measured osmolality</label><input id="o-osm" data-lab="osm" class="num" data-k="osm" type="number" inputmode="decimal" placeholder="mOsm/kg"></div>
-        <div class="field"><label for="o-glu">Glucose, mg/dL</label><input id="o-glu" data-lab="glu" class="num" data-k="glu" type="number" inputmode="decimal"></div>
-        <div class="field"><label for="o-bun">BUN, mg/dL</label><input id="o-bun" data-lab="bun" class="num" data-k="bun" type="number" inputmode="decimal"></div>
+        <div class="field"><label for="o-wt">Weight, kg</label><span class="uw"><input id="o-wt" class="num" data-k="wt" type="number" inputmode="decimal"><span class="u" aria-hidden="true">kg</span></span></div>
+        <div class="field"><label for="o-na">Sodium, mmol/L</label><span class="uw"><input id="o-na" data-lab="na" class="num" data-k="na" type="number" inputmode="decimal"><span class="u" aria-hidden="true">mmol/L</span></span></div>
+        <div class="field"><label for="o-cl">Chloride, mmol/L</label><span class="uw"><input id="o-cl" data-lab="cl" class="num" data-k="cl" type="number" inputmode="decimal"><span class="u" aria-hidden="true">mmol/L</span></span></div>
+        <div class="field"><label for="o-osm">Measured osmolality</label><span class="uw"><input id="o-osm" data-lab="osm" class="num" data-k="osm" type="number" inputmode="decimal" placeholder="mOsm/kg"><span class="u" aria-hidden="true">mOsm/kg</span></span></div>
+        <div class="field"><label for="o-glu">Glucose, mg/dL</label><span class="uw"><input id="o-glu" data-lab="glu" class="num" data-k="glu" type="number" inputmode="decimal"><span class="u" aria-hidden="true">mg/dL</span></span></div>
+        <div class="field"><label for="o-bun">BUN, mg/dL</label><span class="uw"><input id="o-bun" data-lab="bun" class="num" data-k="bun" type="number" inputmode="decimal"><span class="u" aria-hidden="true">mg/dL</span></span></div>
       </div>
       <p class="sub" style="margin:12px 0 0">Mannitol you have</p>
       <div class="seg" id="mseg" style="margin-top:4px"></div>
       <p class="sub" style="margin:12px 0 0">Tick what applies</p>
       <div class="seg" id="oseg" style="margin-top:4px"></div>
+      <div id="chk-o"></div>
     </div>
   </div>
   <div>
@@ -209,10 +216,10 @@ footer p{margin:0 0 8px}
 
 <div class="panel" id="p-cause" role="tabpanel" aria-labelledby="t-cause">
   <div class="card" id="narrow">
+    <div class="guard" style="margin:0 0 12px">Suspected meningitis: give antibiotics and dexamethasone first; do not wait for the CT. When a CT is needed before lumbar puncture, do the puncture only if it shows no mass effect.</div>
     <p class="label">What does the CT show? Tap what you see</p>
     <div class="seg" id="ctseg" style="margin-top:0"></div>
     <div id="ctbox" style="margin-top:10px"></div>
-    <div class="guard">Suspected meningitis: give antibiotics and dexamethasone first; do not wait for the CT. When a CT is needed before lumbar puncture, do the puncture only if it shows no mass effect.</div>
     <p class="note" style="margin:10px 0 0">Expert practice. A normal CT does not exclude raised pressure.</p>
   </div>
   <div id="causecards"></div>
@@ -301,7 +308,20 @@ function num(v){ return v != null && v !== '' && isFinite(v); }
 var T = { icp:22, cppLo:60, cppHi:70, cppMax:90, pao2:[80,120], paco2:[35,45], hv:[30,35], hv2:[32,35], hvFloor:30, fever:38, hypo:[35,36],
   naHi:[155,160], clHi:[110,115], gap:[20,55], osm320:320,
   manLabel:0.25, manEnls:[0.5,1], hts23:[30,60] };
-var SIGNS = [['pupil1','New dilated or unreactive pupil'],['pupil2','Both pupils fixed'],['posture','Extensor or flexor posturing'],['gcs','Consciousness falling (alone, not herniation)'],['cushing','High blood pressure with a slow pulse'],['breath','Irregular breathing']];
+var SIGNS = [['pupil1','New dilated or unreactive pupil'],['pupil2','Both pupils fixed'],['posture','Extensor or flexor posturing'],['cushing','High blood pressure with a slow pulse'],['breath','Irregular breathing']];
+var GCS = ['gcs','Consciousness falling (alone, not herniation)'];
+/* Plausibility checks: framed as "check the value or unit", never as advice. A value outside the hard range is not used until corrected. */
+function f1(x){ return String(r1(x)); }
+var CHK = {
+  icp:{n:'ICP', lo:-10, hi:150, msg:function(v){ return 'ICP ' + v + ' mm Hg is outside −10 to 150: check the value, and that it is in mm Hg (a reading in cm H2O is 1.36 times higher). Not used until corrected.'; }},
+  map:{n:'MAP', lo:20, hi:250, msg:function(v){ return 'MAP ' + v + ' mm Hg is outside 20 to 250: check the value' + (v < 20 ? ' (is it in kPa? ' + v + ' kPa = ' + r0(v * 7.5) + ' mm Hg)' : '') + '. Not used until corrected.'; }},
+  temp:{n:'Temperature', lo:25, hi:45, msg:function(v){ return v >= 77 && v <= 113 ? 'Temperature ' + v + ': this looks like °F (' + v + ' °F = ' + f1((v - 32) * 5 / 9) + ' °C). Enter °C. Not used until corrected.' : 'Temperature ' + v + ' °C is outside 25 to 45: check the value. Not used until corrected.'; }},
+  na:{n:'Sodium', lo:100, hi:200, msg:function(v){ return 'Sodium ' + v + ' mmol/L is outside 100 to 200: check the value (a missing or extra digit?). Not used until corrected.'; }},
+  wt:{n:'Weight', lo:20, hi:350, soft:120, msg:function(v){ return v > 350 ? 'Weight ' + v + ': above 350 kg, so probably pounds (' + v + ' lb = ' + r0(v / 2.2046) + ' kg). Enter kg. Not used until corrected.' : 'Weight ' + v + ' kg is below 20: check the value. Not used until corrected.'; }, softMsg:function(v){ return 'Weight ' + v + ' kg: check it is kilograms, not pounds (' + v + ' lb would be ' + r0(v / 2.2046) + ' kg). Doses use ' + v + ' kg.'; }}
+};
+function bad(k, v){ var c = CHK[k]; return c && num(v) && (v < c.lo || v > c.hi); }
+function chkHtml(keys){ var act = document.activeElement, fk = act && act.classList && act.classList.contains('num') ? act.getAttribute('data-k') : null;
+  return keys.map(function(k){ var v = st[k], c = CHK[k]; if (!c || !num(v) || k === fk) return ''; if (bad(k, v)) return '<div class="guard">' + esc(c.msg(+v)) + '</div>'; if (c.soft && v > c.soft) return '<div class="guard">' + esc(c.softMsg(+v)) + '</div>'; return ''; }).join(''); }
 var CAUSES = [['tbi','Trauma'],['ich','Brain bleed'],['sah','Subarachnoid bleed'],['ais','Large stroke'],['tumor','Tumor'],['abscess','Abscess'],['alf','Liver failure'],['mening','Meningitis'],['hydro','Hydrocephalus'],['unk','Not known yet']];
 var TICKS = [['sus','ICP above 22 for more than 5 minutes'],['evd','Ventricular drain in'],['intub','Intubated']];
 var OTICKS = [['anuria','Anuria'],['hypovol','Severe hypovolemia or low blood pressure'],['pedema','Pulmonary edema or fluid overload'],['chronicNa','Low sodium for days (chronic)'],['central','Central line in']];
@@ -409,7 +429,7 @@ var WHY = ['Most pressure crises start with something fixable: pain, fever, CO2,
   'Rescue treatments lower ICP but carry the most harm; in the trials, lives saved could come with more disability.'];
 
 function plan(i){
-  var o = {hern: hernOn(i), sugg: suggestRung(i), rung: null, lines: [], guards: [], why: '', tiers: [], figs: [], cpp: null};
+  var o = {hern: hernOn(i), sugg: suggestRung(i), blank: !entered(i), rung: null, lines: [], guards: [], why: '', tiers: [], figs: [], cpp: null};
   o.rung = i.rung != null ? i.rung : o.sugg;
   o.lines = lines(i, o.rung);
   o.why = WHY[o.rung];
@@ -428,7 +448,10 @@ function plan(i){
 
 /* ---------- State ---------- */
 var st = {rung:null, cause:'unk', mconc:20, central:false};
-function inputs(){ var i = {}; Object.keys(st).forEach(function(k){ i[k] = st[k]; }); i.hern = hernOn(i); return i; }
+function inputs(){ var i = {}; Object.keys(st).forEach(function(k){ i[k] = bad(k, st[k]) ? null : st[k]; }); i.hern = hernOn(i); return i; }
+/* Has anything about this patient been entered? Until then the plan shows tier 0 as general basics, not as an answer. */
+function entered(i){ var k = SIGNS.concat([GCS], TICKS, OTICKS).some(function(s){ return !!i[s[0]]; });
+  return k || i.rung != null || i.cause !== 'unk' || ['icp','map','paco2','temp','na','wt','cl','osm','glu','bun'].some(function(f){ return num(i[f]); }); }
 
 function lineHtml(L){ return L.map(function(x, n){ return '<div class="line"><span class="k">' + (n + 1) + '</span><div><p>' + linkify(x[0]) + '</p><span class="src">' + esc(x[1]) + '</span></div></div>'; }).join(''); }
 function linkify(s){ return esc(s).replace(/\/(sedation|pressors|airway|goals-of-care|hyponatremia|alf|reversal|abx-empiric|vent|post-arrest)\//g, '<a href="/$1/">/$1/</a>'); }
@@ -457,9 +480,13 @@ function hernHtml(i, noIds){
 }
 
 function planHtml(o, i, noIds){
-  return '<div class="card"' + (noIds ? '' : ' id="plan"') + '><p class="label">' + esc(RUNG[o.rung].t) + ' · ' + esc(RUNG[o.rung].s) + '</p>' +
+  var gs = o.guards.map(function(g){ return '<div class="guard" style="margin:0 0 10px">' + linkify(g) + '</div>'; }).join('');
+  return '<div class="card"' + (noIds ? '' : ' id="plan"') + '>' +
+    (o.blank ? '<p class="label">Tier 0 basics · for every brain at risk</p><p class="sub" style="margin:0 0 8px">Nothing entered yet. Tap a sign or a tier, or enter what is true now, and this plan fits the patient.</p>'
+      : '<p class="label">' + esc(RUNG[o.rung].t) + ' · ' + esc(RUNG[o.rung].s) + '</p>') +
+    gs +
     (o.rung > 0 ? '<p class="sub" style="margin:0 0 8px">Everything in tier 0 continues.</p>' : '') +
-    lineHtml(o.lines) + o.guards.map(function(g){ return '<div class="guard">' + linkify(g) + '</div>'; }).join('') +
+    lineHtml(o.lines) +
     (i.cause !== 'unk' ? '<p class="line1"><b>' + esc(CNAME[i.cause]) + ':</b> ' + esc(CAUSE[i.cause].plan) + ' <a href="#c-' + i.cause + '" data-cause="' + i.cause + '">Cause notes</a></p>' : '') +
     '<p class="whyline"><b>Why:</b> ' + esc(o.why) + '</p>' +
     (noIds ? '' : chipsHtml(o.figs)) +
@@ -468,14 +495,14 @@ function planHtml(o, i, noIds){
 
 function cppHtml(i){
   if (!num(i.icp) || !num(i.map)) return '<p class="label">Perfusion pressure</p><p class="head">CPP = MAP − ICP</p><p class="sub" style="margin:0">Enter ICP and MAP to calculate it. Target 60–70 mm Hg in trauma (BTF, level IIB).</p>' + chipsHtml([['auto','Perfusion pressure']]);
-  var c = i.map - i.icp, Z = [[-99,50,'Under 50: ischemia likely',1],[50,60,'50–59: below the floor',1],[60,71,'60–70: target range',0],[71,91,'71–90: above target',0],[91,999,'Over 90: higher than recommended',1]], z = 0;
+  var c = i.map - i.icp, Z = [[-99,50,'Under 50: ischemia likely',2],[50,60,'50–59: below the floor',1],[60,71,'60–70: target range',0],[71,91,'71–90: above target',0],[91,999,'Over 90: higher than recommended',1]], z = 0;
   Z.forEach(function(q, k){ if (c >= q[0] && c < q[1]) z = k; });
   var rows = [
     ['What is happening', c < 60 ? 'Blood is reaching the brain at too low a pressure; if autoregulation is lost, flow falls with it.' : c <= 70 ? 'Enough pressure to perfuse most brains; whether 60 or 70 is the better floor may depend on the patient\'s autoregulation.' : 'More pressure than the target. With intact autoregulation the vessels narrow and ICP may fall; with impaired autoregulation more blood enters and ICP may rise.'],
     ['Why the rule', 'The Brain Trauma Foundation links a CPP of 60 to 70 with survival and good outcome (level IIB). Pushing above 70 with fluids and pressors risks lung injury (level III, may be considered); routinely above 90 is not recommended (SIBICC).'],
     ['At the bedside', c < 60 ? 'Raise MAP (/pressors/) and lower ICP together. Check where the arterial line is levelled: CPP is wrong if it is at the heart and your unit uses the ear.' : c <= 70 ? 'Hold it here and treat the ICP. Check the arterial line level against your unit\'s rule.' : 'Do not chase a higher number with fluid. A deliberate higher MAP is a tier 2 MAP challenge.']
   ];
-  return '<p class="label">Perfusion pressure</p><p class="big">CPP ' + r0(c) + '</p><span class="dose">MAP ' + i.map + ' − ICP ' + i.icp + '</span><div class="zone">' + Z.map(function(q, k){ return '<span class="' + (k === z ? 'on' : '') + (q[3] ? ' bad' : '') + '" style="width:20%"></span>'; }).join('') + '</div><span class="zname">' + esc(Z[z][2]) + '</span>' +
+  return '<p class="label">Perfusion pressure</p><p class="big">CPP ' + r0(c) + '</p><span class="dose">MAP ' + i.map + ' − ICP ' + i.icp + '</span><div class="zone">' + Z.map(function(q, k){ return '<span class="' + (k === z ? 'on' : '') + (q[3] === 2 ? ' crit' : q[3] ? ' bad' : '') + '" style="width:20%"></span>'; }).join('') + '</div><span class="zname">' + esc(Z[z][2]) + '</span>' +
     '<div class="dp">' + rows.map(function(r){ return '<div><span class="dl">' + r[0] + '</span><p>' + linkify(r[1]) + '</p></div>'; }).join('') + '</div><span class="tier">BTF 2017 · IIB</span><span class="tier">SIBICC · consensus</span>' + chipsHtml([['auto','Perfusion pressure'],['evd','Level of zero']]);
 }
 
@@ -548,6 +575,7 @@ $('ctseg').addEventListener('click', function(e){ var b = e.target.closest('[dat
 /* ---------- Render ---------- */
 function drawInputs(){
   $('hseg').innerHTML = SIGNS.map(function(s){ return '<button class="sbtn w" data-s="' + s[0] + '" aria-pressed="' + (!!st[s[0]]) + '">' + esc(s[1]) + '</button>'; }).join('');
+  $('gseg').innerHTML = '<button class="sbtn" data-s="' + GCS[0] + '" aria-pressed="' + (!!st[GCS[0]]) + '">' + esc(GCS[1]) + '</button>';
   $('cseg').innerHTML = CAUSES.map(function(c){ return '<button class="sbtn" data-c="' + c[0] + '" aria-pressed="' + (st.cause === c[0]) + '">' + esc(c[1]) + '</button>'; }).join('');
   $('tseg').innerHTML = TICKS.map(function(t){ return '<button class="sbtn" data-t="' + t[0] + '" aria-pressed="' + (!!st[t[0]]) + '">' + esc(t[1]) + '</button>'; }).join('');
   $('oseg').innerHTML = OTICKS.map(function(t){ return '<button class="sbtn" data-t="' + t[0] + '" aria-pressed="' + (!!st[t[0]]) + '">' + esc(t[1]) + '</button>'; }).join('');
@@ -556,8 +584,9 @@ function drawInputs(){
 function render(){
   var i = inputs(), o = plan(i);
   drawInputs();
-  $('rungs').innerHTML = RUNG.map(function(r, n){ var on = o.rung === n, sg = o.sugg === n && i.rung == null;
-    return '<button class="rung' + (o.sugg === n ? ' sugg' : '') + '" data-r="' + n + '" aria-pressed="' + on + '"><b>' + esc(r.t) + '</b><span>' + esc(r.s) + '</span>' + (on ? '<span class="tag">' + (sg ? 'Suggested' : 'Here') + '</span>' : o.sugg === n ? '<span class="tag soft">Suggested</span>' : '<span></span>') + '</button>'; }).join('');
+  $('rungs').innerHTML = RUNG.map(function(r, n){ var on = !o.blank && o.rung === n, sg = o.sugg === n && i.rung == null, sug = !o.blank && o.sugg === n;
+    return '<button class="rung' + (sug ? ' sugg' : '') + '" data-r="' + n + '" aria-pressed="' + on + '"><b>' + esc(r.t) + '</b><span>' + esc(r.s) + '</span>' + (on ? '<span class="tag">' + (sg ? 'Suggested' : 'Here') + '</span>' : sug ? '<span class="tag soft">Suggested</span>' : '<span></span>') + '</button>'; }).join('');
+  drawChecks();
   $('hern').innerHTML = hernHtml(i);
   $('plan-out').innerHTML = planHtml(o, i);
   $('cpp').innerHTML = cppHtml(i);
@@ -575,6 +604,8 @@ document.addEventListener('click', function(e){
   else if (b.hasAttribute('data-r')){ var r = +b.getAttribute('data-r'); st.rung = st.rung === r ? null : r; render(); }
 });
 document.addEventListener('input', function(e){ var el = e.target; if (!el.classList || !el.classList.contains('num')) return; var k = el.getAttribute('data-k'); st[k] = el.value === '' ? null : +el.value; render(); });
+document.addEventListener('focusout', function(e){ var el = e.target; if (el.classList && el.classList.contains('num')) setTimeout(drawChecks, 0); });
+function drawChecks(){ $('chk-p').innerHTML = chkHtml(['icp','map','temp','na','wt']); $('chk-o').innerHTML = chkHtml(['wt','na']); }
 
 /* ---------- Figures ---------- */
 function svg(h, vb){ return '<svg class="fig" viewBox="0 0 350 ' + vb + '" role="img" aria-hidden="true">' + h + '</svg>'; }
