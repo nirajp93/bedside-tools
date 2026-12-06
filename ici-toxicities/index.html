@@ -333,7 +333,8 @@ function liverGrade(i){
   var g = Math.max(t, b);
   if (i.sympt) g = Math.max(g, 3);
   if (i.decomp) g = 4;
-  return {g: g, x: x, y: y, entered: x > 0 || y > 0 || i.sympt || i.decomp};
+  var noUln = [['ast', 'astu'], ['alt', 'altu'], ['bili', 'biliu']].some(function(p){ return i[p[0]] != null && !(i[p[1]] > 0); });
+  return {g: g, x: x, y: y, noUln: noUln, entered: x > 0 || y > 0 || i.sympt || i.decomp};
 }
 function liver(i){
   var o = {org: 'liver', steps: [], guards: [], more: [], tiers: [CT5, A21, S21], chips: []};
@@ -341,6 +342,9 @@ function liver(i){
   if (!L.entered){ o.head = 'Enter AST or ALT and bilirubin with each upper limit of normal'; o.empty = true; return o; }
   o.gradeWhy = (L.x ? 'Transaminase ' + (Math.round(L.x * 10) / 10) + '× ULN' : '') + (L.y ? (L.x ? '; ' : '') + 'bilirubin ' + (Math.round(L.y * 10) / 10) + '× ULN' : '') + (i.sympt ? '; symptomatic' : '') + (i.decomp ? '; decompensated' : '');
   if (i.abn) o.guards.push('Abnormal baseline (liver metastases or liver disease): CTCAE grades against the baseline value instead (grade 1 starts at 1.5× baseline for AST/ALT). This grade assumes a normal baseline.');
+  if (L.g && L.noUln) o.guards.push('A value was entered without its upper limit of normal and is not counted in this grade: add its upper limit.');
+  if (!L.g && L.noUln){ o.head = 'Enter the upper limit of normal for each value entered: a value without its upper limit cannot be graded'; o.empty = true; return o; }
+  if (!L.g && !L.x){ o.head = 'Enter AST or ALT with its upper limit of normal: bilirubin alone cannot rule out hepatitis'; o.empty = true; return o; }
   if (!L.g){ o.head = 'Within normal limits: no hepatitis grade'; o.empty = true; return o; }
   if (L.g === 1){
     o.ici = ICI.cont; o.icik = 'continue';
@@ -921,7 +925,7 @@ function card(o){
   var lab = '3 · ' + ORGN[o.org] + (o.g ? ' · Grade ' + o.g : '');
   var cls = o.icik === 'stop' ? ' bad' : o.icik === 'hold' ? ' wn' : o.icik === 'continue' ? ' okc' : '';
   var h = '<div class="card" id="plan"><p class="label">' + esc(lab) + '</p><p class="head' + (o.empty ? '' : cls) + '">' + esc(o.head) + '</p>';
-  if (o.empty) return h + '</div>';
+  if (o.empty) return h + guards(o.guards) + '</div>';
   if (o.ici) h += '<p class="sub"><b>' + esc(o.ici) + '</b></p>';
   h += guards(o.guards);
   if (o.steps.length) h += steps(o.steps);
