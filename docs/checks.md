@@ -35,6 +35,7 @@ Opens the home page and every tool in headless Chromium at 390 px and 1100 px, l
 - every search anchor listed in the tool's `sections` (in `search.js`) exists once the page has run (error)
 - the site search opens from a tool page's navigation bar and answers a sample question (error)
 - controls under 44 px tall (warning)
+- diagram labels (SVG text, in any tab) under 12 px (error)
 - a first-screen screenshot of each, attached to the run as "screenshots"
 
 Then offline: loads the home page, waits for the service worker to save every live tool, goes offline and

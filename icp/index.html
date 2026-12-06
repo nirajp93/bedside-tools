@@ -578,11 +578,11 @@ document.addEventListener('input', function(e){ var el = e.target; if (!el.class
 
 /* ---------- Figures ---------- */
 function svg(h, vb){ return '<svg class="fig" viewBox="0 0 350 ' + vb + '" role="img" aria-hidden="true">' + h + '</svg>'; }
-function tx(x, y, s, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" font-size="' + (o.z || 11.5) + '" text-anchor="' + (o.a || 'start') + '" fill="' + (o.f || 'var(--ink)') + '"' + (o.b ? ' font-weight="600"' : '') + ' style="font-family:var(--mono)">' + esc(s) + '</text>'; }
+function tx(x, y, s, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" font-size="' + (o.z || 12) + '" text-anchor="' + (o.a || 'start') + '" fill="' + (o.f || 'var(--ink)') + '"' + (o.b ? ' font-weight="600"' : '') + ' style="font-family:var(--mono)">' + esc(s) + '</text>'; }
 function mkIcp(v){ return 8 + 3 * (Math.exp(v / 30) - 1); }
 function curve(hl){ var p = '', h = ''; for (var v = 0; v <= 100; v += 2){ var x = 40 + v * 2.9, y = 170 - mkIcp(v) * 1.5; p += (v ? 'L' : 'M') + r1(x) + ' ' + r1(y); }
-  h += '<path d="M40 20 V170 H335" fill="none" stroke="var(--muted)"/>' + '<path d="M40 ' + (170 - 22 * 1.5) + ' H335" stroke="var(--warn)" stroke-dasharray="4 4"/>' + tx(334, 170 - 22 * 1.5 - 5, 'treat above 22', {a:'end', f:'var(--warn)', z:10.5}) +
-    '<path d="' + p + '" fill="none" stroke="var(--accent)" stroke-width="2.5"/>' + tx(36, 24, 'ICP', {a:'end', z:10.5, f:'var(--muted)'}) + tx(335, 188, 'volume added →', {a:'end', z:10.5, f:'var(--muted)'});
+  h += '<path d="M40 20 V170 H335" fill="none" stroke="var(--muted)"/>' + '<path d="M40 ' + (170 - 22 * 1.5) + ' H335" stroke="var(--warn)" stroke-dasharray="4 4"/>' + tx(334, 170 - 22 * 1.5 - 5, 'treat above 22', {a:'end', f:'var(--warn)', z:12}) +
+    '<path d="' + p + '" fill="none" stroke="var(--accent)" stroke-width="2.5"/>' + tx(36, 24, 'ICP', {a:'end', z:12, f:'var(--muted)'}) + tx(335, 188, 'volume added →', {a:'end', z:12, f:'var(--muted)'});
   if (hl != null){ var x = 40 + hl * 2.9, y = 170 - mkIcp(hl) * 1.5; h += '<circle cx="' + r1(x) + '" cy="' + r1(y) + '" r="6" fill="var(--accent)" stroke="var(--card)" stroke-width="2"/>'; }
   return svg(h, 196); }
 var VES = {lo:{n:'PaCO2 25', r:12, line:'Narrow arteries: less blood in the skull and a lower ICP, but less flow too. Held for long, the brain can become ischemic.'}, nl:{n:'PaCO2 40', r:20, line:'Normal width. 35 to 45 is the target when ICP is not raised.'}, hi:{n:'PaCO2 55', r:28, line:'Wide arteries: more blood in the skull and a higher ICP. This is why CO2 retention is dangerous here.'}};
@@ -596,30 +596,30 @@ var FIGS = {
   evd:{t:'Head of bed and the level of zero', states:['a'], data:{a:{n:'Level', line:'Head of the bed at 30°, head midline. A ventricular drain\'s pressure scale is set with its zero level with the ear (tragus); the drip chamber is then raised to the height ordered above that zero, which sets the pressure at which CSF drains. Here the chamber is drawn at zero only to show the level line. Many units level the arterial line at the ear too when they calculate CPP (not shown); check your unit\'s rule.'}}, svg:function(){ return '<div class="plate"><img src="/media/icp/evd-level.webp" width="540" height="540" loading="lazy" alt="A patient in an ICU bed with the head of the bed raised 30 degrees and the head midline. A drain tube leaves the front of the scalp and runs to a graduated drip chamber on a pole; a horizontal line runs from the patient\'s ear to the zero mark on the chamber, with a collection bag below."><span class="credit">Created with BioRender.com</span></div>'; }},
   mk:{t:'Compliance curve', states:['early','tip','late'], data:{early:{n:'Compensated', line:'CSF and venous blood leave the skull, so pressure barely moves.', v:20}, tip:{n:'Tipping point', line:'The reserve is nearly gone; each small addition raises pressure more than the last.', v:45}, late:{n:'Decompensated', line:'Small additions cause large rises; perfusion fails and the brain shifts.', v:85}}, svg:function(k){ return curve(FIGS.mk.data[k].v); }},
   auto:{t:'Perfusion pressure and autoregulation', states:['intact','lost'], data:{intact:{n:'Autoregulation intact', line:'Across a range of perfusion pressures the vessels adjust and flow stays flat. Below the lower limit, flow falls.'}, lost:{n:'Autoregulation lost', line:'After injury, flow follows pressure: too low starves the brain, too high floods it and raises ICP. Schematic.'}}, svg:function(k){
-    var h = '<path d="M40 20 V160 H335" fill="none" stroke="var(--muted)"/>' + tx(36, 24, 'flow', {a:'end', z:10.5, f:'var(--muted)'}) + tx(335, 178, 'CPP →', {a:'end', z:10.5, f:'var(--muted)'});
-    h += '<rect x="130" y="20" width="28" height="140" fill="var(--okbg)"/>' + tx(144, 194, '60–70', {a:'middle', z:10.5, f:'var(--ok)', b:1});
-    h += k === 'intact' ? '<path d="M50 150 L110 90 L270 90 L320 40" fill="none" stroke="var(--accent)" stroke-width="2.5"/>' + tx(190, 82, 'flow held steady', {a:'middle', z:10.5}) : '<path d="M50 150 L320 40" fill="none" stroke="var(--accent)" stroke-width="2.5"/>' + tx(230, 110, 'flow follows pressure', {a:'middle', z:10.5});
+    var h = '<path d="M40 20 V160 H335" fill="none" stroke="var(--muted)"/>' + tx(36, 24, 'flow', {a:'end', z:12, f:'var(--muted)'}) + tx(335, 178, 'CPP →', {a:'end', z:12, f:'var(--muted)'});
+    h += '<rect x="130" y="20" width="28" height="140" fill="var(--okbg)"/>' + tx(144, 194, '60–70', {a:'middle', z:12, f:'var(--ok)', b:1});
+    h += k === 'intact' ? '<path d="M50 150 L110 90 L270 90 L320 40" fill="none" stroke="var(--accent)" stroke-width="2.5"/>' + tx(190, 82, 'flow held steady', {a:'middle', z:12}) : '<path d="M50 150 L320 40" fill="none" stroke="var(--accent)" stroke-width="2.5"/>' + tx(230, 110, 'flow follows pressure', {a:'middle', z:12});
     return svg(h, 200); }},
   co2:{t:'CO2 and vessel width', states:['lo','nl','hi'], data:VES, svg:function(k){
     var r = VES[k].r, h = '<rect x="20" y="10" width="310" height="110" rx="16" fill="var(--fill)" stroke="var(--line)"/>' + '<circle cx="175" cy="65" r="' + r + '" fill="var(--bad)" opacity="0.85"/>' + '<circle cx="175" cy="65" r="' + (r + 4) + '" fill="none" stroke="var(--muted)" stroke-width="2"/>';
-    h += tx(30, 30, 'brain artery', {z:10.5, f:'var(--muted)'}) + tx(175, 142, 'blood in skull: ' + (k === 'lo' ? 'less' : k === 'hi' ? 'more' : 'normal') + ' · ICP: ' + (k === 'lo' ? 'lower' : k === 'hi' ? 'higher' : 'baseline'), {a:'middle', z:10.5});
+    h += tx(30, 30, 'brain artery', {z:12, f:'var(--muted)'}) + tx(175, 142, 'blood in skull: ' + (k === 'lo' ? 'less' : k === 'hi' ? 'more' : 'normal') + ' · ICP: ' + (k === 'lo' ? 'lower' : k === 'hi' ? 'higher' : 'baseline'), {a:'middle', z:12});
     return svg(h, 152); }},
   osmo:{t:'Osmotic gradient', states:['man','hts','broken'], data:OSM, svg:function(k){
-    var d = OSM[k], h = '<rect x="10" y="20" width="330" height="54" rx="10" fill="var(--badbg)" stroke="var(--line)"/>' + tx(20, 40, 'blood', {z:10.5, f:'var(--muted)'}) + '<rect x="10" y="96" width="330" height="70" rx="10" fill="var(--fill)" stroke="var(--line)"/>' + tx(20, 160, 'brain', {z:10.5, f:'var(--muted)'});
-    h += '<path d="M10 85 H340" stroke="var(--ink)" stroke-width="2"' + (d.leak ? ' stroke-dasharray="14 10"' : '') + '/>' + tx(338, 81, d.leak ? 'barrier broken' : 'barrier intact', {a:'end', z:10.5, f:'var(--muted)'});
+    var d = OSM[k], h = '<rect x="10" y="20" width="330" height="54" rx="10" fill="var(--badbg)" stroke="var(--line)"/>' + tx(20, 40, 'blood', {z:12, f:'var(--muted)'}) + '<rect x="10" y="96" width="330" height="70" rx="10" fill="var(--fill)" stroke="var(--line)"/>' + tx(20, 160, 'brain', {z:12, f:'var(--muted)'});
+    h += '<path d="M10 85 H340" stroke="var(--ink)" stroke-width="2"' + (d.leak ? ' stroke-dasharray="14 10"' : '') + '/>' + tx(338, 81, d.leak ? 'barrier broken' : 'barrier intact', {a:'end', z:12, f:'var(--muted)'});
     for (var n = 0; n < 6; n++){ h += '<circle cx="' + (80 + n * 40) + '" cy="52" r="6" fill="var(--accent)"/>'; }
     if (d.leak){ h += '<circle cx="120" cy="120" r="6" fill="var(--accent)"/><circle cx="220" cy="128" r="6" fill="var(--accent)"/>'; }
     var arrows = d.leak ? [170] : [110, 175, 240];
     arrows.forEach(function(x){ h += '<path d="M' + x + ' 140 V92" stroke="var(--accent)" stroke-width="2"/><path d="M' + (x - 5) + ' 98 L' + x + ' 90 L' + (x + 5) + ' 98" fill="none" stroke="var(--accent)" stroke-width="2"/>'; });
-    h += tx(300, 128, 'water', {a:'middle', z:10.5, f:'var(--accent)'});
+    h += tx(300, 128, 'water', {a:'middle', z:12, f:'var(--accent)'});
     return svg(h, 176); }},
   hern:{t:'Herniation routes', states:['sub','uncal','central','tonsil'], data:HR, svg:function(k){
     var h = '<ellipse cx="175" cy="110" rx="140" ry="92" fill="var(--fill)" stroke="var(--muted)" stroke-width="2"/>';
-    h += '<path d="M175 20 V96" stroke="var(--ink)" stroke-width="2.5"/>' + tx(186, 42, 'falx', {z:10.5, f:'var(--muted)'});
-    h += '<path d="M55 150 Q115 128 160 150 M190 150 Q235 128 295 150" fill="none" stroke="var(--ink)" stroke-width="2.5"/>' + tx(300, 170, 'tentorium', {a:'end', z:10.5, f:'var(--muted)'});
-    h += '<path d="M163 150 V230 M187 150 V230" stroke="var(--muted)" stroke-width="2"/>' + tx(196, 210, 'brainstem', {z:10.5, f:'var(--muted)'});
-    h += '<path d="M120 196 Q175 172 230 196" fill="none" stroke="var(--muted)" stroke-width="2"/>' + tx(100, 192, 'cerebellum', {a:'end', z:10.5, f:'var(--muted)'});
-    h += '<path d="M140 226 H210" stroke="var(--ink)" stroke-width="2.5"/>' + tx(216, 238, 'foramen magnum', {z:10.5, f:'var(--muted)'});
+    h += '<path d="M175 20 V96" stroke="var(--ink)" stroke-width="2.5"/>' + tx(186, 42, 'falx', {z:12, f:'var(--muted)'});
+    h += '<path d="M55 150 Q115 128 160 150 M190 150 Q235 128 295 150" fill="none" stroke="var(--ink)" stroke-width="2.5"/>' + tx(300, 170, 'tentorium', {a:'end', z:12, f:'var(--muted)'});
+    h += '<path d="M163 150 V230 M187 150 V230" stroke="var(--muted)" stroke-width="2"/>' + tx(196, 210, 'brainstem', {z:12, f:'var(--muted)'});
+    h += '<path d="M120 196 Q175 172 230 196" fill="none" stroke="var(--muted)" stroke-width="2"/>' + tx(100, 192, 'cerebellum', {a:'end', z:12, f:'var(--muted)'});
+    h += '<path d="M140 226 H210" stroke="var(--ink)" stroke-width="2.5"/>' + tx(216, 231, 'foramen magnum', {z:12, f:'var(--muted)'});
     Object.keys(HR).forEach(function(q){ var on = q === k; h += '<path d="' + HR[q].p + '" fill="none" stroke="' + (on ? 'var(--warn)' : 'var(--muted)') + '" stroke-width="' + (on ? 5 : 2.5) + '" opacity="' + (on ? 1 : 0.5) + '" stroke-linecap="round" marker-end="url(#ah' + (on ? 'on' : 'off') + ')"/>'; });
     h = '<defs><marker id="ahon" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--warn)"/></marker><marker id="ahoff" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker></defs>' + h;
     h += tx(175, 252, HR[k].n + ' herniation', {a:'middle', b:1});
@@ -627,7 +627,7 @@ var FIGS = {
   tiers:{t:'The ladder', states:['t0','t1','t2','t3'], data:TIERD, svg:function(k){
     var cur = TIERD[k].k, h = '';
     for (var n = 0; n < 4; n++){ var y = 150 - n * 40, on = n === cur; h += '<rect x="' + (40 + n * 20) + '" y="' + y + '" width="' + (270 - n * 40) + '" height="32" rx="8" fill="' + (on ? 'var(--accent)' : n < cur ? 'var(--fill)' : 'var(--card)') + '" stroke="var(--line)"/>' + tx(175, y + 21, 'Tier ' + n, {a:'middle', b:on, f: on ? 'var(--accent-ink)' : 'var(--ink)'}); }
-    h += tx(330, 28, 'more risk ↑', {a:'end', z:10.5, f:'var(--muted)'});
+    h += tx(330, 28, 'more risk ↑', {a:'end', z:12, f:'var(--muted)'});
     return svg(h, 192); }}
 };
 function mountFig(host, id, state){
