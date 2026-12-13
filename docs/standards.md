@@ -23,7 +23,9 @@ design and content audits ([workflow.md](workflow.md)).
    in the same pull request, not into the tool. **[checked: hardcoded colours, undefined names]**
 4. No theme code: no `prefers-color-scheme`, no theme `localStorage`, no toggle. `theme.js` adds the
    Auto / Light / Dark control to the end of the tool's `<footer>`, so every tool needs a `<footer>`. **[checked]**
-5. Any new site-wide setting (text size, units) goes in `theme.js`, so one change reaches every tool.
+5. Any new site-wide setting (text size, units) goes in `theme.js`, so one change reaches every tool. The
+   Science / Patient explanation switch is one: a tool only marks content `data-v="sci"` / `data-v="pt"` and
+   places `<div data-voice-switch></div>` (see teaching.md).
 
 ## Fonts
 

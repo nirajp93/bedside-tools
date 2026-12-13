@@ -502,3 +502,63 @@
   // Another tab changed the theme: follow it.
   window.addEventListener('storage', function (e) { if (e.key === KEY) { apply(saved()); paint(); } });
 })();
+
+/* ---- Explain for: Science / Patient (site-wide voice, owner's rule 2026-12-13) ----
+   Any page can carry two versions of an explanation: data-v="sci" (the mechanism and evidence, for the
+   clinician learning it) and data-v="pt" (plain words to say to a patient). Only one shows at a time, chosen
+   by one switch that is remembered across every tool on this device, like light/dark.
+   A tool marks where the switch goes with an empty <div data-voice-switch></div> (as many as it likes; they
+   stay in step). Pages with no [data-v] content get no switch. JS-drawn content reads window.BT_VOICE() and
+   listens for the 'bt-voice' event on document to redraw. */
+(function () {
+  var KEY = 'bt-voice', root = document.documentElement;
+  function saved() { try { return localStorage.getItem(KEY) === 'pt' ? 'pt' : 'sci'; } catch (e) { return 'sci'; } }
+  function apply(v) { root.setAttribute('data-voice', v); }
+  apply(saved()); // before first paint
+  var st = document.createElement('style');
+  st.textContent =
+    'html[data-voice="pt"] [data-v="sci"],html:not([data-voice="pt"]) [data-v="pt"]{display:none!important}' +
+    '.bt-voice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}' +
+    '.bt-voice .bt-vl{font-family:var(--mono);font-size:var(--fs-xs,12px);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}' +
+    '.bt-voice .bt-vg{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--line);border-radius:var(--r-ctl,6px)}' +
+    '.bt-voice button{min-height:44px;min-width:96px;padding:0 14px;border:0;border-radius:4px;background:transparent;font:inherit;font-size:var(--fs-ui,14px);font-weight:500;color:var(--muted);cursor:pointer}' +
+    '.bt-voice button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:600}' +
+    '.bt-voice .bt-vh{flex-basis:100%;font-size:var(--fs-sm,13px);color:var(--muted);margin:0}';
+  document.head.appendChild(st);
+  var NAMES = { sci: 'Science', pt: 'Patient' };
+  var HINT = { sci: 'Mechanism, nuance and evidence, for you.', pt: 'Plain words and analogies to say to a patient.' };
+  function paint() {
+    var v = root.getAttribute('data-voice');
+    var b = document.querySelectorAll('[data-voice-set]');
+    for (var i = 0; i < b.length; i++) b[i].setAttribute('aria-pressed', String(b[i].getAttribute('data-voice-set') === v));
+    var h = document.querySelectorAll('.bt-voice .bt-vh');
+    for (var j = 0; j < h.length; j++) h[j].textContent = HINT[v];
+  }
+  function set(v, quiet) {
+    try { if (v === 'sci') localStorage.removeItem(KEY); else localStorage.setItem(KEY, v); } catch (e) {}
+    apply(v); paint();
+    if (!quiet) { try { document.dispatchEvent(new CustomEvent('bt-voice', { detail: v })); } catch (e) {} }
+  }
+  window.BT_VOICE = function () { return root.getAttribute('data-voice') === 'pt' ? 'pt' : 'sci'; };
+  function build() {
+    var hosts = document.querySelectorAll('[data-voice-switch]');
+    for (var i = 0; i < hosts.length; i++) {
+      var h = hosts[i];
+      if (h.firstChild) continue;
+      h.className += ' bt-voice';
+      h.innerHTML = '<span class="bt-vl" id="bt-vl' + i + '">Explain for</span><span class="bt-vg" role="group" aria-labelledby="bt-vl' + i + '">' +
+        ['sci', 'pt'].map(function (k) { return '<button type="button" data-voice-set="' + k + '">' + NAMES[k] + '</button>'; }).join('') +
+        '</span><p class="bt-vh"></p>';
+    }
+    paint();
+  }
+  function ready() {
+    build();
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-voice-set]') : null;
+      if (t) set(t.getAttribute('data-voice-set'));
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
+  window.addEventListener('storage', function (e) { if (e.key === KEY) { apply(saved()); paint(); try { document.dispatchEvent(new CustomEvent('bt-voice', { detail: saved() })); } catch (x) {} } });
+})();
