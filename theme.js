@@ -519,15 +519,14 @@
       again.addEventListener('click', function () { exLeave(); exFill(); });
       var lab = z.querySelector('.label');
       if (!lab) { lab = document.createElement('p'); lab.className = 'label'; z.insertBefore(lab, z.firstChild); }
-      lab.appendChild(tag); lab.appendChild(again);
+      lab.classList.add('bt-ex-host'); lab.appendChild(tag); lab.appendChild(again);
       // The case, said once, right above the answer it produced.
       var out = z.querySelector('[data-ex-out]');
       if (out) { var cap = document.createElement('p'); cap.id = 'bt-ex-cap'; cap.className = 'bt-ex-cap'; out.insertAdjacentElement('beforebegin', cap); }
     }
     tag.textContent = EXS.on ? 'Example' : 'Your values';
-    // Kept in the layout either way, so nothing below moves when the example ends.
-    document.getElementById('bt-ex-again').style.visibility = EXS.on ? 'hidden' : '';
-    document.getElementById('bt-ex-again').setAttribute('aria-hidden', EXS.on ? 'true' : 'false');
+    // The label row is 44 px tall either way (.bt-ex-host), so nothing below moves when the example ends.
+    document.getElementById('bt-ex-again').hidden = EXS.on;
     var cap2 = document.getElementById('bt-ex-cap');
     if (cap2) {
       cap2.innerHTML = '';
@@ -549,6 +548,7 @@
     return out;
   }
   function exTap(el) { return el.tagName === 'BUTTON'; }
+  function exKey(b) { return b.getAttribute('data-v') || b.getAttribute('data-k') || b.textContent.trim(); }
   function exFill() {
     var z = EXS.zone; if (!z) return;
     // Marked controls first, then the ones named in data-ex-set, looked up afresh because the values just
@@ -563,8 +563,9 @@
   function put(it) {
       var el = it[0], v = it[1];
       if (exTap(el)) {
+        // Remember what the group opened on by its value, not its button: some tools redraw their buttons.
         var g = el.closest('[role="group"], .seg') || el.parentNode;
-        if (!EXS.groups.some(function (x) { return x[0] === g; })) EXS.groups.push([g, g.querySelector('[aria-pressed="true"]')]);
+        if (!EXS.groups.some(function (x) { return x[0] === g; })) { var d0 = g.querySelector('[aria-pressed="true"]'); EXS.groups.push([g, d0 ? exKey(d0) : null]); }
         if (el.getAttribute('aria-pressed') !== 'true') el.click();
       } else if (el.type === 'checkbox' || el.type === 'radio') { if (!el.checked) el.click(); }
       else {
@@ -586,7 +587,11 @@
     });
     EXS.groups.forEach(function (g) {
       if (keep && g[0].contains(keep)) return;
-      if (g[1] && g[1].getAttribute('aria-pressed') !== 'true') g[1].click();
+      var now = g[0].querySelector('[aria-pressed="true"]');
+      if (g[1] === null) { if (now) now.click(); return; } // a group that opened with nothing picked: tap it off
+      if (now && exKey(now) === g[1]) return;
+      var back = [].filter.call(g[0].querySelectorAll('button'), function (b) { return exKey(b) === g[1]; })[0];
+      if (back) back.click();
     });
     exTag();
   }
@@ -612,6 +617,7 @@
   (function () {
     var st = document.createElement('style');
     st.textContent = '.bt-ex{display:inline-block;font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px dashed var(--muted);border-radius:var(--r-pill);padding:0 8px;margin-left:8px;vertical-align:1px;font-weight:500}' +
+      '.bt-ex-host{display:flex;flex-wrap:wrap;align-items:center;min-height:44px;margin-top:-12px;margin-bottom:-4px}.bt-ex-again[hidden]{display:none}' +
       '.bt-ex-again{margin-left:6px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--accent);font:inherit;font-family:var(--sans);font-size:var(--fs-sm);letter-spacing:0;text-transform:none;cursor:pointer}' +
       '.bt-ex-cap{margin:4px 0 10px;color:var(--muted);font-size:var(--fs-sm);line-height:1.5}.bt-ex-cap .bt-ex{margin-right:6px}' +
       '';
