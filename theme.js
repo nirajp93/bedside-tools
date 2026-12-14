@@ -33,6 +33,8 @@
    It also loads /labs.js on pages with a [data-lab-import] block: the shared "Import labs" paste sheet (see labs.js).
    It also sets the type scale (--fs-xs 12 to --fs-num 30) and corner radii (--r-xs to --r-pill), and, for tools marked
    <html data-ds="2">, the shared warning box (.guard, .guard.bad, data-word) and trial card (.trial) styles.
+   It also runs the Example state: a tool marks its input area with data-example and each example value with
+   data-ex / data-ex-tap, and theme.js opens the page on that case and clears it on the reader's first change.
    It also carries the handbook look for every page (squarer corners, selected choices and tabs in ink);
    there is no other look. */
 (function () {
@@ -496,6 +498,125 @@
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') remember(); });
     window.addEventListener('load', remember);
   }
+
+  /* ---- Example state (docs/design.md, "Example state"): a tool opens on a worked example ----
+     A tool marks its input area with data-example="<one-line case>" and, inside it, each example value:
+       <input data-ex="6.8">, <input type="checkbox" data-ex>, <select data-ex="value">, <button data-ex-tap> (a choice
+       in a [role=group] of aria-pressed buttons), and data-ex-out on the answer area (the case is named above it).
+       Controls the tool builds in script are named on the area: data-ex-set='{"#c-tremor": "4", "[data-k=cancer]": true}'.
+     theme.js fills the example once the tool has run, tags the area "Example", and on the reader's first change
+     inside the area (typing, a tick, a choice) clears every example value first, putting each choice group back
+     to the choice it opened on, so example and real values never mix. Import labs and a tool's own case loader
+     call window.btExample.leave() first. "Show example" brings it back. Tools write no code for any of this. */
+  var EXS = { on: false, zone: null, groups: [], selects: [] };
+  function exFire(el, t) { el.dispatchEvent(new Event(t, { bubbles: true })); }
+  function exTag() {
+    var z = EXS.zone; if (!z) return;
+    var tag = document.getElementById('bt-ex-tag');
+    if (!tag) {
+      tag = document.createElement('span'); tag.id = 'bt-ex-tag'; tag.className = 'bt-ex';
+      var again = document.createElement('button'); again.type = 'button'; again.id = 'bt-ex-again'; again.className = 'bt-ex-again'; again.textContent = 'Show example';
+      again.addEventListener('click', function () { exLeave(); exFill(); });
+      var lab = z.querySelector('.label');
+      if (!lab) { lab = document.createElement('p'); lab.className = 'label'; z.insertBefore(lab, z.firstChild); }
+      lab.appendChild(tag); lab.appendChild(again);
+      // The case, said once, right above the answer it produced.
+      var out = z.querySelector('[data-ex-out]');
+      if (out) { var cap = document.createElement('p'); cap.id = 'bt-ex-cap'; cap.className = 'bt-ex-cap'; out.insertAdjacentElement('beforebegin', cap); }
+    }
+    tag.textContent = EXS.on ? 'Example' : 'Your values';
+    // Kept in the layout either way, so nothing below moves when the example ends.
+    document.getElementById('bt-ex-again').style.visibility = EXS.on ? 'hidden' : '';
+    document.getElementById('bt-ex-again').setAttribute('aria-hidden', EXS.on ? 'true' : 'false');
+    var cap2 = document.getElementById('bt-ex-cap');
+    if (cap2) {
+      cap2.innerHTML = '';
+      if (EXS.on) { var t = document.createElement('span'); t.className = 'bt-ex'; t.style.marginLeft = '0'; t.textContent = 'Example'; cap2.appendChild(t); cap2.appendChild(document.createTextNode(' ' + (z.getAttribute('data-example') || ''))); }
+      cap2.hidden = !EXS.on;
+    }
+    root.classList.toggle('bt-ex-on', EXS.on);
+  }
+  // Every example value as [element, value]; value true = tick the box or tap the choice.
+  function exItems() {
+    var z = EXS.zone, out = [];
+    [].forEach.call(z.querySelectorAll('[data-ex]'), function (el) { out.push([el, el.type === 'checkbox' || el.type === 'radio' ? true : el.getAttribute('data-ex')]); });
+    [].forEach.call(z.querySelectorAll('[data-ex-tap]'), function (el) { out.push([el, true]); });
+    // Elements a tool builds in script are named on the area instead: data-ex-set='{"selector": "value" or true}'.
+    try {
+      var set = JSON.parse(z.getAttribute('data-ex-set') || '{}');
+      Object.keys(set).forEach(function (sel) { var el = z.querySelector(sel); if (el) out.push([el, set[sel]]); });
+    } catch (e) {}
+    return out;
+  }
+  function exTap(el) { return el.tagName === 'BUTTON'; }
+  function exFill() {
+    var z = EXS.zone; if (!z) return;
+    // Marked controls first, then the ones named in data-ex-set, looked up afresh because the values just
+    // entered may have made the tool build them.
+    var n = [].slice.call(z.querySelectorAll('[data-ex], [data-ex-tap]')).length;
+    exItems().slice(0, n).concat([null]).forEach(function (it) {
+      if (it === null) { exItems().slice(n).forEach(put); return; }
+      put(it);
+    });
+    EXS.on = true; exTag();
+  }
+  function put(it) {
+      var el = it[0], v = it[1];
+      if (exTap(el)) {
+        var g = el.closest('[role="group"], .seg') || el.parentNode;
+        if (!EXS.groups.some(function (x) { return x[0] === g; })) EXS.groups.push([g, g.querySelector('[aria-pressed="true"]')]);
+        if (el.getAttribute('aria-pressed') !== 'true') el.click();
+      } else if (el.type === 'checkbox' || el.type === 'radio') { if (!el.checked) el.click(); }
+      else {
+        if (el.tagName === 'SELECT' && !EXS.selects.some(function (x) { return x[0] === el; })) EXS.selects.push([el, el.value]);
+        el.value = v; exFire(el, 'input'); exFire(el, 'change');
+      }
+  }
+  function exLeave(keep) {
+    if (!EXS.on) return;
+    EXS.on = false;
+    // In reverse, so controls the tool built from earlier values are cleared before those values are.
+    exItems().reverse().forEach(function (it) {
+      var el = it[0];
+      if (exTap(el)) return; // choice groups go back to where they opened, below
+      if (el === keep && (el.type === 'checkbox' || el.type === 'radio')) return;
+      if (el.type === 'checkbox' || el.type === 'radio') { if (el.checked) el.click(); }
+      else if (el.tagName === 'SELECT') { var d = EXS.selects.filter(function (x) { return x[0] === el; })[0]; el.value = d ? d[1] : ''; exFire(el, 'change'); }
+      else { el.value = ''; exFire(el, 'input'); exFire(el, 'change'); }
+    });
+    EXS.groups.forEach(function (g) {
+      if (keep && g[0].contains(keep)) return;
+      if (g[1] && g[1].getAttribute('aria-pressed') !== 'true') g[1].click();
+    });
+    exTag();
+  }
+  function exStart() {
+    var z = document.querySelector('[data-example]');
+    if (!z || EXS.zone) return;
+    EXS.zone = z;
+    exFill();
+    // The reader's own first change inside the area ends the example; it is cleared before that change applies.
+    var mine = function (e) {
+      if (!EXS.on || !e.isTrusted || !z.contains(e.target)) return;
+      var t = e.target.closest ? e.target.closest('input, select, textarea, button') : null;
+      if (!t || !z.contains(t) || t.closest('[data-ex-out]') || t.id === 'bt-ex-again' || t.classList.contains('bt-lab-btn')) return;
+      if (t.tagName === 'BUTTON' && !t.hasAttribute('aria-pressed') && !t.closest('[role="group"]') && !t.hasAttribute('data-ex-leave') && !/^(clear|reset|start over)$/i.test(t.textContent.trim())) return;
+      if (e.type === 'beforeinput' && t.tagName === 'INPUT' && t.type !== 'checkbox' && exItems().some(function (it) { return it[0] === t; })) { exLeave(t); return; }
+      exLeave(t);
+    };
+    ['beforeinput', 'click', 'change'].forEach(function (ty) { document.addEventListener(ty, mine, true); });
+  }
+  window.btExample = { leave: function () { exLeave(); }, active: function () { return EXS.on; } };
+  document.addEventListener('DOMContentLoaded', function () { setTimeout(exStart, 0); });
+  if (document.readyState !== 'loading') setTimeout(exStart, 0);
+  (function () {
+    var st = document.createElement('style');
+    st.textContent = '.bt-ex{display:inline-block;font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px dashed var(--muted);border-radius:var(--r-pill);padding:0 8px;margin-left:8px;vertical-align:1px;font-weight:500}' +
+      '.bt-ex-again{margin-left:6px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--accent);font:inherit;font-family:var(--sans);font-size:var(--fs-sm);letter-spacing:0;text-transform:none;cursor:pointer}' +
+      '.bt-ex-cap{margin:4px 0 10px;color:var(--muted);font-size:var(--fs-sm);line-height:1.5}.bt-ex-cap .bt-ex{margin-right:6px}' +
+      '';
+    document.head.appendChild(st);
+  })();
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
   if (sysDark.addEventListener) sysDark.addEventListener('change', paint);

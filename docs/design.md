@@ -82,6 +82,15 @@ first change of any kind (typing, ticking, a choice, Import labs, loading a prac
 value before the change applies, so example and real values never mix. The Learn map says `example` while it
 is on.
 
+Build it with the shared engine in `theme.js`, not by hand: put `data-example="<one-line case>"` on the tool's
+input area (its tab panel), `data-ex="<value>"` on each input or select (`data-ex` alone on a checkbox),
+`data-ex-tap` on each choice button the case picks, and `data-ex-out` on the answer area. Controls the tool builds
+in script are named on the area with `data-ex-set='{"<selector>": "<value>" or true}'`. theme.js fills the case,
+tags the inputs `Example` (then `Your values`, with Show example), names the case above the answer, clears it on
+the reader's first change, and puts each choice group back where it opened. Import labs clears it too; a tool's
+own case loader calls `window.btExample.leave()` first. Older hand-built examples (hyperkalemia, hit) stay as they
+are. The case is clinical content: it is checked like any other row of the decision table.
+
 ## Hero archetypes [now]
 
 | Archetype | Use when | Example |

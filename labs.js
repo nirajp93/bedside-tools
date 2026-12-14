@@ -291,6 +291,7 @@
   function fill() {
     var ticks = sheet.querySelectorAll('.bt-lab-list input:checked');
     if (!ticks.length) { var err = sheet.querySelector('.bt-lab-err'); err.textContent = 'No values ticked.'; err.hidden = false; return; }
+    if (window.btExample) window.btExample.leave(); // imported values never mix with a worked example
     var filled = 0, whens = {};
     Array.prototype.forEach.call(ticks, function (t) {
       var x = result[+t.getAttribute('data-i')];
