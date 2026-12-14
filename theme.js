@@ -541,6 +541,17 @@
   }
   window.BT_VOICE = function () { return root.getAttribute('data-voice') === 'pt' ? 'pt' : 'sci'; };
   function build() {
+    // A tool that marks two-voice content but places no switch gets one at the top of each tab panel holding
+    // such content (or, with no tabs, just before the first card that holds it).
+    var marked = document.querySelectorAll('[data-v]');
+    for (var m = 0; m < marked.length; m++) {
+      var el = marked[m], panel = el.closest('[role="tabpanel"]');
+      var spot = panel || el.closest('.card') || el.parentNode;
+      if (!spot || (panel && panel.querySelector('[data-voice-switch]')) || (!panel && document.querySelector('[data-voice-switch]'))) continue;
+      var nh = document.createElement('div');
+      nh.setAttribute('data-voice-switch', '');
+      if (panel) panel.insertBefore(nh, panel.firstChild); else spot.parentNode.insertBefore(nh, spot);
+    }
     var hosts = document.querySelectorAll('[data-voice-switch]');
     for (var i = 0; i < hosts.length; i++) {
       var h = hosts[i];
@@ -557,6 +568,7 @@
     document.addEventListener('click', function (e) {
       var t = e.target.closest ? e.target.closest('[data-voice-set]') : null;
       if (t) set(t.getAttribute('data-voice-set'));
+      else setTimeout(build, 30); // a tool may draw its Learn chapters on demand; give them a switch too
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
