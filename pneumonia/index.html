@@ -267,10 +267,10 @@ var SETTING = [['cap', 'Community'], ['hap', 'In hospital (HAP)'], ['vap', 'On a
 var SEX = [['m', 'Male'], ['f', 'Female']];
 var TICKS_H = [['nh', 'Nursing home resident'], ['c_neo', 'Active cancer (other than skin)'], ['c_liv', 'Liver disease'], ['c_chf', 'Heart failure'], ['c_cvd', 'Cerebrovascular disease'], ['c_ren', 'Chronic kidney disease']];
 var TICKS_E = [['ams', 'Confused or disoriented (new)']];
-var TICKS_L = [['spo2', 'SpO2 under 90% (when there is no PaO2)'], ['eff', 'Pleural effusion'], ['multi', 'Infiltrates in more than one lobe'], ['pf', 'PaO2/FiO2 250 or less (when not entered above)']];
+var TICKS_L = [['wbc_other', 'Low WBC from another cause (such as chemotherapy)'], ['spo2', 'SpO2 under 90% (when there is no PaO2)'], ['eff', 'Pleural effusion'], ['multi', 'Infiltrates in more than one lobe'], ['pf', 'PaO2/FiO2 250 or less (when not entered above)']];
 var TICKS_M = [['vaso', 'Septic shock needing vasopressors'], ['vent', 'Respiratory failure needing mechanical ventilation'], ['fluids', 'Hypotension needing aggressive fluid resuscitation (a minor criterion)']];
 var TICKS_R = [['r_mrsa', 'MRSA grown from a respiratory sample in the past year'], ['r_psa', 'Pseudomonas grown from a respiratory sample in the past year'], ['r_hosp', 'IV antibiotics in the past 90 days (with a hospital stay, for CAP)'], ['r_local', 'Your hospital\'s validated MRSA or Pseudomonas risk factors present']];
-var TICKS_V = [['v_shock', 'Septic shock at onset'], ['v_ards', 'ARDS before the pneumonia'], ['v_5d', 'Five or more days in hospital before the VAP'], ['v_rrt', 'Acute dialysis before the VAP'], ['v_struct', 'Bronchiectasis or cystic fibrosis'], ['v_mrsa', 'Unit MRSA rate high or unknown'], ['v_gn', 'Unit gram-negative resistance over 10% or unknown']];
+var TICKS_V = [['v_shock', 'Septic shock at onset'], ['v_ards', 'ARDS before the pneumonia'], ['v_5d', 'Five or more days in hospital before the VAP'], ['v_rrt', 'Acute dialysis before the VAP'], ['v_struct', 'Bronchiectasis or cystic fibrosis'], ['v_mrsa', 'Unit MRSA rate over 20% (HAP) or over 10 to 20% (VAP), or unknown'], ['v_gn', 'VAP: unit gram-negative resistance over 10% or unknown'], ['v_gnr', 'HAP: a good-quality Gram stain shows numerous, predominant gram-negative rods']];
 var TICKS_O = [['flu', 'Influenza test positive'], ['asp', 'Aspiration suspected'], ['abscess', 'Lung abscess or empyema suspected'], ['s_asp', 'Aspergillus infection possible'], ['s_dm', 'Uncontrolled diabetes'], ['s_gi', 'Recent GI bleeding'], ['s_preg', 'Pregnant']];
 var TICKS_S = [['st_t', 'Temperature 37.8 °C or less'], ['st_hr', 'Heart rate under 100'], ['st_rr', 'Respiratory rate under 24'], ['st_o2', 'SpO2 90% or more (or PaO2 60 or more) on room air or the usual oxygen'], ['st_bp', 'Systolic 90 or more'], ['st_ms', 'Normal mental status'], ['st_eat', 'Able to eat'], ['cx', 'Complicated: empyema, abscess, necrosis, S. aureus or Pseudomonas, severe chronic lung disease, or a deep-seated infection']];
 var ALLT = TICKS_H.concat(TICKS_E, TICKS_L, TICKS_M, TICKS_R, TICKS_V, TICKS_O, TICKS_S);
@@ -318,16 +318,16 @@ function curb(i){
 
 /* Severe CAP: ATS/IDSA 2019 Table 1 (2007 criteria). */
 function severe(i){
-  var t = tempC(i.temp), pf = has(i.pao2) && has(i.fio2) && i.fio2 > 0 ? Math.round(i.pao2 / (i.fio2 > 1 ? i.fio2 / 100 : i.fio2)) : null;
+  var t = tempC(i.temp), pf = has(i.pao2) && has(i.fio2) && i.fio2 > 0 ? i.pao2 / (i.fio2 > 1 ? i.fio2 / 100 : i.fio2) : null;
   var maj = [], min = [];
   if (i.vaso) maj.push('septic shock on vasopressors');
   if (i.vent) maj.push('mechanical ventilation');
   if (has(i.rr) && i.rr >= 30) min.push('RR 30 or more');
-  if ((has(pf) && pf <= 250) || (!has(pf) && i.pf)) min.push('PaO2/FiO2 ' + (has(pf) ? pf : '250 or less'));
+  if ((has(pf) && pf <= 250) || (!has(pf) && i.pf)) min.push('PaO2/FiO2 ' + (has(pf) ? Math.round(pf) : '250 or less'));
   if (i.multi) min.push('multilobar infiltrates');
   if (i.ams) min.push('confusion');
   if (has(i.bun) && i.bun >= 20) min.push('BUN 20 or more');
-  if (has(i.wbc) && i.wbc < 4) min.push('WBC under 4,000');
+  if (has(i.wbc) && i.wbc < 4 && !i.wbc_other) min.push('WBC under 4,000');
   if (has(i.plt) && i.plt < 100) min.push('platelets under 100,000');
   if (has(t) && t < 36) min.push('temperature under 36 °C');
   if (i.fluids) min.push('hypotension needing aggressive fluids');
@@ -386,13 +386,13 @@ function decide(i){
     cl.push(sev ? 'Severe: a β-lactam plus a macrolide (strong, moderate), or a β-lactam plus a respiratory fluoroquinolone (strong, low). Not a fluoroquinolone alone.' : 'Hospitalized, not severe: a β-lactam plus a macrolide, or a respiratory fluoroquinolone alone (strong, high); a β-lactam plus doxycycline if neither can be used (conditional, low).');
     if (i.r_mrsa) cl.push('MRSA in a respiratory sample in the past year: add MRSA coverage, and send cultures and a nasal PCR so it can be stopped.');
     if (i.r_psa) cl.push('Pseudomonas in a respiratory sample in the past year: add Pseudomonas coverage, and send cultures so it can be narrowed.');
-    if (i.r_hosp && !i.r_mrsa && !i.r_psa) cl.push(sev ? 'Recent hospitalization with IV antibiotics' + (i.r_local ? ' and local risk factors' : '') + ', severe: add MRSA and Pseudomonas coverage only if your hospital\'s validated risk factors apply, with cultures.' : 'Recent hospitalization with IV antibiotics, not severe: send cultures and cover MRSA or Pseudomonas only if they grow.');
+    if (i.r_hosp && !i.r_mrsa && !i.r_psa) cl.push(sev ? (i.r_local ? 'Recent hospitalization with IV antibiotics and your hospital\'s validated risk factors, severe: add MRSA and Pseudomonas coverage now, with cultures.' : 'Recent hospitalization with IV antibiotics, severe: add MRSA and Pseudomonas coverage only if your hospital\'s validated risk factors apply; send cultures.') : 'Recent hospitalization with IV antibiotics, not severe: send cultures and cover MRSA or Pseudomonas only if they grow.');
     if (i.r_mrsa || i.r_psa || (i.r_hosp && sev)) cl.push('Narrow at 48 hours if the cultures do not grow MRSA or Pseudomonas and the patient is improving.');
     if (i.asp) cl.push(i.abscess ? 'Aspiration with a lung abscess or empyema: add anaerobic coverage, and drain an empyema.' : 'Aspiration: no routine anaerobic coverage. Aspiration of gastric contents (pneumonitis) often settles in 24 to 48 hours with supportive care alone.');
     if (i.flu) cl.push('Influenza positive: oseltamivir now, whatever the time since onset, and standard antibacterial treatment for CAP. With no bacterial pathogen, a low procalcitonin and early stability, stopping antibacterials at 48 to 72 hours can be considered.');
     if ((i.r_mrsa || i.r_psa) && !sev) cg.push('Resistance coverage comes from a past isolate, not from the label "healthcare-associated": that category was abandoned in 2019.');
-    cards.push({id: 'c-cover', label: 'Empiric coverage', head: i.r_mrsa && i.r_psa ? 'Standard CAP therapy plus MRSA and Pseudomonas coverage' : i.r_mrsa ? 'Standard CAP therapy plus MRSA coverage' : i.r_psa ? 'Standard CAP therapy plus Pseudomonas coverage' : sev ? 'A β-lactam plus a macrolide' : 'Standard CAP therapy', list: cl, guards: cg,
-      why: i.r_mrsa || i.r_psa ? 'A respiratory isolate in the past year is the strongest predictor of the same organism now.' : 'Without a validated risk factor, broad coverage adds harm without benefit.',
+    cards.push({id: 'c-cover', label: 'Empiric coverage', head: i.r_mrsa && i.r_psa ? 'Standard CAP therapy plus MRSA and Pseudomonas coverage' : i.r_mrsa ? 'Standard CAP therapy plus MRSA coverage' : i.r_psa ? 'Standard CAP therapy plus Pseudomonas coverage' : i.r_hosp && sev ? (i.r_local ? 'Standard severe-CAP therapy plus MRSA and Pseudomonas coverage' : 'A β-lactam plus a macrolide; broad coverage only with local risk factors') : i.r_hosp ? 'Standard CAP therapy; culture before broadening' : sev ? 'A β-lactam plus a macrolide' : 'Standard CAP therapy', list: cl, guards: cg,
+      why: i.r_mrsa || i.r_psa ? 'A respiratory isolate in the past year is the strongest predictor of the same organism now.' : i.r_hosp && sev ? (i.r_local ? 'In severe CAP after recent IV antibiotics, validated local risk factors justify coverage before cultures return.' : 'Recent IV antibiotics alone, without validated local risk factors, do not justify broad coverage even in severe CAP; cultures decide.') : i.r_hosp ? 'After recent IV antibiotics a resistant organism is possible but not likely enough to treat before cultures in nonsevere CAP.' : 'Without a validated risk factor, broad coverage adds harm without benefit.',
       links: [['/abx-empiric/#syndromes', 'Agents and first doses'], ['/abx-empiric/#doses', 'Kidney doses']],
       chips: [['cover', i.r_mrsa ? 'mrsa' : i.r_psa ? 'psa' : i.r_hosp ? (sev ? 'hospsev' : 'hosp') : 'std', 'When to add broad coverage']],
       more: ['ATS/IDSA 2019 Table 4. Abandon the healthcare-associated pneumonia category (strong, moderate); cover MRSA or Pseudomonas empirically only with locally validated risk factors (strong, moderate). Prior respiratory isolation of MRSA or Pseudomonas: add coverage and culture, in nonsevere and severe CAP. Recent hospitalization with parenteral antibiotics and locally validated risk factors: in nonsevere CAP culture and treat only if positive; in severe CAP add coverage and culture.', 'Aspiration: no routine anaerobic coverage unless a lung abscess or empyema is suspected (conditional, very low). Influenza: oseltamivir for hospitalized patients (strong, moderate); antibacterials for virus-positive inpatients are suggested in the ATS 2025 update (conditional, very low), and IDSA dissents for nonsevere inpatients.'],
@@ -408,9 +408,9 @@ function decide(i){
     if (i.s_preg) contra.push('pregnancy');
     if (!sev){ sc.head = 'Not for nonsevere CAP'; sc.cls = 'ok'; sc.list = ['Hospitalized with nonsevere CAP: no systemic corticosteroids (strong recommendation).']; sc.why = 'Without severe disease the risk, mainly high glucose, outweighs any benefit.'; sc.tiers = ['ATS 2025: strong, low']; }
     else if (i.flu){ sc.head = 'Not with influenza pneumonia'; sc.cls = 'warn'; sc.list = ['Severe CAP from influenza is excluded from the corticosteroid recommendation: observational data suggest harm.']; sc.why = 'In influenza, corticosteroids have been linked to worse outcomes.'; sc.tiers = ['ATS 2025: influenza excluded']; }
-    else if (contra.length){ sc.head = 'Hold: ' + contra.join(', '); sc.cls = 'warn'; sc.list = ['Severe CAP, but ' + contra.join(', ') + ' was a contraindication or exclusion in the trials behind the recommendation. Decide with the team.']; sc.why = 'The benefit was shown in patients without these conditions.'; sc.tiers = ['ATS 2025: Table 1 contraindications']; }
+    else if (contra.length){ sc.head = 'Hold: ' + contra.join(', '); sc.cls = 'warn'; sc.list = ['Severe CAP, but ' + contra.join(', ') + ' was a contraindication or exclusion in the trials behind the recommendation. Decide with the team.']; sc.why = 'The benefit was shown in patients without these conditions.'; sc.tiers = ['ATS 2025: listed contraindications']; }
     else if (i.vaso){ sc.head = 'Septic shock: follow the sepsis guidance'; sc.cls = 'warn'; sc.list = ['On vasopressors: corticosteroids for septic shock follow the sepsis guidance. The largest severe-CAP trial excluded patients in shock at entry.']; sc.why = 'Shock is its own indication, with its own evidence.'; sc.links = [['/sepsis/', 'Sepsis'], ['/steroids/', 'Steroid equivalents']]; sc.tiers = ['ATS 2025: conditional, low (severe CAP)']; }
-    else { sc.head = 'Severe CAP: consider a systemic corticosteroid'; sc.cls = 'warn'; sc.list = ['Suggested for severe CAP, not influenza (conditional recommendation, low certainty). The guideline names no agent, dose or duration; the regimens the trials used are on the trial cards.', 'The positive trial (hydrocortisone) enrolled ICU or intermediate-care patients started within 24 hours of severity: ventilated, on high-flow oxygen with FiO2 50% or more and P/F under 300, or with a PSI over 130.', 'Watch glucose; avoid with influenza, possible Aspergillus, uncontrolled diabetes, recent GI bleeding or pregnancy.']; sc.why = 'In severe CAP, hydrocortisone lowered 28-day mortality in the largest trial (6.2% vs 11.9%).'; sc.links = [['#trials', 'Trial regimens']]; sc.tiers = ['ATS 2025: conditional, low']; }
+    else { sc.head = 'Severe CAP: consider a systemic corticosteroid'; sc.cls = 'warn'; sc.list = ['Suggested for severe CAP, not influenza (conditional recommendation, low certainty). The guideline names no agent, dose or duration; the regimens the trials used are on the trial cards.', 'The positive trial (hydrocortisone) enrolled ICU or intermediate-care patients started within 24 hours of severity: ventilated, on high-flow oxygen with FiO2 50% or more and P/F under 300, on a reservoir mask with a low PaO2 for the flow, or with a PSI over 130.', 'Watch glucose; avoid with influenza, possible Aspergillus, uncontrolled diabetes, recent GI bleeding or pregnancy.']; sc.why = 'In severe CAP, hydrocortisone lowered 28-day mortality in the largest trial (6.2% vs 11.9%).'; sc.links = [['#trials', 'Trial regimens']]; sc.tiers = ['ATS 2025: conditional, low']; }
     sc.chips = [['steroid', !sev ? 'nonsev' : i.flu ? 'flu' : i.vaso ? 'shock' : 'severe', 'Who might benefit']];
     sc.more = ['ATS 2025: we recommend not giving systemic corticosteroids to inpatients with nonsevere CAP (strong, low); we suggest systemic corticosteroids for severe CAP (conditional, low), excluding influenza pneumonia. Evidence "precludes a recommendation on the type of corticosteroid and duration of exposure". This replaces the 2019 suggestion against routine corticosteroids in severe CAP.', 'Trials differ: hydrocortisone (CAPE COD) lowered mortality; methylprednisolone (ESCAPe) did not change 60-day mortality; methylprednisolone in high inflammation (Torres, CRP over 150) lowered treatment failure.'];
     cards.push(sc);
@@ -422,7 +422,7 @@ function decide(i){
     var mdr = vap ? (ivx || i.v_shock || i.v_ards || i.v_5d || i.v_rrt) : ivx;
     var hiMort = i.vent || i.vaso || i.v_shock;
     var mrsa = vap ? (mdr || i.v_mrsa) : (ivx || i.v_mrsa || hiMort);
-    var two = vap ? (mdr || i.v_gn || i.v_struct) : (ivx || hiMort || i.v_struct || i.v_gn);
+    var two = vap ? (mdr || i.v_gn || i.v_struct) : (ivx || hiMort || i.v_struct || i.v_gnr);
     var hl = [];
     hl.push(mrsa ? 'Cover MRSA (vancomycin or linezolid).' : 'No empiric MRSA coverage; cover MSSA with the gram-negative agent chosen.');
     hl.push(two ? 'Two antipseudomonal agents from different classes; narrow to one once susceptibilities are known.' : 'One antipseudomonal agent.');
@@ -434,12 +434,13 @@ function decide(i){
     if (!vap && ivx) why.push('IV antibiotics in the past 90 days');
     if (!vap && hiMort) why.push('a high risk of death (ventilatory support for the pneumonia or septic shock)');
     if (i.v_mrsa) why.push('a high or unknown unit MRSA rate');
-    if (i.v_gn) why.push('gram-negative resistance over 10% or unknown');
+    if (vap && i.v_gn) why.push('gram-negative resistance over 10% or unknown');
+    if (!vap && i.v_gnr) why.push('a Gram stain with mainly gram-negative rods');
     if (i.v_struct) why.push('structural lung disease');
     cards.push({id: 'c-hap', label: vap ? 'Ventilator-associated pneumonia' : 'Hospital-acquired pneumonia', head: mrsa && two ? 'MRSA coverage plus two antipseudomonal agents' : mrsa ? 'MRSA coverage plus one antipseudomonal agent' : two ? 'Two antipseudomonal agents, no MRSA coverage' : 'One antipseudomonal agent', cls: mrsa || two ? 'warn' : '', list: hl,
       why: why.length ? 'Broader coverage because of ' + why.join(', ') + '.' : 'No risk factor for resistant organisms and a low-resistance unit: one agent is enough.',
       links: [['/abx-empiric/#syndromes', 'Agents and first doses'], ['/abx-empiric/#doses', 'Kidney doses']],
-      more: ['IDSA/ATS 2016. HAP: pneumonia 48 hours or more after admission, not incubating at admission. VAP: more than 48 hours after intubation. Risk factors for resistant VAP: IV antibiotics within 90 days, septic shock at onset, ARDS before the VAP, 5 or more days in hospital before it, acute renal replacement therapy before it; for HAP, IV antibiotics within 90 days.', 'MRSA coverage: VAP with a risk factor or in units where more than 10 to 20% of S. aureus is methicillin-resistant or the rate is unknown; HAP with IV antibiotics within 90 days, a unit rate over 20% or unknown, or a high risk of death (weak, very low). Two antipseudomonal agents: VAP with a risk factor, structural lung disease, or more than 10% gram-negative resistance to the planned single agent or unknown rates (weak, low); HAP with a Pseudomonas or gram-negative risk factor, structural lung disease, or a high risk of death (weak, very low).', 'Duration 7 days (VAP strong, moderate; HAP strong, very low); procalcitonin with clinical criteria to stop (weak, low); de-escalation (weak, very low).'],
+      more: ['IDSA/ATS 2016. HAP: pneumonia 48 hours or more after admission, not incubating at admission. VAP: more than 48 hours after intubation. Risk factors for resistant VAP: IV antibiotics within 90 days, septic shock at onset, ARDS before the VAP, 5 or more days in hospital before it, acute renal replacement therapy before it; for HAP, IV antibiotics within 90 days.', 'MRSA coverage: VAP with a risk factor or in units where more than 10 to 20% of S. aureus is methicillin-resistant or the rate is unknown; HAP with IV antibiotics within 90 days, a unit rate over 20% or unknown, or a high risk of death (weak, very low). Two antipseudomonal agents: VAP with a risk factor, structural lung disease, or more than 10% gram-negative resistance to the planned single agent or unknown rates (weak, low); HAP with a Pseudomonas or gram-negative risk factor (IV antibiotics within 90 days, or a good-quality Gram stain with numerous, predominant gram-negative rods), structural lung disease, or a high risk of death (weak, very low).', 'Duration 7 days (VAP strong, moderate; HAP strong, very low); procalcitonin with clinical criteria to stop (weak, low); de-escalation (weak, very low).'],
       tiers: ['IDSA/ATS 2016: weak, very low to low (coverage)', 'Strong (7 days)']});
   }
 
@@ -484,7 +485,7 @@ var CAUSES = [
   {k: 'hi', n: 'Haemophilus influenzae, Moraxella', s: 'Often with chronic lung disease.'},
   {k: 'atyp', n: 'Mycoplasma, Chlamydophila', s: 'Younger patients, milder illness.'},
   {k: 'leg', n: 'Legionella', s: 'Severe CAP, outbreaks, travel, water systems.'},
-  {k: 'vir', n: 'Influenza and other viruses', s: 'Viruses are found more often than bacteria in hospitalized CAP.'},
+  {k: 'vir', n: 'Influenza and other viruses', s: 'Common in hospitalized CAP, alone or with bacteria.'},
   {k: 'sa', n: 'Staphylococcus aureus, including MRSA', s: 'After influenza, necrotizing or cavitating disease, prior MRSA.'},
   {k: 'psa', n: 'Pseudomonas aeruginosa', s: 'Structural lung disease, prior isolate, recent IV antibiotics.'},
   {k: 'gnr', n: 'Klebsiella and other enteric gram-negatives', s: 'Alcohol use, aspiration, healthcare exposure.'},
@@ -495,11 +496,11 @@ var CAUSES = [
 ];
 var RESULTS = [
   {k: 'pnag', n: 'Pneumococcal urine antigen positive', keep: ['pn', 'vir'], why: 'Pneumococcus, sometimes with a virus.'},
-  {k: 'legag', n: 'Legionella urine antigen positive', keep: ['leg'], why: 'Legionella (the test detects serogroup 1).'},
-  {k: 'flu', n: 'Influenza PCR positive', keep: ['vir', 'sa', 'pn'], why: 'Influenza, with or without a secondary bacterial pneumonia (pneumococcus, S. aureus).'},
+  {k: 'legag', n: 'Legionella urine antigen positive', keep: ['leg'], why: 'Legionella; a negative test does not exclude it.'},
+  {k: 'flu', n: 'Influenza PCR positive', keep: ['vir', 'sa', 'pn', 'hi'], why: 'Influenza, with or without a secondary bacterial pneumonia (pneumococcus, S. aureus, H. influenzae).'},
   {k: 'gpcc', n: 'Gram stain: clusters of gram-positive cocci', keep: ['sa'], why: 'Staphylococcus aureus until cultures say otherwise.'},
   {k: 'gpd', n: 'Gram stain: gram-positive diplococci', keep: ['pn'], why: 'Pneumococcus.'},
-  {k: 'gnr', n: 'Gram stain: gram-negative rods', keep: ['hi', 'psa', 'gnr', 'leg'], why: 'Haemophilus, Pseudomonas or enteric gram-negatives.'},
+  {k: 'gnr', n: 'Gram stain: gram-negative rods', keep: ['hi', 'psa', 'gnr'], why: 'Haemophilus, Pseudomonas or enteric gram-negatives (Legionella stains poorly on a routine Gram stain).'},
   {k: 'mrsaneg', n: 'MRSA nasal PCR negative', keep: ['pn', 'hi', 'atyp', 'leg', 'vir', 'psa', 'gnr', 'ana', 'tb', 'pcp', 'mimic'], why: 'MRSA pneumonia is unlikely: MRSA coverage can usually stop.'},
   {k: 'cav', n: 'Cavity on imaging', keep: ['sa', 'gnr', 'ana', 'tb', 'psa'], why: 'A cavity points to S. aureus, Klebsiella, anaerobes, tuberculosis, or less often Pseudomonas.'},
   {k: 'asp', n: 'Aspiration with poor dentition, abscess or empyema', keep: ['ana', 'gnr', 'sa', 'pn'], why: 'Mouth flora, including anaerobes, with gram-negatives in heavy drinkers.'},
@@ -524,8 +525,8 @@ var TRIALS = [
   {q: 'Do steroids help in severe CAP? (Torres)', d: 'Randomized, double-blind, 120 patients with severe CAP and CRP over 150 mg/L; methylprednisolone 0.5 mg/kg every 12 hours IV for 5 days, started within 36 hours of admission.', r: 'Treatment failure 13% vs 31% (OR 0.34, 0.14–0.87). In-hospital mortality 10% vs 15%, not significant.', c: 'Signal of benefit in high inflammation. Small; the outcome was failure, not death.', cite: 'Torres A et al. JAMA 2015;313:677', doi: '10.1001/jama.2015.88'},
   {q: 'Does a 3-day course work? (PTC)', d: 'Randomized, double-blind, 310 ward patients stable at day 3 (temperature 37.8 °C or less, HR under 100, RR under 24, SpO2 90% or more, systolic 90 or more, normal mental status); placebo vs 5 more days of amoxicillin-clavulanate.', r: 'Cure at day 15: 77% (3 days) vs 68% (8 days); difference 9.42 points (95% CI −0.38 to 20.04), noninferior (margin 10 points).', c: 'Basis for the 3-day minimum in stable nonsevere CAP. ICU patients excluded.', cite: 'Dinh A et al. Lancet 2021;397:1195', doi: '10.1016/S0140-6736(21)00313-5'},
   {q: 'Can stability decide the stop day? (Uranga)', d: 'Randomized, 312 inpatients; stop after at least 5 days if afebrile for 48 hours with no more than 1 sign of instability, vs physician choice.', r: 'Clinical success at day 30: 91.9% vs 88.6%, not different. Median antibiotic days 5 vs 10.', c: 'Supported the 2019 rule of stability plus at least 5 days. Open label.', cite: 'Uranga A et al. JAMA Intern Med 2016;176:1257', doi: '10.1001/jamainternmed.2016.3633'},
-  {q: 'Methylprednisolone in severe CAP? (ESCAPe)', d: 'Randomized, double-blind, 586 veterans with severe CAP in the ICU; methylprednisolone 40 mg/day days 1 to 7 after a 40 mg load, tapering to day 20.', r: '60-day mortality 16% vs 18% (adjusted OR 0.90, 0.57–1.40), not significant.', c: 'No mortality benefit with this regimen. Enrolment stopped early.', cite: 'Meduri GU et al. Intensive Care Med 2022;48:1009', doi: '10.1007/s00134-022-06684-3'},
-  {q: 'Hydrocortisone in severe CAP? (CAPE COD)', d: 'Randomized, double-blind, 800 ICU or intermediate-care patients with severe CAP (ventilation with PEEP 5 or more, high-flow oxygen with FiO2 50% or more and P/F under 300, or PSI over 130); influenza, shock on vasopressors and aspiration excluded. Hydrocortisone 200 mg/day by continuous IV infusion for 4 or 7 days by clinical improvement, then tapered for a total of 8 or 14 days.', r: '28-day mortality 6.2% vs 11.9% (difference −5.6 points, 95% CI −9.6 to −1.7). Fewer intubations and vasopressor starts; more insulin.', c: 'The main basis for the 2025 suggestion. Excluded shock and influenza.', cite: 'Dequin PF et al. N Engl J Med 2023;388:1931', doi: '10.1056/NEJMoa2215145'}
+  {q: 'Methylprednisolone in severe CAP? (ESCAPe)', d: 'Randomized, double-blind, 586 veterans with severe CAP in intensive or intermediate care; methylprednisolone 40 mg/day days 1 to 7 after a 40 mg load, tapering to day 20.', r: '60-day mortality 16% vs 18% (adjusted OR 0.90, 0.57–1.40), not significant.', c: 'No mortality benefit with this regimen. Enrolment stopped early.', cite: 'Meduri GU et al. Intensive Care Med 2022;48:1009', doi: '10.1007/s00134-022-06684-3'},
+  {q: 'Hydrocortisone in severe CAP? (CAPE COD)', d: 'Randomized, double-blind, 800 ICU or intermediate-care patients with severe CAP (ventilation with PEEP 5 or more, high-flow oxygen with FiO2 50% or more and P/F under 300, a reservoir mask with a low PaO2 for the flow, or PSI over 130); influenza, shock on vasopressors and aspiration excluded. Hydrocortisone 200 mg/day by continuous IV infusion for 4 or 7 days by clinical improvement, then tapered for a total of 8 or 14 days.', r: '28-day mortality 6.2% vs 11.9% (difference −5.6 points, 95% CI −9.6 to −1.7). Fewer intubations and vasopressor starts; more insulin.', c: 'The main basis for the 2025 suggestion. Excluded shock and influenza.', cite: 'Dequin PF et al. N Engl J Med 2023;388:1931', doi: '10.1056/NEJMoa2215145'}
 ];
 
 var CASES = [
@@ -623,7 +624,7 @@ function steroidSVG(k){
 var STOP = {
   nonsev: {n: 'Not severe', min: 3, max: 5, line: 'Nonsevere CAP: once stable, fewer than 5 days, with a minimum of 3. In a trial, stopping at day 3 in stable ward patients was noninferior to 8 days.'},
   sev: {n: 'Severe', min: 5, max: 8, line: 'Severe CAP: once stable, 5 days or more. Short courses were not tested in severe CAP.'},
-  cx: {n: 'Complicated', min: 7, max: 8, line: 'Empyema, abscess, necrosis, S. aureus, Pseudomonas or a deep infection: a tailored longer course; 7 days is the 2019 suggestion for MRSA or Pseudomonas.'},
+  cx: {n: 'MRSA or Pseudomonas', min: 7, max: 8, line: 'MRSA or Pseudomonas: 7 days is the 2019 suggestion. Empyema, abscess, necrosis or a deep infection need a longer, tailored course.'},
   hap: {n: 'HAP or VAP', min: 7, max: 8, line: 'HAP and VAP: 7 days for most.'}
 };
 function stopSVG(k){
@@ -634,7 +635,7 @@ function stopSVG(k){
   h += '<rect x="' + x0 + '" y="56" width="' + (S.min * w) + '" height="28" rx="4" style="fill:var(--accent);opacity:.85"/>';
   if (k === 'nonsev') h += '<rect x="' + (x0 + S.min * w) + '" y="56" width="' + ((S.max - S.min) * w) + '" height="28" rx="4" style="fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:4 3"/>';
   h += '<line x1="' + (x0 + S.min * w) + '" y1="34" x2="' + (x0 + S.min * w) + '" y2="104" style="stroke:var(--ink);stroke-width:2"/>';
-  h += tx(Math.min(300, x0 + S.min * w), 26, (k === 'nonsev' ? 'minimum 3, under 5' : k === 'sev' ? '5 or more' : '7 days'), {w: 700});
+  h += tx(Math.min(300, x0 + S.min * w), 26, (k === 'nonsev' ? 'minimum 3, under 5' : k === 'sev' ? '5 or more' : k === 'cx' ? '7 days or longer' : '7 days'), {w: 700});
   h += tx(176, 156, 'and only once clinically stable', {w: 600});
   return h + '</svg>';
 }
