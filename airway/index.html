@@ -655,7 +655,7 @@ function renderPih(){
 
 /* ---------- Figures ---------- */
 var FIG = { apnea:{ title:'The oxygen reservoir', st:1 }, bp:{ title:'Why induction drops blood pressure', st:1 }, rv:{ title:'The right ventricle under pressure', st:1 }, acid:{ title:'Acidosis and apnea', co2:20 }, plans:{ title:'Plans A to D', st:0 } };
-function T(x, y, s, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" font-size="' + (o.s || 11) + '" fill="' + (o.f || 'var(--ink)') + '" style="font-family:var(--mono)' + (o.b ? ';font-weight:700' : '') + '">' + esc(s) + '</text>'; }
+function T(x, y, s, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" font-size="' + (o.s || 12) + '" fill="' + (o.f || 'var(--ink)') + '" style="font-family:var(--mono)' + (o.sans ? ';font-family:var(--sans)' : '') + (o.b ? ';font-weight:700' : '') + '">' + esc(s) + '</text>'; }
 
 var APNEA = [
   ['Room air','The resting lung volume holds mostly nitrogen, so there is little oxygen to spend: saturation falls soon after breathing stops.', 50, 100],
@@ -671,10 +671,10 @@ function figApnea(){
   var s = FIG.apnea.st, y90 = 30 + 10 * 2.6;
   var svg = '<svg viewBox="0 0 340 196" role="img" aria-label="Oxygen saturation against time after breathing stops; ' + esc(APNEA[s][0]) + ' highlighted">' +
     '<line x1="40" y1="20" x2="40" y2="160" stroke="var(--muted)"/><line x1="40" y1="160" x2="325" y2="160" stroke="var(--muted)"/>' +
-    '<line x1="40" y1="' + y90 + '" x2="325" y2="' + y90 + '" stroke="var(--muted)" stroke-dasharray="4 4"/>' + T(36, y90 + 4, '90%', { a:'end', s:10.5, f:'var(--muted)' }) + T(36, 34, '100%', { a:'end', s:10.5, f:'var(--muted)' });
+    '<line x1="40" y1="' + y90 + '" x2="325" y2="' + y90 + '" stroke="var(--muted)" stroke-dasharray="4 4"/>' + T(36, y90 + 4, '90%', { a:'end', s:12, f:'var(--muted)' }) + T(36, 34, '100%', { a:'end', s:12, f:'var(--muted)' });
   APNEA.forEach(function(a, i){ if (i !== s) svg += '<path d="' + apneaPath(a[2], a[3]) + '" fill="none" stroke="var(--line)" stroke-width="3"/>'; });
   svg += '<path d="' + apneaPath(APNEA[s][2], APNEA[s][3]) + '" fill="none" stroke="var(--accent)" stroke-width="3.5"/>' +
-    T(182, 180, 'TIME AFTER BREATHING STOPS', { s:10.5, f:'var(--muted)' }) + T(14, 100, 'SpO2', { s:10.5, f:'var(--muted)', a:'start' }) + '</svg>';
+    T(182, 180, 'TIME AFTER BREATHING STOPS', { s:12, f:'var(--muted)' }) + T(14, 100, 'SpO2', { s:12, f:'var(--muted)', a:'start' }) + '</svg>';
   return '<div class="seg" role="group" aria-label="Patient">' + APNEA.map(function(a, i){ return '<button type="button" class="sbx" data-apn="' + i + '" aria-pressed="' + (i === s) + '">' + esc(a[0]) + '</button>'; }).join('') + '</div>' + svg +
     '<p class="figcap"><b>' + esc(APNEA[s][0]) + ':</b> ' + esc(APNEA[s][1]) + '</p><p class="figsrc">Schematic: shapes show the order, not minutes. Bag-mask ventilation after induction (PreVent) and NIV (PREOXI) extend the reservoir.</p>';
 }
@@ -686,7 +686,7 @@ var BPST = [
 function figBp(){
   var s = FIG.bp.st, L = ['SYMPATHETIC', 'VENOUS', 'BLOOD'], L2 = ['TONE', 'RETURN', 'PRESSURE'];
   var svg = '<svg viewBox="0 0 340 190" role="img" aria-label="Bars for sympathetic tone, venous return and blood pressure in the ' + esc(BPST[s][0]) + ' state">' + '<line x1="20" y1="140" x2="320" y2="140" stroke="var(--muted)"/>';
-  BPST[s][2].forEach(function(v, i){ var h = 22 + v * 30, x = 40 + i * 100; svg += '<rect x="' + x + '" y="' + (140 - h) + '" width="60" height="' + h + '" rx="6" fill="' + (v < BPST[0][2][i] ? 'var(--warn)' : 'var(--accent)') + '"/>' + T(x + 30, 158, L[i], { s:10.5, f:'var(--muted)' }) + T(x + 30, 172, L2[i], { s:10.5, f:'var(--muted)' }); });
+  BPST[s][2].forEach(function(v, i){ var h = 22 + v * 30, x = 40 + i * 100; svg += '<rect x="' + x + '" y="' + (140 - h) + '" width="60" height="' + h + '" rx="6" fill="' + (v < BPST[0][2][i] ? 'var(--warn)' : 'var(--accent)') + '"/>' + T(x + 30, 158, L[i], { s:12, f:'var(--muted)' }) + T(x + 30, 172, L2[i], { s:12, f:'var(--muted)' }); });
   svg += '</svg>';
   return '<div class="seg" role="group" aria-label="State">' + BPST.map(function(b, i){ return '<button type="button" class="sbx" data-bps="' + i + '" aria-pressed="' + (i === s) + '">' + esc(b[0]) + '</button>'; }).join('') + '</div>' + svg +
     '<p class="figcap"><b>' + esc(BPST[s][0]) + ':</b> ' + esc(BPST[s][1]) + '</p><p class="figsrc">Schematic; bars in the warning colour are lower than awake. Cardiovascular instability was the commonest major event in INTUBE (42.6% of emergency intubations).</p>';
@@ -703,7 +703,7 @@ function figRv(){
     '<circle cx="190" cy="90" r="' + (lvR + 12) + '" fill="var(--hrt-muscle)"/>' + '<circle cx="190" cy="90" r="' + lvR + '" fill="var(--hrt-cavity)"/>' +
     (s === 2 ? '<line x1="' + (190 - lvR - 12) + '" y1="52" x2="' + (190 - lvR - 12) + '" y2="128" stroke="var(--hrt-line)" stroke-width="3"/>' : '') +
     T(190, 95, 'LV', { s:12, b:true, f:'var(--hrt-line)' }) + T(190 - lvR - w * 0.7 - 6, 95, 'RV', { s:12, b:true, f:'var(--ink)' }) +
-    T(300, 40, 'RV LOAD', { s:10.5, f:'var(--muted)' }) + '<rect x="285" y="50" width="30" height="100" rx="6" fill="var(--fill)" stroke="var(--line)"/>' +
+    T(300, 40, 'RV LOAD', { s:12, f:'var(--muted)' }) + '<rect x="285" y="50" width="30" height="100" rx="6" fill="var(--fill)" stroke="var(--line)"/>' +
     '<rect x="285" y="' + (150 - (s + 1) * 30) + '" width="30" height="' + ((s + 1) * 30) + '" rx="6" fill="var(--warn)"/>' + '</svg>';
   return '<div class="seg" role="group" aria-label="State">' + RVST.map(function(r, i){ return '<button type="button" class="sbx" data-rvs="' + i + '" aria-pressed="' + (i === s) + '">' + esc(r[0]) + '</button>'; }).join('') + '</div>' + svg +
     '<p class="figcap"><b>' + esc(RVST[s][0]) + ':</b> ' + esc(RVST[s][1]) + '</p>' + links(['pressors']) + '<p class="figsrc">Schematic short-axis view; ' + (s === 2 ? 'on echo the flattened septum makes the left ventricle look D-shaped.' : 'sizes relative, not measured.') + '</p>';
@@ -735,9 +735,9 @@ function figPlans(){
   var svg = '<svg viewBox="0 0 340 96" role="img" aria-label="Plans A, B/C and D in sequence; ' + esc(PLANS[s][2]) + ' highlighted">';
   PLANS.forEach(function(p, i){ var x = 4 + i * 114, a = i === s;
     svg += '<rect x="' + x + '" y="12" width="100" height="62" rx="10" fill="' + (a ? 'var(--accent)' : 'var(--fill)') + '" stroke="' + (a ? 'var(--accent)' : 'var(--line)') + '"/>' +
-      T(x + 50, 40, p[0], { s:17, b:true, f: a ? 'var(--accent-ink)' : 'var(--ink)' }) + T(x + 50, 60, p[1], { s:10.5, f: a ? 'var(--accent-ink)' : 'var(--muted)' });
+      T(x + 50, 40, p[0], { s:17, b:true, f: a ? 'var(--accent-ink)' : 'var(--ink)' }) + T(x + 50, 60, p[1], { s:12, sans:true, f: a ? 'var(--accent-ink)' : 'var(--muted)' });
     if (i < 2) svg += '<path d="M' + (x + 102) + ' 43 l9 0 m-3 -3 l3 3 l-3 3" stroke="var(--muted)" fill="none" stroke-width="1.4"/>'; });
-  svg += T(170, 90, 'OXYGEN FIRST, THE TUBE SECOND', { s:10.5, f:'var(--muted)' }) + '</svg>';
+  svg += T(170, 90, 'OXYGEN FIRST, THE TUBE SECOND', { s:12, f:'var(--muted)' }) + '</svg>';
   return '<div class="seg" role="group" aria-label="Plan">' + PLANS.map(function(p, i){ return '<button type="button" class="sbx" data-pln="' + i + '" aria-pressed="' + (i === s) + '">Plan ' + p[0] + '</button>'; }).join('') + '</div>' + svg +
     '<p class="figcap"><b>' + esc(PLANS[s][2]) + ':</b> ' + esc(PLANS[s][3]) + '</p><p class="figsrc">Difficult Airway Society, critically ill adults (Higgs, Br J Anaesth 2018). Schematic.</p>';
 }

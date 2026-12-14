@@ -96,6 +96,11 @@ async function phoneChecks(page, tag, slug) {
     const missing = await page.evaluate(ids => ids.filter(id => !document.getElementById(id)), anchors);
     if (missing.length) add('error', tag, `home search jumps to missing anchor(s): ${missing.map(a => '#' + a).join(', ')}`);
   }
+  // Diagram labels: no SVG text under 12 user units (docs/design.md, Type and shape). Hidden tabs count too.
+  const tiny = await page.evaluate(() => [...document.querySelectorAll('svg text')]
+    .filter(t => t.textContent.trim() && !t.closest('.bt-bar') && parseFloat(getComputedStyle(t).fontSize) < 11.95)
+    .map(t => `"${t.textContent.trim().slice(0, 24)}" ${getComputedStyle(t).fontSize}`));
+  if (tiny.length) add('error', tag, `${tiny.length} diagram label(s) under 12 px, e.g. ${[...new Set(tiny)].slice(0, 3).join('; ')}`);
   const small = await page.evaluate(() => {
     const sel = 'button, select, summary, [role=button], [role=tab], input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range])';
     const out = [];
