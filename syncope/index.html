@@ -219,7 +219,7 @@ footer p{margin:0 0 8px}
   <div class="card chap" id="learn-score" data-pill="The score"><p class="label">3 · The score</p><h2>Nine items, five risk levels</h2><p class="sub">Drag the score.</p><div id="scorehost"></div></div>
   <div class="card chap" id="learn-ecg" data-pill="ECG clues"><p class="label">4 · The ECG</p><h2>What the ECG adds</h2><p class="sub">Tap a state.</p><div data-figure="ecg"></div></div>
   <div class="card chap" id="learn-watch" data-pill="How long to watch"><p class="label">5 · Monitoring</p><h2>When arrhythmias show up</h2><p class="sub">Tap a risk group.</p><div data-figure="watch"></div></div>
-  <div class="card chap" id="trials" data-pill="Trials"><p class="label">6 · Trials</p><h2>The studies behind the practice</h2><p class="sub">All are cohort studies; there is no randomized trial of disposition after syncope.</p><div id="trialbox"></div><div class="row"><button class="btn" type="button" id="go-prac">Try the practice cases</button></div></div>
+  <div class="card chap" id="trials" data-pill="Trials"><p class="label">6 · Trials</p><h2>The studies behind the practice</h2><p class="sub">All are cohort studies. The guideline's advice on observation units rests on two small randomized trials, not shown here.</p><div id="trialbox"></div><div class="row"><button class="btn" type="button" id="go-prac">Try the practice cases</button></div></div>
 </div>
 
 <div class="panel" id="p-prac" role="tabpanel" aria-labelledby="t-prac">
@@ -246,7 +246,7 @@ function has(v){ return v != null; }
 /* Canadian Syncope Risk Score items: CMAJ 2016 Figure 2 and JAMA Intern Med 2020 Table 1. */
 var ITEMS = [
   ['vv', 'Predisposition to vasovagal symptoms', -1, 'Triggered by a warm crowded place, prolonged standing, fear, emotion or pain'],
-  ['hd', 'History of heart disease', 1, 'Coronary or valvular disease, cardiomyopathy, heart failure, non-sinus rhythm, or a device'],
+  ['hd', 'History of heart disease', 1, 'Coronary or valvular disease, cardiomyopathy, heart failure, non-sinus rhythm now or a past atrial or ventricular arrhythmia, or a device'],
   ['bp', 'Any systolic under 90 or over 180 mm Hg', 2, 'Any reading from triage to disposition'],
   ['tn', 'Troponin above the 99th percentile', 2, 'Not sent counts as normal'],
   ['ax', 'QRS axis under −30° or over 100°', 1, ''],
@@ -314,7 +314,7 @@ var TICKS_C = [
   ['h_sup', 'While lying down'],
   ['h_few', 'Only one or two episodes ever'],
   ['h_exam', 'Abnormal heart examination'],
-  ['h_fam', 'Family history of an inherited heart condition or sudden death before 50']
+  ['h_fam', 'Family history of an inherited heart condition or early sudden cardiac death']
 ];
 var TICKS_N = [
   ['n_young', 'Younger, no known heart disease'],
@@ -335,18 +335,19 @@ function orthoRead(i){
   var a = drop(i.asbp, i.adbp), t = drop(i.tsbp, i.tdbp);
   var anyA = has(i.asbp) || has(i.adbp), anyT = has(i.tsbp) || has(i.tdbp);
   if (!anyA && !anyT) return null;
-  var hrRise = null;
-  if (has(i.lhr)) [i.ahr, i.thr].forEach(function(h){ if (has(h) && (hrRise === null || h - i.lhr > hrRise)) hrRise = h - i.lhr; });
+  /* Heart-rate change: the sustained (3-minute) reading when there is one, else the reading right after standing (shown, not used for the tachycardia rule). */
+  var hrRise = has(i.lhr) && has(i.thr) ? i.thr - i.lhr : has(i.lhr) && has(i.ahr) ? i.ahr - i.lhr : null, hrSus = has(i.lhr) && has(i.thr);
+  var hrWhen = hrSus ? 'at 3 minutes' : 'right after standing';
   var kind;
   if (anyT && t.hit) kind = 'oh';
   else if (anyA && a.hit && anyT && !t.hit) kind = 'transient';
   else if (anyA && a.hit && !anyT) kind = 'early';
-  else if (has(hrRise) && hrRise >= OT_HR) kind = 'tachy';
+  else if (hrSus && hrRise >= OT_HR) kind = 'tachy';
   else kind = anyT ? 'none' : 'partial';
-  return {kind: kind, a: a, t: t, hr: hrRise};
+  return {kind: kind, a: a, t: t, hr: hrRise, hrWhen: hrWhen};
 }
 function orthoText(o){
-  var dx = function(d){ var p = []; if (has(d.ds)) p.push('systolic ' + (d.ds >= 0 ? 'fell ' + d.ds : 'rose ' + (-d.ds))); if (has(d.dd)) p.push('diastolic ' + (d.dd >= 0 ? 'fell ' + d.dd : 'rose ' + (-d.dd))); return p.join(', '); };
+  var dx = function(d){ var p = []; if (has(d.ds)) p.push('systolic ' + (d.ds > 0 ? 'fell ' + d.ds : d.ds < 0 ? 'rose ' + (-d.ds) : 'unchanged')); if (has(d.dd)) p.push('diastolic ' + (d.dd > 0 ? 'fell ' + d.dd : d.dd < 0 ? 'rose ' + (-d.dd) : 'unchanged')); return p.join(', '); };
   return {a: dx(o.a), t: dx(o.t)};
 }
 
@@ -371,12 +372,12 @@ var CAUSES = [
   {k: 'psy', n: 'Psychogenic pseudosyncope (mimic)', s: 'Apparent loss of consciousness without a cerebral cause.'}
 ];
 var RESULTS = [
-  {k: 'prod', n: 'Warning signs with a trigger', keep: ['vv', 'sit', 'oh', 'noh'], why: 'Nausea, warmth or sweating after standing, heat, pain or emotion is the pattern of a reflex or orthostatic faint.'},
+  {k: 'prod', n: 'Warning signs with a trigger', keep: ['vv', 'sit', 'oh', 'noh', 'struct', 'bleed'], why: 'Nausea, warmth or sweating after standing, heat, pain or emotion is the pattern of a reflex or orthostatic faint; a warning does not exclude a cardiac cause, so the ECG still decides.'},
   {k: 'sitr', n: 'During cough, swallowing, urination or defecation', keep: ['sit'], why: 'A specific act that sets off the reflex is situational syncope.'},
   {k: 'exer', n: 'During exertion', keep: ['tachy', 'inh', 'struct', 'isch', 'pe', 'brady'], why: 'Fainting during effort points to a heart that cannot raise its output, or to an arrhythmia.'},
   {k: 'post', n: 'Just after exertion stopped', keep: ['vv', 'struct'], why: 'Fainting just after effort is often a reflex faint, but aortic stenosis and hypertrophic cardiomyopathy can do the same.'},
-  {k: 'supine', n: 'While lying down', keep: ['brady', 'tachy', 'inh', 'qtd', 'seiz', 'psy'], why: 'A reflex or orthostatic faint needs upright posture; lying down points to an arrhythmia or a mimic.'},
-  {k: 'palp', n: 'Palpitations just before', keep: ['tachy', 'inh', 'qtd'], why: 'Palpitations before the faint point to a tachyarrhythmia.'},
+  {k: 'supine', n: 'While lying down', keep: ['brady', 'tachy', 'inh', 'qtd', 'seiz', 'psy', 'vv'], why: 'Reflex and orthostatic faints usually happen upright; lying down makes an arrhythmia or a mimic more likely, though a strong trigger such as pain can cause a reflex faint lying down.'},
+  {k: 'palp', n: 'Palpitations just before', keep: ['tachy', 'inh', 'qtd', 'vv'], why: 'Palpitations before the faint point to a tachyarrhythmia, though the sinus tachycardia before a vasovagal faint can feel the same.'},
   {k: 'ohd', n: 'Orthostatic drop of 20/10 or more', keep: ['oh', 'noh', 'bleed'], why: 'Orthostatic hypotension: drugs, volume loss including bleeding, or autonomic failure.'},
   {k: 'cond', n: 'Conduction disease or pauses on ECG or monitor', keep: ['brady', 'vv', 'css', 'struct'], why: 'Pauses can be intrinsic conduction disease, a reflex slowing the heart, or disease of the heart muscle.'},
   {k: 'lqt', n: 'Long QT', keep: ['qtd', 'inh'], why: 'Look for drugs and low potassium or magnesium first; the inherited kind is rarer.'},
@@ -445,7 +446,7 @@ function decide(i){
     } else if (c.g === 'med'){
       d.head = 'Share the decision: observe, or discharge with monitoring';
       d.list = ['A structured observation protocol: time-limited observation with quick access to cardiac tests and consultation (guideline IIa).', 'Or discharge with clear advice on when to return, support at home, follow-up, and outpatient rhythm monitoring (15 days considered for selected medium-risk patients).'];
-      d.why = 'About 1 in 12 medium-risk patients had a serious outcome within 30 days, mostly arrhythmias; half of those in medium and high risk showed within 6 hours.';
+      d.why = 'About 1 in 12 medium-risk patients had a serious outcome within 30 days, mostly arrhythmias; half of the arrhythmias in medium and high risk showed within 6 hours.';
       d.tiers = ['ACC/AHA/HRS 2017: IIa, B-R (observation)', 'ACC/AHA/HRS 2017: IIb, C-LD (outpatient, selected suspected cardiac)', 'CSRS validation 2020'];
     } else {
       d.head = 'Admit for a short stay on telemetry';
@@ -454,7 +455,7 @@ function decide(i){
       d.tiers = ['CSRS validation 2020', 'ACC/AHA/HRS 2017: I, B-NR (telemetry)'];
     }
     d.chips = [['mech', i.dx === 'vv' ? 'reflex' : i.dx === 'card' ? 'cardiac' : 'norm', 'Three ways to faint']];
-    d.more = ['Validation (9 Canadian academic emergency departments, 3819 adults): very low ' + CATS[0].ev + ' of ' + CATS[0].of + ' (' + CATS[0].pct + '), low ' + CATS[1].ev + ' of ' + CATS[1].of + ' (' + CATS[1].pct + '), medium ' + CATS[2].ev + ' of ' + CATS[2].of + ' (' + CATS[2].pct + '), high ' + CATS[3].ev + ' of ' + CATS[3].of + ' (' + CATS[3].pct + '), very high ' + CATS[4].ev + ' of ' + CATS[4].of + ' (' + CATS[4].pct + ') had a serious outcome within 30 days: death, arrhythmia or an intervention for one, myocardial infarction, serious structural heart disease, aortic dissection, pulmonary embolism, severe pulmonary hypertension, significant hemorrhage, subarachnoid hemorrhage, or a procedure. The authors recommend discharge for very low and low, a shared decision for medium, and a short admission for high risk.',
+    d.more = ['Validation (9 Canadian academic emergency departments, 3819 adults): very low ' + CATS[0].ev + ' of ' + CATS[0].of + ' (' + CATS[0].pct + '), low ' + CATS[1].ev + ' of ' + CATS[1].of + ' (' + CATS[1].pct + '), medium ' + CATS[2].ev + ' of ' + CATS[2].of + ' (' + CATS[2].pct + '), high ' + CATS[3].ev + ' of ' + CATS[3].of + ' (' + CATS[3].pct + '), very high ' + CATS[4].ev + ' of ' + CATS[4].of + ' (' + CATS[4].pct + ') had a serious outcome within 30 days: death, arrhythmia or an intervention for one, myocardial infarction, serious structural heart disease, aortic dissection, pulmonary embolism, severe pulmonary hypertension, significant hemorrhage, subarachnoid hemorrhage, or another serious condition causing the syncope. The authors recommend discharge for very low and low, a shared decision for medium, and a short admission for high risk.',
       'The guideline (2017) predates the validation and rates risk scores IIb: they have not performed better than unstructured clinical judgment, and a serious condition, not a score, decides admission. The score is meant for the end of the emergency department evaluation; it was not studied in patients already admitted, and its accuracy outside academic centres is unknown.',
       'Admission and detection (Krishnan 2020): admitted patients had more serious events found, but no difference in death or ventricular arrhythmia; the gain was small at very low and low risk.'];
     cards.push(d);
@@ -473,14 +474,14 @@ function decide(i){
   var o = orthoRead(i);
   if (o){
     var ot = orthoText(o), oc = {id: 'c-ortho', label: 'Orthostatic vital signs'};
-    var hrLine = has(o.hr) ? 'Heart rate rose ' + o.hr + '.' : '';
+    var hrLine = has(o.hr) ? 'Heart rate ' + o.hrWhen + ' ' + (o.hr > 0 ? 'rose ' + o.hr : o.hr < 0 ? 'fell ' + (-o.hr) : 'unchanged') + '.' : '';
     if (o.kind === 'oh'){ oc.head = 'Orthostatic hypotension'; oc.cls = 'warn'; oc.list = ['At 3 minutes: ' + ot.t + '. ' + hrLine, 'Look for the cause: blood pressure drugs and diuretics, volume loss (including bleeding), autonomic failure.', 'Reduce or stop drugs that lower the pressure (IIa); fluids for acute dehydration (I).'];
       oc.why = 'Standing pools blood in the legs and gut; a sustained fall of 20 systolic or 10 diastolic within 3 minutes is orthostatic hypotension.'; }
     else if (o.kind === 'transient'){ oc.head = 'A fall right after standing that recovered by 3 minutes'; oc.list = ['Right after standing: ' + ot.a + '. At 3 minutes: ' + ot.t + '.', 'Classic orthostatic hypotension is a sustained fall. A brief fall within 15 seconds of standing that reproduces the symptoms is initial orthostatic hypotension.'];
       oc.why = 'The pressure dips as blood shifts on standing and normally recovers within moments; a sustained fall is what counts.'; }
     else if (o.kind === 'early'){ oc.head = 'A fall on standing: recheck at 3 minutes'; oc.cls = 'warn'; oc.list = ['Right after standing: ' + ot.a + '.', 'Take the 3-minute reading: a fall still there at 3 minutes is orthostatic hypotension.'];
       oc.why = 'Orthostatic hypotension is a sustained fall, so it needs the reading at 3 minutes.'; }
-    else if (o.kind === 'tachy'){ oc.head = 'No orthostatic hypotension; heart rate rose ' + o.hr; oc.list = ['A rise of 30 or more without orthostatic hypotension meets the heart-rate part of the POTS definition. POTS also needs frequent symptoms on standing, is a chronic diagnosis, and its rise is counted within 10 minutes, so a 3-minute test can miss it.', 'Look first for volume loss, bleeding, pain or drugs that raise the heart rate.'];
+    else if (o.kind === 'tachy'){ oc.head = 'No orthostatic hypotension; heart rate rose ' + o.hr; oc.list = ['A rise of 30 or more without orthostatic hypotension meets the heart-rate part of the POTS definition; POTS also needs frequent symptoms on standing. Orthostatic tachycardia is counted within 10 minutes of standing, so a 3-minute test can miss it.', 'Look first for volume loss, bleeding, pain or drugs that raise the heart rate.'];
       oc.why = 'With no fall in pressure, a fast rise in heart rate on standing is the body compensating, or POTS.'; }
     else if (o.kind === 'partial'){ oc.head = 'Add the reading at 3 minutes standing'; oc.list = ['Orthostatic hypotension is judged on a sustained fall within 3 minutes.']; }
     else { oc.head = 'No orthostatic hypotension at 3 minutes'; oc.cls = 'ok'; oc.list = ['At 3 minutes: ' + ot.t + '. ' + hrLine, 'This does not exclude delayed orthostatic hypotension, which takes longer than 3 minutes; tilt testing can find it when suspected (IIa).'];
@@ -498,20 +499,20 @@ function decide(i){
     sc.head = cs.length > ns.length ? 'More features lean toward a cardiac cause' : ns.length > cs.length ? 'More features lean toward a reflex or orthostatic faint' : 'A mixed picture';
     sc.list = (cs.length ? ['Leans cardiac: ' + cs.map(function(t){ return t[1].toLowerCase(); }).join('; ') + '.'] : []).concat(ns.length ? ['Leans reflex or orthostatic: ' + ns.map(function(t){ return t[1].toLowerCase(); }).join('; ') + '.'] : []);
     sc.guards = [];
-    if (i.h_ex || i.h_sup) sc.guards.push((i.h_ex && i.h_sup ? 'During exertion and while lying down' : i.h_ex ? 'During exertion' : 'While lying down') + ': treat as cardiac until shown otherwise. ECG and monitoring, an echo' + (i.h_ex ? ', and an exercise test once obstruction is excluded, done with extreme caution and advanced life support at hand' : '') + '.');
+    if (i.h_ex || i.h_sup) sc.guards.push((i.h_ex && i.h_sup ? 'During exertion and while lying down' : i.h_ex ? 'During exertion' : 'While lying down') + ': treat as cardiac until shown otherwise. ECG and monitoring, an echo' + (i.h_ex ? ', and an exercise test (after the echo, as expert practice), done with extreme caution and advanced life support at hand' : '') + '.');
     if (i.h_fam) sc.guards.push('Family history of sudden death or an inherited condition: look at the ECG for long QT, Brugada pattern, pre-excitation and hypertrophy.');
-    sc.why = (i.h_ex || i.h_sup) ? 'Fainting during exertion or lying down makes a cardiac cause much more likely; a reflex faint usually needs upright posture.' : cs.length > ns.length ? 'Older age, heart disease and a faint without warning are more often cardiac.' : ns.length > cs.length ? 'A trigger, a warning and fainting only when upright are more often a reflex or orthostatic faint.' : null;
+    sc.why = (i.h_ex || i.h_sup) ? 'Fainting during exertion or lying down is more often cardiac; a reflex faint usually happens upright.' : cs.length > ns.length ? 'Older age, heart disease and a faint without warning are more often cardiac.' : ns.length > cs.length ? 'A trigger, a warning and fainting only when upright are more often a reflex or orthostatic faint.' : null;
     sc.chips = [['mech', cs.length > ns.length ? 'cardiac' : ns.length > cs.length ? (i.n_stand ? 'orth' : 'reflex') : 'norm', 'Three ways to faint']];
-    sc.more = ['From the guideline\'s Table 4: features "more often associated" with a cardiac or noncardiac cause, not diagnostic. Syncope shortly after exercise, rather than during it, is often a reflex faint.', 'Before discharge after a presumed vasovagal faint: explain the diagnosis and prognosis (I, C-EO), and teach counter-pressure manoeuvres to patients with a long enough warning (IIa, B-R).'];
+    sc.more = ['From the guideline\'s Table 4: features "more often associated" with a cardiac or noncardiac cause, not diagnostic. Family history of sudden cardiac death is also among its short-term risk factors (Table 5). Syncope shortly after exercise, rather than during it, is often a reflex faint.', 'Before discharge after a presumed vasovagal faint: explain the diagnosis and prognosis (I, C-EO), and teach counter-pressure manoeuvres to patients with a long enough warning (IIa, B-R).'];
     sc.tiers = ['ACC/AHA/HRS 2017: Table 4 (descriptive)', 'Echo IIa, B-NR', 'Exercise test IIa, C-LD'];
     cards.push(sc);
   }
 
   /* 7. Tests */
   var tl = ['12-lead ECG for everyone (I): its axis, QRS width and QTc are score items.', 'History and examination with orthostatic vital signs (I).'];
-  var cardiacQ = i.hd || i.h_heart || i.h_exam || i.h_ex || i.ax || i.qd || i.dx === 'card';
+  var cardiacQ = i.hd || i.h_heart || i.h_exam || i.h_ex || i.ax || i.qd || i.dx === 'card' || ser.some(function(t){ return ['bleed', 'trauma', 'vitals'].indexOf(t[2]) < 0; });
   if (cardiacQ) tl.push('Echocardiogram: structural heart disease is suspected here (IIa).');
-  if (i.h_ex) tl.push('Exercise test for a faint during exertion (IIa), after an echo, with caution.');
+  if (i.h_ex) tl.push('Exercise test for a faint during exertion (IIa); doing it after an echo has excluded obstruction is expert practice.');
   tl.push('Blood tests targeted to the story, such as a hemoglobin when bleeding is possible (IIa); not a routine panel (III, no benefit).');
   tl.push('Troponin and BNP: of uncertain use when a cardiac cause is suspected (IIb). If troponin is sent, a value above the 99th percentile adds 2 points.');
   if (i.qt) tl.push('QTc over 480 ms: check potassium, magnesium and the drug list.');
@@ -520,15 +521,15 @@ function decide(i){
     why: cardiacQ ? 'An echo looks for the structural disease that the history, examination or ECG suggests.' : 'The history, examination, orthostatic vitals and ECG find most causes; routine scans rarely do.',
     links: [['/qtc/', 'QTc and torsades'], ['/rhythm/', 'Rhythm strips'], ['/exam-cardiac/#sounds', 'Murmurs']],
     chips: [['ecg', i.qt ? 'lqt' : i.qd ? 'wide' : 'norm', 'What the ECG adds']],
-    more: ['Pulmonary embolism: not a routine test. PESIT found it in 17.3% of 560 patients admitted in Italy for a first syncope (mean age 76); a study of 1.67 million emergency department visits in four countries found it in 0.06% to 0.55% of all patients with syncope and 0.15% to 2.10% of those admitted. Test when the picture suggests it (expert practice).', 'Guideline classes: ECG I, B-NR; targeted blood tests IIa, B-NR; routine comprehensive laboratory testing III, B-NR; BNP and high-sensitivity troponin IIb, C-LD; echo when structural disease is suspected IIa, B-NR; CT or MRI in selected patients IIb, B-NR; exercise testing for exertional syncope IIa, C-LD; tilt testing when the diagnosis is unclear after the initial evaluation and vasovagal syncope or delayed orthostatic hypotension is suspected IIa; electrophysiology study in selected suspected arrhythmic syncope IIa, B-NR; head imaging, carotid imaging and routine EEG III, B-NR.', 'Troponin and the score: in the studies, troponin was not sent in about half the patients and counted as normal; the derivation used mostly older, not high-sensitivity, assays.'],
+    more: ['Pulmonary embolism: not a routine test. PESIT found it in 17.3% of 560 patients admitted in Italy for a first syncope (mean age 76); a study of 1.67 million emergency department visits in four countries found it in 0.06% to 0.55% of all patients with syncope and 0.15% to 2.10% of those admitted. Test when the picture suggests it (expert practice).', 'Guideline classes: ECG I, B-NR; targeted blood tests IIa, B-NR; routine comprehensive laboratory testing III, B-NR; BNP and high-sensitivity troponin IIb, C-LD; echo when structural disease is suspected IIa, B-NR; CT or MRI in selected patients IIb, B-NR; exercise testing for exertional syncope IIa, C-LD; tilt testing when the diagnosis is unclear after the initial evaluation and vasovagal syncope or delayed orthostatic hypotension is suspected IIa; electrophysiology study in selected suspected arrhythmic syncope IIa, B-NR; head imaging, carotid imaging and routine EEG III, B-NR.', 'Troponin and the score: troponin was not sent in 52% of derivation and 41% of validation patients and counted as normal; the sites used different assays.', 'QRS axis: the score card and the validation use under −30° or over 100°; tables in the derivation paper print over 110°.'],
     tiers: ['ACC/AHA/HRS 2017: classes as shown', 'PE testing: expert practice']});
 
   /* 8. Before going home */
   if (applies && c.g !== 'high'){
-    var bl = ['Driving: know the local rules and discuss them with the patient (IIa). The guideline\'s expert-consensus table suggests, for example, 1 month without symptoms after syncope of undetermined cause.', 'Follow-up with a primary care doctor, or cardiology if a cardiac cause is still possible.'];
+    var bl = ['Driving: know the local rules and discuss them with the patient (IIa). ' + (i.dx === 'vv' ? 'The guideline\'s expert-consensus table suggests no restriction for a vasovagal faint with no faint in the past year, and 1 month with 1 to 6 a year.' : 'The guideline\'s expert-consensus table suggests, for example, 1 month without symptoms after syncope of undetermined cause.'), 'Follow-up with a primary care doctor, or cardiology if a cardiac cause is still possible.'];
     if (i.dx === 'vv' || i.vv) bl.unshift('Explain the reflex faint and its good prognosis (I); counter-pressure manoeuvres if there is enough warning (IIa): crossing the legs, tensing the arms, squatting.');
     if (o && o.kind === 'oh') bl.unshift('Review and reduce drugs that lower the pressure (IIa).');
-    if (i.h_age) bl.push('Older adults: syncope can present as a fall without a clear story; a comprehensive approach with geriatric expertise helps (IIa).');
+    if (i.h_age) bl.push('If over 75: syncope can present as a fall without a clear story; a comprehensive approach with geriatric expertise helps (IIa).');
     cards.push({id: 'c-home', label: 'Before going home', head: 'Explain, plan the follow-up, and talk about driving', list: bl,
       why: 'A clear explanation and a plan for recurrence are part of the treatment.',
       more: ['Guideline: education about the vasovagal diagnosis and prognosis I, C-EO; physical counter-pressure manoeuvres IIa, B-R (with a sufficiently long warning); reducing or withdrawing drugs that cause hypotension IIa, B-NR; knowing local driving laws and discussing them IIa, C-EO; in older adults (over 75), a comprehensive approach with geriatric expertise IIa, C-EO, and considering syncope in nonaccidental falls IIa, B-NR. Midodrine, fludrocortisone and beta blockers for recurrent vasovagal syncope are clinic decisions, so no doses are given here.'],
@@ -549,9 +550,9 @@ function plausible(i){
 
 var TRIALS = [
   {q: 'Can a score find who is safe to send home? (CSRS derivation)', d: 'Prospective cohort, 6 Canadian emergency departments, 4030 adults within 24 hours of syncope; 43 candidate predictors; serious outcomes adjudicated at 30 days.', r: 'Serious outcomes in 147 (3.6%). Nine predictors kept; C statistic 0.88. Expected risk from 0.4% at a score of −3 to 83.6% at 11. Sensitivity 99.2% at a threshold of −2 or higher.', c: 'Built the score. A derivation study: it needed validation.', cite: 'Thiruganasambandamoorthy V et al. CMAJ 2016;188:E289', doi: '10.1503/cmaj.151469'},
-  {q: 'How long should the monitor stay on? (Monitoring duration)', d: 'Prospective cohort, 6 emergency departments, 5581 adults; time to arrhythmia by score group (abstract read).', r: '30-day arrhythmic outcome: low 0.4%, medium 8.7%, high 25.3%. Half found within 2 hours (low) or 6 hours (medium, high); 91.7% in medium and high within 15 days, including all ventricular arrhythmias.', c: 'Suggests 2 to 6 hours of department monitoring by risk, then 15-day outpatient monitoring for selected medium and all high-risk patients. Observational.', cite: 'Thiruganasambandamoorthy V et al. Circulation 2019;139:1396', doi: '10.1161/CIRCULATIONAHA.118.036088'},
+  {q: 'How long should the monitor stay on? (Monitoring duration)', d: 'Prospective cohort, 6 emergency departments, 5581 adults; time to arrhythmia by score group (abstract read).', r: '30-day arrhythmic outcome: low 0.4%, medium 8.7%, high 25.3%. Half found within 2 hours (low) or 6 hours (medium, high); 91.7% in medium and high within 15 days, including all ventricular arrhythmias.', c: 'Supports matching monitoring time to risk, and 15-day outpatient monitoring for selected medium-risk and all high-risk patients discharged. Observational.', cite: 'Thiruganasambandamoorthy V et al. Circulation 2019;139:1396', doi: '10.1161/CIRCULATIONAHA.118.036088'},
   {q: 'Does the score hold in new patients? (CSRS validation)', d: 'Prospective cohort, 9 Canadian academic emergency departments, 3819 adults within 24 hours of syncope, 2014 to 2018.', r: 'Serious outcomes in 139 (3.6%); AUC 0.91. Very low 0.2%, low 0.7%, medium 8.0%, high 19.2%, very high 51.3%. No death or ventricular arrhythmia in very low or low risk. At a threshold of −1: sensitivity 97.8%, specificity 44.3%.', c: 'Supports discharge at very low and low risk. Academic centres in one country; troponin missing in 41%.', cite: 'Thiruganasambandamoorthy V et al. JAMA Intern Med 2020;180:737', doi: '10.1001/jamainternmed.2020.0288'},
-  {q: 'Does admission find more? (Admission benefit)', d: 'Propensity-matched analysis of two prospective cohorts, 11 sites, 8183 adults; 743 (9.1%) admitted.', r: 'Admitted patients had more serious events detected (OR 5.0, 95% CI 3.3–7.4), but no difference in death (OR 1.0, 0.4–2.7) or ventricular arrhythmia (OR 2.0, 0.7–6.0). The gain was small at very low and low risk.', c: 'Admission mainly finds nonfatal arrhythmias that outpatient monitoring can also find. Observational, with ascertainment bias.', cite: 'Krishnan RJ et al. CMAJ 2020;192:E1198', doi: '10.1503/cmaj.191637'},
+  {q: 'Does admission find more? (Admission benefit)', d: 'Propensity-matched analysis of two prospective cohorts, 11 sites, 8183 adults; 743 (9.1%) admitted.', r: 'Admitted patients had more serious events detected (OR 5.0, 95% CI 3.3–7.4), but no difference in death (OR 1.0, 0.4–2.7) or ventricular arrhythmia (OR 2.0, 0.7–6.0). The gain was small at very low and low risk.', c: 'Admission found more nonfatal arrhythmias (OR 5.1, 2.9–8.8) and nonarrhythmic events (OR 6.3, 2.9–13.5) but did not change death or ventricular arrhythmia. Observational, with ascertainment bias.', cite: 'Krishnan RJ et al. CMAJ 2020;192:E1198', doi: '10.1503/cmaj.191637'},
   {q: 'How often is syncope a pulmonary embolism? (PESIT)', d: 'Systematic workup in 560 patients admitted to 11 Italian hospitals for a first syncope (mean age 76), whether or not another explanation was found.', r: 'Pulmonary embolism in 17.3% (95% CI 14.2–20.5): 12.7% with an alternative explanation and 25.4% without.', c: 'Raised concern about missed embolism in admitted patients. Not an emergency department rate.', cite: 'Prandoni P et al. N Engl J Med 2016;375:1524', doi: '10.1056/NEJMoa1602172'},
   {q: 'And in all emergency department patients? (Costantino)', d: 'Retrospective administrative data, 5 databases in 4 countries, 1,671,944 adults seen for syncope.', r: 'Pulmonary embolism in 0.06% to 0.55% of all patients and 0.15% to 2.10% of those admitted.', c: 'Embolism is rare in syncope overall: test when the picture suggests it, not routinely. Administrative codes may undercount.', cite: 'Costantino G et al. JAMA Intern Med 2018;178:356', doi: '10.1001/jamainternmed.2017.8175'}
 ];
@@ -580,7 +581,7 @@ function arrow(x1, y1, x2, y2, hot){ var c = hot === 'bad' ? 'var(--bad)' : hot 
 /* 1. Three ways to faint */
 var MECH = {
   norm: {n: 'Normal', bad: [], sub: ['', '', ''], line: 'Blood pressure is the output of the heart against the tone of the vessels. Output depends on the blood returning to the heart, the heart rate and the pump. When the pressure to the brain falls for a few seconds, consciousness is lost.'},
-  reflex: {n: 'Reflex', bad: ['hr', 'tone'], sub: ['', 'slows', 'relaxes'], line: 'A reflex faint: a trigger sets off a reflex that relaxes the vessels, slows the heart, or both. It needs upright posture and recovers quickly lying down.'},
+  reflex: {n: 'Reflex', bad: ['hr', 'tone'], sub: ['', 'slows', 'relaxes'], line: 'A reflex faint: a trigger sets off a reflex that relaxes the vessels, slows the heart, or both. It usually happens upright and recovers quickly lying down.'},
   orth: {n: 'Orthostatic', bad: ['ret', 'tone'], sub: ['pools', '', 'stays loose'], line: 'Orthostatic: on standing, blood pools in the legs and gut. Normally the vessels tighten to hold the pressure; with drugs, low volume or autonomic failure they cannot.'},
   cardiac: {n: 'Cardiac', bad: ['hr'], sub: ['', 'output falls', ''], line: 'Cardiac: the output itself falls, from an arrhythmia (too slow or too fast) or an obstruction such as aortic stenosis. It can happen lying down or during effort.'}
 };
@@ -701,9 +702,10 @@ function watchSVG(k){
     var y = 22 + n * 40, on = r[0] === k, col = n === 0 ? 'var(--ok)' : n === 1 ? 'var(--warn)' : 'var(--bad)';
     h += tx(20, y, r[1] + ' · ' + r[2], {a: 'start', w: on ? 700 : 400, c: on ? 'var(--ink)' : 'var(--muted)'});
     h += '<rect x="20" y="' + (y + 6) + '" width="' + (r[3] - 20) + '" height="12" rx="3" style="fill:' + col + ';opacity:' + (on ? 1 : 0.8) + '"/>';
-    h += '<rect x="' + r[3] + '" y="' + (y + 6) + '" width="' + (X.d15 - r[3]) + '" height="12" rx="3" style="fill:none;stroke:' + col + ';stroke-width:' + (on ? 2 : 1) + ';stroke-dasharray:4 3"/>';
+    if (n === 0) h += tx(r[3] + 8, y + 16, '0.2% left after', {a: 'start', c: on ? 'var(--ink)' : 'var(--muted)'});
+    else h += '<rect x="' + r[3] + '" y="' + (y + 6) + '" width="' + (X.d15 - r[3]) + '" height="12" rx="3" style="fill:none;stroke:' + col + ';stroke-width:' + (on ? 2 : 1) + ';stroke-dasharray:4 3"/>';
   });
-  h += tx(176, 196, 'solid: first half found · dashed: the rest', {w: 600});
+  h += tx(176, 196, 'solid: first half · dashed: most of the rest', {w: 600});
   return h + '</svg>';
 }
 
@@ -883,7 +885,7 @@ drawInputs(); render(); fromHash();
 "learn-mech": [["Mechanism", "Consciousness needs a steady flow of blood to the brain. Flow follows blood pressure, which is the heart's output against the tone of the vessels. A reflex faint lowers the tone, the rate, or both; an orthostatic faint lets blood pool so the output falls on standing; a cardiac faint lowers the output directly."], ["Why it matters", "The mechanism sets the risk. Reflex and orthostatic faints are rarely dangerous in themselves; a cardiac faint can be the first sign of an arrhythmia or obstruction that kills. That is why the evaluation is built to find the cardiac ones."], ["Common trap", "Calling a faint vasovagal because the patient was standing. A faint without warning, during exertion, or in someone with heart disease needs the cardiac causes looked at first."]],
 "learn-ortho": [["Mechanism", "Standing moves blood into the legs and gut. Baroreceptors sense the fall and the autonomic system tightens the vessels and speeds the heart within seconds. If the vessels cannot tighten (drugs, autonomic failure) or there is too little blood (dehydration, bleeding), the pressure stays down."], ["Why it matters", "The pattern points to the cause: a fall with a brisk heart-rate rise suggests volume loss or drugs; a fall with little rise suggests autonomic failure; a rise with no fall is POTS or compensation. Each is treated differently."], ["Common trap", "Stopping at a normal 3-minute reading. Initial orthostatic hypotension is over within seconds and delayed orthostatic hypotension comes after 3 minutes, so the story of symptoms on standing still counts."]],
 "learn-score": [["Mechanism", "The score adds what the evaluation already holds: a vasovagal story and diagnosis lower it; heart disease, an abnormal pressure, a raised troponin and ECG signs of conduction disease or a long QT raise it. Each item marks a route to arrhythmia or another serious outcome."], ["Why it matters", "It gives a number to a decision that varies a great deal between clinicians, and in validation it identified a large group with very low risk who gain little from admission."], ["Common trap", "Scoring a patient the score was not built for: someone with a serious cause already found, a seizure, a head injury, or a patient seen long after the event. Those need the cause treated, not a score."]],
-"learn-ecg": [["Mechanism", "A wide QRS or an abnormal axis shows disease in the conduction system, which can progress to complete heart block. A long QT lengthens repolarization and allows torsades. Both can cause a sudden faint without warning."], ["Why it matters", "The ECG is the one test every patient gets, and three of its findings are score items. A conduction block or a dangerous rhythm on the ECG makes the cause serious and moves the patient to admission."], ["Common trap", "Reading the QT without correcting for rate, or missing the drugs and low potassium or magnesium that lengthen it. Acquired long QT is far more common in hospital than the inherited kind."]],
+"learn-ecg": [["Mechanism", "A wide QRS or an abnormal axis shows disease in the conduction system, which can progress to complete heart block. A long QT lengthens repolarization and allows torsades. Both can cause a sudden faint without warning."], ["Why it matters", "The ECG is the one test every patient gets, and three of its findings are score items. Mobitz II, complete heart block, symptomatic conduction disease or a dangerous rhythm on the ECG makes the cause serious and moves the patient to admission."], ["Common trap", "Reading the QT without correcting for rate, or missing the drugs and low potassium or magnesium that lengthen it. Acquired long QT is far more common in hospital than the inherited kind."]],
 "learn-watch": [["Mechanism", "If an arrhythmia caused the faint, it tends to recur. Most that will be found are found early, which is why monitoring time can be matched to the risk group."], ["Why it matters", "A few hours of monitoring catches much of the early risk, and a 15-day outpatient monitor can catch most of the rest without a hospital stay for patients who are safe to go home."], ["Common trap", "Treating a quiet night on telemetry as proof that there is no arrhythmia. In medium and high risk, many arrhythmias appeared after the first hours, within 15 days."]],
 "trials": [["Mechanism", "These are cohort studies: they follow what happened to patients and link it to what was found at the first visit. They show risk, not the effect of a treatment."], ["Why it matters", "They are the basis for sending low-risk patients home and for not testing everyone for pulmonary embolism, two of the decisions that most change the cost and the harm of a syncope admission."], ["Common trap", "Reading a hospital rate as an emergency department rate. Pulmonary embolism was common in older patients admitted for syncope, but rare across all patients seen for syncope."]]
 };
