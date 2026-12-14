@@ -373,7 +373,7 @@ function groupCard(i, e, c){
 function testCard(i, c){
   var k = {id: 'c-tests', label: 'What to send', head: 'The workup that sorts the groups'};
   k.list = ['ECG and BNP or NT-proBNP.', 'Routine bloods, HIV and thyroid tests, and immunology for connective tissue disease (I, C).', 'Pulmonary function tests with DLCO (I, C) and an arterial blood gas.', 'V/Q scan (I, C); CT pulmonary angiography if chronic clots are suspected (I, C).', 'Chest CT in every patient (IIa, C).', 'Abdominal ultrasound for portal hypertension (I, C).'];
-  if (i.drug) k.list.push('Urine drug screen for methamphetamine (substance use, or idiopathic PAH).');
+  if (i.drug || !(c.rf || c.pe || c.lh || c.lu)) k.list.push('Urine drug screen for methamphetamine (substance use, or idiopathic PAH).');
   if (c.pe) k.list.push('Antiphospholipid testing when chronic clots are suspected.');
   k.why = 'Each test removes or confirms a group before the cath, so the cath answers one question rather than five.';
   k.tiers = ['Bloods, HIV, thyroid, immunology: I, C', 'PFTs with DLCO: I, C', 'V/Q scan: I, C', 'Chest CT: IIa, C', 'Abdominal ultrasound: I, C', 'Drug screen, antiphospholipid tests: 7th World Symposium 2024'];
@@ -505,7 +505,8 @@ function clashCard(i){
   var k = {id: 'c-clash', label: 'Drug safety'};
   if (c.length){ k.head = c.length === 1 ? 'A dangerous combination' : c.length + ' dangerous combinations'; k.guards = c.map(function(t){ return {bad: true, t: t}; });
     var cg = (i.nitr && (i.pde || i.rio)) || (i.pde && i.rio) || (i.veri && (i.rio || i.pde));
-    k.why = cg ? 'PDE5 inhibitors, riociguat, vericiguat and nitrates all raise cGMP; together they can drop the blood pressure severely.' : (i.cyc && i.bos) ? 'Cyclosporine raises bosentan levels sharply, and glyburide with bosentan raises the risk of liver injury.' : 'These drugs can harm a fetus, so pregnancy is excluded before and during treatment.'; }
+    var pg = i.preg && (i.bos || i.era || i.rio || i.veri || i.sota);
+    k.why = [cg ? 'PDE5 inhibitors, riociguat, vericiguat and nitrates all raise cGMP; together they can drop the blood pressure severely.' : '', (i.cyc && i.bos) ? 'Cyclosporine raises bosentan levels sharply, and glyburide with bosentan raises the risk of liver injury.' : '', pg ? 'These drugs can harm a fetus, so pregnancy is excluded before and during treatment.' : ''].filter(Boolean).join(' '); }
   else { k.head = 'No clash among what is ticked'; k.sub = 'Before any new order:'; k.list = [];
     if (i.pde || i.rio) k.list.push('No nitrates' + (i.pde && !i.rio ? ', and never riociguat' : i.rio && !i.pde ? ', no PDE5 inhibitor and no vericiguat' : '') + '.');
     if (i.bos) k.list.push('Bosentan: no cyclosporine or glyburide; liver tests monthly (aminotransferases); a REMS remains for liver injury.');
