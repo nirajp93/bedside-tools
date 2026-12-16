@@ -508,7 +508,7 @@
    clinician learning it) and data-v="pt" (plain words to say to a patient). Only one shows at a time, chosen
    by one switch that is remembered across every tool on this device, like light/dark.
    A tool marks where the switch goes with an empty <div data-voice-switch></div> (as many as it likes; they
-   stay in step). Pages with no [data-v] content get no switch. JS-drawn content reads window.BT_VOICE() and
+   stay in step). Pages with no data-v="sci"/"pt" content get no switch. JS-drawn content reads window.BT_VOICE() and
    listens for the 'bt-voice' event on document to redraw. */
 (function () {
   var KEY = 'bt-voice', root = document.documentElement;
@@ -540,10 +540,31 @@
     if (!quiet) { try { document.dispatchEvent(new CustomEvent('bt-voice', { detail: v })); } catch (e) {} }
   }
   window.BT_VOICE = function () { return root.getAttribute('data-voice') === 'pt' ? 'pt' : 'sci'; };
+  // Tools with their own Go deeper renderer call btVoiceDeep(details, chapterId) after drawing it. It reads the
+  // tool's NUANCE and PT_DEEP (written by scripts/apply-voice.mjs), adds "The nuance" to the science rows and an
+  // "Explain it to a patient" version beside them. Works on .dpx rows and on <dl> rows.
+  window.btVoiceDeep = function (det, id) {
+    if (!det || det.getAttribute('data-vd')) return det;
+    det.setAttribute('data-vd', '1');
+    var N = window.NUANCE && window.NUANCE[id], P = window.PT_DEEP && window.PT_DEEP[id];
+    var body = det.querySelector('.dpx, dl'); if (!body) return det;
+    var dl = body.tagName === 'DL';
+    function e(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+    function row(k, t) { return dl ? '<dt>' + k + '</dt><dd>' + e(t) + '</dd>' : '<div><span class="dl">' + k + '</span><p>' + e(t) + '</p></div>'; }
+    if (N) body.insertAdjacentHTML('beforeend', row('The nuance', N));
+    if (!P) return det;
+    var sum = det.querySelector('summary');
+    if (sum) sum.innerHTML = '<span data-v="sci">' + sum.innerHTML + '</span><span data-v="pt">Explain it to a patient</span>';
+    body.setAttribute('data-v', 'sci');
+    var tag = dl ? 'dl' : 'div';
+    body.insertAdjacentHTML('afterend', '<' + tag + ' class="' + body.className + '" data-v="pt">' +
+      row('Say it simply', P[0]) + row('Picture it', P[1]) + row('Check they got it', P[2]) + '</' + tag + '>');
+    return det;
+  };
   function build() {
     // A tool that marks two-voice content but places no switch gets one at the top of each tab panel holding
     // such content (or, with no tabs, just before the first card that holds it).
-    var marked = document.querySelectorAll('[data-v]');
+    var marked = document.querySelectorAll('[data-v="sci"],[data-v="pt"]'); // tools also use data-v for their own values
     for (var m = 0; m < marked.length; m++) {
       var el = marked[m], panel = el.closest('[role="tabpanel"]');
       var spot = panel || el.closest('.card') || el.parentNode;
