@@ -83,4 +83,10 @@ which one shows. Reference: `lipids` (first tool to carry it; others follow in b
 - What changes per voice: Learn chapter leads, plate captions, Go deeper (Science adds a "The nuance" row;
   Patient shows "Say it simply", "Picture it", "Check they got it"), diagram labels, and a "To the patient:"
   line on result cards. Answers, doses, warnings and evidence tiers never change with the voice.
+- If a tool marks `data-v` content but places no host, `theme.js` puts the switch at the top of each tab panel
+  that holds it (or before the first such card when there are no tabs), including chapters a tool draws later.
+- Tools with the standard Go deeper renderer get both voices from one JSON file
+  (`{"<chapter id>": {"nuance": "...", "pt": ["say it", "picture it", "\"teach-back?\""]}}`):
+  `node scripts/apply-voice.mjs <slug> <voice.json>` checks the chapter ids, writes the `voice-data` block and
+  swaps in the two-voice renderer. Every sentence still goes through the content audit first.
 
