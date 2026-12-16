@@ -83,6 +83,9 @@ A tool adds nothing for this and must work with no connection after one load. **
 Everything runs in the browser. Nothing entered is sent or stored beyond the page session; no analytics.
 Never ask for a name, record number or date of birth. A future "save for later" list is phone-only, stores the
 topic name and date on the device only, has no accounts or sync, and requires updating the privacy wording.
+`theme.js` sets a Content-Security-Policy on every page (self only; inline script and style allowed; images and
+media also from `data:` and `blob:`), so the browser itself refuses any request to another site. A tool that seems
+to need an outside source needs a change to the rule here first, never a change to the policy in one tool.
 
 ## Lab import
 
