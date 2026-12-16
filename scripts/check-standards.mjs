@@ -216,6 +216,14 @@ const ROUTES = [
   ['blood sugar 40', 'cross-cover#pg-hypoglycemia', ['cross-cover#pg-hyperglycemia']],
   ['glucose 600', 'cross-cover#pg-hyperglycemia', ['cross-cover#pg-hypoglycemia']],
   ['2 mg lorazepam', 'sedation#d-lor', []],
+  ['inr 8', 'reversal#drug', []],
+  ['inr 8 no bleeding', 'reversal#drug', []],
+  ['intubation drugs', 'airway#paralytic', []],
+  ['sats 85', 'oxygen-niv#inputs', []],
+  // Topics no tool covers yet, where a near-miss would be unsafe (GAPS in search.js): no best match, never these.
+  ['stroke tpa', null, ['pe-highrisk#contra', 'pe-highrisk']],
+  ['tpa for stroke', null, ['pe-highrisk#contra', 'pe-highrisk']],
+  ['pe tpa', 'pe-highrisk#category', []],
 ];
 try {
   const box = { window: {} };
