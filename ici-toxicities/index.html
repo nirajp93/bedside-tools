@@ -178,14 +178,14 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent)}
   <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
 </div>
 
-<div class="panel on" id="p-tox" role="tabpanel" aria-labelledby="t-tox">
+<div class="panel on" id="p-tox" role="tabpanel" aria-labelledby="t-tox" data-example="66-year-old with melanoma on ipilimumab plus nivolumab, 5 more watery stools a day than usual with cramping, no fever, eating and drinking." data-ex-set='{"#n-stools": "5", "[data-t=\"colitis.pain\"]": true}'>
   <div id="tox-in">
   <div class="card" id="organ">
     <p class="label">1 · Which organ</p>
     <div class="states wrapit" id="orgseg" role="group" aria-label="Organ"></div>
     <div class="grid">
-      <div class="field fwide"><span class="qlab" id="agentlab">Checkpoint inhibitor</span><div class="states wrapit" id="agent" role="group" aria-labelledby="agentlab" style="margin-top:4px"><button class="sbtn wr" data-a="pd1" aria-pressed="true">PD-1 or PD-L1 alone</button><button class="sbtn wr" data-a="ctla4" aria-pressed="false">CTLA-4 alone (ipilimumab, tremelimumab)</button><button class="sbtn wr" data-a="combo" aria-pressed="false">PD-1 + CTLA-4 combination</button></div></div>
-      <div class="field"><label for="wt">Weight (kg)</label><input id="wt" inputmode="decimal" autocomplete="off" placeholder="e.g. 70"></div>
+      <div class="field fwide"><span class="qlab" id="agentlab">Checkpoint inhibitor</span><div class="states wrapit" id="agent" role="group" aria-labelledby="agentlab" style="margin-top:4px"><button class="sbtn wr" data-a="pd1" aria-pressed="true">PD-1 or PD-L1 alone</button><button class="sbtn wr" data-a="ctla4" aria-pressed="false">CTLA-4 alone (ipilimumab, tremelimumab)</button><button class="sbtn wr" data-a="combo" aria-pressed="false" data-ex-tap>PD-1 + CTLA-4 combination</button></div></div>
+      <div class="field"><label for="wt">Weight (kg)</label><input id="wt" data-ex="78" inputmode="decimal" autocomplete="off" placeholder="e.g. 70"></div>
     </div>
     <p class="note" id="agentnote" style="margin:8px 0 0">PD-1: pembrolizumab, nivolumab, cemiplimab, dostarlimab. PD-L1: atezolizumab, durvalumab, avelumab.</p>
   </div>
@@ -194,7 +194,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent)}
     <div id="gradebox"><p class="empty">Pick the organ first.</p></div>
   </div>
   </div>
-  <div id="tox-out">
+  <div id="tox-out" data-ex-out>
     <div id="planbox"></div>
     <div class="refgrid">
       <div class="card" id="rules"><p class="label">Every organ unless it says otherwise</p><h2>General rules by grade</h2><div id="rulesbox"></div></div>
@@ -900,7 +900,7 @@ function read(org){
   (s.picks || []).forEach(function(p){ i[p[0]] = st.p[org + '.' + p[0]] || null; });
   return i;
 }
-function drawOrg(){ $('orgseg').innerHTML = E.ORG.map(function(o){ return '<button class="sbtn" data-o="' + o[0] + '" aria-pressed="' + (st.org === o[0]) + '">' + esc(o[1]) + '</button>'; }).join(''); }
+function drawOrg(){ $('orgseg').innerHTML = E.ORG.map(function(o){ return '<button class="sbtn" data-o="' + o[0] + '" aria-pressed="' + (st.org === o[0]) + '"' + (o[0] === 'colitis' ? ' data-ex-tap' : '') + '>' + esc(o[1]) + '</button>'; }).join(''); }
 function optList(key, list){ return '<div class="opts" data-p="' + key + '">' + list.map(function(c){ return '<button class="opt" data-v="' + c[0] + '" aria-pressed="' + (st.p[key] === c[0]) + '"><span>' + esc(c[1]) + '</span></button>'; }).join('') + '</div>'; }
 function segList(key, list){ return '<div class="states wrapit" data-p="' + key + '" role="group">' + list.map(function(c){ return '<button class="sbtn" data-v="' + c[0] + '" aria-pressed="' + (st.p[key] === c[0]) + '">' + esc(c[1]) + '</button>'; }).join('') + '</div>'; }
 function drawInputs(){
@@ -913,7 +913,7 @@ function drawInputs(){
   if (s.ticks) h += '<div class="checks">' + s.ticks.map(function(t){ var k = org + '.' + t[0]; return '<label class="chk"><input type="checkbox" data-t="' + k + '"' + (st.t[k] ? ' checked' : '') + '><span>' + esc(t[1]) + '</span></label>'; }).join('') + '</div>';
   $('gradebox').innerHTML = h;
 }
-$('orgseg').addEventListener('click', function(e){ var b = e.target.closest('[data-o]'); if (!b) return; st.org = b.getAttribute('data-o'); drawOrg(); drawInputs(); render(); });
+$('orgseg').addEventListener('click', function(e){ var b = e.target.closest('[data-o]'); if (!b) return; st.org = st.org === b.getAttribute('data-o') ? null : b.getAttribute('data-o'); drawOrg(); drawInputs(); render(); });
 $('gradebox').addEventListener('input', function(e){ var k = e.target.getAttribute('data-n'); if (k){ st.v[k] = e.target.value; render(); } });
 $('gradebox').addEventListener('change', function(e){ var k = e.target.getAttribute('data-t'); if (k){ st.t[k] = e.target.checked; render(); } });
 $('gradebox').addEventListener('click', function(e){ var b = e.target.closest('[data-v]'); if (!b) return; var k = b.parentNode.getAttribute('data-p'); st.p[k] = st.p[k] === b.getAttribute('data-v') ? null : b.getAttribute('data-v'); drawInputs(); render(); });
@@ -1228,7 +1228,7 @@ $('practice').addEventListener('click', function(e){
     $('ans' + n).innerHTML = '<p><b>' + (z === o.icik ? 'Right: ' : 'The tool says: ') + esc(label) + '.</b> ' + esc(c.p) + '</p><p class="sub"><b>' + esc(o.head) + '.</b></p>' + (o.why ? '<p class="sub">' + esc(o.why) + '</p>' : '') + '<div class="row"><button class="btn ghost" data-load="' + n + '">Open in the tool</button></div>';
     $('ans' + n).hidden = false; return; }
   var l = e.target.closest('[data-load]');
-  if (l){ var c2 = CASES[+l.getAttribute('data-load')], i = c2.i, org = c2.org, s = SPEC[org];
+  if (l){ if (window.btExample) window.btExample.leave(); var c2 = CASES[+l.getAttribute('data-load')], i = c2.i, org = c2.org, s = SPEC[org];
     st.org = org; agentSet(i.agent || 'pd1'); $('wt').value = i.wt || '';
     (s.nums || []).forEach(function(x){ st.v[org + '.' + x[0]] = i[x[0]] != null ? String(i[x[0]]) : ''; });
     (s.ticks || []).forEach(function(x){ st.t[org + '.' + x[0]] = !!i[x[0]]; });
