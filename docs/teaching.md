@@ -1,6 +1,7 @@
 # How tools teach: layered depth and visual teaching
 
 One page per tool serves both the shift and the learning. There is no Learn/Work mode and no depth setting.
+The one exception is the site-wide **Explain for: Science / Patient** switch (below).
 Principle: as few taps and settings as possible; show the right thing by default.
 
 ## The result card (every tool)
@@ -64,4 +65,28 @@ lives in one `<script id="deeper-data">` block at the end of the tool, keyed by 
 - Dimmed states stay readable (group opacity 0.74 or more); a ruled-out cause greys its name, not its reason.
 - Before a pull request, open every tab and sheet at 390 px and check for clipped, overlapping and low-contrast
   text, in light and dark.
+
+## Explain for: Science / Patient (owner's rule, 2026-12-13)
+
+Every explanation can come in two voices, and one switch, remembered across the site like light/dark, chooses
+which one shows. Reference: `lipids` (first tool to carry it; others follow in batches).
+
+- **Science** (`data-v="sci"`, the default): mechanism, the nuance a future specialist should know (molecular
+  pathway, genetics, Mendelian randomization, trial caveats), and the evidence tier.
+- **Patient** (`data-v="pt"`): plain words a clinician can say to a patient, an analogy, and a teach-back
+  question. No jargon, no doses or thresholds beyond the tool's own, nothing that overclaims (a patient line is
+  audited like any other sentence).
+- Mark up both versions side by side: `<p data-v="sci">…</p><p data-v="pt">…</p>`. `theme.js` hides the one not
+  chosen. Put `<div data-voice-switch></div>` at the top of each tab that has two-voice content (Learn, and any
+  tab with patient scripts); `theme.js` draws the switch there. JS-drawn figures read `window.BT_VOICE()` and
+  redraw on the `bt-voice` event (SVG text cannot hold the `data-v` spans).
+- What changes per voice: Learn chapter leads, plate captions, Go deeper (Science adds a "The nuance" row;
+  Patient shows "Say it simply", "Picture it", "Check they got it"), diagram labels, and a "To the patient:"
+  line on result cards. Answers, doses, warnings and evidence tiers never change with the voice.
+- If a tool marks `data-v` content but places no host, `theme.js` puts the switch at the top of each tab panel
+  that holds it (or before the first such card when there are no tabs), including chapters a tool draws later.
+- Tools with the standard Go deeper renderer get both voices from one JSON file
+  (`{"<chapter id>": {"nuance": "...", "pt": ["say it", "picture it", "\"teach-back?\""]}}`):
+  `node scripts/apply-voice.mjs <slug> <voice.json>` checks the chapter ids, writes the `voice-data` block and
+  swaps in the two-voice renderer. Every sentence still goes through the content audit first.
 

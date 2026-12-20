@@ -28,9 +28,6 @@ footer{max-width:760px;margin:0 auto;padding:12px 16px 40px;font-size:var(--fs-s
 #app-guide *{box-sizing:border-box}
 #app-guide[data-mode=pt]{font-size:var(--fs-lg)}
 #app-guide .ghead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0}
-#app-guide .seg{display:flex;border:1px solid var(--line);border-radius:var(--r-pill);overflow:hidden;flex:none}
-#app-guide .seg button{font:inherit;font-size:var(--fs-ui);min-height:44px;padding:6px 14px;border:0;background:transparent;color:var(--ink2);cursor:pointer}
-#app-guide .seg button.on{background:var(--ink);color:var(--bg)}
 #app-guide .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 6px;scrollbar-width:none}
 #app-guide .tabs::-webkit-scrollbar{display:none}
 #app-guide .tabs button{flex:none;font:inherit;font-size:var(--fs-ui);min-height:44px;padding:7px 14px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--card);color:var(--ink2);cursor:pointer}
@@ -240,7 +237,7 @@ footer{max-width:760px;margin:0 auto;padding:12px 16px 40px;font-size:var(--fs-s
 </div></nav>
 <div class="wrap">
 <section class="panel" id="app-guide" role="tabpanel" aria-labelledby="tab-guide" data-mode="pv">
-<div class="ghead"><p class="sub" style="margin:0">Every method: brands, effectiveness, pros and cons.</p><div class="seg" role="group" aria-label="Audience"><button id="modePv" class="on" aria-pressed="true">Provider</button><button id="modePt" aria-pressed="false">Patient</button></div></div>
+<div class="ghead"><p class="sub" style="margin:0">Every method: brands, effectiveness, pros and cons.</p><div data-voice-switch></div></div>
 <div class="tabs" id="g-tabs" aria-label="Quick guide sections"></div>
 <div class="main" id="g-main"></div>
 </section>
@@ -663,10 +660,10 @@ const FAQ=[
 const APP=document.getElementById("app-guide");
 const $=s=>APP.querySelector(s);
 const esc=s=>String(s);
-let mode="pv";
+let mode=(window.BT_VOICE&&BT_VOICE()==="pt")?"pt":"pv"; // the site-wide Explain for switch (theme.js): Science = provider view, Patient = patient view
 const isPt=()=>mode==="pt";
-function setMode(m){mode=m;APP.dataset.mode=m;$("#modePv").classList.toggle("on",m==="pv");$("#modePt").classList.toggle("on",m==="pt");$("#modePv").setAttribute("aria-pressed",m==="pv");$("#modePt").setAttribute("aria-pressed",m==="pt");route()}
-$("#modePv").onclick=()=>setMode("pv");$("#modePt").onclick=()=>setMode("pt");
+function setMode(m){mode=m;APP.dataset.mode=m;route()}
+APP.dataset.mode=mode;document.addEventListener("bt-voice",e=>setMode(e.detail==="pt"?"pt":"pv"));
 
 /* Illustrations (original, schematic) */
 function blister(active){let d="";for(let k=0;k<28;k++){const c=k%7,r=Math.floor(k/7);d+=`<circle cx="${(20+c*13.3).toFixed(1)}" cy="${32+r*18}" r="5.2" fill="${k<active?"var(--h)":"var(--card)"}" stroke="currentColor" stroke-width="1.5"/>`}return `<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="8" y="16" width="104" height="90" rx="10" fill="var(--tint)" stroke="currentColor" stroke-width="3"/>${d}</svg>`}
