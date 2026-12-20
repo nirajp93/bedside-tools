@@ -195,20 +195,20 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent)}
   <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
 </div>
 
-<div class="panel on" id="p-rbc" role="tabpanel" aria-labelledby="t-rbc">
+<div class="panel on" id="p-rbc" role="tabpanel" aria-labelledby="t-rbc" data-example="74-year-old with known coronary disease on the medical ward with pneumonia, not bleeding, no chest pain." data-ex-set='{"#rbcticks [data-k=cvd]": true, "#sitseg [data-v=stable]": true}'>
   <div>
   <div data-lab-import class="card" id="red">
     <p class="label">Red cells</p>
     <p class="qn" id="situation"><b>Situation.</b> Pick the one that fits best.</p>
     <div class="opts" id="sitseg" role="group" aria-label="Situation"></div>
     <div class="grid">
-      <div class="field"><label for="hb">Hemoglobin (g/dL)</label><input id="hb" data-lab="hgb" inputmode="decimal" autocomplete="off" placeholder="e.g. 7.4"></div>
+      <div class="field"><label for="hb">Hemoglobin (g/dL)</label><input id="hb" data-lab="hgb" data-ex="7.4" inputmode="decimal" autocomplete="off" placeholder="e.g. 7.4"></div>
       <div></div>
     </div>
     <div class="checks one" id="rbcticks"></div>
   </div>
   </div>
-  <div id="rout"></div>
+  <div id="rout" data-ex-out></div>
   <div class="refgrid">
     <div class="card" id="rbc-table"><p class="label">Every situation</p><h2>Red-cell thresholds and the trial behind each</h2><div id="sittable"></div></div>
     <div class="card" id="massive"><p class="label">Bleeding fast</p><h2>Massive transfusion</h2><div id="massbox"></div></div>
@@ -868,7 +868,7 @@ function runCase(c){ return c.k === 'rbc' ? rbc(c.i) : c.k === 'plt' ? platelets
 $('practice').addEventListener('click', function(e){
   var b = e.target.closest('[data-z]'); if (b){ var n = +b.parentNode.getAttribute('data-case'), c = CASES[n], o = runCase(c), yes = o.tx === true, pick = b.getAttribute('data-z') === 'y';
     $('ans' + n).innerHTML = '<p><b>' + (pick === yes ? 'Right: ' : 'The tool says: ') + (yes ? 'transfuse.' : 'do not transfuse.') + '</b> ' + esc(c.p) + '</p><p class="sub"><b>' + esc(o.head) + '.</b></p>' + (o.why ? '<p class="sub">' + esc(o.why) + '</p>' : '') + '<div class="row"><button class="btn ghost" data-load="' + n + '">Open in the tool</button></div>'; $('ans' + n).hidden = false; return; }
-  var l = e.target.closest('[data-load]'); if (l){ var c2 = CASES[+l.getAttribute('data-load')], i = c2.i;
+  var l = e.target.closest('[data-load]'); if (l){ if (window.btExample) window.btExample.leave(); var c2 = CASES[+l.getAttribute('data-load')], i = c2.i;
     if (c2.k === 'rbc'){ st.sit = i.sit; st.t.cvd = !!i.cvd; st.t.sym = !!i.sym; st.t.fast = !!i.fast; $('hb').value = i.hb; drawInputs(); render(); show('t-rbc'); }
     else if (c2.k === 'plt'){ st.psit = i.psit; st.t.imm = !!i.imm; $('plt').value = i.plt; drawInputs(); render(); show('t-pp'); }
     else { st.qsit = i.qsit; $('inr').value = i.inr != null ? i.inr : ''; $('fib').value = i.fib != null ? i.fib : ''; drawInputs(); render(); show('t-pp'); }
