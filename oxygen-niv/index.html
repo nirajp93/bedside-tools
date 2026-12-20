@@ -127,7 +127,7 @@ footer p{margin:0 0 8px}
   <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
 </div>
 
-<div class="panel on" id="p-assess" role="tabpanel" aria-labelledby="t-assess">
+<div class="panel on" id="p-assess" role="tabpanel" aria-labelledby="t-assess" data-example="59-year-old with pneumonia, no lung disease, 2 hours into high flow at 50 L/min and FiO2 60%; still breathing fast." data-ex-set='{"#cause [data-c=hypox]": true, "#device [data-d=hfnc]": true}'>
   <div>
     <div data-lab-import class="card" id="inputs">
       <div class="grp" id="cause-grp">
@@ -142,19 +142,19 @@ footer p{margin:0 0 8px}
         <p class="label">On now</p>
         <div class="seg" id="device"></div>
         <div class="fields">
-          <div class="fld" id="flow-f"><label for="flow">Flow, L/min</label><input id="flow" type="number" inputmode="decimal" min="0" max="80" autocomplete="off"></div>
-          <div class="fld" id="fio2-f"><label for="fio2">FiO2, %</label><input id="fio2" type="number" inputmode="decimal" min="21" max="100" autocomplete="off"></div>
-          <div class="fld"><label for="hrs">Hours on it</label><input id="hrs" type="number" inputmode="decimal" min="0" max="240" autocomplete="off"></div>
+          <div class="fld" id="flow-f"><label for="flow">Flow, L/min</label><input id="flow" data-ex="50" type="number" inputmode="decimal" min="0" max="80" autocomplete="off"></div>
+          <div class="fld" id="fio2-f"><label for="fio2">FiO2, %</label><input id="fio2" data-ex="60" type="number" inputmode="decimal" min="21" max="100" autocomplete="off"></div>
+          <div class="fld"><label for="hrs">Hours on it</label><input id="hrs" data-ex="2" type="number" inputmode="decimal" min="0" max="240" autocomplete="off"></div>
         </div>
       </div>
       <div class="grp" id="vitals">
         <p class="label">Numbers</p>
         <div class="fields">
-          <div class="fld"><label for="spo2">SpO2, %</label><input id="spo2" type="number" inputmode="decimal" min="50" max="100" autocomplete="off"></div>
-          <div class="fld"><label for="rr">Resp. rate</label><input id="rr" type="number" inputmode="decimal" min="4" max="70" autocomplete="off"></div>
-          <div class="fld"><label for="ph">pH</label><input id="ph" data-lab="ph_a" type="number" inputmode="decimal" step="0.01" min="6.8" max="7.8" autocomplete="off"></div>
-          <div class="fld"><label for="paco2">PaCO2, mm Hg</label><input id="paco2" data-lab="pco2_a" type="number" inputmode="decimal" min="10" max="150" autocomplete="off"></div>
-          <div class="fld"><label for="pao2">PaO2, mm Hg</label><input id="pao2" data-lab="pao2" type="number" inputmode="decimal" min="20" max="600" autocomplete="off"></div>
+          <div class="fld"><label for="spo2">SpO2, %</label><input id="spo2" data-ex="92" type="number" inputmode="decimal" min="50" max="100" autocomplete="off"></div>
+          <div class="fld"><label for="rr">Resp. rate</label><input id="rr" data-ex="34" type="number" inputmode="decimal" min="4" max="70" autocomplete="off"></div>
+          <div class="fld"><label for="ph">pH</label><input id="ph" data-ex="7.45" data-lab="ph_a" type="number" inputmode="decimal" step="0.01" min="6.8" max="7.8" autocomplete="off"></div>
+          <div class="fld"><label for="paco2">PaCO2, mm Hg</label><input id="paco2" data-ex="33" data-lab="pco2_a" type="number" inputmode="decimal" min="10" max="150" autocomplete="off"></div>
+          <div class="fld"><label for="pao2">PaO2, mm Hg</label><input id="pao2" data-ex="64" data-lab="pao2" type="number" inputmode="decimal" min="20" max="600" autocomplete="off"></div>
         </div>
         <p class="note" style="margin:8px 0 0">Blood gas values are optional. A venous gas gives pH and a rough PaCO2, not PaO2.</p>
       </div>
@@ -165,7 +165,7 @@ footer p{margin:0 0 8px}
       <div class="row"><button class="btn ghost" id="clear">Clear</button></div>
     </div>
   </div>
-  <div id="results" aria-live="polite"></div>
+  <div id="results" aria-live="polite" data-ex-out></div>
 </div>
 
 <div class="panel" id="p-dev" role="tabpanel" aria-labelledby="t-dev">
@@ -662,12 +662,13 @@ function blank(){ return {cause:null, ext:'high', dev:null, flow:null, fio2:null
 st = blank();
 var NUMS = ['flow','fio2','hrs','spo2','rr','ph','paco2','pao2'];
 function segHtml(arr, cur, attr){ return arr.map(function(a){ return '<button class="sbtn" ' + attr + '="' + a[0] + '" aria-pressed="' + (cur === a[0]) + '">' + esc(a[1]) + '</button>'; }).join(''); }
+function putSeg(host, arr, on){ var bs = host.querySelectorAll('button'); if (bs.length !== arr.length) return false; [].forEach.call(bs, function(b, n){ b.setAttribute('aria-pressed', String(on(arr[n][0]))); }); return true; }
 function render(){
-  $('cause').innerHTML = segHtml(CAUSES, st.cause, 'data-c');
-  $('ext').innerHTML = segHtml(EXTS, st.ext, 'data-e');
+  if (!putSeg($('cause'), CAUSES, function(k){ return st.cause === k; })) $('cause').innerHTML = segHtml(CAUSES, st.cause, 'data-c');
+  if (!putSeg($('ext'), EXTS, function(k){ return st.ext === k; })) $('ext').innerHTML = segHtml(EXTS, st.ext, 'data-e');
   $('ext-grp').hidden = st.cause !== 'postext';
-  $('device').innerHTML = segHtml(DEVICES, st.dev, 'data-d');
-  $('flags').innerHTML = FLAGS.map(function(f){ return '<button class="sbtn" data-f="' + f[0] + '" aria-pressed="' + !!st.flags[f[0]] + '">' + esc(f[1]) + '</button>'; }).join('');
+  if (!putSeg($('device'), DEVICES, function(k){ return st.dev === k; })) $('device').innerHTML = segHtml(DEVICES, st.dev, 'data-d');
+  if (!putSeg($('flags'), FLAGS, function(k){ return !!st.flags[k]; })) $('flags').innerHTML = FLAGS.map(function(f){ return '<button class="sbtn" data-f="' + f[0] + '" aria-pressed="' + !!st.flags[f[0]] + '">' + esc(f[1]) + '</button>'; }).join('');
   $('flow-f').hidden = !(st.dev === 'nc' || st.dev === 'mask' || st.dev === 'nrb' || st.dev === 'hfnc');
   $('fio2-f').hidden = !(st.dev === 'venturi' || st.dev === 'hfnc' || st.dev === 'niv');
   NUMS.forEach(function(k){ var v = st[k]; $(k).value = has(v) ? v : ''; });
@@ -867,7 +868,7 @@ function caseState(n){ var s = blank(), i = CASES[n].i; Object.keys(i).forEach(f
 $('practice').addEventListener('click', function(e){
   var a = e.target.getAttribute('data-ans'), l = e.target.getAttribute('data-load');
   if (a != null){ var box = $('ans' + a); box.innerHTML = '<p>' + esc(POINT[a]) + '</p>' + resultsHtml(caseState(+a), true); box.hidden = false; e.target.hidden = true; }
-  if (l != null){ st = caseState(+l); render(); show('t-assess'); window.scrollTo(0, 0); }
+  if (l != null){ if (window.btExample) window.btExample.leave(); st = caseState(+l); render(); show('t-assess'); window.scrollTo(0, 0); }
 });
 
 /* ---------- Tabs, pills ---------- */
