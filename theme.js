@@ -629,3 +629,96 @@
   // Another tab changed the theme: follow it.
   window.addEventListener('storage', function (e) { if (e.key === KEY) { apply(saved()); paint(); } });
 })();
+
+/* ---- Explain for: Science / Patient (site-wide voice, owner's rule 2026-12-13) ----
+   Any page can carry two versions of an explanation: data-v="sci" (the mechanism and evidence, for the
+   clinician learning it) and data-v="pt" (plain words to say to a patient). Only one shows at a time, chosen
+   by one switch that is remembered across every tool on this device, like light/dark.
+   A tool marks where the switch goes with an empty <div data-voice-switch></div> (as many as it likes; they
+   stay in step). Pages with no data-v="sci"/"pt" content get no switch. JS-drawn content reads window.BT_VOICE() and
+   listens for the 'bt-voice' event on document to redraw. */
+(function () {
+  var KEY = 'bt-voice', root = document.documentElement;
+  function saved() { try { return localStorage.getItem(KEY) === 'pt' ? 'pt' : 'sci'; } catch (e) { return 'sci'; } }
+  function apply(v) { root.setAttribute('data-voice', v); }
+  apply(saved()); // before first paint
+  var st = document.createElement('style');
+  st.textContent =
+    'html[data-voice="pt"] [data-v="sci"],html:not([data-voice="pt"]) [data-v="pt"]{display:none!important}' +
+    '.bt-voice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}' +
+    '.bt-voice .bt-vl{font-family:var(--mono);font-size:var(--fs-xs,12px);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}' +
+    '.bt-voice .bt-vg{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--line);border-radius:var(--r-ctl,6px)}' +
+    '.bt-voice button{min-height:44px;min-width:96px;padding:0 14px;border:0;border-radius:4px;background:transparent;font:inherit;font-size:var(--fs-ui,14px);font-weight:500;color:var(--muted);cursor:pointer}' +
+    '.bt-voice button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:600}' +
+    '.bt-voice .bt-vh{flex-basis:100%;font-size:var(--fs-sm,13px);color:var(--muted);margin:0}';
+  document.head.appendChild(st);
+  var NAMES = { sci: 'Science', pt: 'Patient' };
+  var HINT = { sci: 'Mechanism, nuance and evidence, for you.', pt: 'Plain words and analogies to say to a patient.' };
+  function paint() {
+    var v = root.getAttribute('data-voice');
+    var b = document.querySelectorAll('[data-voice-set]');
+    for (var i = 0; i < b.length; i++) b[i].setAttribute('aria-pressed', String(b[i].getAttribute('data-voice-set') === v));
+    var h = document.querySelectorAll('.bt-voice .bt-vh');
+    for (var j = 0; j < h.length; j++) h[j].textContent = HINT[v];
+  }
+  function set(v, quiet) {
+    try { if (v === 'sci') localStorage.removeItem(KEY); else localStorage.setItem(KEY, v); } catch (e) {}
+    apply(v); paint();
+    if (!quiet) { try { document.dispatchEvent(new CustomEvent('bt-voice', { detail: v })); } catch (e) {} }
+  }
+  window.BT_VOICE = function () { return root.getAttribute('data-voice') === 'pt' ? 'pt' : 'sci'; };
+  // Tools with their own Go deeper renderer call btVoiceDeep(details, chapterId) after drawing it. It reads the
+  // tool's NUANCE and PT_DEEP (written by scripts/apply-voice.mjs), adds "The nuance" to the science rows and an
+  // "Explain it to a patient" version beside them. Works on .dpx rows and on <dl> rows.
+  window.btVoiceDeep = function (det, id) {
+    if (!det || det.getAttribute('data-vd')) return det;
+    det.setAttribute('data-vd', '1');
+    var N = window.NUANCE && window.NUANCE[id], P = window.PT_DEEP && window.PT_DEEP[id];
+    var body = det.querySelector('.dpx, dl'); if (!body) return det;
+    var dl = body.tagName === 'DL';
+    function e(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+    function row(k, t) { return dl ? '<dt>' + k + '</dt><dd>' + e(t) + '</dd>' : '<div><span class="dl">' + k + '</span><p>' + e(t) + '</p></div>'; }
+    if (N) body.insertAdjacentHTML('beforeend', row('The nuance', N));
+    if (!P) return det;
+    var sum = det.querySelector('summary');
+    if (sum) sum.innerHTML = '<span data-v="sci">' + sum.innerHTML + '</span><span data-v="pt">Explain it to a patient</span>';
+    body.setAttribute('data-v', 'sci');
+    var tag = dl ? 'dl' : 'div';
+    body.insertAdjacentHTML('afterend', '<' + tag + ' class="' + body.className + '" data-v="pt">' +
+      row('Say it simply', P[0]) + row('Picture it', P[1]) + row('Check they got it', P[2]) + '</' + tag + '>');
+    return det;
+  };
+  function build() {
+    // A tool that marks two-voice content but places no switch gets one at the top of each tab panel holding
+    // such content (or, with no tabs, just before the first card that holds it).
+    var marked = document.querySelectorAll('[data-v="sci"],[data-v="pt"]'); // tools also use data-v for their own values
+    for (var m = 0; m < marked.length; m++) {
+      var el = marked[m], panel = el.closest('[role="tabpanel"]');
+      var spot = panel || el.closest('.card') || el.parentNode;
+      if (!spot || (panel && panel.querySelector('[data-voice-switch]')) || (!panel && document.querySelector('[data-voice-switch]'))) continue;
+      var nh = document.createElement('div');
+      nh.setAttribute('data-voice-switch', '');
+      if (panel) panel.insertBefore(nh, panel.firstChild); else spot.parentNode.insertBefore(nh, spot);
+    }
+    var hosts = document.querySelectorAll('[data-voice-switch]');
+    for (var i = 0; i < hosts.length; i++) {
+      var h = hosts[i];
+      if (h.firstChild) continue;
+      h.className += ' bt-voice';
+      h.innerHTML = '<span class="bt-vl" id="bt-vl' + i + '">Explain for</span><span class="bt-vg" role="group" aria-labelledby="bt-vl' + i + '">' +
+        ['sci', 'pt'].map(function (k) { return '<button type="button" data-voice-set="' + k + '">' + NAMES[k] + '</button>'; }).join('') +
+        '</span><p class="bt-vh"></p>';
+    }
+    paint();
+  }
+  function ready() {
+    build();
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-voice-set]') : null;
+      if (t) set(t.getAttribute('data-voice-set'));
+      else setTimeout(build, 30); // a tool may draw its Learn chapters on demand; give them a switch too
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
+  window.addEventListener('storage', function (e) { if (e.key === KEY) { apply(saved()); paint(); try { document.dispatchEvent(new CustomEvent('bt-voice', { detail: saved() })); } catch (x) {} } });
+})();
