@@ -133,7 +133,7 @@ footer p{margin:0 0 8px}
   <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
 </div>
 
-<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool">
+<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool" data-example="81-year-old on apixaban for atrial fibrillation with melena, hemoglobin down from 11.8 to 8.9, last dose 6 hours ago." data-ex-set='{"#bleedticks [data-k=hgb]": true, "#bleedticks [data-k=gi]": true, "#bleedticks [data-k=adm]": true, "#agseg [data-v=apix]": true}'>
   <div id="inputs">
   <div class="card" id="drug">
     <p class="label">The anticoagulant</p>
@@ -148,16 +148,16 @@ footer p{margin:0 0 8px}
   <div data-lab-import class="card" id="numbers">
     <p class="label">Numbers · fill in what you have</p>
     <div class="grid" id="nums">
-      <div class="field" data-for="all"><label for="wt">Weight (kg)</label><input id="wt" inputmode="decimal" autocomplete="off"></div>
+      <div class="field" data-for="all"><label for="wt">Weight (kg)</label><input id="wt" data-ex="70" inputmode="decimal" autocomplete="off"></div>
       <div class="field" data-for="warf"><label for="inr">INR</label><input id="inr" data-lab="inr" inputmode="decimal" autocomplete="off"></div>
-      <div class="field" data-for="apix riva edox dabi enox fonda"><label for="hrs">Hours since last dose</label><input id="hrs" inputmode="decimal" autocomplete="off"></div>
+      <div class="field" data-for="apix riva edox dabi enox fonda"><label for="hrs">Hours since last dose</label><input id="hrs" data-ex="6" inputmode="decimal" autocomplete="off"></div>
       <div class="field" data-for="dabi"><label for="crcl">CrCl (mL/min)</label><input id="crcl" inputmode="decimal" autocomplete="off"></div>
       <div class="field" data-for="ufh"><label for="rate">Heparin rate (units/h)</label><input id="rate" inputmode="decimal" autocomplete="off"></div>
       <div class="field" data-for="enox"><label for="dose">Last enoxaparin dose (mg)</label><input id="dose" inputmode="decimal" autocomplete="off"></div>
     </div>
   </div>
   </div>
-  <div id="out"></div>
+  <div id="out" data-ex-out></div>
 </div>
 
 <div class="panel" id="p-ag" role="tabpanel" aria-labelledby="t-ag">
@@ -789,7 +789,7 @@ function drawInputs(){
   [].forEach.call($('nums').children, function(f){ var w = f.getAttribute('data-for'); f.hidden = !(st.agent && (w === 'all' || w.split(' ').indexOf(st.agent) >= 0)) || (st.sit === 'inr' && f.firstChild.htmlFor !== 'inr'); });
   $('numbers').hidden = !st.agent;
 }
-$('agseg').addEventListener('click', function(e){ var v = e.target.getAttribute('data-v'); if (v){ st.agent = v; drawInputs(); render(); } });
+$('agseg').addEventListener('click', function(e){ var v = e.target.getAttribute('data-v'); if (v){ st.agent = st.agent === v ? null : v; drawInputs(); render(); } });
 $('sitseg').addEventListener('click', function(e){ var v = e.target.getAttribute('data-v'); if (v){ st.sit = v; drawInputs(); render(); } });
 $('bleedticks').addEventListener('change', function(e){ var k = e.target.getAttribute('data-k'); if (k){ st.t[k] = e.target.checked; render(); } });
 NUMS.forEach(function(k){ $(k).addEventListener('input', render); });
@@ -901,7 +901,7 @@ function rng(seed){ var a = seed >>> 0; return function(){ a |= 0; a = a + 0x6D2
 $('practice').addEventListener('click', function(e){
   var a = e.target.getAttribute('data-ans'), l = e.target.getAttribute('data-load');
   if (a != null){ var c = CASES[a]; var box = $('ans' + a); var b = build(c.i); box.innerHTML = '<p>' + esc(c.p) + '</p>' + b.html.replace(/ id="[^"]*"/g, ''); box.hidden = false; e.target.hidden = true; }
-  if (l != null){ var c2 = CASES[l]; st = {agent: c2.i.agent, sit: c2.i.sit, t: {}}; Object.keys(c2.i).forEach(function(k){ if (c2.i[k] === true) st.t[k] = true; }); drawInputs(); NUMS.forEach(function(k){ $(k).value = c2.i[k] != null ? c2.i[k] : ''; }); render(); show('t-tool'); window.scrollTo(0, 0); }
+  if (l != null){ if (window.btExample) window.btExample.leave(); var c2 = CASES[l]; st = {agent: c2.i.agent, sit: c2.i.sit, t: {}}; Object.keys(c2.i).forEach(function(k){ if (c2.i[k] === true) st.t[k] = true; }); drawInputs(); NUMS.forEach(function(k){ $(k).value = c2.i[k] != null ? c2.i[k] : ''; }); render(); show('t-tool'); window.scrollTo(0, 0); }
 });
 drawInputs(); render(); fromHash();
 })();

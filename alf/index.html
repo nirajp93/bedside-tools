@@ -164,7 +164,7 @@ footer p{margin:0 0 8px}
   <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
 </div>
 
-<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool">
+<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool" data-example="29-year-old woman 3 days after taking about 40 tablets of acetaminophen, now jaundiced and disoriented, no known liver disease." data-ex-set='{"#ticks-l [data-t=fluids]": true, "#livseg [data-v=none]": true, "#heseg [data-v=\"2\"]": true, "#causeseg [data-v=apap]": true}'>
   <div id="inputs">
   <div data-lab-import class="card" id="sort">
     <p class="label">The patient</p>
@@ -174,23 +174,23 @@ footer p{margin:0 0 8px}
     <div class="hegrid" id="heseg" role="group" aria-label="Encephalopathy grade"></div>
     <p class="hint" id="hedesc"></p>
     <div class="grid" style="margin-top:10px">
-      <div class="field"><label for="inr">INR</label><input id="inr" data-lab="inr" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="days">Days from jaundice to confusion</label><input id="days" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="age">Age (years)</label><input id="age" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="wt">Weight (kg)</label><input id="wt" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="inr">INR</label><input id="inr" data-ex="3.8" data-lab="inr" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="days">Days from jaundice to confusion</label><input id="days" data-ex="1" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="age">Age (years)</label><input id="age" data-ex="29" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="wt">Weight (kg)</label><input id="wt" data-ex="62" inputmode="decimal" autocomplete="off"></div>
     </div>
   </div>
   <div class="card" id="labs">
     <p class="label">Labs</p>
     <div class="grid">
-      <div class="field"><label for="bili">Bilirubin (mg/dL)</label><input id="bili" data-lab="bili" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="cr">Creatinine (mg/dL)</label><input id="cr" data-lab="cr" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="ph">Arterial pH</label><input id="ph" data-lab="ph_a" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="hco3">Bicarbonate (mmol/L)</label><input id="hco3" data-lab="hco3" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="lac">Lactate (mmol/L)</label><input id="lac" data-lab="lac" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="nh3">Arterial ammonia (µmol/L)</label><input id="nh3" data-lab="nh3" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="glu">Glucose (mg/dL)</label><input id="glu" data-lab="glu" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="na">Sodium (mmol/L)</label><input id="na" data-lab="na" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="bili">Bilirubin (mg/dL)</label><input id="bili" data-ex="3.4" data-lab="bili" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="cr">Creatinine (mg/dL)</label><input id="cr" data-ex="1.6" data-lab="cr" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="ph">Arterial pH</label><input id="ph" data-ex="7.34" data-lab="ph_a" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="hco3">Bicarbonate (mmol/L)</label><input id="hco3" data-ex="17" data-lab="hco3" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="lac">Lactate (mmol/L)</label><input id="lac" data-ex="2.9" data-lab="lac" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="nh3">Arterial ammonia (µmol/L)</label><input id="nh3" data-ex="110" data-lab="nh3" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="glu">Glucose (mg/dL)</label><input id="glu" data-ex="68" data-lab="glu" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="na">Sodium (mmol/L)</label><input id="na" data-ex="137" data-lab="na" inputmode="decimal" autocomplete="off"></div>
     </div>
     <div class="checks" id="ticks-l"></div>
   </div>
@@ -204,7 +204,7 @@ footer p{margin:0 0 8px}
     <div class="checks" id="ticks-n"></div>
   </div>
   </div>
-  <div id="out"></div>
+  <div id="out" data-ex-out></div>
 </div>
 
 <div class="panel" id="p-causes" role="tabpanel" aria-labelledby="t-causes">
@@ -702,7 +702,7 @@ function cardHTML(c){
   if (more || (c.tiers && c.tiers.length)) h += '<details><summary>More</summary>' + more + (c.tiers || []).map(function(t){ return '<span class="tier">' + esc(t) + '</span>'; }).join('') + '</details>';
   return h + '</div>';
 }
-function seg(host, list, sel){ $(host).innerHTML = list.map(function(x){ return '<button class="sbtn" type="button" data-v="' + x[0] + '" aria-pressed="' + (String(x[0]) === String(sel)) + '">' + esc(x[1]) + '</button>'; }).join(''); }
+function seg(host, list, sel){ var h = $(host), b = h.children; if (b.length === list.length && list.every(function(x, n){ return b[n].getAttribute('data-v') === String(x[0]); })){ list.forEach(function(x, n){ b[n].setAttribute('aria-pressed', String(String(x[0]) === String(sel))); }); return; } h.innerHTML = list.map(function(x){ return '<button class="sbtn" type="button" data-v="' + x[0] + '" aria-pressed="' + (String(x[0]) === String(sel)) + '">' + esc(x[1]) + '</button>'; }).join(''); }
 function ticks(host, list, store){ $(host).innerHTML = list.map(function(t){ return '<label class="chk"><input type="checkbox" data-t="' + t[0] + '"' + (store[t[0]] ? ' checked' : '') + '>' + esc(t[1]) + '</label>'; }).join(''); }
 
 var st = {liv: null, he: null, cause: null, t: {}};
@@ -793,7 +793,7 @@ $('practice').addEventListener('click', function(e){
   var bt = e.target.closest && e.target.closest('button'); if (!bt) return;
   var a = bt.getAttribute('data-ans'), l = bt.getAttribute('data-load');
   if (a != null){ var c = CASES[a], box = $('ans' + a); box.innerHTML = '<p>' + esc(c.p) + '</p>' + build(caseInput(c)).replace(/ id="[^"]*"/g, ''); box.hidden = false; bt.hidden = true; }
-  if (l != null){ var c2 = CASES[l]; st = {liv: has(c2.i.liv) ? c2.i.liv : null, he: has(c2.i.he) ? c2.i.he : null, cause: c2.i.cause || null, t: {}}; TICKS_L.concat(TICKS_N).forEach(function(t){ if (c2.i[t[0]]) st.t[t[0]] = true; }); NUMS.forEach(function(k){ $(k).value = c2.i[k] != null ? c2.i[k] : ''; }); drawInputs(); render(); show('t-tool'); window.scrollTo(0, 0); }
+  if (l != null){ if (window.btExample) window.btExample.leave(); var c2 = CASES[l]; st = {liv: has(c2.i.liv) ? c2.i.liv : null, he: has(c2.i.he) ? c2.i.he : null, cause: c2.i.cause || null, t: {}}; TICKS_L.concat(TICKS_N).forEach(function(t){ if (c2.i[t[0]]) st.t[t[0]] = true; }); NUMS.forEach(function(k){ $(k).value = c2.i[k] != null ? c2.i[k] : ''; }); drawInputs(); render(); show('t-tool'); window.scrollTo(0, 0); }
 });
 drawInputs(); render(); fromHash();
 })();

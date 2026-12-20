@@ -153,7 +153,7 @@ footer p{margin:0 0 8px}
   <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
 </div>
 
-<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool">
+<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool" data-example="72-year-old on apixaban 5 mg twice daily for atrial fibrillation (CHA₂DS₂-VASc 4), booked for an elective hip replacement." data-ex-set='{"#indticks [data-k=af]": true, "#acseg [data-v=api]": true}'>
   <div id="inputs">
   <div class="card" id="drug">
     <p class="label">1 · What they take</p>
@@ -164,13 +164,13 @@ footer p{margin:0 0 8px}
     <div class="checks" id="apticks"></div>
     <div id="asabox" hidden><p class="qn">Aspirin is for</p><div class="states wrapit" id="asaseg" role="group" aria-label="Aspirin indication"></div></div>
     <div class="grid" id="kidney">
-      <div class="field"><label for="crcl">Creatinine clearance (mL/min)</label><input id="crcl" inputmode="decimal" autocomplete="off" placeholder="e.g. 45"></div>
-      <div class="field"><label for="wt">Weight (kg), for bridging doses</label><input id="wt" inputmode="decimal" autocomplete="off" placeholder="e.g. 80"></div>
+      <div class="field"><label for="crcl">Creatinine clearance (mL/min)</label><input id="crcl" data-ex="65" inputmode="decimal" autocomplete="off" placeholder="e.g. 45"></div>
+      <div class="field"><label for="wt">Weight (kg), for bridging doses</label><input id="wt" data-ex="80" inputmode="decimal" autocomplete="off" placeholder="e.g. 80"></div>
     </div>
   </div>
   <div class="card" id="procedure">
     <p class="label">2 · The procedure</p>
-    <div class="field"><label for="proc">Procedure</label><select id="proc"></select></div>
+    <div class="field"><label for="proc">Procedure</label><select id="proc" data-ex="ortho"></select></div>
     <p class="qn" id="bleedrisk">Or set its bleeding risk directly</p>
     <div class="states wrapit" id="bleedseg" role="group" aria-label="Bleeding risk"></div>
     <div class="checks one" id="neurtick"></div>
@@ -181,7 +181,7 @@ footer p{margin:0 0 8px}
     <p class="sub">Decides the clot risk, and with warfarin whether to bridge.</p>
     <div class="checks" id="indticks"></div>
     <div class="sub-in" id="afbox" hidden>
-      <div class="grid"><div class="field"><label for="chads">CHA₂DS₂-VASc</label><input id="chads" inputmode="numeric" autocomplete="off" placeholder="0 to 9"></div><div></div></div>
+      <div class="grid"><div class="field"><label for="chads">CHA₂DS₂-VASc</label><input id="chads" data-ex="4" inputmode="numeric" autocomplete="off" placeholder="0 to 9"></div><div></div></div>
       <div class="checks" id="afticks"></div>
     </div>
     <div class="sub-in" id="valvebox" hidden>
@@ -203,7 +203,7 @@ footer p{margin:0 0 8px}
     </div>
   </div>
   </div>
-  <div id="out"></div>
+  <div id="out" data-ex-out></div>
 </div>
 
 <div class="panel" id="p-ref" role="tabpanel" aria-labelledby="t-ref">
@@ -608,7 +608,7 @@ function read(){
   if (i.stype === 'pob') i.sfor = i.sfor || 'ccd';
   return i;
 }
-function seg(host, list, cur){ host.innerHTML = list.map(function(c){ return '<button class="sbtn" data-v="' + c[0] + '" aria-pressed="' + (String(c[0]) === String(cur)) + '">' + esc(c[1]) + '</button>'; }).join(''); }
+function seg(host, list, cur){ var b = host.children; if (b.length === list.length && list.every(function(c, n){ return b[n].getAttribute('data-v') === String(c[0]); })){ list.forEach(function(c, n){ b[n].setAttribute('aria-pressed', String(String(c[0]) === String(cur))); }); return; } host.innerHTML = list.map(function(c){ return '<button class="sbtn" data-v="' + c[0] + '" aria-pressed="' + (String(c[0]) === String(cur)) + '">' + esc(c[1]) + '</button>'; }).join(''); }
 function ticks(host, list){ host.innerHTML = list.map(function(t){ return '<label class="chk"><input type="checkbox" data-k="' + t[0] + '"' + (st.t[t[0]] ? ' checked' : '') + '><span>' + esc(t[1]) + '</span></label>'; }).join(''); }
 function drawProcSelect(){
   var g = {high: 'High bleeding risk', low: 'Low to moderate bleeding risk', min: 'Minimal bleeding risk'};
@@ -975,7 +975,7 @@ $('practice').addEventListener('click', function(e){
     $('ans' + n).innerHTML = '<p><b>' + (b.getAttribute('data-z') === right ? 'Right: ' : 'The tool says: ') + esc(lab ? lab[1] : right) + '.</b></p>' + (main ? '<p class="sub"><b>' + esc(main.head) + '.</b> ' + esc(main.why || '') + '</p>' : '') + (sp ? '<p class="sub"><b>' + esc(sp.head) + '.</b></p>' : '') + (ap && !main ? '<p class="sub">' + esc(ap.head) + '.</p>' : '') + (c.note ? '<p class="sub">' + esc(c.note) + '</p>' : '') + '<div class="row"><button class="btn ghost" data-load="' + n + '">Open in the tool</button></div>';
     $('ans' + n).hidden = false; return; }
   var l = e.target.closest('[data-load]');
-  if (l){ var c2 = caseIn(CASES[+l.getAttribute('data-load')]);
+  if (l){ if (window.btExample) window.btExample.leave(); var c2 = caseIn(CASES[+l.getAttribute('data-load')]);
     st = st0(); st.ac = c2.ac || null; st.dose = c2.dose || 'tx'; st.asaFor = c2.asaFor || 'sec'; st.proc = c2.proc || ''; st.neur = !!c2.neur && c2.proc !== 'neur'; st.vtype = c2.vtype || null; st.vtime = c2.vtime || null; st.stype = c2.stype || null; st.sfor = c2.sfor || null; st.st = c2.st || null;
     ['asa', 'clo', 'tic', 'pra', 'af', 'valve', 'vte', 'ce', 'recent', 'prior', 'rheum', 'vrf', 'vtehi', 'vtemod', 'stent'].forEach(function(k){ if (c2[k]) st.t[k] = true; });
     $('crcl').value = c2.crcl != null ? c2.crcl : ''; $('wt').value = c2.wt != null ? c2.wt : ''; $('chads').value = c2.chads != null ? c2.chads : ''; $('pdate').value = '';

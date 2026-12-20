@@ -140,7 +140,7 @@ footer p{margin:0 0 8px}
   <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
 </div>
 
-<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool">
+<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool" data-example="76-year-old woman admitted to the ward with a heart failure flare, expected to stay in bed for several days." data-ex-set='{"#vteticks [data-k=hf]": true, "#vteticks [data-k=mob3]": true, "#setseg [data-v=ward]": true, "#sexseg [data-v=f]": true}'>
   <div id="inputs">
   <div data-lab-import class="card" id="patient">
     <p class="label">Patient</p>
@@ -148,11 +148,11 @@ footer p{margin:0 0 8px}
     <p class="note" id="setnote" style="margin:0"></p>
     <div class="states wrapit" id="sexseg" role="group" aria-label="Sex"></div>
     <div class="grid" id="nums">
-      <div class="field"><label for="age">Age</label><input id="age" inputmode="numeric" autocomplete="off"></div>
-      <div class="field"><label for="wt">Weight (kg)</label><input id="wt" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="bmi">BMI</label><input id="bmi" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="crcl">CrCl (mL/min)</label><input id="crcl" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="plt">Platelets (×10³/µL)</label><input id="plt" data-lab="plt" inputmode="numeric" autocomplete="off"></div>
+      <div class="field"><label for="age">Age</label><input id="age" data-ex="76" inputmode="numeric" autocomplete="off"></div>
+      <div class="field"><label for="wt">Weight (kg)</label><input id="wt" data-ex="68" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="bmi">BMI</label><input id="bmi" data-ex="27" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="crcl">CrCl (mL/min)</label><input id="crcl" data-ex="48" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="plt">Platelets (×10³/µL)</label><input id="plt" data-lab="plt" data-ex="230" inputmode="numeric" autocomplete="off"></div>
     </div>
   </div>
   <div class="card" id="vte-risk">
@@ -170,7 +170,7 @@ footer p{margin:0 0 8px}
     <div class="checks" id="modticks" style="margin-top:0"></div>
   </div>
   </div>
-  <div id="out"></div>
+  <div id="out" data-ex-out></div>
 </div>
 
 <div class="panel" id="p-ag" role="tabpanel" aria-labelledby="t-ag">
@@ -621,7 +621,7 @@ function read(){
   Object.keys(st.t).forEach(function(k){ if (st.t[k]) i[k] = true; });
   return i;
 }
-function seg(host, list, cur){ host.innerHTML = list.map(function(c){ return '<button class="sbtn" data-v="' + c[0] + '" aria-pressed="' + (c[0] === cur) + '">' + c[1] + '</button>'; }).join(''); }
+function seg(host, list, cur){ var b = host.children; if (b.length === list.length && list.every(function(c, n){ return b[n].getAttribute('data-v') === String(c[0]); })){ list.forEach(function(c, n){ b[n].setAttribute('aria-pressed', String(c[0] === cur)); }); return; } host.innerHTML = list.map(function(c){ return '<button class="sbtn" data-v="' + c[0] + '" aria-pressed="' + (c[0] === cur) + '">' + c[1] + '</button>'; }).join(''); }
 function ticks(host, list){ host.innerHTML = list.map(function(t){ return '<label class="chk"' + (t[2] ? ' title="' + esc(t[2]) + '"' : '') + '><input type="checkbox" data-k="' + t[0] + '"' + (st.t[t[0]] ? ' checked' : '') + '><span>' + esc(t[1]) + '</span></label>'; }).join('');
   var defs = list.filter(function(t){ return t[2]; }); if (host.nextElementSibling && host.nextElementSibling.className === 'note defs') host.parentNode.removeChild(host.nextElementSibling);
   if (defs.length){ var n = document.createElement('p'); n.className = 'note defs'; n.style.margin = '10px 0 0'; n.innerHTML = defs.map(function(t){ return '<b>' + esc(t[1]) + ':</b> ' + esc(t[2]) + '.'; }).join(' '); host.parentNode.insertBefore(n, host.nextSibling); } }
@@ -631,7 +631,7 @@ function drawInputs(){
   $('setnote').textContent = st.set ? SETNOTE[st.set] : 'Pick where the patient is.';
   ticks($('vteticks'), VTE_T); ticks($('bleedticks'), BLEED_T); ticks($('modticks'), MOD_T);
 }
-$('setseg').addEventListener('click', function(e){ var v = e.target.getAttribute('data-v'); if (v){ st.set = v; drawInputs(); render(); } });
+$('setseg').addEventListener('click', function(e){ var v = e.target.getAttribute('data-v'); if (v){ st.set = st.set === v ? null : v; drawInputs(); render(); } });
 $('sexseg').addEventListener('click', function(e){ var v = e.target.getAttribute('data-v'); if (v){ st.sex = st.sex === v ? null : v; drawInputs(); render(); } });
 ['vteticks','bleedticks','modticks'].forEach(function(id){ $(id).addEventListener('change', function(e){ var k = e.target.getAttribute('data-k'); if (k){ st.t[k] = e.target.checked; render(); } }); });
 NUMS.forEach(function(k){ $(k).addEventListener('input', render); });
@@ -784,7 +784,7 @@ function rng(seed){ var a = seed >>> 0; return function(){ a |= 0; a = a + 0x6D2
 $('practice').addEventListener('click', function(e){
   var a = e.target.getAttribute('data-ans'), l = e.target.getAttribute('data-load');
   if (a != null){ var c = CASES[a]; var box = $('ans' + a); var b = build(c.i); box.innerHTML = '<p>' + esc(c.p) + '</p>' + b.html.replace(/ id="[^"]*"/g, ''); box.hidden = false; e.target.hidden = true; }
-  if (l != null){ var c2 = CASES[l]; NUMS.forEach(function(k){ $(k).value = c2.i[k] != null ? c2.i[k] : ''; }); st = {set: c2.i.set, sex: c2.i.sex || null, t: {}}; Object.keys(c2.i).forEach(function(k){ if (c2.i[k] === true) st.t[k] = true; }); drawInputs(); render(); show('t-tool'); window.scrollTo(0, 0); }
+  if (l != null){ if (window.btExample) window.btExample.leave(); var c2 = CASES[l]; NUMS.forEach(function(k){ $(k).value = c2.i[k] != null ? c2.i[k] : ''; }); st = {set: c2.i.set, sex: c2.i.sex || null, t: {}}; Object.keys(c2.i).forEach(function(k){ if (c2.i[k] === true) st.t[k] = true; }); drawInputs(); render(); show('t-tool'); window.scrollTo(0, 0); }
 });
 drawInputs(); render(); fromHash();
 })();

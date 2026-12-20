@@ -136,18 +136,18 @@ footer p{margin:0 0 8px}
   <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
 </div>
 
-<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool">
+<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool" data-example="46-year-old woman on a combined birth-control pill with pleuritic chest pain, segmental PE on CT, stable on room air." data-ex-set='{"#clotseg [data-v=pe]": true, "#provseg [data-v=minor]": true}'>
   <div id="inputs">
   <div class="card" id="clot">
     <p class="label">The clot</p>
     <div class="states wrapit" id="clotseg" role="group" aria-label="Clot type"></div>
     <div class="grid" id="nums">
-      <div class="field"><label for="wt">Weight (kg)</label><input id="wt" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="crcl">CrCl (mL/min)</label><input id="crcl" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="age">Age</label><input id="age" inputmode="numeric" autocomplete="off"></div>
-      <div class="field pe-only"><label for="hr">Heart rate</label><input id="hr" inputmode="numeric" autocomplete="off"></div>
-      <div class="field pe-only"><label for="sbp">Systolic BP</label><input id="sbp" inputmode="numeric" autocomplete="off"></div>
-      <div class="field pe-only"><label for="spo2">SpO2 (%)</label><input id="spo2" inputmode="numeric" autocomplete="off"></div>
+      <div class="field"><label for="wt">Weight (kg)</label><input id="wt" data-ex="72" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="crcl">CrCl (mL/min)</label><input id="crcl" data-ex="105" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="age">Age</label><input id="age" data-ex="46" inputmode="numeric" autocomplete="off"></div>
+      <div class="field pe-only"><label for="hr">Heart rate</label><input id="hr" data-ex="96" inputmode="numeric" autocomplete="off"></div>
+      <div class="field pe-only"><label for="sbp">Systolic BP</label><input id="sbp" data-ex="128" inputmode="numeric" autocomplete="off"></div>
+      <div class="field pe-only"><label for="spo2">SpO2 (%)</label><input id="spo2" data-ex="96" inputmode="numeric" autocomplete="off"></div>
     </div>
     <div class="checks" id="clotticks"></div>
   </div>
@@ -161,7 +161,7 @@ footer p{margin:0 0 8px}
     <p class="note" id="provnote" style="margin:0"></p>
   </div>
   </div>
-  <div id="out"></div>
+  <div id="out" data-ex-out></div>
 </div>
 
 <div class="panel" id="p-ag" role="tabpanel" aria-labelledby="t-ag">
@@ -708,7 +708,7 @@ function read(){
   allowed.forEach(function(k){ if (st.t[k]) i[k] = true; });
   return i;
 }
-function seg(host, list, cur){ host.innerHTML = list.map(function(c){ return '<button class="sbtn" data-v="' + c[0] + '" aria-pressed="' + (c[0] === cur) + '">' + c[1] + '</button>'; }).join(''); }
+function seg(host, list, cur){ var b = host.children; if (b.length === list.length && list.every(function(c, n){ return b[n].getAttribute('data-v') === String(c[0]); })){ list.forEach(function(c, n){ b[n].setAttribute('aria-pressed', String(c[0] === cur)); }); return; } host.innerHTML = list.map(function(c){ return '<button class="sbtn" data-v="' + c[0] + '" aria-pressed="' + (c[0] === cur) + '">' + c[1] + '</button>'; }).join(''); }
 function ticks(host, list){ host.innerHTML = list.map(function(t){ return '<label class="chk"><input type="checkbox" data-k="' + t[0] + '"' + (st.t[t[0]] ? ' checked' : '') + '>' + t[1] + '</label>'; }).join(''); host.style.display = list.length ? '' : 'none'; }
 function drawInputs(){
   seg($('clotseg'), CLOTS, st.clot); seg($('provseg'), PROVS, st.prov);
@@ -716,7 +716,7 @@ function drawInputs(){
   $('clot').classList.toggle('is-pe', st.clot === 'pe');
   $('provnote').textContent = st.prov ? PROVNOTE[st.prov] : '';
 }
-$('clotseg').addEventListener('click', function(e){ var v = e.target.getAttribute('data-v'); if (v){ st.clot = v; drawInputs(); render(); } });
+$('clotseg').addEventListener('click', function(e){ var v = e.target.getAttribute('data-v'); if (v){ st.clot = st.clot === v ? null : v; drawInputs(); render(); } });
 $('provseg').addEventListener('click', function(e){ var v = e.target.getAttribute('data-v'); if (v){ st.prov = st.prov === v ? null : v; drawInputs(); render(); } });
 ['clotticks','ptticks'].forEach(function(id){ $(id).addEventListener('change', function(e){ var k = e.target.getAttribute('data-k'); if (k){ st.t[k] = e.target.checked; render(); } }); });
 NUMS.forEach(function(k){ $(k).addEventListener('input', render); });
@@ -883,7 +883,7 @@ function rng(seed){ var a = seed >>> 0; return function(){ a |= 0; a = a + 0x6D2
 $('practice').addEventListener('click', function(e){
   var a = e.target.getAttribute('data-ans'), l = e.target.getAttribute('data-load');
   if (a != null){ var c = CASES[a]; var box = $('ans' + a); var b = build(c.i); box.innerHTML = '<p>' + esc(c.p) + '</p>' + b.html.replace(/ id="[^"]*"/g, ''); box.hidden = false; e.target.hidden = true; }
-  if (l != null){ var c2 = CASES[l]; NUMS.forEach(function(k){ $(k).value = c2.i[k] != null ? c2.i[k] : ''; }); st = {clot: c2.i.clot, prov: c2.i.prov || null, t: {}}; Object.keys(c2.i).forEach(function(k){ if (c2.i[k] === true) st.t[k] = true; }); drawInputs(); render(); show('t-tool'); window.scrollTo(0, 0); }
+  if (l != null){ if (window.btExample) window.btExample.leave(); var c2 = CASES[l]; NUMS.forEach(function(k){ $(k).value = c2.i[k] != null ? c2.i[k] : ''; }); st = {clot: c2.i.clot, prov: c2.i.prov || null, t: {}}; Object.keys(c2.i).forEach(function(k){ if (c2.i[k] === true) st.t[k] = true; }); drawInputs(); render(); show('t-tool'); window.scrollTo(0, 0); }
 });
 drawInputs(); render(); fromHash();
 })();
