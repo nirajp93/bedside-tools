@@ -554,10 +554,10 @@
     // Marked controls first, then the ones named in data-ex-set, looked up afresh because the values just
     // entered may have made the tool build them.
     var n = [].slice.call(z.querySelectorAll('[data-ex], [data-ex-tap]')).length;
-    exItems().slice(0, n).concat([null]).forEach(function (it) {
-      if (it === null) { exItems().slice(n).forEach(put); return; }
-      put(it);
-    });
+    exItems().slice(0, n).forEach(put);
+    // One at a time, each looked up just before it is set: a tap can make the tool redraw the controls after it.
+    var set = {}; try { set = JSON.parse(z.getAttribute('data-ex-set') || '{}'); } catch (e) {}
+    Object.keys(set).forEach(function (sel) { var el = z.querySelector(sel); if (el) put([el, set[sel]]); });
     EXS.on = true; exTag();
   }
   function put(it) {
@@ -565,8 +565,9 @@
       if (exTap(el)) {
         // Remember what the group opened on by its value, not its button: some tools redraw their buttons.
         var g = el.closest('[role="group"], .seg') || el.parentNode;
-        if (!EXS.groups.some(function (x) { return x[0] === g; })) { var d0 = g.querySelector('[aria-pressed="true"]'); EXS.groups.push([g, d0 ? exKey(d0) : null]); }
-        if (el.getAttribute('aria-pressed') !== 'true') el.click();
+        var gr = EXS.groups.filter(function (x) { return x[0] === g; })[0];
+        if (!gr) { var d0 = g.querySelector('[aria-pressed="true"]'); gr = [g, d0 ? exKey(d0) : null, []]; EXS.groups.push(gr); }
+        if (el.getAttribute('aria-pressed') !== 'true') { gr[2].push(exKey(el)); el.click(); }
       } else if (el.type === 'checkbox' || el.type === 'radio') { if (!el.checked) el.click(); }
       else {
         if (el.tagName === 'SELECT' && !EXS.selects.some(function (x) { return x[0] === el; })) EXS.selects.push([el, el.value]);
@@ -585,13 +586,20 @@
       else if (el.tagName === 'SELECT') { var d = EXS.selects.filter(function (x) { return x[0] === el; })[0]; el.value = d ? d[1] : ''; exFire(el, 'change'); }
       else { el.value = ''; exFire(el, 'input'); exFire(el, 'change'); }
     });
+    // Each group: tap off every choice the example tapped (several, in a row that takes more than one), then
+    // put back the one it opened on. Buttons are found by value each time, because tools redraw them.
     EXS.groups.forEach(function (g) {
-      if (keep && g[0].contains(keep)) return;
+      var mineK = keep && g[0].contains(keep) ? exKey(keep) : null;
+      var find = function (k) { return [].filter.call(g[0].querySelectorAll('button'), function (b) { return exKey(b) === k; })[0]; };
+      g[2].slice().reverse().forEach(function (k) {
+        if (k === g[1] || k === mineK) return;
+        var b = find(k); if (b && b.getAttribute('aria-pressed') === 'true') b.click();
+      });
+      g[2] = [];
+      if (mineK !== null || g[1] === null) return;
       var now = g[0].querySelector('[aria-pressed="true"]');
-      if (g[1] === null) { if (now) now.click(); return; } // a group that opened with nothing picked: tap it off
       if (now && exKey(now) === g[1]) return;
-      var back = [].filter.call(g[0].querySelectorAll('button'), function (b) { return exKey(b) === g[1]; })[0];
-      if (back) back.click();
+      var back = find(g[1]); if (back) back.click();
     });
     exTag();
   }
@@ -608,6 +616,15 @@
       if (t.tagName === 'BUTTON' && !t.hasAttribute('aria-pressed') && !t.closest('[role="group"]') && !t.hasAttribute('data-ex-leave') && !/^(clear|reset|start over)$/i.test(t.textContent.trim())) return;
       if (e.type === 'beforeinput' && t.tagName === 'INPUT' && t.type !== 'checkbox' && exItems().some(function (it) { return it[0] === t; })) { exLeave(t); return; }
       exLeave(t);
+      // Clearing can make the tool redraw the very control the reader tapped. Then the tap would land on a
+      // detached copy and be lost: cancel it and tap the new one instead.
+      if (e.type === 'click' && !t.isConnected) {
+        var k = t.id ? '#' + (window.CSS && CSS.escape ? CSS.escape(t.id) : t.id) : t.getAttribute('data-k') ? '[data-k="' + t.getAttribute('data-k') + '"]' : t.getAttribute('data-v') ? '[data-v="' + t.getAttribute('data-v') + '"]' : null;
+        var nu = k ? z.querySelector(t.tagName.toLowerCase() + k) : null;
+        if (!nu && t.tagName === 'BUTTON') nu = [].filter.call(z.querySelectorAll('button'), function (b) { return b.textContent.trim() === t.textContent.trim(); })[0];
+        e.preventDefault(); e.stopPropagation();
+        if (nu) setTimeout(function () { nu.click(); }, 0);
+      }
     };
     ['beforeinput', 'click', 'change'].forEach(function (ty) { document.addEventListener(ty, mine, true); });
   }
