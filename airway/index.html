@@ -174,7 +174,7 @@ footer p{margin:0 0 8px}
 </div>
 
 <!-- ================= ASSESS ================= -->
-<section class="panel on" id="p-assess" role="tabpanel" aria-labelledby="t-assess">
+<section class="panel on" id="p-assess" role="tabpanel" aria-labelledby="t-assess" data-example="58-year-old, 85 kg, septic shock from pneumonia, SpO2 86% on high flow and tiring; the ICU team is intubating." data-ex-set='{"#physchips [data-ph=hypox]": true, "#macchips [data-mac=nonan]": true}'>
 <div class="two"><div class="col">
 <div class="card" id="needtube">
 <p class="label">Who needs a tube now</p>
@@ -191,10 +191,10 @@ footer p{margin:0 0 8px}
 <div class="card" id="inputs">
 <p class="label">The patient now</p>
 <div class="grid">
-<div class="fld"><label for="wt">Weight (kg, actual)</label><input id="wt" type="number" inputmode="decimal" min="30" max="250" placeholder="80"></div>
-<div class="fld"><label for="spo2">SpO2 now (%)</label><input id="spo2" type="number" inputmode="numeric" min="50" max="100" placeholder="92"></div>
-<div class="fld"><label for="hr">Heart rate</label><input id="hr" type="number" inputmode="numeric" min="20" max="250" placeholder="110"></div>
-<div class="fld"><label for="sbp">Systolic BP</label><input id="sbp" type="number" inputmode="numeric" min="30" max="260" placeholder="100"></div>
+<div class="fld"><label for="wt">Weight (kg, actual)</label><input id="wt" data-ex="85" type="number" inputmode="decimal" min="30" max="250" placeholder="80"></div>
+<div class="fld"><label for="spo2">SpO2 now (%)</label><input id="spo2" data-ex="86" type="number" inputmode="numeric" min="50" max="100" placeholder="92"></div>
+<div class="fld"><label for="hr">Heart rate</label><input id="hr" data-ex="122" type="number" inputmode="numeric" min="20" max="250" placeholder="110"></div>
+<div class="fld"><label for="sbp">Systolic BP</label><input id="sbp" data-ex="86" type="number" inputmode="numeric" min="30" max="260" placeholder="100"></div>
 </div>
 <p class="readout" id="siout" aria-live="polite"></p>
 <p class="sub" style="margin-top:12px">Physiology that makes the airway dangerous (tap all that apply)</p>
@@ -206,7 +206,7 @@ footer p{margin:0 0 8px}
 <p class="note" style="margin:8px 0 0">Nothing entered is sent or saved.</p>
 </div>
 </div><div class="col">
-<div id="physhost"></div>
+<div id="physhost" data-ex-out></div>
 <div class="card" id="macocha">
 <p class="label">Anatomic difficulty · MACOCHA</p>
 <div class="rchips" id="macchips" role="group" aria-label="MACOCHA items"></div>
@@ -530,11 +530,12 @@ function haeItems(wt){
 
 /* ---------- Render: assess ---------- */
 function chipRow(list, obj, attr){ return list.map(function(x){ return '<button type="button" class="rchip" data-' + attr + '="' + x[0] + '" aria-pressed="' + !!obj[x[0]] + '">' + esc(x[1]) + (x[2] ? '<small>+' + x[2] + '</small>' : '') + '</button>'; }).join(''); }
+function putRow(id, list, obj, attr){ var bs = $(id).querySelectorAll('button'); if (bs.length === list.length) [].forEach.call(bs, function(b, n){ b.setAttribute('aria-pressed', String(!!obj[list[n][0]])); }); else $(id).innerHTML = chipRow(list, obj, attr); }
 function renderChips(){
-  $('physchips').innerHTML = chipRow(PHYS, S.ph, 'ph');
-  $('preochips').innerHTML = chipRow(PREO, S.pre, 'pre');
-  $('suxchips').innerHTML = chipRow(SUX, S.sux, 'sx');
-  $('macchips').innerHTML = chipRow(MAC, S.mac, 'mac');
+  putRow('physchips', PHYS, S.ph, 'ph');
+  putRow('preochips', PREO, S.pre, 'pre');
+  putRow('suxchips', SUX, S.sux, 'sx');
+  putRow('macchips', MAC, S.mac, 'mac');
   $('pihchips').innerHTML = chipRow(PIHF, pihSel, 'pf');
   $('angseg').innerHTML = Object.keys(ANG).map(function(k){ return '<button type="button" class="sbx" data-ang="' + k + '" aria-pressed="' + (S.ang === k) + '">' + esc(ANG[k].n) + '</button>'; }).join('');
 }
@@ -834,7 +835,7 @@ function openSheet(id){ lastFocus = document.activeElement; if (id === 'ramp') {
 function closeSheet(){ $('sheet').hidden = true; $('scrim').hidden = true; $('sheet-b').innerHTML = ''; if (lastFocus) try { lastFocus.focus(); } catch (e) {} }
 function route(){ var h = decodeURIComponent((location.hash || '').slice(1)); if (!h) return; var el = $(h); if (!el) return; var p = el.closest('.panel'); if (p) selectTab(p.id.slice(2)); try { el.scrollIntoView({block:'start'}); } catch (e) {} }
 function renderAll(){ renderAssess(); renderDrugs(); }
-function toggle(obj, k, attr){ obj[k] = !obj[k]; renderChips(); renderAll(); var b = document.querySelector('[data-' + attr + '="' + k + '"]'); if (b) b.focus(); }
+function toggle(obj, k, attr){ obj[k] = !obj[k]; renderChips(); renderAll(); var b = document.querySelector('[data-' + attr + '="' + k + '"]'), a = document.activeElement; if (b && !(a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))) b.focus(); }
 
 document.addEventListener('click', function(e){
   var t = e.target.closest('button, a'); if (!t) return;

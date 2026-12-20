@@ -140,7 +140,7 @@ footer p{margin:0 0 8px}
   <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
 </div>
 
-<div class="panel on" id="p-plan" role="tabpanel" aria-labelledby="t-plan">
+<div class="panel on" id="p-plan" role="tabpanel" aria-labelledby="t-plan" data-example="34-year-old, 80 kg, intubated after a fall with a severe head injury; ICP monitor reading above 22 for 10 minutes, pupils equal." data-ex-set='{"#cseg [data-c=tbi]": true, "#tseg [data-t=sus]": true}'>
   <div>
     <div class="card" id="signs">
       <p class="label">Herniation signs now? Tap any</p>
@@ -159,19 +159,19 @@ footer p{margin:0 0 8px}
       <p class="sub" style="margin:0 0 6px">Cause</p>
       <div class="seg" id="cseg" style="margin-top:0"></div>
       <div class="fields">
-        <div class="field"><label for="f-icp">ICP, mm Hg</label><span class="uw"><input id="f-icp" class="num" data-k="icp" type="number" inputmode="decimal" placeholder="if monitored"><span class="u" aria-hidden="true">mm Hg</span></span></div>
-        <div class="field"><label for="f-map">MAP, mm Hg</label><span class="uw"><input id="f-map" class="num" data-k="map" type="number" inputmode="decimal"><span class="u" aria-hidden="true">mm Hg</span></span></div>
-        <div class="field"><label for="f-paco2">PaCO2, mm Hg</label><span class="uw"><input id="f-paco2" data-lab="pco2_a" class="num" data-k="paco2" type="number" inputmode="decimal"><span class="u" aria-hidden="true">mm Hg</span></span></div>
-        <div class="field"><label for="f-temp">Temperature, °C</label><span class="uw"><input id="f-temp" class="num" data-k="temp" type="number" inputmode="decimal" step="0.1"><span class="u" aria-hidden="true">°C</span></span></div>
-        <div class="field"><label for="f-na">Sodium, mmol/L</label><span class="uw"><input id="f-na" data-lab="na" class="num" data-k="na" type="number" inputmode="decimal"><span class="u" aria-hidden="true">mmol/L</span></span></div>
-        <div class="field"><label for="f-wt">Weight, kg</label><span class="uw"><input id="f-wt" class="num" data-k="wt" type="number" inputmode="decimal"><span class="u" aria-hidden="true">kg</span></span></div>
+        <div class="field"><label for="f-icp">ICP, mm Hg</label><span class="uw"><input id="f-icp" data-ex="26" class="num" data-k="icp" type="number" inputmode="decimal" placeholder="if monitored"><span class="u" aria-hidden="true">mm Hg</span></span></div>
+        <div class="field"><label for="f-map">MAP, mm Hg</label><span class="uw"><input id="f-map" data-ex="85" class="num" data-k="map" type="number" inputmode="decimal"><span class="u" aria-hidden="true">mm Hg</span></span></div>
+        <div class="field"><label for="f-paco2">PaCO2, mm Hg</label><span class="uw"><input id="f-paco2" data-ex="38" data-lab="pco2_a" class="num" data-k="paco2" type="number" inputmode="decimal"><span class="u" aria-hidden="true">mm Hg</span></span></div>
+        <div class="field"><label for="f-temp">Temperature, °C</label><span class="uw"><input id="f-temp" data-ex="37.8" class="num" data-k="temp" type="number" inputmode="decimal" step="0.1"><span class="u" aria-hidden="true">°C</span></span></div>
+        <div class="field"><label for="f-na">Sodium, mmol/L</label><span class="uw"><input id="f-na" data-ex="139" data-lab="na" class="num" data-k="na" type="number" inputmode="decimal"><span class="u" aria-hidden="true">mmol/L</span></span></div>
+        <div class="field"><label for="f-wt">Weight, kg</label><span class="uw"><input id="f-wt" data-ex="80" class="num" data-k="wt" type="number" inputmode="decimal"><span class="u" aria-hidden="true">kg</span></span></div>
       </div>
       <div class="seg" id="tseg"></div>
       <div id="chk-p"></div>
     </div>
   </div>
   <div>
-    <div id="plan-out"></div>
+    <div id="plan-out" data-ex-out></div>
     <div class="card" id="cpp"></div>
     <div class="card" id="avoid">
       <p class="label">Avoid at every tier</p>
@@ -573,13 +573,15 @@ function drawCT(){
 $('ctseg').addEventListener('click', function(e){ var b = e.target.closest('[data-ct]'); if (b){ var k = b.getAttribute('data-ct'); ctOn[k] = !ctOn[k]; drawCT(); } });
 
 /* ---------- Render ---------- */
+/* Choice buttons keep their elements between draws; only the pressed state changes. */
+function setSeg(id, html){ var h = $(id), t = document.createElement('div'); t.innerHTML = html; var a = h.children, b = t.children; if (a.length && a.length === b.length){ for (var n = 0; n < a.length; n++){ a[n].setAttribute('aria-pressed', b[n].getAttribute('aria-pressed')); a[n].className = b[n].className; } } else h.innerHTML = html; }
 function drawInputs(){
-  $('hseg').innerHTML = SIGNS.map(function(s){ return '<button class="sbtn w" data-s="' + s[0] + '" aria-pressed="' + (!!st[s[0]]) + '">' + esc(s[1]) + '</button>'; }).join('');
-  $('gseg').innerHTML = '<button class="sbtn" data-s="' + GCS[0] + '" aria-pressed="' + (!!st[GCS[0]]) + '">' + esc(GCS[1]) + '</button>';
-  $('cseg').innerHTML = CAUSES.map(function(c){ return '<button class="sbtn" data-c="' + c[0] + '" aria-pressed="' + (st.cause === c[0]) + '">' + esc(c[1]) + '</button>'; }).join('');
-  $('tseg').innerHTML = TICKS.map(function(t){ return '<button class="sbtn" data-t="' + t[0] + '" aria-pressed="' + (!!st[t[0]]) + '">' + esc(t[1]) + '</button>'; }).join('');
-  $('oseg').innerHTML = OTICKS.map(function(t){ return '<button class="sbtn" data-t="' + t[0] + '" aria-pressed="' + (!!st[t[0]]) + '">' + esc(t[1]) + '</button>'; }).join('');
-  $('mseg').innerHTML = [[20,'20% bag (0.2 g/mL)'],[25,'25% vial (0.25 g/mL)']].map(function(m){ return '<button class="sbtn" data-m="' + m[0] + '" aria-pressed="' + (st.mconc === m[0]) + '">' + m[1] + '</button>'; }).join('');
+  setSeg('hseg', SIGNS.map(function(s){ return '<button class="sbtn w" data-s="' + s[0] + '" aria-pressed="' + (!!st[s[0]]) + '">' + esc(s[1]) + '</button>'; }).join(''));
+  setSeg('gseg', '<button class="sbtn" data-s="' + GCS[0] + '" aria-pressed="' + (!!st[GCS[0]]) + '">' + esc(GCS[1]) + '</button>');
+  setSeg('cseg', CAUSES.map(function(c){ return '<button class="sbtn" data-c="' + c[0] + '" aria-pressed="' + (st.cause === c[0]) + '">' + esc(c[1]) + '</button>'; }).join(''));
+  setSeg('tseg', TICKS.map(function(t){ return '<button class="sbtn" data-t="' + t[0] + '" aria-pressed="' + (!!st[t[0]]) + '">' + esc(t[1]) + '</button>'; }).join(''));
+  setSeg('oseg', OTICKS.map(function(t){ return '<button class="sbtn" data-t="' + t[0] + '" aria-pressed="' + (!!st[t[0]]) + '">' + esc(t[1]) + '</button>'; }).join(''));
+  setSeg('mseg', [[20,'20% bag (0.2 g/mL)'],[25,'25% vial (0.25 g/mL)']].map(function(m){ return '<button class="sbtn" data-m="' + m[0] + '" aria-pressed="' + (st.mconc === m[0]) + '">' + m[1] + '</button>'; }).join(''));
 }
 function render(){
   var i = inputs(), o = plan(i);
@@ -724,7 +726,7 @@ $('practice').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b) return;
   var a = b.getAttribute('data-ans'), l = b.getAttribute('data-load');
   if (a != null){ var box = $('ans' + a); box.innerHTML = '<p>' + esc(POINT[a]) + '</p>' + caseHtml(CASES[a]); box.hidden = false; b.hidden = true; }
-  if (l != null){ st = {rung:null, cause:'unk', mconc:20, central:false}; var i = CASES[l].i; Object.keys(i).forEach(function(k){ st[k] = i[k]; }); render(); show('t-plan'); window.scrollTo(0, 0); }
+  if (l != null){ if (window.btExample) window.btExample.leave(); st = {rung:null, cause:'unk', mconc:20, central:false}; var i = CASES[l].i; Object.keys(i).forEach(function(k){ st[k] = i[k]; }); render(); show('t-plan'); window.scrollTo(0, 0); }
 });
 
 /* ---------- Tabs, pills ---------- */

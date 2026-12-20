@@ -172,7 +172,7 @@ tr.mark td{font-weight:700;color:var(--accent)}
   <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
 </div>
 
-<div class="panel two on" id="p-dx" role="tabpanel" aria-labelledby="t-dx">
+<div class="panel two on" id="p-dx" role="tabpanel" aria-labelledby="t-dx" data-example="58-year-old with influenza pneumonia, intubated last night for worsening hypoxemia; opacities on both sides, echo normal." data-ex-set='{"#onsetseg [data-v=yes]": true, "#imgseg [data-v=film]": true, "#cardseg [data-v=no]": true, "#riskticks [data-r=pneu]": true, "#supseg [data-v=inv]": true}'>
   <div id="dx-in">
   <div class="card" id="criteria">
     <p class="label">Onset, imaging, cause</p>
@@ -191,15 +191,15 @@ tr.mark td{font-weight:700;color:var(--accent)}
     <p class="label">Support and oxygen</p>
     <div class="states wrapit" id="supseg" role="group" aria-label="Respiratory support" style="margin-top:0"></div>
     <div class="grid grid2">
-      <div class="field"><label for="peep">PEEP or CPAP (cm H2O)</label><input id="peep" data-k="peep" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="fio2">FiO2 (0.21 to 1, or %)</label><input id="fio2" data-k="fio2" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="pao2">PaO2 (mm Hg)</label><input id="pao2" data-lab="pao2" data-k="pao2" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="peep">PEEP or CPAP (cm H2O)</label><input id="peep" data-k="peep" data-ex="10" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="fio2">FiO2 (0.21 to 1, or %)</label><input id="fio2" data-k="fio2" data-ex="0.6" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="pao2">PaO2 (mm Hg)</label><input id="pao2" data-lab="pao2" data-k="pao2" data-ex="78" inputmode="decimal" autocomplete="off"></div>
       <div class="field"><label for="spo2">SpO2 (%) if no PaO2</label><input id="spo2" data-k="spo2" inputmode="decimal" autocomplete="off"></div>
     </div>
     <p class="note" style="margin:10px 0 0">Measure at rest, at least 30 minutes after a change in position, FiO2 or flow.</p>
   </div>
   </div>
-  <div id="dx-out">
+  <div id="dx-out" data-ex-out>
     <div id="defout"></div>
     <div class="card" id="mimics">
       <p class="label">Mimics · workup that narrows</p>
@@ -726,7 +726,7 @@ function cardHTML(c, noId){
   if ((c.more && c.more.length) || (c.tiers && c.tiers.length)) h += '<details><summary>More</summary>' + (c.more || []).map(function(m){ return '<p>' + esc(m) + '</p>'; }).join('') + (c.tiers || []).map(function(t){ return '<span class="tier">' + esc(t) + '</span>'; }).join('') + '</details>';
   return h + '</div>';
 }
-function seg(host, list, cur){ host.innerHTML = list.map(function(c){ return '<button class="sbtn" data-v="' + c[0] + '" aria-pressed="' + (c[0] === cur) + '">' + esc(c[1]) + '</button>'; }).join(''); }
+function seg(host, list, cur){ var bs = host.querySelectorAll('button[data-v]'); if (bs.length === list.length){ [].forEach.call(bs, function(b, n){ b.setAttribute('aria-pressed', String(list[n][0] === cur)); }); return; } host.innerHTML = list.map(function(c){ return '<button class="sbtn" data-v="' + c[0] + '" aria-pressed="' + (c[0] === cur) + '">' + esc(c[1]) + '</button>'; }).join(''); }
 
 /* State shared by both tabs */
 var S = {risk: []}, NUMK = ['peep','fio2','pao2','spo2','plat','ph','paco2','dsince','dvent'];
@@ -743,7 +743,9 @@ function fill(){ document.querySelectorAll('[data-k]').forEach(function(el){ var
 
 function drawSegs(){
   seg($('onsetseg'), ONSET, S.onset); seg($('imgseg'), IMG, S.img); seg($('cardseg'), CARD, S.card); seg($('supseg'), SUP, S.sup);
-  $('riskticks').innerHTML = RISK.map(function(r){ return '<label class="chk"><input type="checkbox" data-r="' + r[0] + '"' + (S.risk.indexOf(r[0]) >= 0 ? ' checked' : '') + '>' + esc(r[1]) + '</label>'; }).join('');
+  var rb = $('riskticks').querySelectorAll('input[data-r]');
+  if (rb.length === RISK.length) [].forEach.call(rb, function(x, n){ x.checked = S.risk.indexOf(RISK[n][0]) >= 0; });
+  else $('riskticks').innerHTML = RISK.map(function(r){ return '<label class="chk"><input type="checkbox" data-r="' + r[0] + '"' + (S.risk.indexOf(r[0]) >= 0 ? ' checked' : '') + '>' + esc(r[1]) + '</label>'; }).join('');
   $('ladticks').innerHTML = TICKS.map(function(t){ return '<label class="chk"><input type="checkbox" data-t="' + t[0] + '"' + (S[t[0]] ? ' checked' : '') + '>' + esc(t[1]) + '</label>'; }).join('');
 }
 [['onsetseg','onset'],['imgseg','img'],['cardseg','card'],['supseg','sup']].forEach(function(p){
@@ -849,7 +851,7 @@ $('practice').addEventListener('click', function(e){
     var lit = L.rungs.filter(function(r){ return r.st === 'now' || r.st === 'cons' || r.st === 'hold'; });
     box.innerHTML = '<p>' + esc(c.p) + '</p><p class="note"><b>Definition:</b> ' + esc(d.cards[0].head) + '.</p><p class="note"><b>Ladder:</b> ' + esc(lit.map(function(r){ return r.n + ' (' + TAG[r.st].toLowerCase() + ')'; }).join('; ') || 'lung protection only') + '.</p>' + (c.res ? '<p class="note"><b>Workup:</b> ' + esc(RESULTS[c.res].n + ': ' + RESULTS[c.res].says) + '</p>' : '');
     box.hidden = false; e.target.hidden = true; }
-  if (l != null){ var c2 = CASES[l]; S = {risk: []}; Object.keys(c2.i).forEach(function(k){ S[k] = Array.isArray(c2.i[k]) ? c2.i[k].slice() : c2.i[k]; }); mimSel = c2.res || null; fill(); drawSegs(); render(); show('t-dx'); window.scrollTo(0, 0); }
+  if (l != null){ if (window.btExample) window.btExample.leave(); var c2 = CASES[l]; S = {risk: []}; Object.keys(c2.i).forEach(function(k){ S[k] = Array.isArray(c2.i[k]) ? c2.i[k].slice() : c2.i[k]; }); mimSel = c2.res || null; fill(); drawSegs(); render(); show('t-dx'); window.scrollTo(0, 0); }
 });
 drawSegs(); render(); fromHash();
 })();
