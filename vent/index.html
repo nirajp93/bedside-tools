@@ -141,13 +141,13 @@ tr.mark td{font-weight:700;color:var(--accent)}
   <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
 </div>
 
-<div class="panel two on" id="p-setup" role="tabpanel" aria-labelledby="t-setup">
+<div class="panel two on" id="p-setup" role="tabpanel" aria-labelledby="t-setup" data-example="62-year-old woman, 160 cm tall and 95 kg, intubated today for ARDS from pneumonia." data-ex-set='{"#sexseg [data-v=f]": true, "#scenseg [data-v=ards]": true}'>
   <div id="setup-in">
   <div class="card" id="size">
     <p class="label">Patient size</p>
     <div class="states wrapit" id="sexseg" role="group" aria-label="Sex" style="margin-top:0"></div>
     <div class="grid grid2">
-      <div class="field"><label for="ht">Height</label><input id="ht" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="ht">Height</label><input id="ht" data-ex="160" inputmode="decimal" autocomplete="off"></div>
       <div class="field"><label for="htu">Unit</label><select id="htu"><option value="cm">cm</option><option value="in">inches</option></select></div>
     </div>
   </div>
@@ -161,7 +161,7 @@ tr.mark td{font-weight:700;color:var(--accent)}
     <div class="tw" id="modetable"></div>
   </div>
   </div>
-  <div id="setup-out"></div>
+  <div id="setup-out" data-ex-out></div>
 </div>
 
 <div class="panel two" id="p-assess" role="tabpanel" aria-labelledby="t-assess">
@@ -690,7 +690,7 @@ function html(o){ return o.cards.map(cardHTML).join(''); }
 
 /* Set up */
 var st = {sex: null, scen: null, lib: {}};
-function seg(host, list, cur){ host.innerHTML = list.map(function(c){ return '<button class="sbtn" data-v="' + c[0] + '" aria-pressed="' + (c[0] === cur) + '">' + esc(c[1]) + '</button>'; }).join(''); }
+function seg(host, list, cur){ var bs = host.querySelectorAll('button[data-v]'); if (bs.length === list.length){ [].forEach.call(bs, function(b, n){ b.setAttribute('aria-pressed', String(list[n][0] === cur)); }); return; } host.innerHTML = list.map(function(c){ return '<button class="sbtn" data-v="' + c[0] + '" aria-pressed="' + (c[0] === cur) + '">' + esc(c[1]) + '</button>'; }).join(''); }
 function readSetup(){ return {sex: st.sex, ht: num('ht'), unit: $('htu').value, scen: st.scen}; }
 var pbwTouched = false;
 function renderSetup(){
@@ -700,8 +700,8 @@ function renderSetup(){
   $('setup-out').innerHTML = html(o);
   if (!pbwTouched && o.pbw && !o.pbw.bad){ $('pbwkg').value = o.pbw.kg; renderAssess(); }
 }
-$('sexseg').addEventListener('click', function(e){ var v = e.target.getAttribute('data-v'); if (v){ st.sex = v; renderSetup(); } });
-$('scenseg').addEventListener('click', function(e){ var v = e.target.getAttribute('data-v'); if (v){ st.scen = v; renderSetup(); } });
+$('sexseg').addEventListener('click', function(e){ var v = e.target.getAttribute('data-v'); if (v){ st.sex = st.sex === v ? null : v; renderSetup(); } });
+$('scenseg').addEventListener('click', function(e){ var v = e.target.getAttribute('data-v'); if (v){ st.scen = st.scen === v ? null : v; renderSetup(); } });
 $('ht').addEventListener('input', renderSetup); $('htu').addEventListener('change', renderSetup);
 $('setup-out').addEventListener('click', function(e){ var f = e.target.getAttribute('data-fio2'); if (f){ peepSel = parseFloat(f); var h = $('setup-out').querySelector('[data-peep]'); if (h) h.innerHTML = peepHTML(); } });
 $('modetable').innerHTML = '<table><thead><tr><th>Mode</th><th>You set</th><th>Varies</th></tr></thead><tbody>' + MODES.map(function(r){ return '<tr><td><b>' + esc(r[0]) + '</b></td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>'; }).join('') + '</tbody></table>';
@@ -808,7 +808,7 @@ function rng(seed){ var a = seed >>> 0; return function(){ a |= 0; a = a + 0x6D2
 $('practice').addEventListener('click', function(e){
   var a = e.target.getAttribute('data-ans'), l = e.target.getAttribute('data-load');
   if (a != null){ var c = CASES[a]; var box = $('ans' + a); box.innerHTML = '<p>' + esc(c.p) + '</p>' + html(ENG[c.tab](c.i)).replace(/ id="[^"]*"/g, ''); box.hidden = false; e.target.hidden = true; }
-  if (l != null){ var c2 = CASES[l], i = c2.i;
+  if (l != null){ if (window.btExample) window.btExample.leave(); var c2 = CASES[l], i = c2.i;
     if (c2.tab === 'setup'){ st.sex = i.sex; st.scen = i.scen; $('ht').value = i.ht; $('htu').value = i.unit; pbwTouched = false; renderSetup(); }
     if (c2.tab === 'assess'){ ['plat','peep','vt','fio2','pao2','spo2','ph'].forEach(function(k){ $(k).value = i[k] != null ? i[k] : ''; }); $('pbwkg').value = i.pbw != null ? i.pbw : ''; pbwTouched = true; $('ards').checked = !!i.ards; renderAssess(); }
     if (c2.tab === 'lib'){ st.lib = {}; Object.keys(i).forEach(function(k){ if (i[k] === true) st.lib[k] = true; }); $('rr').value = i.rr != null ? i.rr : ''; $('vtl').value = i.vtl != null ? i.vtl : ''; drawLib(); }

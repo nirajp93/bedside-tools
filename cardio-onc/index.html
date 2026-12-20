@@ -152,19 +152,19 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent)}
   <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
 </div>
 
-<div class="panel on" id="p-plan" role="tabpanel" aria-labelledby="t-plan">
+<div class="panel on" id="p-plan" role="tabpanel" aria-labelledby="t-plan" data-example="67-year-old woman with early breast cancer about to start doxorubicin (4 cycles, 240 mg/m² in all), treated hypertension, baseline LVEF 58%." data-ex-set='{"#acdose": "240", "#rf-rf [data-k=htn]": true}'>
   <div>
   <div class="card" id="regimen">
     <p class="label">Regimen · tap all that apply</p>
-    <div class="states wrapit" id="regseg" role="group" aria-label="Regimen"></div>
+    <div class="states wrapit" id="regseg" role="group" aria-label="Regimen"><button class="sbtn" data-v="ac" aria-pressed="false" data-ex-tap>Anthracycline</button><button class="sbtn" data-v="her2" aria-pressed="false">HER2-targeted</button><button class="sbtn" data-v="ici" aria-pressed="false">Checkpoint inhibitor</button><button class="sbtn" data-v="vegf" aria-pressed="false">VEGF inhibitor</button><button class="sbtn" data-v="btk" aria-pressed="false">BTK inhibitor</button><button class="sbtn" data-v="fp" aria-pressed="false">5-FU or capecitabine</button><button class="sbtn" data-v="rt" aria-pressed="false">Chest radiation</button></div>
     <div id="regextra"></div>
   </div>
   <div class="card" id="riskfactors">
     <p class="label">Baseline risk · HFA-ICOS</p>
     <p class="sub">Used for anthracyclines, HER2-targeted therapy and VEGF inhibitors. Tick what applies; leave the rest.</p>
     <div class="grid">
-      <div class="field"><label for="age">Age</label><input id="age" inputmode="numeric" autocomplete="off"></div>
-      <div class="field"><label for="lvef">Baseline LVEF %</label><input id="lvef" inputmode="decimal" autocomplete="off" placeholder="if known"></div>
+      <div class="field"><label for="age">Age</label><input id="age" data-ex="67" inputmode="numeric" autocomplete="off"></div>
+      <div class="field"><label for="lvef">Baseline LVEF %</label><input id="lvef" data-ex="58" inputmode="decimal" autocomplete="off" placeholder="if known"></div>
     </div>
     <p class="grp">Heart and vessels</p><div class="checks" id="rf-cv"></div>
     <p class="grp">Baseline blood tests</p><div class="checks" id="rf-bio"></div>
@@ -177,7 +177,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent)}
     <div class="checks" id="rf-after"></div>
   </div>
   </div>
-  <div id="plan-out"></div>
+  <div id="plan-out" data-ex-out></div>
 </div>
 
 <div class="panel" id="p-check" role="tabpanel" aria-labelledby="t-check">
@@ -570,8 +570,8 @@ function readPlan(){
   var dose = $('acdose') ? num('acdose') : null;
   return {regs: P.regs, her2set: P.her2set, acConc: !!P.f.conc, f: P.f, age: age != null && age > 0 && age < 120 ? age : null, lvef: lvef != null && lvef > 5 && lvef < 90 ? lvef : null, dox: P.regs.ac ? doxEq(P.acDrug, dose) : null, mhd: P.regs.rt ? P.mhd : null};
 }
-function seg(host, list, cur){ host.innerHTML = list.map(function(c){ var on = typeof cur === 'object' && cur ? !!cur[c[0]] : String(c[0]) === String(cur); return '<button class="sbtn" data-v="' + c[0] + '" aria-pressed="' + on + '">' + esc(c[1]) + '</button>'; }).join(''); }
-function ticks(host, list, store){ host.innerHTML = list.map(function(t){ return '<label class="chk"><input type="checkbox" data-k="' + t[0] + '"' + (store[t[0]] ? ' checked' : '') + '><span>' + esc(t[1]) + '</span></label>'; }).join(''); }
+function seg(host, list, cur){ var kids = host.children; if (kids.length === list.length && list.every(function(c, n){ return kids[n].getAttribute('data-v') === String(c[0]) && kids[n].textContent === c[1]; })){ list.forEach(function(c, n){ kids[n].setAttribute('aria-pressed', String(typeof cur === 'object' && cur ? !!cur[c[0]] : String(c[0]) === String(cur))); }); return; } host.innerHTML = list.map(function(c){ var on = typeof cur === 'object' && cur ? !!cur[c[0]] : String(c[0]) === String(cur); return '<button class="sbtn" data-v="' + c[0] + '" aria-pressed="' + on + '">' + esc(c[1]) + '</button>'; }).join(''); }
+function ticks(host, list, store){ var ins = host.querySelectorAll('input[data-k]'); if (ins.length === list.length && list.every(function(t, n){ return ins[n].getAttribute('data-k') === t[0]; })){ list.forEach(function(t, n){ ins[n].checked = !!store[t[0]]; }); return; } host.innerHTML = list.map(function(t){ return '<label class="chk"><input type="checkbox" data-k="' + t[0] + '"' + (store[t[0]] ? ' checked' : '') + '><span>' + esc(t[1]) + '</span></label>'; }).join(''); }
 function drawPlanInputs(){
   seg($('regseg'), REGS, P.regs);
   var h = '';
@@ -582,7 +582,8 @@ function drawPlanInputs(){
   if (P.regs.ici) h += '<p class="qn">Checkpoint inhibitor</p><div class="checks"><label class="chk"><input type="checkbox" data-k="dual"' + (P.f.dual ? ' checked' : '') + '><span>Two checkpoint inhibitors</span></label><label class="chk"><input type="checkbox" data-k="irae"' + (P.f.irae ? ' checked' : '') + '><span>Earlier immune-related side effect</span></label></div>';
   if (P.regs.vegf) h += '<p class="qn">VEGF inhibitor</p><div class="checks"><label class="chk"><input type="checkbox" data-k="qtrisk"' + (P.f.qtrisk ? ' checked' : '') + '><span>Other QT risk (QT drugs, low K or Mg)</span></label></div>';
   if (P.regs.rt) h += '<p class="qn">Mean heart dose (ask radiation oncology)</p><div class="states wrapit" id="mhdseg" role="group" aria-label="Mean heart dose"></div>';
-  $('regextra').innerHTML = h;
+  var rk = Object.keys(P.regs).filter(function(k){ return P.regs[k]; }).sort().join(' ');
+  if (rk !== P.rk){ P.rk = rk; $('regextra').innerHTML = h; }
   if (P.regs.her2) seg($('her2seg'), [['early', 'Early (before or after surgery)'], ['met', 'Metastatic']], P.her2set);
   if (P.regs.rt) seg($('mhdseg'), [['lt5', 'Under 5 Gy'], ['5to15', '5–15 Gy'], ['15to25', '15–25 Gy'], ['gt25', 'Over 25 Gy'], ['unk', 'Not known']], P.mhd);
   ticks($('rf-cv'), RF.filter(function(r){ return r[2] === 'cv'; }), P.f);

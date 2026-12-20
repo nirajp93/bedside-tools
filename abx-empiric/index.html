@@ -164,11 +164,12 @@ footer p{margin:0 0 8px}
 <h1>Empiric Antibiotics</h1>
 <p class="purpose">First regimen by syndrome, with the usual pathogens, what covers them, how each drug works, when to switch to oral, and when to stop.</p>
 
+<div id="ex-zone" style="display:contents" data-example="74-year-old admitted with pneumonia on 2 L of oxygen, no recent antibiotics or admissions; a rash with penicillin as a child; CrCl 45." data-ex-set='{"#synlist [data-syn=cap]": true}'>
 <div class="pbar" id="patient">
   <div class="pgrid">
-    <div class="field"><label for="crcl">CrCl mL/min</label><input id="crcl" inputmode="decimal" autocomplete="off"></div>
-    <div class="field"><label for="wt">Weight kg</label><input id="wt" inputmode="decimal" autocomplete="off"></div>
-    <div class="field wide"><label for="allergy">Beta-lactam allergy</label><select id="allergy"><option value="none">None</option><option value="low">Penicillin: rash, non-severe</option><option value="ana">Penicillin: anaphylaxis</option><option value="severe">Severe delayed (SJS, DRESS)</option></select></div>
+    <div class="field"><label for="crcl">CrCl mL/min</label><input id="crcl" data-ex="45" inputmode="decimal" autocomplete="off"></div>
+    <div class="field"><label for="wt">Weight kg</label><input id="wt" data-ex="68" inputmode="decimal" autocomplete="off"></div>
+    <div class="field wide"><label for="allergy">Beta-lactam allergy</label><select id="allergy" data-ex="low"><option value="none">None</option><option value="low">Penicillin: rash, non-severe</option><option value="ana">Penicillin: anaphylaxis</option><option value="severe">Severe delayed (SJS, DRESS)</option></select></div>
   </div>
   <div class="flags">
     <label class="flag"><input type="checkbox" id="hd">Hemodialysis</label>
@@ -189,8 +190,9 @@ footer p{margin:0 0 8px}
 <section class="view" id="p-order" role="tabpanel" aria-labelledby="t-order">
   <div class="guard" style="margin:0 0 14px">National-guideline defaults. Check your antibiogram and formulary before ordering.</div>
   <div class="card" id="syndromes"><p class="label">Syndrome · where is the infection?</p><div id="synlist"></div></div>
-  <div id="out" aria-live="polite"></div>
+  <div id="out" aria-live="polite" data-ex-out></div>
 </section>
+</div>
 
 <section class="view" id="p-doses" role="tabpanel" aria-labelledby="t-doses" hidden>
   <p class="note" id="doses">Every drug the tool uses, at the dose for the kidney function entered above. Bands are creatinine clearance by Cockcroft-Gault, as the FDA labels specify.</p>
@@ -1135,15 +1137,16 @@ $('cases').addEventListener('click', function(e){
   box.innerHTML = orderCard(order(c.s, c.var, p), false).replace(' id="order"', ''); box.hidden = false; b.hidden = true;
 });
 
-$('synlist').addEventListener('click', function(e){ if (e.target.closest('#chg')){ cur.pick = true; renderList(); return; } var b = e.target.closest('button[data-syn]'); if (!b) return; cur.syn = b.getAttribute('data-syn'); cur.pick = false; renderList(); renderOrder(); });
+$('synlist').addEventListener('click', function(e){ if (e.target.closest('#chg')){ cur.pick = true; renderList(); return; } var b = e.target.closest('button[data-syn]'); if (!b) return; cur.syn = b.getAttribute('data-syn'); cur.pick = false; cur.fromEx = !e.isTrusted; renderList(); renderOrder(); });
 $('out').addEventListener('change', function(e){ if (e.target.id === 'variant'){ cur.v[cur.syn] = e.target.value; delete cur.sum[cur.syn]; renderList(); renderOrder(); } });
-function all(){ renderOrder(); renderDoses(); }
+/* The example's syndrome goes when the example does (theme.js clears the patient values, which lands here). */
+function all(){ if (cur.fromEx && window.btExample && !window.btExample.active()){ cur.syn = null; cur.pick = true; cur.fromEx = false; renderList(); } renderOrder(); renderDoses(); }
 $('patient').addEventListener('input', all); $('patient').addEventListener('change', all);
 
 var VIEWS = ['order', 'doses', 'learn', 'prac'];
 function showView(v){ VIEWS.forEach(function(x){ var on = x === v; $('p-' + x).hidden = !on; $('t-' + x).setAttribute('aria-selected', String(on)); }); }
 VIEWS.forEach(function(v){ $('t-' + v).addEventListener('click', function(){ showView(v); }); });
-function goHash(){ var id = decodeURIComponent(location.hash.slice(1)); if (!id) return; if (id.indexOf('syn-') === 0){ var s = id.slice(4); if (SYN.some(function(x){ return x.id === s; })){ showView('order'); cur.syn = s; cur.pick = false; renderList(); renderOrder(); } }
+function goHash(){ var id = decodeURIComponent(location.hash.slice(1)); if (!id) return; if (id.indexOf('syn-') === 0){ var s = id.slice(4); if (SYN.some(function(x){ return x.id === s; })){ if (window.btExample && window.btExample.active()) window.btExample.leave(); else if (!$('bt-ex-tag') && $('ex-zone')) $('ex-zone').removeAttribute('data-example'); showView('order'); cur.fromEx = false; cur.syn = s; cur.pick = false; renderList(); renderOrder(); } }
   var el = $(id) || (id.indexOf('syn-') === 0 ? $('syndromes') : null); if (!el) return; var sec = el.closest('section.view'); if (sec) showView(sec.id.slice(2)); requestAnimationFrame(function(){ el.scrollIntoView({block: 'start'}); }); }
 window.addEventListener('hashchange', goHash);
 /* Sheets: drug, bucket criteria, oral switch. */

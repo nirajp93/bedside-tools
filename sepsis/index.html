@@ -139,7 +139,7 @@ footer p{margin:0 0 8px}
   <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
 </div>
 
-<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool">
+<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool" data-example="72-year-old with pneumonia, 1 L of fluid in, mean pressure still 60, lactate 3.4; cultures drawn 50 minutes after recognition, no antibiotic yet." data-ex-set='{"[data-t=age65]": true, "[data-t=cx]": true, "#likeseg [data-v=probable]": true, "#srcseg [data-v=lung]": true}'>
   <div id="inputs">
   <div class="card" id="infection">
     <p class="label">Infection</p>
@@ -151,9 +151,9 @@ footer p{margin:0 0 8px}
   <div data-lab-import class="card" id="numbers">
     <p class="label">Pressure and perfusion</p>
     <div class="grid">
-      <div class="field"><label for="map">Mean pressure (mm Hg)</label><input id="map" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="sbp">Systolic (mm Hg)</label><input id="sbp" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="lac">Lactate (mmol/L)</label><input id="lac" data-lab="lac" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="map">Mean pressure (mm Hg)</label><input id="map" data-ex="60" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="sbp">Systolic (mm Hg)</label><input id="sbp" data-ex="84" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="lac">Lactate (mmol/L)</label><input id="lac" data-ex="3.4" data-lab="lac" inputmode="decimal" autocomplete="off"></div>
       <div class="field"><label for="press">Vasopressor running</label><select id="press"><option value="none">None</option><option value="ne">Norepinephrine</option><option value="ne2">Norepinephrine + vasopressin or more</option></select></div>
     </div>
     <div class="checks" id="ticks-p"></div>
@@ -161,21 +161,21 @@ footer p{margin:0 0 8px}
   <div class="card" id="fluids">
     <p class="label">Fluids</p>
     <div class="grid">
-      <div class="field"><label for="wt">Weight (kg)</label><input id="wt" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="given">Crystalloid given so far (mL)</label><input id="given" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="wt">Weight (kg)</label><input id="wt" data-ex="75" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="given">Crystalloid given so far (mL)</label><input id="given" data-ex="1000" inputmode="decimal" autocomplete="off"></div>
     </div>
     <div class="checks" id="ticks-f"></div>
   </div>
   <div class="card" id="clockin">
     <p class="label">Done so far</p>
     <div class="grid">
-      <div class="field"><label for="mins">Minutes since sepsis was recognized</label><input id="mins" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="mins">Minutes since sepsis was recognized</label><input id="mins" data-ex="50" inputmode="decimal" autocomplete="off"></div>
       <div class="field"></div>
     </div>
     <div class="checks" id="ticks-d"></div>
   </div>
   </div>
-  <div id="out"></div>
+  <div id="out" data-ex-out></div>
 </div>
 
 <div class="panel" id="p-src" role="tabpanel" aria-labelledby="t-src">
@@ -787,7 +787,7 @@ function caseInput(c){ var inp = {press: 'none'}; Object.keys(c.i).forEach(funct
 $('practice').addEventListener('click', function(e){
   var a = e.target.getAttribute('data-ans'), l = e.target.getAttribute('data-load');
   if (a != null){ var c = CASES[a], box = $('ans' + a), b = build(caseInput(c)); box.innerHTML = '<p>' + esc(c.p) + '</p>' + b.html.replace(/ id="[^"]*"/g, ''); box.hidden = false; e.target.hidden = true; }
-  if (l != null){ var c2 = CASES[l]; st = {like: c2.i.like || null, src: c2.i.src || null, t: {}}; ALLT.forEach(function(t){ if (c2.i[t[0]]) st.t[t[0]] = true; }); drawInputs(); $('press').value = c2.i.press || 'none'; NUMS.forEach(function(k){ $(k).value = c2.i[k] != null ? c2.i[k] : ''; }); render(); show('t-tool'); window.scrollTo(0, 0); }
+  if (l != null){ if (window.btExample) window.btExample.leave(); var c2 = CASES[l]; st = {like: c2.i.like || null, src: c2.i.src || null, t: {}}; ALLT.forEach(function(t){ if (c2.i[t[0]]) st.t[t[0]] = true; }); drawInputs(); $('press').value = c2.i.press || 'none'; NUMS.forEach(function(k){ $(k).value = c2.i[k] != null ? c2.i[k] : ''; }); render(); show('t-tool'); window.scrollTo(0, 0); }
 });
 drawInputs(); render(); fromHash();
 })();

@@ -153,14 +153,14 @@ footer p{margin:0 0 8px}
   <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
 </div>
 
-<div class="panel on" id="p-tamp" role="tabpanel" aria-labelledby="t-tamp">
+<div class="panel on" id="p-tamp" role="tabpanel" aria-labelledby="t-tamp" data-example="66-year-old with metastatic breast cancer and a week of worsening breathlessness: BP 98/74, pulse 118, pulsus 18, raised JVP; echo shows a 24 mm effusion, right atrial collapse and a full IVC." data-ex-set='{"[data-t=dysp]": true, "[data-t=jvp]": true, "[data-t=ra]": true, "[data-t=ivc]": true, "[data-t=cancer]": true, "#effseg [data-v=large]": true}'>
   <div id="tin">
   <div class="card" id="t-vitals">
     <p class="label">Blood pressure and perfusion</p>
     <div class="grid">
-      <div class="field"><label for="T_sbp">Systolic BP (mmHg)</label><input id="T_sbp" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="T_hr">Heart rate (/min)</label><input id="T_hr" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="T_lac">Lactate (mmol/L)</label><input id="T_lac" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="T_sbp">Systolic BP (mmHg)</label><input id="T_sbp" data-ex="98" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="T_hr">Heart rate (/min)</label><input id="T_hr" data-ex="118" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="T_lac">Lactate (mmol/L)</label><input id="T_lac" data-ex="2.4" inputmode="decimal" autocomplete="off"></div>
     </div>
     <div class="checks" id="tk-state"></div>
   </div>
@@ -168,8 +168,8 @@ footer p{margin:0 0 8px}
     <p class="label">Pulsus paradoxus from two cuff readings</p>
     <p class="hint" style="margin-top:0">Manual cuff, normal breathing. Inflate above systolic, deflate slowly. Note where you first hear sounds only when the patient breathes out (A), then where you hear every beat (B).</p>
     <div class="grid" style="margin-top:10px">
-      <div class="field"><label for="T_ppa">A: sounds in expiration only</label><input id="T_ppa" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="T_ppb">B: sounds in every beat</label><input id="T_ppb" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="T_ppa">A: sounds in expiration only</label><input id="T_ppa" data-ex="98" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="T_ppb">B: sounds in every beat</label><input id="T_ppb" data-ex="80" inputmode="decimal" autocomplete="off"></div>
     </div>
     <div id="ppout"></div>
     <div class="checks" id="tk-pmask"></div>
@@ -189,7 +189,7 @@ footer p{margin:0 0 8px}
     <div class="checks" id="tk-cause"></div>
   </div>
   </div>
-  <div id="tout"></div>
+  <div id="tout" data-ex-out></div>
 </div>
 
 <div class="panel" id="p-rv" role="tabpanel" aria-labelledby="t-rv">
@@ -803,6 +803,7 @@ $('practice').addEventListener('click', function(e){
   var a = e.target.getAttribute('data-ans'), l = e.target.getAttribute('data-load');
   if (a != null){ var c = CASES[a], box = $('ans' + a), html = c.tab === 'T' ? buildT(caseInput(c)) : buildR(caseInput(c)); box.innerHTML = '<p>' + esc(c.p) + '</p>' + html.replace(/ id="[^"]*"/g, ''); box.hidden = false; e.target.hidden = true; }
   if (l != null){
+    if (window.btExample) window.btExample.leave();
     var c2 = CASES[l];
     if (c2.tab === 'T'){ sT = {eff: c2.i.eff || 'unk', t: {}}; ALLT.forEach(function(t){ if (c2.i[t[0]]) sT.t[t[0]] = true; }); drawT(); TNUM.forEach(function(k){ $('T_' + k).value = c2.i[k] != null ? c2.i[k] : ''; }); renderT(); show('t-tamp'); }
     else { sR = {cause: c2.i.cause || '', t: {}}; ALLR.forEach(function(t){ if (c2.i[t[0]]) sR.t[t[0]] = true; }); drawR(); RNUM.forEach(function(k){ $('R_' + k).value = c2.i[k] != null ? c2.i[k] : ''; }); renderR(); show('t-rv'); }

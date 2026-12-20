@@ -155,14 +155,14 @@ footer p{margin:0 0 8px}
   <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
 </div>
 
-<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool">
+<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool" data-example="72-year-old in the emergency department who woke breathless, crackles to mid-chest, SpO2 88% on air." data-ex-set='{"#setseg [data-v=out]": true, "#orgseg [data-v=edema]": true}'>
   <div id="inputs">
   <div class="card" id="bp">
     <p class="label">Blood pressure now</p>
     <div class="grid">
-      <div class="field"><label for="sbp">Systolic (mm Hg)</label><input id="sbp" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="dbp">Diastolic (mm Hg)</label><input id="dbp" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="hr">Heart rate (/min)</label><input id="hr" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="sbp">Systolic (mm Hg)</label><input id="sbp" data-ex="214" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="dbp">Diastolic (mm Hg)</label><input id="dbp" data-ex="118" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="hr">Heart rate (/min)</label><input id="hr" data-ex="112" inputmode="decimal" autocomplete="off"></div>
     </div>
     <p class="hint">Where the patient is</p>
     <div class="states wrapit" id="setseg" role="group" aria-label="Setting"></div>
@@ -177,7 +177,7 @@ footer p{margin:0 0 8px}
     <div class="checks" id="ticks-c"></div>
   </div>
   </div>
-  <div id="out"></div>
+  <div id="out" data-ex-out></div>
 </div>
 
 <div class="panel" id="p-drugs" role="tabpanel" aria-labelledby="t-drugs">
@@ -603,7 +603,7 @@ function cardHTML(c){
   if (more || (c.tiers && c.tiers.length)) h += '<details><summary>' + (c.doses ? 'More: doses, titration and cautions' : 'More') + '</summary>' + more + (c.tiers || []).map(function(t){ return '<span class="tier">' + esc(t) + '</span>'; }).join('') + '</details>';
   return h + '</div>';
 }
-function seg(host, list, sel){ $(host).innerHTML = list.map(function(x){ return '<button class="sbtn" type="button" data-v="' + x[0] + '" aria-pressed="' + (x[0] === sel) + '">' + esc(x[1]) + '</button>'; }).join(''); }
+function seg(host, list, sel){ var key = list.map(function(x){ return x[0] + '|' + x[1]; }).join('~'), el = $(host); if (el.getAttribute('data-key') === key){ [].forEach.call(el.children, function(b, n){ b.setAttribute('aria-pressed', String(list[n][0] === sel)); }); return; } el.setAttribute('data-key', key); el.innerHTML = list.map(function(x){ return '<button class="sbtn" type="button" data-v="' + x[0] + '" aria-pressed="' + (x[0] === sel) + '">' + esc(x[1]) + '</button>'; }).join(''); }
 function ticks(host, list, store){ $(host).innerHTML = list.map(function(t){ return '<label class="chk"><input type="checkbox" data-t="' + t[0] + '"' + (store[t[0]] ? ' checked' : '') + '>' + esc(t[1]) + '</label>'; }).join(''); }
 
 var st = {set: null, org: null, ais: null, t: {}};
@@ -683,7 +683,7 @@ $('practice').addEventListener('click', function(e){
   var bt = e.target.closest && e.target.closest('button'); if (!bt) return;
   var a = bt.getAttribute('data-ans'), l = bt.getAttribute('data-load');
   if (a != null){ var c = CASES[a], box = $('ans' + a); box.innerHTML = '<p>' + esc(c.p) + '</p>' + build(caseInput(c)).replace(/ id="[^"]*"/g, ''); box.hidden = false; bt.hidden = true; }
-  if (l != null){ var c2 = CASES[l]; st = {set: c2.i.set || null, org: c2.i.org || null, ais: c2.i.ais || null, t: {}}; TICKS_C.forEach(function(t){ if (c2.i[t[0]]) st.t[t[0]] = true; }); NUMS.forEach(function(k){ $(k).value = c2.i[k] != null ? c2.i[k] : ''; }); drawInputs(); render(); show('t-tool'); window.scrollTo(0, 0); }
+  if (l != null){ if (window.btExample) window.btExample.leave(); var c2 = CASES[l]; st = {set: c2.i.set || null, org: c2.i.org || null, ais: c2.i.ais || null, t: {}}; TICKS_C.forEach(function(t){ if (c2.i[t[0]]) st.t[t[0]] = true; }); NUMS.forEach(function(k){ $(k).value = c2.i[k] != null ? c2.i[k] : ''; }); drawInputs(); render(); show('t-tool'); window.scrollTo(0, 0); }
 });
 drawInputs(); render(); fromHash();
 })();

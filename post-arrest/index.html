@@ -149,13 +149,13 @@ footer p{margin:0 0 8px}
   <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
 </div>
 
-<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool">
+<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool" data-example="61-year-old, witnessed collapse at home, VF, circulation back after 18 minutes; 2 hours later, intubated and not following commands." data-ex-set='{"#rhyseg [data-v=shock]": true, "#cmdseg [data-v=no]": true, "#ecgseg [data-v=nostemi]": true, "#ticks-h [data-t=card]": true}'>
   <div id="inputs">
   <div class="card" id="arrest">
     <p class="label">The arrest</p>
     <div class="grid">
-      <div class="field"><label for="hrs">Hours since return of circulation</label><input id="hrs" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="dt">Minutes to return of circulation</label><input id="dt" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="hrs">Hours since return of circulation</label><input id="hrs" data-ex="2" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="dt">Minutes to return of circulation</label><input id="dt" data-ex="18" inputmode="decimal" autocomplete="off"></div>
     </div>
     <p class="hint">First rhythm</p>
     <div class="states wrapit" id="rhyseg" role="group" aria-label="First rhythm"></div>
@@ -170,12 +170,12 @@ footer p{margin:0 0 8px}
   <div data-lab-import class="card" id="numbers">
     <p class="label">Numbers now</p>
     <div class="grid">
-      <div class="field"><label for="map">MAP (mm Hg)</label><input id="map" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="spo2">SpO2 (%)</label><input id="spo2" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="pao2">PaO2 (mm Hg)</label><input id="pao2" data-lab="pao2" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="paco2">PaCO2 (mm Hg)</label><input id="paco2" data-lab="pco2_a" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="temp">Temperature (°C)</label><input id="temp" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="glu">Glucose (mg/dL)</label><input id="glu" data-lab="glu" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="map">MAP (mm Hg)</label><input id="map" data-ex="68" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="spo2">SpO2 (%)</label><input id="spo2" data-ex="100" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="pao2">PaO2 (mm Hg)</label><input id="pao2" data-ex="210" data-lab="pao2" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="paco2">PaCO2 (mm Hg)</label><input id="paco2" data-ex="34" data-lab="pco2_a" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="temp">Temperature (°C)</label><input id="temp" data-ex="36.4" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="glu">Glucose (mg/dL)</label><input id="glu" data-ex="245" data-lab="glu" inputmode="decimal" autocomplete="off"></div>
     </div>
   </div>
   <div class="card" id="neuro">
@@ -183,7 +183,7 @@ footer p{margin:0 0 8px}
     <div class="states wrapit" id="neuseg" role="group" aria-label="Movements"></div>
   </div>
   </div>
-  <div id="out"></div>
+  <div id="out" data-ex-out></div>
 </div>
 
 <div class="panel" id="p-prog" role="tabpanel" aria-labelledby="t-prog">
@@ -764,8 +764,8 @@ function cardHTML(c){
   if ((c.more && c.more.length) || (c.tiers && c.tiers.length)) h += '<details><summary>More</summary>' + (c.more || []).map(function(m){ return '<p>' + esc(m) + '</p>'; }).join('') + (c.tiers || []).map(function(t){ return '<span class="tier">' + esc(t) + '</span>'; }).join('') + '</details>';
   return h + '</div>';
 }
-function seg(host, list, sel){ $(host).innerHTML = list.map(function(x){ return '<button class="sbtn" type="button" data-v="' + x[0] + '" aria-pressed="' + (x[0] === sel) + '">' + esc(x[1]) + '</button>'; }).join(''); }
-function ticks(host, list, store){ $(host).innerHTML = list.map(function(t){ return '<label class="chk"><input type="checkbox" data-t="' + t[0] + '"' + (store[t[0]] ? ' checked' : '') + '>' + esc(t[1]) + '</label>'; }).join(''); }
+function seg(host, list, sel){ var bs = $(host).querySelectorAll('button[data-v]'); if (bs.length === list.length){ [].forEach.call(bs, function(b, n){ b.setAttribute('aria-pressed', String(list[n][0] === sel)); }); return; } $(host).innerHTML = list.map(function(x){ return '<button class="sbtn" type="button" data-v="' + x[0] + '" aria-pressed="' + (x[0] === sel) + '">' + esc(x[1]) + '</button>'; }).join(''); }
+function ticks(host, list, store){ var cs = $(host).querySelectorAll('input[data-t]'); if (cs.length === list.length){ [].forEach.call(cs, function(c, n){ c.checked = !!store[list[n][0]]; }); return; } $(host).innerHTML = list.map(function(t){ return '<label class="chk"><input type="checkbox" data-t="' + t[0] + '"' + (store[t[0]] ? ' checked' : '') + '>' + esc(t[1]) + '</label>'; }).join(''); }
 
 /* Care tab */
 var st = {rhy: null, cmd: null, ecg: 'nd', neu: 'none', t: {}};
@@ -866,6 +866,7 @@ $('practice').addEventListener('click', function(e){
   var a = bt.getAttribute('data-ans'), l = bt.getAttribute('data-load');
   if (a != null){ var c = CASES[a], box = $('ans' + a), html = c.tab === 'care' ? build(caseInput(c)) : pbuild(caseInput(c)); box.innerHTML = '<p>' + esc(c.p) + '</p>' + html.replace(/ id="[^"]*"/g, ''); box.hidden = false; bt.hidden = true; }
   if (l != null){
+    if (window.btExample) window.btExample.leave();
     var c2 = CASES[l];
     if (c2.tab === 'care'){
       st.rhy = c2.i.rhy || null; st.cmd = c2.i.cmd || null; st.ecg = c2.i.ecg || 'nd'; st.neu = c2.i.neu || 'none'; st.t = {};

@@ -143,7 +143,7 @@ footer p{margin:0 0 8px}
   <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
 </div>
 
-<div class="panel on" id="p-plan" role="tabpanel" aria-labelledby="t-plan">
+<div class="panel on" id="p-plan" role="tabpanel" aria-labelledby="t-plan" data-example="64-year-old, 75 kg, intubated 3 days for pneumonia, on propofol and fentanyl infusions; RASS −4 on morning rounds." data-ex-set='{"#rungs [data-r=\"-4\"]": true}'>
   <div>
     <div class="card" id="rass">
       <p class="label">Tap RASS now</p>
@@ -154,13 +154,13 @@ footer p{margin:0 0 8px}
     </div>
     <div class="card" id="patient">
       <p class="label">What else is true</p>
-      <div class="field"><label for="wt">Weight, kg</label><input id="wt" type="number" inputmode="decimal" min="30" max="250" placeholder="kg"></div>
+      <div class="field"><label for="wt">Weight, kg</label><input id="wt" data-ex="75" type="number" inputmode="decimal" min="30" max="250" placeholder="kg"></div>
       <div class="seg" id="ticks" style="margin-top:0"></div>
       <p class="note" style="margin:10px 0 0">Doses use the weight you enter. In obesity the right weight differs by drug: ask pharmacy.</p>
     </div>
   </div>
   <div>
-    <div id="plan-out"></div>
+    <div id="plan-out" data-ex-out></div>
     <div class="card" id="paralysis">
       <p class="label">If you are asked to paralyse</p>
       <div class="guard" style="margin-top:0">Deep sedation and analgesia first. A paralytic does nothing for awareness or pain.</div>
@@ -462,7 +462,7 @@ function render(){
   $('nmb-dose').textContent = w ? 'Cisatracurium ' + rng2(D.cisB[0]*w, D.cisB[1]*w, 'mg') + ' IV, then ' + sig(D.cisI * w * 60 / 1000) + ' mg/h (3 mcg/kg/min; reported range 0.5–10.2)' : 'Cisatracurium 0.15–0.2 mg/kg IV, then 3 mcg/kg/min (reported range 0.5–10.2)';
   drawDrugs(); drawCam();
 }
-$('rungs').addEventListener('click', function(e){ var b = e.target.closest('[data-r]'); if (b){ st.rass = +b.getAttribute('data-r'); render(); } });
+$('rungs').addEventListener('click', function(e){ var b = e.target.closest('[data-r]'); if (b){ var v = +b.getAttribute('data-r'); st.rass = st.rass === v ? null : v; render(); } });
 $('tseg').addEventListener('click', function(e){ var t = e.target.getAttribute('data-t'); if (t){ st.target = t; render(); } });
 $('rseg').addEventListener('click', function(e){ var t = e.target.getAttribute('data-rs'); if (t){ st.reason = t; render(); } });
 $('ticks').addEventListener('click', function(e){ var k = e.target.getAttribute('data-k'); if (k){ st[k] = !st[k]; render(); } });
@@ -617,7 +617,7 @@ $('practice').innerHTML = CASES.map(function(c, n){ return '<div class="card"><p
 $('practice').addEventListener('click', function(e){
   var a = e.target.getAttribute('data-ans'), l = e.target.getAttribute('data-load');
   if (a != null){ var box = $('ans' + a); box.innerHTML = '<p>' + esc(POINT[a]) + '</p>' + planHtml(plan(CASES[a].i), true); box.hidden = false; e.target.hidden = true; }
-  if (l != null){ var i = CASES[l].i; st = {rass:null, target:'light', reason:'nmb', wt:null, intub:true}; Object.keys(i).forEach(function(k){ st[k] = i[k]; }); $('wt').value = $('wt2').value = i.wt; render(); show('t-plan'); window.scrollTo(0, 0); }
+  if (l != null){ if (window.btExample) window.btExample.leave(); var i = CASES[l].i; st = {rass:null, target:'light', reason:'nmb', wt:null, intub:true}; Object.keys(i).forEach(function(k){ st[k] = i[k]; }); $('wt').value = $('wt2').value = i.wt; render(); show('t-plan'); window.scrollTo(0, 0); }
 });
 
 /* ---------- Tabs, pills ---------- */
