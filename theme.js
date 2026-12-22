@@ -51,6 +51,17 @@
     if (mode === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', mode);
   }
   apply(saved()); // before first paint
+  // Content Security Policy: the site's promise of no outside requests, enforced by the browser on every page
+  // (GitHub Pages cannot send the header, so it is set here, before anything else in <head> loads).
+  try {
+    if (!document.querySelector('meta[http-equiv="Content-Security-Policy"]')) {
+      var csp = document.createElement('meta');
+      csp.httpEquiv = 'Content-Security-Policy';
+      csp.content = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; " +
+        "font-src 'self'; media-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'";
+      document.head.appendChild(csp);
+    }
+  } catch (e) {}
   var SLUG = location.pathname.split('/')[1] || '';
   var TOOL = !!SLUG && SLUG.indexOf('.') < 0;
   if (TOOL) root.classList.add('bt-has-bar'); // before first paint, so nothing moves when the bar is added
@@ -147,6 +158,7 @@
     'h1,h2,h3{text-wrap:balance}p,li,dd,figcaption{text-wrap:pretty}' +
     '.bt-has-bar header h1{font-weight:700}' +
     // A tab row wider than the screen fades at the edge that has more.
+    '.bt-snug,.bt-snug>*{gap:2px!important}.bt-snug [role="tab"]{padding-left:6px!important;padding-right:6px!important;min-width:44px}' +
     '.bt-more-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}' +
     '.bt-more-l{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 36px),transparent)}' +
     // The handbook look, on every page (html:root keeps the old opt-in rules' specificity): squarer
@@ -197,7 +209,12 @@
     var rows = document.querySelectorAll('[role="tablist"]');
     for (var i = 0; i < rows.length; i++) (function (el) {
       // The row that scrolls may be the list itself or the wrapper inside it.
-      var sc = el.scrollWidth > el.clientWidth + 4 ? el : (el.firstElementChild && el.firstElementChild.scrollWidth > el.firstElementChild.clientWidth + 4 ? el.firstElementChild : null);
+      var over = function (x) { return x.scrollWidth > x.clientWidth + 4; };
+      var find = function () { return over(el) ? el : (el.firstElementChild && over(el.firstElementChild) ? el.firstElementChild : null); };
+      // A row a little too wide first tries tighter tab padding, so every tab shows; if that is not enough it keeps
+      // its own spacing and scrolls, with the fade.
+      if (find() && !el.classList.contains('bt-snug')) { el.classList.add('bt-snug'); if (find()) el.classList.remove('bt-snug'); }
+      var sc = find();
       if (!sc || sc.__bt) return;
       sc.__bt = 1;
       var upd = function () {
