@@ -316,6 +316,21 @@ var SEC="M180 10 L40 150 A198 198 0 0 0 320 150 Z";
 function us(inner,label){var texts=inner.match(/<text[^>]*>[^<]*<\/text>/g)||[],shapes=inner.replace(/<text[^>]*>[^<]*<\/text>/g,"");
   return svg("us","360 170",'<clipPath id="k'+(us.n=(us.n||0)+1)+'"><path d="'+SEC+'"/></clipPath><path d="'+SEC+'" class="w" stroke-width="1" stroke-opacity=".35"/><g clip-path="url(#k'+us.n+')">'+shapes+'</g>'+texts.join(""),label)}
 
+/* Patient voice (theme.js "Explain for" switch): one plain line to say to the patient, shown under the card when
+   Patient is chosen. No numbers beyond the cards. */
+var PT_LINE={
+ "p-echo":"The probe sends out sound too high to hear and listens for the echoes. The computer turns those echoes into a picture, a little like a bat finding its way in the dark.",
+ "p-air":"This kind of sound is blocked by even a thin layer of air, which is why we use gel: it fills the gap between the probe and your skin.",
+ "p-doppler":"The colours on the screen show which way blood is moving. They are not a sign of anything wrong on their own.",
+ "p-safe":"Ultrasound uses sound, not X-rays, so there is no radiation. We still keep the power low and the scan as short as we can.",
+ "r-shadow":"A dark band behind something bright, such as a stone or a rib, is just where the sound could not get through.",
+ "r-enh":"Fluid lets sound through easily, so the area behind it looks brighter. That brightness helps us tell fluid from solid.",
+ "l-mirror":"Healthy lung is full of air, so the scan cannot see into it. Instead we read patterns that the air creates.",
+ "l-b":"Bright vertical lines on a lung scan can mean there is extra fluid or other change in the lung tissue. We read them together with the rest of your examination.",
+ "l-cons":"When part of the lung fills with fluid or infection, the scan can see into it, because sound passes through fluid.",
+ "l-slide":"With each breath the lung normally slides against the chest wall. If that sliding is missing in one area, we check whether air has leaked outside the lung.",
+ "l-safe":"We use a low power setting over the lungs and keep the scan as short as we can."
+};
 var PHYS=[
  {id:"p-echo",t:"Pulse and echo",b:"Crystals in the probe turn electricity into a short pulse of sound, then listen, and turn the returning echoes back into a signal. How long an echo takes to return sets how deep it is drawn, assuming sound travels at 1540 m/s in soft tissue.",
   f:svg("","360 150",PROBE+'<path class="a" d="M165 30 V120 M159 112 L165 122 L171 112"/><path class="i" d="M195 122 V32 M189 40 L195 30 L201 40"/><path class="m" d="M40 70 H320 M40 122 H320"/><text x="48" y="64" class="mu">boundary</text><text x="48" y="116" class="mu">boundary</text><text x="214" y="60">early = shallow</text><text x="214" y="112">late = deep</text>',"A pulse travels down from the probe and echoes return from two boundaries; the later echo is drawn deeper")},
@@ -363,6 +378,7 @@ function card(c){
   if(c.x)h+='<p><b>Fools you:</b> '+c.x+'</p>';
   if(c.f)h+=c.f;
   if(c.custom)h+='<div id="x-'+c.custom+'"></div>';
+  if(PT_LINE[c.id])h+='<p class="ptl" data-v="pt"><b>To the patient:</b> '+PT_LINE[c.id]+'</p>';
   return h+'</div>';
 }
 $("#phys").innerHTML=PHYS.map(card).join("");
