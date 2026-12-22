@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en" data-ds="2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACS medical management · bedside.tools</title>
+<meta name="description" content="Acute coronary syndrome medical management: aspirin and the P2Y12 inhibitor (which one, when, what dose, what rules it out), the parenteral anticoagulant, the DAPT clock and de-escalation, triple therapy when an anticoagulant is needed, and the discharge checklist.">
+<script src="/theme.js"></script>
+<style>
+:root{--bg:#F6F8F8;--card:#FFFFFF;--ink:#13191B;--muted:#505A5D;--line:#DCE2E3;--accent:#00708A;--warn:#9A3B00;--warnbg:#FFF6EC}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:var(--fs-base);line-height:1.5}
+.mono{font-family:var(--mono)}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+a{color:var(--accent)}
+.back{font-size:var(--fs-ui);text-decoration:none;display:inline-block;min-height:44px;line-height:44px}
+h1{font-size:var(--fs-2xl);margin:4px 0 4px;letter-spacing:-.01em}
+.purpose{color:var(--muted);margin:0 0 20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ex{display:inline-block;font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px dashed var(--muted);border-radius:var(--r-pill);padding:0 8px;margin-left:6px;vertical-align:1px}
+.ex.you{border-style:solid;border-color:var(--accent);color:var(--accent)}
+.exagain{margin-left:8px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--accent);font:inherit;font-size:var(--fs-sm);cursor:pointer}
+.hktop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rdin{width:5.2em;min-height:52px;border:1px solid var(--line);border-radius:var(--r-ctl);padding:4px 10px;font-family:var(--mono);font-size:var(--fs-num);font-weight:500;background:var(--card);color:var(--ink)}
+.rdin:focus{outline:2px solid var(--accent);outline-offset:2px}
+.unit{font-size:var(--fs-sm);color:var(--muted)}
+.band{font-family:var(--mono);font-size:var(--fs-xs);padding:3px 10px;border-radius:var(--r-pill)}
+.hzs{position:relative;margin:12px 0 4px}
+.hzs .strip{display:flex;height:24px;border-radius:var(--r-ctl);overflow:hidden}
+.hzs .strip span{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:var(--fs-xs);white-space:nowrap;overflow:hidden}
+.z-ok{background:var(--okbg);color:var(--ok)}.z-n{background:var(--fill);color:var(--ink)}.z-w{background:var(--warnbg);color:var(--warn)}.z-b{background:var(--badbg);color:var(--bad)}
+.hzs .pin{position:absolute;top:-4px;width:2px;height:32px;margin-left:-1px;background:var(--ink)}
+.hzs .tk{position:relative;height:16px;font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted)}
+.hzs .tk span{position:absolute;top:2px;transform:translateX(-50%)}
+.hzs .tk span:first-child{transform:none}.hzs .tk span:last-child{transform:translateX(-100%)}
+.hrows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:12px 0 0;font-size:var(--fs-ui);line-height:1.45}
+.hrows dt{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:3px}
+.hrows dd{margin:0}
+.sgrp{margin-top:12px}
+.sgrp .label{margin:0 0 6px}
+.sgrp .checks{margin-top:0}
+.exnote{margin:0 0 10px}
+.res-src{display:none}
+.lmyou{font-family:var(--mono);font-size:var(--fs-sm);background:var(--fill);border-radius:var(--r-ctl);padding:6px 10px;margin:0 0 10px}
+.node{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-height:48px;border:1px solid var(--line);border-radius:var(--r-ctl);padding:6px 10px;background:var(--card);cursor:pointer;text-align:left;font:inherit;font-size:var(--fs-md);color:var(--ink)}
+.node .rx{display:block;font-family:var(--mono);font-size:var(--fs-xs);color:var(--accent);margin-top:1px}
+.node .nv{font-family:var(--mono);font-size:var(--fs-xs);padding:2px 8px;border-radius:var(--r-pill);white-space:nowrap}
+.node.done{border-color:var(--accent)}
+.lmar{font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted);text-align:center;line-height:1;padding:3px 0}
+.lmalso{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.lmalso .node{font-size:var(--fs-sm);min-height:44px}
+.lmprog{display:flex;gap:4px;margin-top:12px}.lmprog i{flex:1;height:4px;border-radius:var(--r-xs);background:var(--fill)}.lmprog i.d{background:var(--accent)}
+.pq{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.pq .q{font-size:var(--fs-md);margin:0 0 6px}
+.opt{display:block;width:100%;min-height:44px;text-align:left;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);padding:8px 12px;font:inherit;font-size:var(--fs-md);color:var(--ink);cursor:pointer;margin-top:6px}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.no{border-color:var(--bad);background:var(--badbg)}
+.pq .res b{font-weight:600}
+#p-learn{counter-reset:fig}
+#p-learn .chap{counter-increment:fig}
+#p-learn .chap>h2{font-family:var(--serif);font-size:var(--fs-xl);font-weight:600;line-height:1.25;letter-spacing:0}
+#p-learn .chap>.sub,#p-learn .pq .q,#p-learn .chap .line1,#p-learn .deeper p,#p-learn .trial p,#p-learn .tlx .tq{font-family:var(--serif);font-size:var(--fs-base);line-height:1.6}
+#p-learn .chap [data-figure] .line1{font-size:var(--fs-md);line-height:1.5;color:var(--muted)}
+#p-learn .chap [data-figure] .line1::before{content:"Figure " counter(fig) ". ";font-weight:600;color:var(--ink)}
+#p-learn .trial .k{font-family:var(--mono)}
+.jnb{display:inline-flex;align-items:center;min-height:44px;border:0;background:none;padding:0;color:var(--accent);font:inherit;font-size:var(--fs-ui);font-weight:600;cursor:pointer}
+.jn{display:none;font-family:var(--mono);font-size:var(--fs-xs);line-height:1.45;color:var(--muted)}
+.jn.on{display:block}
+.jn ol{margin:4px 0 8px;padding-left:18px}.jn li{margin-bottom:6px}
+@media (min-width:1000px){
+  #p-learn .chap.has-jn{display:grid;grid-template-columns:minmax(0,1fr) 170px;column-gap:16px}
+  #p-learn .chap.has-jn>*{grid-column:1}
+  #p-learn .chap.has-jn>.jn{display:block;grid-column:2;grid-row:1 / span 20;align-self:start;border-left:1px solid var(--line);padding-left:12px}
+  #p-learn .chap.has-jn>.jn ol{margin-top:0}
+  #p-learn .chap.has-jn>.jnb{display:none}
+}
+.tlx{border-top:1px solid var(--line);margin:0;padding:0}
+.tlx>summary{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center;min-height:48px;line-height:1.35;color:var(--ink);font-weight:400;list-style:none;padding:6px 0}
+.tlx>summary::-webkit-details-marker{display:none}
+.tlx .yr{font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted)}
+.tlx .tq{font-size:var(--fs-md)}
+.tlx[open]>summary .tq{font-weight:600}
+.tlx .trial{margin:4px 0 12px;border-top:0;padding-top:0}
+.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;position:sticky;top:var(--bt-bar,0px);z-index:6;background:var(--bg)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;min-height:44px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;border-radius:0;padding:0 12px;font:inherit;font-size:var(--fs-md);font-weight:500;color:var(--muted);cursor:pointer}
+.tab[aria-selected="true"]{border-bottom-color:var(--accent);color:var(--ink);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:16px;margin-bottom:14px}
+.label{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;justify-content:flex-end}
+.field label{display:block;font-size:var(--fs-sm);color:var(--muted);margin-bottom:4px}
+.field input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:var(--r-ctl);padding:8px 10px;font:inherit;font-family:var(--mono);background:var(--card);color:var(--ink)}
+.field input:focus,.tab:focus-visible,.chk:focus-within,button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;border:1px solid var(--line);border-radius:var(--r-ctl);padding:6px 10px;font-size:var(--fs-ui);cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.card h2{font-size:var(--fs-lg);margin:0 0 2px}
+.sub{font-size:var(--fs-ui);color:var(--muted);margin:0}
+.card ul{margin:6px 0 0;padding-left:20px}
+.card li{margin-bottom:4px}
+.tier{display:inline-block;font-family:var(--mono);font-size:var(--fs-xs);border:1px solid var(--line);border-radius:var(--r-pill);padding:2px 8px;color:var(--muted);margin:6px 6px 0 0}
+details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.whyline{margin:10px 0 0;font-size:var(--fs-ui);color:var(--muted)}
+.whyline b{color:var(--ink);font-weight:600}
+summary{cursor:pointer;color:var(--accent);font-weight:600;min-height:44px;line-height:44px}
+details p{margin:0 0 8px;font-size:var(--fs-md)}
+.btn{min-height:44px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:var(--r-ctl);padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.note{font-size:var(--fs-ui);color:var(--muted)}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:var(--fs-ui)}
+.links a{display:inline-flex;align-items:center;min-height:44px}
+table{width:100%;border-collapse:collapse;font-size:var(--fs-ui)}
+th,td{text-align:left;padding:6px 6px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.case h2{font-size:var(--fs-lg)}
+.ans{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+footer{margin-top:28px;font-size:var(--fs-sm);color:var(--muted)}
+footer p{margin:0 0 8px}
+.panel{display:none}.panel.on{display:block}
+.fig{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
+.states{display:flex;gap:6px;overflow-x:auto;margin:10px -16px;padding:2px 16px 6px;scrollbar-width:none}
+.states::-webkit-scrollbar{display:none}
+.states.wrapit{flex-wrap:wrap;overflow:visible;margin:10px 0;padding:0}
+.sbtn{flex:none;min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-ui);cursor:pointer;white-space:nowrap}
+.sbtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.line1{font-size:var(--fs-md);margin:10px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--fill);color:var(--ink);font:inherit;font-size:var(--fs-ui);cursor:pointer;text-align:left}
+.chip svg{flex:none;color:var(--accent)}
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:90vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:8px 16px 24px;max-width:560px;margin:0 auto}
+.sheethead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sheethead h2{font-size:var(--fs-lg);margin:0}
+.xbtn{min-height:44px;min-width:44px;border:0;background:transparent;color:var(--accent);font:inherit;font-weight:600;cursor:pointer}
+.chap{scroll-margin-top:70px}
+.cause{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:var(--fs-md)}
+.cause small{color:var(--muted);font-size:var(--fs-sm);text-align:right;flex:0 1 58%}
+.cause.less>span{color:var(--muted)}
+.cause.fav span{font-weight:700}
+.cause.fav span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:8px}
+.plate{margin-top:12px;border:1px solid var(--line);border-radius:var(--r-ctl);padding:6px;background:var(--card)}
+.plate img{display:block;width:100%;height:auto;border-radius:var(--r-sm)}
+.credit{display:block;font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted);text-align:right;margin:4px 2px 0}
+.deeper{margin-top:14px;border-top:1px solid var(--line)}
+.deeper>summary{min-height:44px;display:flex;align-items:center;gap:8px;color:var(--accent);font-weight:600;font-size:var(--fs-md);cursor:pointer;list-style:none;line-height:1.3}
+.deeper>summary::-webkit-details-marker{display:none}
+.deeper>summary::before{content:"+";font-family:var(--mono);font-size:var(--fs-lg);line-height:1;width:14px;text-align:center}
+.deeper[open]>summary::before{content:"\2212"}
+.deeper .dpx{border:1px solid var(--line);border-radius:var(--r-ctl);padding:2px 12px;background:var(--card);text-align:left}
+.deeper .dpx>div{padding:10px 0;border-top:1px solid var(--line)}
+.deeper .dpx>div:first-child{border-top:0}
+.deeper .dl{display:block;font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;margin:0 0 3px}
+.deeper p{font-size:var(--fs-md);line-height:1.45;color:var(--ink);margin:0 0 4px}
+@media (min-width:1000px){
+  .card.has-src{display:grid;grid-template-columns:minmax(0,1fr) 170px;column-gap:16px}
+  .card.has-src>*{grid-column:1}
+  .card.has-src>.res-src{display:block;grid-column:2;grid-row:1 / span 30;align-self:start;border-left:1px solid var(--line);padding-left:12px}
+  .card.has-src>details .tier{display:none}
+  .res-src .tier{display:block;margin:0 0 8px;border:0;padding:0;border-radius:0;line-height:1.4}
+}
+@media (min-width:900px){
+  .wrap{max-width:1040px}
+  #p-tool.on,#p-dc.on{display:grid;grid-template-columns:400px minmax(0,1fr);gap:20px;align-items:start}
+  #p-learn{max-width:720px;margin:0 auto}
+}
+@media (max-width:420px){.checks{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="/">← bedside.tools</a>
+<h1>ACS medical management</h1>
+<p class="purpose">Aspirin and which P2Y12 inhibitor, the anticoagulant, how long the two antiplatelets go on and when to step down, and what goes home with the patient.</p>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" id="t-tool" aria-selected="true" aria-controls="p-tool">Antithrombotics</button>
+  <button class="tab" role="tab" id="t-dc" aria-selected="false" aria-controls="p-dc">Discharge</button>
+  <button class="tab" role="tab" id="t-learn" aria-selected="false" aria-controls="p-learn">Learn</button>
+  <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
+</div>
+
+<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool">
+  <div id="inputs">
+  <div class="card" id="hero">
+    <p class="label">The DAPT clock<span class="ex" id="ex-tag">Example</span><button type="button" class="exagain" id="ex-again" hidden>Show example</button></p>
+    <div class="states wrapit" id="typeseg" role="group" aria-label="ACS type"></div>
+    <p class="sub">Strategy</p>
+    <div class="states wrapit" id="stratseg" role="group" aria-label="Strategy"></div>
+    <div id="herofig"></div>
+    <dl class="hrows" id="hrows"></dl>
+  </div>
+  <div class="card" id="patient">
+    <p class="label">Your patient</p>
+    <div class="grid">
+      <div class="field"><label for="age">Age (years)</label><input id="age" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="wt">Weight (kg)</label><input id="wt" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="crcl">Creatinine clearance (mL/min)</label><input id="crcl" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <p class="sub" style="margin-top:12px">Bleeding and history</p>
+    <div class="checks" id="ticks-b"></div>
+    <p class="sub" style="margin-top:12px">Drugs and other</p>
+    <div class="checks" id="ticks-o"></div>
+  </div>
+  </div>
+  <div id="out"></div>
+</div>
+
+<div class="panel" id="p-dc" role="tabpanel" aria-labelledby="t-dc">
+  <div id="dinputs">
+  <div class="card" id="discharge" data-lab-import>
+    <p class="label">Before discharge<span class="ex" id="dex-tag">Example</span></p>
+    <div class="grid">
+      <div class="field"><label for="lvef">LVEF (%)</label><input id="lvef" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="ldl">LDL cholesterol (mg/dL)</label><input id="ldl" data-lab="ldl" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <div class="checks" id="ticks-d"></div>
+  </div>
+  </div>
+  <div id="dout"></div>
+</div>
+
+<div class="panel" id="p-learn" role="tabpanel" aria-labelledby="t-learn">
+  <div class="card" id="learnmap">
+    <p class="label">Learn · ACS treatment<span class="ex" id="lm-ex">Example</span></p>
+    <p class="lmyou" id="lm-you" hidden></p>
+    <div id="lm-nodes"></div>
+    <div class="lmprog" id="lm-prog" aria-hidden="true"></div>
+  </div>
+  <div class="card chap" id="learn-clot"><p class="label">1 · The clot</p><h2>Platelets and thrombin: what each drug blocks</h2><div class="plate" id="plate-plaque"><img src="/media/acs/plaque.webp" alt="Cross-section of a coronary artery with a ruptured plaque: a yellow lipid core, a torn cap, clumped platelets and a red-cell-rich fibrin clot narrowing the lumen" width="533" height="576" loading="lazy"><span class="credit">Created with BioRender.com</span></div><p class="sub" style="margin-top:6px">A ruptured coronary plaque: the thin fibrous cap tears over a lipid-rich core; platelets clump at the tear and a fibrin mesh traps red cells, narrowing the lumen.</p><div data-figure="targets"></div><div class="pq" data-q="learn-clot"></div></div>
+  <div class="card chap" id="learn-time"><p class="label">2 · Over time</p><h2>Why the second antiplatelet can often step down after a month</h2><div data-figure="risk"></div><div class="pq" data-q="learn-time"></div></div>
+  <div class="card chap" id="learn-paths"><p class="label">3 · The paths</p><h2>Four ways through the first year</h2><div data-figure="clock"></div><div class="pq" data-q="learn-paths"></div></div>
+  <div class="card chap" id="learn-bb"><p class="label">4 · Beta-blockers</p><h2>A class 1 recommendation, and the trials since</h2><div data-figure="bb"></div><div class="pq" data-q="learn-bb"></div></div>
+  <div class="card chap" id="trials"><p class="label">5 · Trials</p><h2>The trials behind ACS treatment</h2><p class="sub">Large event-driven trials for the antiplatelet choices. The aspirin-free trials (TWILIGHT, ULTIMATE-DAPT) randomized only patients who had done well on DAPT first. The beta-blocker and colchicine trials since 2024 are mostly neutral.</p><div id="trialbox" style="margin-top:10px"></div><div class="row"><button class="btn" id="go-prac">Try the practice cases</button></div></div>
+</div>
+
+<div class="panel" id="p-prac" role="tabpanel" aria-labelledby="t-prac">
+  <div id="practice"></div>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t" hidden>
+  <div class="sheethead"><h2 id="sheet-t"></h2><button class="xbtn" id="sheet-x">Close</button></div>
+  <div id="sheet-b"></div>
+</div>
+
+<footer>
+  <p><strong>For education only. Not a substitute for clinical judgment.</strong> Choices and classes follow the 2025 ACC/AHA/ACEP/NAEMSP/SCAI ACS guideline; doses follow its dosing tables and the current US labels, and where they differ both are shown. Clopidogrel 600 mg loading and fondaparinux in ACS are used outside their US labels. Lipid goals also show the 2026 ACC/AHA dyslipidemia guideline, which is newer. Evidence tiers are the ACC/AHA class (1, 2a, 2b, 3) and level (A, B-R, B-NR, C-LD, C-EO); rows marked expert practice or text are not numbered recommendations. Heparin nomograms, cath lab protocols and formularies vary: adjust to your institution.</p>
+  <p>Learn figures marked so were created with BioRender.com.</p>
+  <p>Privacy: everything runs in your browser. Nothing you enter is sent anywhere or stored, and there are no analytics. Do not enter names, record numbers, or dates of birth.</p>
+  <p class="mono">Last reviewed: 2026-12-13</p>
+  <p><strong>Sources:</strong> Rao SV et al., 2025 ACC/AHA/ACEP/NAEMSP/SCAI Guideline for the Management of Patients With Acute Coronary Syndromes, Circulation 2025;151:e771 and J Am Coll Cardiol 2025;85:2135 · Blumenthal RS, Morris PB et al., 2026 ACC/AHA Guideline on the Management of Dyslipidemia, J Am Coll Cardiol 2026;87:2624 · US prescribing information: Brilinta (ticagrelor, 2026), Effient (prasugrel, 2019), Plavix (clopidogrel, 2025), Kengreal (cangrelor), Lovenox (enoxaparin, 2025), bivalirudin injection (2025), Arixtra (fondaparinux, 2024) · Trials: Wiviott SD et al., N Engl J Med 2007;357:2001 (TRITON-TIMI 38) · Wallentin L et al., N Engl J Med 2009;361:1045 (PLATO) · Cannon CP et al., N Engl J Med 2015;372:2387 (IMPROVE-IT) · Lopes RD et al., N Engl J Med 2019;380:1509 (AUGUSTUS) · Schüpke S et al., N Engl J Med 2019;381:1524 (ISAR-REACT 5) · Mehran R et al., N Engl J Med 2019;381:2032 (TWILIGHT) · Tardif JC et al., N Engl J Med 2019;381:2497 (COLCOT) · Ge Z et al., Lancet 2024;403:1866 (ULTIMATE-DAPT) · Yndigegn T et al., N Engl J Med 2024;390:1372 (REDUCE-AMI) · Jolly SS et al., N Engl J Med 2025;392:633 (CLEAR) · Ibanez B et al., N Engl J Med 2025;393:1889 (REBOOT) · Munkhaugen J et al., N Engl J Med 2025;393:1901 (BETAMI-DANBLOCK) · Pooled analyses of beta-blockers after MI: N Engl J Med 2026;394:540 (LVEF 50% or more) and Lancet 2025;406:1128 (LVEF 40 to 49%).</p>
+</footer>
+</div>
+
+<script id="engine">
+/* Data and decision engine: no page access, so the practice cases and the audits run the same code. */
+function has(v){ return v != null; }
+var TYPES = [['nste', 'NSTE-ACS'], ['stemi', 'STEMI']];
+var STRATS = [['pci', 'PCI now or within 24 h'], ['late', 'Angiography after 24 h'], ['med', 'No invasive plan'], ['lysis', 'Fibrinolysis'], ['cabg', 'CABG planned']];
+var STRATN = {pci: 'PCI', late: 'angiography after 24 hours', med: 'medical management, no invasive plan', lysis: 'fibrinolysis', cabg: 'CABG planned'};
+var TICKS_B = [['bleed', 'Active bleeding'], ['ich', 'Ever had intracranial hemorrhage'], ['stroke', 'Ever had stroke or TIA'], ['hbr', 'High bleeding risk (ARC-HBR: 1 major or 2 minor)'], ['gi', 'High risk of GI bleeding'], ['oac', 'Needs an oral anticoagulant (AF, VTE, valve)'], ['hit', 'Heparin-induced thrombocytopenia (recent or antibodies)']];
+var TICKS_O = [['dmmi', 'Diabetes or prior MI'], ['cyp', 'On a strong CYP3A inhibitor or inducer'], ['pm', 'Known CYP2C19 poor metabolizer'], ['omep', 'On omeprazole or esomeprazole'], ['urg', 'Urgent CABG possible'], ['ticok', 'Done well on ticagrelor DAPT for 1 month or more']];
+
+/* Oral antiplatelet doses: 2025 guideline Table 7 and US labels. */
+var DOSE = {
+  asa: 'Aspirin 162 to 325 mg non-enteric-coated, chewed, then 75 to 100 mg daily.',
+  tica: 'Ticagrelor 180 mg, then 90 mg twice daily (60 mg twice daily after the first year, label).',
+  pras: 'Prasugrel 60 mg, then 10 mg daily.',
+  pras5: 'Prasugrel 60 mg, then 5 mg daily (guideline: weight under 60 kg or age 75 or more, with caution).',
+  clop: 'Clopidogrel 300 or 600 mg, then 75 mg daily (600 mg is the guideline dose; the label gives 300 mg).',
+  clopLy: 'Clopidogrel 300 mg, then 75 mg daily.',
+  clopLyOld: 'Clopidogrel 75 mg with no loading dose, then 75 mg daily (age over 75 with fibrinolysis).'
+};
+var DRUGN = {tica: 'Ticagrelor', pras: 'Prasugrel', clop: 'Clopidogrel'};
+
+function rules(i){
+  var r = {no: {tica: [], pras: [], clop: []}};
+  if (i.ich){ r.no.tica.push('ever had intracranial hemorrhage (contraindicated)'); r.no.pras.push('ever had intracranial hemorrhage'); }
+  if (i.stroke) r.no.pras.push('ever had stroke or TIA (class 3: harm; contraindicated)');
+  if (has(i.age) && i.age >= 75 && !i.dmmi) r.no.pras.push('age 75 or more without diabetes or prior MI (label: generally not recommended; the guideline allows 5 mg with caution)');
+  if (i.cyp) r.no.tica.push('strong CYP3A inhibitor or inducer (label: avoid)');
+  if (i.urg){ r.no.tica.push('urgent CABG possible (label: do not start)'); r.no.pras.push('urgent CABG possible (label: do not start)'); }
+  if (i.pm) r.no.clop.push('CYP2C19 poor metabolizer (label: consider another P2Y12 inhibitor)');
+  return r;
+}
+function pick(i){
+  var r = rules(i), ok = function(d){ return !r.no[d].length; }, p = {r: r};
+  if (i.bleed){ p.drug = null; p.head = 'Do not start a P2Y12 inhibitor while actively bleeding'; return p; }
+  if (i.strat === 'cabg'){ p.drug = null; p.head = 'No new P2Y12 load if CABG is planned'; return p; }
+  if (i.type === 'stemi' && i.strat === 'lysis'){ p.drug = 'clop'; p.lysis = true; p.head = 'Clopidogrel with the fibrinolytic'; p.tier = 'Clopidogrel with fibrinolysis: 1, A'; return p; }
+  if (i.oac){ p.drug = 'clop'; p.head = 'Clopidogrel: the patient needs an anticoagulant'; p.tier = 'Clopidogrel preferred with an oral anticoagulant: 1, B-R'; if (!ok('clop')) p.flag = r.no.clop[0]; return p; }
+  if (i.strat === 'med'){
+    if (ok('tica')){ p.drug = 'tica'; p.head = 'Ticagrelor'; p.tier = 'Ticagrelor without planned invasive evaluation: 1, B-R'; }
+    else { p.drug = 'clop'; p.head = 'Clopidogrel'; p.tier = 'Clopidogrel when ticagrelor cannot be used: 1, B-R'; }
+    return p;
+  }
+  if (i.strat === 'late'){
+    p.upstream = true;
+    if (ok('tica')){ p.drug = 'tica'; p.head = 'Upstream ticagrelor may be considered'; }
+    else { p.drug = 'clop'; p.head = 'Upstream clopidogrel may be considered'; }
+    p.tier = 'Upstream clopidogrel or ticagrelor when angiography is after 24 h: 2b, B-NR';
+    return p;
+  }
+  /* PCI (NSTE-ACS or primary PCI for STEMI) */
+  var t = ok('tica'), pr = ok('pras');
+  if (t && pr){ p.drug = 'tica'; p.alt = 'pras'; p.head = 'Ticagrelor or prasugrel'; }
+  else if (t){ p.drug = 'tica'; p.head = 'Ticagrelor'; }
+  else if (pr){ p.drug = 'pras'; p.head = 'Prasugrel'; }
+  else { p.drug = 'clop'; p.head = 'Clopidogrel'; }
+  p.tier = p.drug === 'clop' ? (i.type === 'stemi' ? 'Clopidogrel when the others cannot be used (STEMI): 1, C-LD' : 'Clopidogrel when the others cannot be used: 1, B-R') : 'Prasugrel or ticagrelor with PCI: 1, B-R';
+  return p;
+}
+function prasDose(i){ return (has(i.wt) && i.wt < 60) || (has(i.age) && i.age >= 75) ? DOSE.pras5 : DOSE.pras; }
+function doseOf(d, i, p){ if (d === 'tica') return DOSE.tica; if (d === 'pras') return prasDose(i); if (p && p.lysis) return has(i.age) && i.age > 75 ? DOSE.clopLyOld : DOSE.clopLy; return DOSE.clop; }
+
+/* The DAPT clock: 2025 guideline 11.1 and 11.1.1. */
+function path(i, p){
+  var pci = i.strat === 'pci' || i.strat === 'late';
+  if (i.oac) return {k: 'oac', n: 'Anticoagulant plus clopidogrel', pci: pci};
+  if (pci && i.hbr) return {k: 'hbr', n: 'High bleeding risk: one antiplatelet after 1 month', pci: pci};
+  if (pci && p.drug === 'tica') return {k: 'tica', n: 'DAPT for 12 months, or ticagrelor alone after 1 month', pci: pci};
+  return {k: 'std', n: 'DAPT for 12 months', pci: pci};
+}
+var WHY = {
+  std: 'Recurrent ischemic events are most frequent in the first year, so two antiplatelets continue for at least 12 months unless bleeding risk is high.',
+  tica: 'Once a patient has done well on ticagrelor with aspirin for a month after PCI, stopping the aspirin cuts bleeding without more ischemic events in the trials.',
+  hbr: 'With high bleeding risk, after a month the bleeding cost of the second antiplatelet can outweigh its ischemic benefit.',
+  oac: 'Each added antithrombotic raises bleeding; dropping aspirin after 1 to 4 weeks keeps coronary protection from the P2Y12 inhibitor and stroke or clot protection from the anticoagulant.',
+  pras75: 'Prasugrel caused more bleeding, including fatal bleeding, at 75 or older in TRITON, except in high-risk patients with diabetes or prior MI.',
+  lysis: 'Clopidogrel is the P2Y12 inhibitor studied with fibrinolysis; the newer agents were not.',
+  pretreat: 'When the cath is more than a day away, the patient waits without a P2Y12 inhibitor; loading early may lower events, at the cost of bleeding if surgery turns out to be needed.',
+  oacp: 'With an anticoagulant, clopidogrel bleeds less than prasugrel or ticagrelor and was the P2Y12 inhibitor most patients took in the trials of this combination.',
+  medp: 'Ticagrelor lowered events more than clopidogrel in PLATO, including in patients managed without an invasive plan; clopidogrel is the fallback.',
+  bleed: 'Starting a P2Y12 inhibitor during active bleeding adds to the bleeding; every label lists active pathological bleeding as a contraindication.'
+};
+
+function aspirinCard(i){
+  var k = {id: 'c-asa', label: 'Aspirin', head: i.bleed ? 'Weigh it against the bleeding' : 'Aspirin now, then low dose', list: [DOSE.asa]};
+  if (i.bleed) k.guards = [{bad: true, t: 'Active bleeding: decide with the team whether and when to give antithrombotics.'}];
+  k.links = i.bleed ? [['/reversal/', 'Reversal and bleeding']] : null;
+  if (pick(i).drug === 'tica') k.list.push('With ticagrelor, keep aspirin at 100 mg a day or less: higher doses made ticagrelor less effective.');
+  k.why = 'Aspirin blocks thromboxane production by platelets within minutes when chewed; low maintenance doses keep the benefit with less bleeding.';
+  k.tiers = ['Aspirin load then low dose: 1, A', 'Doses: guideline Table 7', 'Ticagrelor with aspirin 100 mg or less: Brilinta label'];
+  return k;
+}
+function p2y12Card(i){
+  var p = pick(i), k = {id: 'c-p2y12', label: 'P2Y12 inhibitor', head: p.head, list: []};
+  if (p.drug){ k.list.push(doseOf(p.drug, i, p)); if (p.alt) k.list.push(doseOf(p.alt, i, p)); }
+  if (p.alt && i.type === 'nste') k.list.push('Prasugrel in NSTE-ACS: give it once the coronary anatomy is known (TRITON loaded after angiography).');
+  if (p.upstream) k.list.push('If the cath moves to within 24 hours, routine pretreatment is not supported: load at the cath.');
+  if (i.strat === 'pci' && !i.oac && !i.bleed) k.list.push('IV cangrelor may be reasonable at PCI if no P2Y12 inhibitor has been given (2b, B-R).');
+  if (i.strat === 'cabg') k.list.push('Stop before elective CABG: clopidogrel 5 days, prasugrel 7 days, ticagrelor 3 to 5 days. Urgent CABG: ideally at least 24 hours.');
+  if (p.flag) k.guards = [{t: 'Clopidogrel: ' + p.flag + '. With an anticoagulant, discuss the choice with cardiology.'}];
+  var out = [];
+  ['tica', 'pras', 'clop'].forEach(function(d){ if (p.r.no[d].length) out.push(DRUGN[d] + ': ' + p.r.no[d].join('; ') + '.'); });
+  if (out.length) k.more = ['Ruled out or avoided: ' + out.join(' ')];
+  k.more = (k.more || []).concat(['Ticagrelor causes dyspnea in about 14 to 21% of patients, usually mild and often settling; ventricular pauses can occur. Avoid strong CYP3A inhibitors (clarithromycin, ritonavir, ketoconazole) and inducers (rifampin, phenytoin, carbamazepine).', 'Clopidogrel: avoid omeprazole and esomeprazole, which reduce its effect.']);
+  k.why = i.bleed ? WHY.bleed : i.strat === 'cabg' ? 'Loading a P2Y12 inhibitor before CABG raises surgical bleeding; the stop times are in the list.' : p.lysis ? WHY.lysis : p.upstream ? WHY.pretreat : (has(i.age) && i.age >= 75 && !i.dmmi && p.r.no.pras.length && i.strat === 'pci' && !i.oac) ? WHY.pras75 : i.oac ? WHY.oacp : i.strat === 'med' ? WHY.medp : p.drug === 'clop' ? 'Clopidogrel is the fallback: prasugrel and ticagrelor reduced ischemic events more than clopidogrel in TRITON and PLATO.' : 'Prasugrel and ticagrelor inhibit platelets faster and more consistently than clopidogrel and lowered MACE and stent thrombosis in their trials.';
+  k.tiers = [p.tier, 'Prasugrel after stroke or TIA: 3, Harm', 'Doses: guideline Table 7; Brilinta, Effient, Plavix labels'].filter(Boolean);
+  k.chips = [['targets', 'p2y12', 'Picture: what a P2Y12 inhibitor blocks']];
+  return k;
+}
+function acCard(i){
+  var k = {id: 'c-ac', label: 'Parenteral anticoagulant', list: [], guards: []}, w = i.wt, cr = i.crcl, low = has(cr) && cr < 30;
+  var ufh = 'UFH 60 units/kg bolus (max 4,000) then 12 units/kg/h (max 1,000/h), adjusted to the aPTT' + (has(w) ? ': ' + Math.min(Math.round(60 * w), 4000) + ' units, then ' + Math.min(Math.round(12 * w), 1000) + ' units/h.' : '.');
+  var enox = 'Enoxaparin 1 mg/kg SC ' + (low ? 'once daily (creatinine clearance under 30)' : 'every 12 hours') + (has(w) ? ': ' + Math.round(w) + ' mg.' : '.');
+  if (i.bleed){ k.head = 'Decide with the team before any anticoagulant'; k.guards.push({bad: true, t: 'Active bleeding: whether and when to anticoagulate is a team decision; reverse if needed.'}); k.links = [['/reversal/', 'Reversal and bleeding']]; k.why = 'An anticoagulant during active bleeding can turn a controllable bleed into a fatal one.'; return k; }
+  if (i.hit){
+    k.head = i.strat === 'pci' ? 'Bivalirudin at the PCI: no heparin' : 'No heparin: a non-heparin anticoagulant';
+    k.guards.push({bad: true, t: 'Heparin-induced thrombocytopenia: no UFH or enoxaparin (enoxaparin is contraindicated within 100 days of HIT or with circulating antibodies).'});
+    if (i.strat === 'pci') k.list.push('Bivalirudin, labeled for PCI in HIT: 0.75 mg/kg bolus, 1.75 mg/kg/h' + (low ? '; creatinine clearance under 30: 1 mg/kg/h' : '') + '; on dialysis 0.25 mg/kg/h.');
+    else k.list.push('Fondaparinux is a guideline option for medical management and with fibrinolysis' + (low ? ', but not with creatinine clearance under 30' : '') + '; otherwise follow the HIT protocol with hematology (expert practice).');
+    k.links = [['/hit/', 'HIT: choosing a non-heparin anticoagulant']];
+    k.why = 'Heparin re-exposure with HIT antibodies can trigger platelet activation and thrombosis.';
+    k.tiers = i.strat === 'pci' ? ['Lovenox label: HIT contraindication', 'Bivalirudin label: PCI with HIT'] : ['Lovenox label: HIT contraindication', 'Fondaparinux without early invasive plan or with fibrinolysis: 1, B-R'];
+    return k;
+  }
+  if (i.oac) k.guards.push({t: 'Already on an oral anticoagulant: the parenteral dose depends on the last dose (and INR for warfarin); ' + (i.strat === 'pci' || i.strat === 'late' ? 'follow the cath lab protocol' : 'follow your institution\'s protocol') + ' (expert practice).'});
+  if (i.strat === 'lysis' && i.type === 'stemi'){
+    k.head = 'Enoxaparin with the fibrinolytic';
+    k.list.push(has(i.age) && i.age >= 75 ? 'Age 75 or more: no bolus; 0.75 mg/kg SC every 12 hours (max 75 mg for the first 2 doses)' + (low ? '; creatinine clearance under 30: 1 mg/kg once daily.' : '.') : 'Under 75: 30 mg IV bolus, then 1 mg/kg SC every 12 hours from 15 minutes later (max 100 mg for the first 2 doses)' + (low ? '; creatinine clearance under 30: 1 mg/kg once daily after the bolus.' : '.'));
+    k.list.push('Fondaparinux is the alternative (1, B-R): 2.5 mg IV, then 2.5 mg SC daily from the next day; not if creatinine clearance is under 30.');
+    k.list.push('Continue for the hospital stay, up to 8 days, or until revascularization (1, A).');
+    k.why = 'Fibrinolysis opens the artery but leaves thrombin active; an anticoagulant through the stay lowers reinfarction.';
+    k.tiers = ['Enoxaparin with fibrinolysis: 1, A', 'Fondaparinux alternative: 1, B-R', 'Up to 8 days: 1, A', 'Doses: Table 10; Lovenox label'];
+    return k;
+  }
+  if (i.strat === 'pci'){
+    k.head = 'UFH at the PCI';
+    k.list.push('UFH 70 to 100 units/kg bolus with no prior anticoagulant, to an ACT of 250 to 300 seconds (1, C-EO).');
+    k.list.push(i.type === 'stemi' ? 'Bivalirudin is an alternative in STEMI (1, B-R): 0.75 mg/kg bolus, 1.75 mg/kg/h during PCI and for 2 to 4 hours after primary PCI' + (low ? '; creatinine clearance under 30: 1 mg/kg/h.' : '.') : 'Bivalirudin may be reasonable to reduce bleeding (2b, B-R): 0.75 mg/kg bolus, 1.75 mg/kg/h' + (low ? '; creatinine clearance under 30: 1 mg/kg/h.' : '.'));
+    k.list.push('Bivalirudin on dialysis: 0.25 mg/kg/h (label).');
+    k.list.push('Already on enoxaparin: last dose under 8 hours ago, nothing more; more than 8 hours ago, 0.3 mg/kg IV (Lovenox label, STEMI PCI; guideline Table 10).');
+    k.guards.push({t: 'Never fondaparinux to support PCI: catheter thrombosis (3, Harm).'});
+    k.why = 'During PCI the catheter and stent are clot-prone surfaces; heparin titrated to the ACT protects them.';
+    k.tiers = ['UFH at PCI: 1, C-EO', i.type === 'stemi' ? 'Bivalirudin in STEMI PCI: 1, B-R' : 'Bivalirudin in NSTE-ACS PCI: 2b, B-R', 'IV enoxaparin at PCI: 2b, B-R', 'Fondaparinux for PCI: 3, Harm', 'Doses: Table 10; labels'];
+    return k;
+  }
+  k.head = i.strat === 'med' ? 'UFH, enoxaparin or fondaparinux' : i.strat === 'cabg' ? 'UFH until surgery' : 'UFH until the cath';
+  k.list.push(ufh);
+  if (i.strat === 'med'){ k.list.push(enox); k.list.push('Fondaparinux 2.5 mg SC daily' + (low ? ': not with creatinine clearance under 30.' : '.') + ' Used outside its US label in ACS.'); }
+  if (i.strat !== 'med') k.list.push('Continue until revascularization (1, C-LD).');
+  k.why = i.strat === 'med' ? 'Without an early cath, enoxaparin or fondaparinux are as good as UFH and need no aPTT checks.' : 'Thrombin keeps forming on the ruptured plaque; heparin stops it growing until the artery is fixed.';
+  k.tiers = ['UFH in NSTE-ACS: 1, B-R', i.strat === 'med' ? 'Enoxaparin or fondaparinux without early invasive plan: 1, B-R' : 'Continue until revascularization: 1, C-LD', 'Doses: Table 10; Lovenox label'].filter(Boolean);
+  return k;
+}
+function daptCard(i){
+  var p = pick(i), pa = path(i, p), k = {id: 'c-dapt', label: 'How long', head: pa.n, list: []};
+  if (i.bleed) k.guards = [{bad: true, t: 'Active bleeding: this is the plan once bleeding is controlled and antiplatelets are restarted.'}];
+  if (pa.k === 'oac'){ k.list.push('Triple therapy (aspirin, clopidogrel, anticoagulant) for 1 to 4 weeks, then stop aspirin (1, B-R); up to 30 days if stent thrombosis risk is high (text).'); k.list.push(pa.pci ? 'Then anticoagulant plus clopidogrel to at least 12 months after PCI; earlier stop if several bleeding risks (text). A DOAC is preferred over warfarin for most.' : 'Then anticoagulant plus clopidogrel; the guideline\'s 12 months is set after PCI, so decide the length with cardiology. A DOAC is preferred over warfarin for most.'); }
+  else if (pa.k === 'hbr'){ k.list.push('DAPT for 1 month, then one antiplatelet, aspirin or the P2Y12 inhibitor (2b, B-R).'); if (p.drug === 'tica') k.list.push('Or, after 1 month or more of DAPT that went well, ticagrelor alone (1, A).'); }
+  else if (pa.k === 'tica'){ if (i.ticok){ k.head = 'Ticagrelor alone is an option now'; k.list.push('Done well on DAPT with ticagrelor for 1 month or more after PCI: stop aspirin and continue ticagrelor alone (1, A).'); k.list.push('Or continue DAPT to 12 months (1, A).'); } else { k.list.push('Default: DAPT for at least 12 months (1, A).'); k.list.push('Option: after 1 month or more on DAPT, stop aspirin and continue ticagrelor alone (1, A).'); } k.list.push('Or switch ticagrelor to clopidogrel after 1 month to reduce bleeding (2b, B-R).'); }
+  else { k.list.push('DAPT for at least 12 months (1, A).'); if (pa.pci && p.drug === 'pras') k.list.push('Option: switch prasugrel to clopidogrel after 1 month to reduce bleeding (2b, B-R).'); }
+  if (i.gi) k.list.push('Add a proton pump inhibitor (1, A)' + (p.drug === 'clop' || i.oac ? ', not omeprazole or esomeprazole with clopidogrel.' : '.'));
+  k.why = WHY[pa.k];
+  k.chips = [['clock', pa.k, 'Picture: the four paths']];
+  k.tiers = ['DAPT 12 months, not high bleeding risk: 1, A', 'Ticagrelor monotherapy after 1 month: 1, A', 'De-escalation to clopidogrel after 1 month: 2b, B-R', 'High bleeding risk, one antiplatelet after 1 month: 2b, B-R', 'Anticoagulant: stop aspirin at 1 to 4 weeks: 1, B-R', 'PPI with high GI risk: 1, A'];
+  k.path = pa;
+  return k;
+}
+function decide(i){ return {cards: [aspirinCard(i), p2y12Card(i), acCard(i), daptCard(i)]}; }
+
+/* Discharge: 2025 guideline 4.5 to 4.7, 10.5.3, 11.2 to 11.5; 2026 dyslipidemia guideline. */
+var TICKS_D = [['maxst', 'Already on the highest tolerated statin'], ['intol', 'Statin intolerant'], ['htn', 'Hypertension'], ['dm', 'Diabetes'], ['ant', 'Anterior STEMI'], ['hfsx', 'Heart failure symptoms'], ['ckdk', 'Advanced CKD or high potassium'], ['bbci', 'Beta-blocker contraindication (Killip II to IV, low output, PR over 0.24 s, high-grade block, severe bradycardia, active bronchospasm)']];
+function lipidCard(i){
+  var k = {id: 'c-lipid', label: 'Cholesterol', list: []};
+  if (i.intol){ k.head = 'Non-statin therapy'; k.list.push('Statin intolerant: non-statin lipid lowering is recommended (1, B-R).'); }
+  else k.head = 'High-intensity statin';
+  if (!i.intol) k.list.push('High-intensity statin for every patient (1, A).');
+  if (has(i.ldl)){
+    if (i.maxst || i.intol){
+      if (i.ldl >= 70) { k.head = 'Add a non-statin drug'; k.list.push('LDL ' + i.ldl + (i.intol ? ' with statin intolerance' : ' on the highest tolerated statin') + ': add a non-statin agent (1, A).'); }
+      else if (i.ldl >= 55) { k.head = 'Adding a non-statin is reasonable'; k.list.push('LDL ' + i.ldl + ' (55 to 69)' + (i.intol ? ' with statin intolerance' : '') + ': adding a non-statin agent is reasonable (2a, B-R).'); }
+      else k.list.push('LDL ' + i.ldl + ': under 55.');
+    } else k.list.push('LDL ' + i.ldl + ' before a high-intensity statin: start the statin; the add-on thresholds apply on the highest tolerated dose.');
+  }
+  k.list.push('Ezetimibe started together with the statin may be considered (2b, B-R).');
+  k.list.push('Fasting lipid panel 4 to 8 weeks after starting or changing therapy (1, C-LD).');
+  k.more = ['The 2026 ACC/AHA dyslipidemia guideline, newer than the ACS guideline, sets an LDL goal under 55 mg/dL for very high risk ASCVD, adding ezetimibe and/or a PCSK9 antibody when needed. Its class and its exact definition of very high risk were not verified for this tool.'];
+  k.why = 'Lower LDL after ACS means fewer recurrent events; IMPROVE-IT showed benefit from adding ezetimibe to a statin after ACS.';
+  k.tiers = ['High-intensity statin: 1, A', 'LDL 70 or more on max statin, add: 1, A', 'LDL 55 to 69, add: 2a, B-R', 'Statin intolerant: 1, B-R', 'Lipid panel 4 to 8 weeks: 1, C-LD'];
+  return k;
+}
+function bbCard(i){
+  var k = {id: 'c-bb', label: 'Beta-blocker'};
+  if (i.bbci){ k.head = 'Hold the beta-blocker for now'; k.sub = 'A contraindication is ticked; stop it too if heart failure or shock develops.'; k.why = 'Beta-blockers lower heart rate and contractility, which a failing or blocked heart cannot afford.'; }
+  else { k.head = 'Oral beta-blocker within 24 hours'; k.sub = 'Recommended without contraindications, to reduce reinfarction and ventricular arrhythmias (1, A).'; k.why = 'Early beta-blockade lowers myocardial oxygen demand and arrhythmias after MI.'; }
+  k.more = ['How long, with a preserved ejection fraction, is unclear in the guideline. Since 2024: REDUCE-AMI (LVEF 50% or more) and REBOOT (over 40%) were neutral; BETAMI-DANBLOCK (40% or more) found fewer events; a 2026 pooled analysis found no benefit at LVEF 50% or more, and a 2025 pooled analysis found benefit at 40 to 49%.'];
+  if (has(i.lvef) && i.lvef >= 50 && !i.bbci) k.more.unshift('LVEF ' + i.lvef + '%: the newer trials question long-term benefit at this ejection fraction; the 2025 recommendation is about early use.');
+  if (has(i.lvef) && i.lvef < 40 && !i.bbci) k.more.unshift('LVEF ' + i.lvef + '%: reduced ejection fraction is where beta-blockers have the firmest benefit.');
+  k.chips = [['bb', has(i.lvef) ? (i.lvef >= 50 ? 'pres' : i.lvef >= 40 ? 'mild' : 'red') : '', 'Picture: beta-blocker trials by ejection fraction']];
+  k.tiers = ['Early oral beta-blocker: 1, A'];
+  return k;
+}
+function raasCard(i){
+  var hi = (has(i.lvef) && i.lvef <= 40) || i.htn || i.dm || i.ant, k = {id: 'c-raas', label: 'ACE inhibitor, ARB, MRA', list: []};
+  k.head = hi ? 'ACE inhibitor or ARB: indicated' : 'ACE inhibitor or ARB: reasonable';
+  k.list.push(hi ? 'High risk (LVEF 40% or less, hypertension, diabetes or anterior STEMI): ACE inhibitor or ARB (1, A).' : 'Not high risk: ACE inhibitor or ARB is reasonable (2a, A).');
+  k.list.push('Not an ACE inhibitor and an ARB together.');
+  var mra = has(i.lvef) && i.lvef <= 40 && (i.hfsx || i.dm);
+  if (mra) k.list.push(i.ckdk ? 'MRA would be indicated (LVEF 40% or less with HF symptoms or diabetes), but advanced CKD or high potassium is ticked: not here.' : 'MRA (spironolactone or eplerenone): LVEF 40% or less with HF symptoms or diabetes (1, B-R), without advanced CKD or high potassium.');
+  k.list.push('SGLT2 inhibitor: if indicated, no need to wait until after discharge (text).');
+  k.why = hi ? 'These patients have the most remodeling and the most to gain from blocking angiotensin.' : 'The benefit is smaller without a high-risk feature but still present.';
+  k.tiers = ['ACEi or ARB, high risk: 1, A', 'ACEi or ARB, others: 2a, A', 'MRA: 1, B-R'];
+  return k;
+}
+function restCard(i){
+  return {id: 'c-rest', label: 'Before they leave', head: 'The rest of the list', list: ['Cardiac rehabilitation referral before discharge (1, A); home-based is a reasonable alternative (2a, B-R).', 'Annual influenza vaccine (1, A).', 'No NSAIDs (other than aspirin) or glucocorticoids for pain after MI: potentially harmful (text).', 'Low-dose colchicine may be reasonable (2b, B-R); the largest trial after MI, CLEAR, was neutral.', 'A proton pump inhibitor if GI bleeding risk is high (1, A).'],
+    why: 'Cardiac rehab lowers death and readmission and is the most underused item on this list.', tiers: ['Cardiac rehab: 1, A', 'Influenza vaccine: 1, A', 'Colchicine: 2b, B-R']};
+}
+function decideDc(i){ return {cards: [lipidCard(i), bbCard(i), raasCard(i), restCard(i)]}; }
+</script>
+
+<script id="figs">
+var FM = 'font-family:var(--mono)';
+function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + label + '" class="fig">'; }
+function fsVar(px){ return px <= 12.5 ? 'var(--fs-xs)' : px <= 13.5 ? 'var(--fs-sm)' : 'var(--fs-ui)'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + FM + ';font-size:' + fsVar(o.s || 12) + ';font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + t + '</text>'; }
+function rect(x, y, w, h, st){ var s = st === 'hot' ? 'fill:var(--card);stroke:var(--accent);stroke-width:2.5' : st === 'dim' ? 'fill:var(--fill);stroke:var(--line);stroke-width:1.5' : 'fill:var(--card);stroke:var(--muted);stroke-width:1.5'; return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6" style="' + s + '"/>'; }
+function box(x, y, w, h, lines, st){ var s = rect(x, y, w, h, st), cy = y + h / 2 - (lines.length - 1) * 8 + 4; lines.forEach(function(l, n){ s += tx(x + w / 2, cy + n * 16, l, {c: st === 'dim' ? 'var(--muted)' : 'var(--ink)', w: st === 'hot' ? 600 : 400}); }); return s; }
+function arrow(x1, y1, x2, y2, hot){ var c = hot ? 'var(--accent)' : 'var(--muted)'; var a = Math.atan2(y2 - y1, x2 - x1), l = 7; return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:' + c + ';stroke-width:' + (hot ? 2.5 : 1.5) + '"/><path d="M' + x2 + ' ' + y2 + ' L' + (x2 - l * Math.cos(a - 0.45)) + ' ' + (y2 - l * Math.sin(a - 0.45)) + ' L' + (x2 - l * Math.cos(a + 0.45)) + ' ' + (y2 - l * Math.sin(a + 0.45)) + ' Z" style="fill:' + c + '"/>'; }
+
+/* The DAPT clock. Time axis is not to scale: 0, 1 month, 12 months. Bars per drug for each path. */
+var CLOCKP = {
+  std: [['Aspirin', 0, 12, 'on'], ['P2Y12', 0, 12, 'on']],
+  tica: [['Aspirin', 0, 1, 'on'], ['Aspirin', 1, 12, 'opt'], ['Ticagrelor', 0, 12, 'on']],
+  hbr: [['Aspirin', 0, 1, 'on'], ['P2Y12', 0, 1, 'on'], ['One of them', 1, 12, 'on']],
+  oac: [['Aspirin', 0, 0.5, 'on'], ['Clopidogrel', 0, 12, 'on'], ['Anticoagulant', 0, 12, 'on']]
+};
+function tpos(m){ return m <= 1 ? 96 + m * 70 : 166 + (m - 1) / 11 * 168; }
+function clockSvg(k){
+  var rows = CLOCKP[k], names = [], h = svgOpen('0 0 340 170', 'Antithrombotic drugs over the first year');
+  rows.forEach(function(r){ if (names.indexOf(r[0]) < 0) names.push(r[0]); });
+  [[0, 'start'], [1, '1 mo'], [12, '12 mo']].forEach(function(t){ var x = tpos(t[0]); h += '<line x1="' + x + '" y1="24" x2="' + x + '" y2="' + (34 + names.length * 34) + '" style="stroke:var(--line);stroke-width:1"/>' + tx(x, 16, t[1], {c: 'var(--muted)', a: t[0] === 12 ? 'end' : 'middle'}); });
+  rows.forEach(function(r){
+    var y = 34 + names.indexOf(r[0]) * 34, x1 = tpos(r[1]), x2 = tpos(r[2]);
+    h += '<rect x="' + x1 + '" y="' + y + '" width="' + Math.max(6, x2 - x1) + '" height="20" rx="2" style="fill:' + (r[3] === 'opt' ? 'var(--fill)' : 'var(--accent)') + ';stroke:' + (r[3] === 'opt' ? 'var(--muted)' : 'none') + ';stroke-dasharray:4 3"/>';
+  });
+  names.forEach(function(n, j){ h += tx(4, 48 + j * 34, n, {a: 'start'}); });
+  var note = {std: 'both for at least 12 months', tica: 'dashed: aspirin may stop after 1 month', hbr: 'after 1 month, one antiplatelet', oac: 'aspirin stops at 1 to 4 weeks'}[k];
+  h += tx(170, 40 + names.length * 34 + 16, note, {c: 'var(--muted)'});
+  return h + '</svg>';
+}
+var FIGS = {
+  clock: {t: 'Antithrombotics through the first year', states: ['std', 'tica', 'hbr', 'oac'], data: {
+    std: {n: 'Standard', line: 'Not high bleeding risk: aspirin and a P2Y12 inhibitor for at least 12 months (1, A).'},
+    tica: {n: 'Ticagrelor alone', line: 'After PCI, once DAPT with ticagrelor has gone well for 1 month or more, aspirin can stop and ticagrelor continue alone (1, A).'},
+    hbr: {n: 'High bleeding risk', line: 'After PCI with high bleeding risk: DAPT for 1 month, then one antiplatelet, aspirin or the P2Y12 inhibitor (2b, B-R).'},
+    oac: {n: 'Needs anticoagulant', line: 'Triple therapy for 1 to 4 weeks, then the anticoagulant with clopidogrel (1, B-R); P2Y12 to at least 12 months after PCI.'}},
+    svg: clockSvg},
+  targets: {t: 'What each drug blocks', states: ['asa', 'p2y12', 'ac'], data: {
+    asa: {n: 'Aspirin', line: 'Aspirin blocks COX-1 in platelets, so they stop making thromboxane A2, a signal that recruits more platelets. The effect lasts the platelet\'s life.'},
+    p2y12: {n: 'P2Y12', line: 'Clopidogrel, prasugrel and ticagrelor block the P2Y12 receptor for ADP, a second signal that activates platelets. Two blocked signals work better than one.'},
+    ac: {n: 'Anticoagulant', line: 'Factor Xa makes thrombin, and thrombin turns fibrinogen into the fibrin mesh that holds the clot together. Heparin and enoxaparin act on both, fondaparinux on Xa, bivalirudin directly on thrombin.'}},
+    svg: function(k){
+      var h = svgOpen('0 0 340 200', 'Platelet activation and coagulation targets');
+      h += box(10, 10, 130, 40, ['COX-1 → TXA2'], k === 'asa' ? 'hot' : 'dim');
+      h += box(10, 70, 130, 40, ['ADP → P2Y12'], k === 'p2y12' ? 'hot' : 'dim');
+      h += box(10, 140, 130, 40, ['Xa → thrombin'], k === 'ac' ? 'hot' : 'dim');
+      h += box(200, 40, 130, 50, ['platelets', 'activate, clump'], 'norm');
+      h += box(200, 135, 130, 50, ['fibrin mesh'], 'norm');
+      h += arrow(140, 30, 198, 58, k === 'asa') + arrow(140, 90, 198, 70, k === 'p2y12') + arrow(140, 160, 198, 160, k === 'ac') + arrow(265, 90, 265, 133, false);
+      var lb = {asa: 'aspirin', p2y12: 'P2Y12 inhibitor', ac: 'UFH, enoxaparin, bivalirudin'}[k];
+      h += tx(170, 124, lb, {c: 'var(--accent)', w: 600});
+      return h + '</svg>';
+    }},
+  risk: {t: 'Ischemic and bleeding risk over time (schematic)', states: ['isch', 'bleed'], data: {
+    isch: {n: 'Ischemic risk', line: 'Schematic: recurrent ischemic events and stent thrombosis cluster early after ACS and PCI, which is why the first month gets two antiplatelets.'},
+    bleed: {n: 'Bleeding risk', line: 'Schematic: bleeding from DAPT accrues steadily for as long as both drugs continue, so later on each month of DAPT buys less and costs about the same.'}},
+    svg: function(k){
+      var h = svgOpen('0 0 340 180', 'Schematic of ischemic versus bleeding risk over time');
+      h += '<line x1="30" y1="150" x2="330" y2="150" style="stroke:var(--muted);stroke-width:1.5"/><line x1="30" y1="20" x2="30" y2="150" style="stroke:var(--muted);stroke-width:1.5"/>';
+      h += '<path d="M32 40 C 70 110 110 130 330 138" style="fill:none;stroke:' + (k === 'isch' ? 'var(--bad)' : 'var(--muted)') + ';stroke-width:' + (k === 'isch' ? 3 : 1.5) + '"/>';
+      h += '<path d="M32 125 L 330 112" style="fill:none;stroke:' + (k === 'bleed' ? 'var(--warn)' : 'var(--muted)') + ';stroke-width:' + (k === 'bleed' ? 3 : 1.5) + '"/>';
+      h += tx(330, 168, 'time after ACS →', {a: 'end', c: 'var(--muted)'}) + tx(36, 16, 'hazard (not to scale)', {a: 'start', c: 'var(--muted)'});
+      h += tx(80, 70, 'ischemic', {a: 'start', c: k === 'isch' ? 'var(--bad)' : 'var(--muted)', w: 600}) + tx(220, 104, 'bleeding', {a: 'start', c: k === 'bleed' ? 'var(--warn)' : 'var(--muted)', w: 600});
+      return h + '</svg>';
+    }},
+  bb: {t: 'Beta-blocker trials after MI by ejection fraction', states: ['red', 'mild', 'pres'], data: {
+    red: {n: 'LVEF under 40%', line: 'Reduced ejection fraction: beta-blockers are standard heart failure therapy; the recent trials did not test stopping them here.'},
+    mild: {n: 'LVEF 40 to 49%', line: 'Mildly reduced: a 2025 pooled analysis of the recent trials found fewer events with a beta-blocker (HR 0.75, 95% CI 0.58 to 0.97).'},
+    pres: {n: 'LVEF 50% or more', line: 'Preserved: REDUCE-AMI and a 2026 pooled analysis (HR 0.97, 0.87 to 1.07) found no benefit; BETAMI-DANBLOCK, which included 40% or more, found fewer events.'}},
+    svg: function(k){
+      var h = svgOpen('0 0 340 120', 'Ejection fraction bands');
+      [['red', '< 40%', 'firm benefit'], ['mild', '40–49%', 'benefit'], ['pres', '≥ 50%', 'unclear']].forEach(function(b, n){ var x = 4 + n * 112; h += box(x, 20, 106, 64, [b[1], b[2]], b[0] === k ? 'hot' : 'dim'); });
+      h += tx(170, 112, 'LVEF after MI', {c: 'var(--muted)'});
+      return h + '</svg>';
+    }}
+};
+
+var TRIALS = [
+  {q: 'Is prasugrel better than clopidogrel with PCI?', d: '13,608 patients with ACS and scheduled PCI; prasugrel vs clopidogrel.', r: 'CV death, MI or stroke 9.9% vs 12.1% (HR 0.81, 95% CI 0.73 to 0.90); major bleeding 2.4% vs 1.8% (HR 1.32, 1.03 to 1.68).', c: 'Prasugrel became a first-line P2Y12 inhibitor with PCI, avoided after stroke or TIA and generally at 75 or older.', cite: 'Wiviott SD et al. N Engl J Med 2007;357:2001 (TRITON-TIMI 38)', doi: '10.1056/NEJMoa0706482'},
+  {q: 'Is ticagrelor better than clopidogrel?', d: '18,624 patients with ACS; ticagrelor vs clopidogrel.', r: 'Vascular death, MI or stroke 9.8% vs 11.7% (HR 0.84, 0.77 to 0.92); non-CABG major bleeding 4.5% vs 3.8%.', c: 'Ticagrelor became first line, including without an invasive plan.', cite: 'Wallentin L et al. N Engl J Med 2009;361:1045 (PLATO)', doi: '10.1056/NEJMoa0904327'},
+  {q: 'Does lower LDL beyond a statin help after ACS?', d: '18,144 patients within 10 days of ACS; simvastatin with or without ezetimibe; LDL 53.7 vs 69.5 mg/dL.', r: 'Primary composite at 7 years 32.7% vs 34.7% (HR 0.936, 0.89 to 0.99).', c: 'Established that lowering LDL further after ACS adds benefit.', cite: 'Cannon CP et al. N Engl J Med 2015;372:2387 (IMPROVE-IT)', doi: '10.1056/NEJMoa1410489'},
+  {q: 'With AF and ACS or PCI, which antithrombotics?', d: '4614 patients, 2-by-2: apixaban vs warfarin, aspirin vs placebo, all on a P2Y12 inhibitor; 6 months.', r: 'Major or clinically relevant bleeding: apixaban 10.5% vs warfarin 14.7% (HR 0.69); aspirin 16.1% vs placebo 9.0% (HR 1.89).', c: 'Supports a DOAC over warfarin and dropping aspirin early.', cite: 'Lopes RD et al. N Engl J Med 2019;380:1509 (AUGUSTUS)', doi: '10.1056/NEJMoa1817083'},
+  {q: 'Ticagrelor or prasugrel, head to head?', d: '4018 patients with ACS planned for invasive evaluation; open label.', r: 'Death, MI or stroke at 1 year 9.3% ticagrelor vs 6.9% prasugrel (HR 1.36, 1.09 to 1.70); major bleeding 5.4% vs 4.8% (not significant).', c: 'Favored prasugrel with PCI; open-label design, and the guideline still lists both.', cite: 'Schüpke S et al. N Engl J Med 2019;381:1524 (ISAR-REACT 5)', doi: '10.1056/NEJMoa1908973'},
+  {q: 'Can aspirin stop after 3 months on ticagrelor?', d: '7119 high-risk PCI patients event-free after 3 months of DAPT; ticagrelor with aspirin or placebo.', r: 'BARC 2, 3 or 5 bleeding 4.0% vs 7.1% (HR 0.56, 0.45 to 0.68); death, MI or stroke 3.9% in both.', c: 'Supported ticagrelor monotherapy after a short DAPT course.', cite: 'Mehran R et al. N Engl J Med 2019;381:2032 (TWILIGHT)', doi: '10.1056/NEJMoa1908419'},
+  {q: 'Does colchicine after MI prevent events?', d: '4745 patients within 30 days of MI; colchicine 0.5 mg daily vs placebo.', r: 'Primary composite 5.5% vs 7.1% (HR 0.77, 0.61 to 0.96); pneumonia 0.9% vs 0.4%.', c: 'Led to a 2b recommendation; later tested in CLEAR.', cite: 'Tardif JC et al. N Engl J Med 2019;381:2497 (COLCOT)', doi: '10.1056/NEJMoa1912388'},
+  {q: 'And after only 1 month, in ACS?', d: '3400 ACS patients event-free after 1 month of DAPT with ticagrelor; aspirin or placebo.', r: 'BARC 2, 3 or 5 bleeding 2.1% vs 4.6% (HR 0.45, 0.30 to 0.66); MACCE 3.6% vs 3.7%.', c: 'Underpins ticagrelor monotherapy after 1 month (1, A in 2025).', cite: 'Ge Z et al. Lancet 2024;403:1866 (ULTIMATE-DAPT)', doi: '10.1016/S0140-6736(24)00473-2'},
+  {q: 'Beta-blocker after MI with normal ejection fraction?', d: '5020 patients with MI and LVEF 50% or more; open label.', r: 'Death or MI 7.9% vs 8.3% (HR 0.96, 0.79 to 1.16).', c: 'First of the trials questioning routine long-term beta-blockers with preserved EF.', cite: 'Yndigegn T et al. N Engl J Med 2024;390:1372 (REDUCE-AMI)', doi: '10.1056/NEJMoa2401479'},
+  {q: 'Colchicine in a larger MI trial?', d: '7062 patients after MI; colchicine vs placebo.', r: 'Primary composite 9.1% vs 9.3% (HR 0.99, 0.85 to 1.16); diarrhea 10.2% vs 6.6%.', c: 'Neutral; published after the 2025 guideline was written.', cite: 'Jolly SS et al. N Engl J Med 2025;392:633 (CLEAR)', doi: '10.1056/NEJMoa2405922'},
+  {q: 'Beta-blocker with LVEF over 40%?', d: '8505 patients after MI with LVEF over 40%; open label.', r: 'Death, reinfarction or HF hospitalization HR 1.04 (0.89 to 1.22).', c: 'Neutral; adds to the doubt about routine long-term use with preserved EF.', cite: 'Ibanez B et al. N Engl J Med 2025;393:1889 (REBOOT)', doi: '10.1056/NEJMoa2504735'},
+  {q: 'And with LVEF 40% or more, in two pooled trials?', d: '5574 patients after MI with LVEF 40% or more.', r: 'Primary composite 14.2% vs 16.3% (HR 0.85, 0.75 to 0.98); MI HR 0.73 (0.59 to 0.92).', c: 'Favored beta-blockers; benefit seemed concentrated at LVEF 40 to 49% in pooled analyses.', cite: 'Munkhaugen J et al. N Engl J Med 2025;393:1901 (BETAMI-DANBLOCK)', doi: '10.1056/NEJMoa2505985'}
+];
+
+var CASES = [
+  {e: 't', t: 'NSTEMI going to the cath lab today', s: '62, 80 kg, creatinine clearance 85. Troponin rising, cath planned in 4 hours. No bleeding history.', q: 'Which P2Y12 inhibitor, and when?', i: {type: 'nste', strat: 'pci', age: 62, wt: 80, crcl: 85}, p: 'Ticagrelor or prasugrel with PCI (1, B-R). With the cath within 24 hours, no routine pretreatment: load at the cath once the anatomy is known (prasugrel only then). UFH until and at the PCI.'},
+  {e: 't', t: 'Prior stroke', s: '70, 75 kg, NSTEMI, PCI today. Had an ischemic stroke 3 years ago.', q: 'Which P2Y12 inhibitor?', i: {type: 'nste', strat: 'pci', age: 70, wt: 75, crcl: 70, stroke: true}, p: 'Not prasugrel: prior stroke or TIA is class 3, harm. Ticagrelor.'},
+  {e: 't', t: 'AF and a new stent', s: '74 with atrial fibrillation on apixaban, NSTEMI treated with PCI.', q: 'Which antiplatelet, and for how long with the anticoagulant?', i: {type: 'nste', strat: 'pci', age: 74, wt: 70, crcl: 60, oac: true}, p: 'Clopidogrel (preferably). Triple therapy for 1 to 4 weeks, then stop aspirin and continue apixaban plus clopidogrel to at least 12 months after PCI.'},
+  {e: 't', t: 'STEMI far from a cath lab', s: '80, 68 kg, anterior STEMI given a fibrinolytic. Creatinine clearance 50.', q: 'P2Y12 inhibitor and anticoagulant?', i: {type: 'stemi', strat: 'lysis', age: 80, wt: 68, crcl: 50}, p: 'Clopidogrel 75 mg with no loading dose (over 75). Enoxaparin without a bolus, 0.75 mg/kg every 12 hours (max 75 mg for the first 2 doses), for the stay up to 8 days or until revascularization.'},
+  {e: 't', t: 'Medical management', s: 'NSTEMI, 84, frail, no invasive plan agreed. 55 kg, creatinine clearance 25.', q: 'Antiplatelet and anticoagulant?', i: {type: 'nste', strat: 'med', age: 84, wt: 55, crcl: 25}, p: 'Ticagrelor (1, B-R). UFH, or enoxaparin 1 mg/kg once daily at this creatinine clearance; fondaparinux is not used under 30.'},
+  {e: 't', t: 'One month after PCI', s: 'PCI for NSTEMI 5 weeks ago on aspirin and ticagrelor, doing well. Hemoglobin 10.5, age 78: high bleeding risk.', q: 'What can change now?', i: {type: 'nste', strat: 'pci', age: 78, wt: 72, crcl: 55, hbr: true, ticok: true}, p: 'With high bleeding risk after PCI, one antiplatelet after 1 month may be reasonable (2b, B-R); stopping aspirin and continuing ticagrelor alone after 1 month is also supported (1, A).'},
+  {e: 'd', t: 'Discharge after NSTEMI', s: 'LVEF 55%, hypertension, LDL 82 on atorvastatin 80.', q: 'What lipid and RAAS plan?', i: {lvef: 55, ldl: 82, maxst: true, htn: true}, p: 'LDL 70 or more on the highest statin: add a non-statin (1, A). Hypertension makes an ACE inhibitor or ARB indicated (1, A). Beta-blocker early (1, A); long-term benefit at LVEF 50% or more is now in doubt.'},
+  {e: 'd', t: 'Anterior STEMI with a weak heart', s: 'LVEF 35%, diabetes, breathless on exertion, potassium 4.6, eGFR 65.', q: 'Which neurohormonal drugs?', i: {lvef: 35, dm: true, hfsx: true, ant: true}, p: 'ACE inhibitor or ARB (1, A), beta-blocker, and an MRA: LVEF 40% or less with HF symptoms and diabetes (1, B-R). SGLT2 inhibitor need not wait.'}
+];
+</script>
+
+<script>
+(function(){
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+var ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 15l3-4 3 3 2-2 2 3"/></svg>';
+function chip(fig, state, label){ return '<button class="chip" type="button" data-fig="' + fig + '" data-state="' + (state || '') + '">' + ICON + esc(label || FIGS[fig].t) + '</button>'; }
+function tierList(t){ return t.map(function(x){ return '<span class="tier">' + esc(x) + '</span>'; }).join(''); }
+function cardHTML(c){
+  var src = c.tiers && c.tiers.length;
+  var h = '<div class="card' + (src ? ' has-src' : '') + '" id="' + c.id + '"><p class="label">' + esc(c.label) + '</p><h2>' + esc(c.head) + '</h2>';
+  if (c.sub) h += '<p class="sub">' + esc(c.sub) + '</p>';
+  h += (c.guards || []).map(function(g){ return '<div class="guard' + (g.bad ? ' bad' : '') + '">' + esc(g.t) + '</div>'; }).join('');
+  if (c.list) h += '<ul>' + c.list.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>';
+  if (c.why) h += '<p class="whyline"><b>Why:</b> ' + esc(c.why) + '</p>';
+  if (c.links) h += '<div class="links">' + c.links.map(function(l){ return '<a href="' + l[0] + '">' + esc(l[1]) + ' →</a>'; }).join('') + '</div>';
+  if (c.chips && c.chips.length) h += '<div class="chips">' + c.chips.map(function(x){ return chip(x[0], x[1], x[2]); }).join('') + '</div>';
+  if ((c.more && c.more.length) || src) h += '<details><summary>More</summary>' + (c.more || []).map(function(m){ return '<p>' + esc(m) + '</p>'; }).join('') + (src ? tierList(c.tiers) : '') + '</details>';
+  if (src) h += '<aside class="res-src" aria-label="Evidence">' + tierList(c.tiers) + '</aside>';
+  return h + '</div>';
+}
+function ticks(host, list, store){ $(host).innerHTML = list.map(function(t){ return '<label class="chk"><input type="checkbox" data-t="' + t[0] + '"' + (store[t[0]] ? ' checked' : '') + '>' + esc(t[1]) + '</label>'; }).join(''); }
+function seg(host, list, sel, dis){ $(host).innerHTML = list.map(function(x){ var off = dis && dis.indexOf(x[0]) >= 0; return '<button class="sbtn" type="button" data-v="' + x[0] + '" aria-pressed="' + (x[0] === sel) + '"' + (off ? ' disabled' : '') + '>' + esc(x[1]) + '</button>'; }).join(''); }
+function num(id){ var v = parseFloat($(id).value); return isFinite(v) && v >= 0 ? v : null; }
+
+/* ---------- Antithrombotics ---------- */
+var st = {type: 'nste', strat: 'pci', t: {}}, EX = false;
+var NUMS = ['age', 'wt', 'crcl'];
+function badStrat(){ return st.type === 'stemi' ? ['late'] : ['lysis']; }
+function drawInputs(){ seg('typeseg', TYPES, st.type); seg('stratseg', STRATS, st.strat, badStrat()); ticks('ticks-b', TICKS_B, st.t); ticks('ticks-o', TICKS_O, st.t); }
+function read(){ var i = {type: st.type, strat: st.strat}; NUMS.forEach(function(k){ i[k] = num(k); }); TICKS_B.concat(TICKS_O).forEach(function(t){ if (st.t[t[0]]) i[t[0]] = true; }); return i; }
+function implausible(i){ var m = []; if (has(i.age) && (i.age < 18 || i.age > 110)) m.push('Age ' + i.age + ' is outside 18 to 110.'); if (has(i.wt) && (i.wt < 30 || i.wt > 300)) m.push('Weight ' + i.wt + ' kg is outside 30 to 300: pounds?'); if (has(i.crcl) && i.crcl > 250) m.push('Creatinine clearance ' + i.crcl + ' is over 250.'); return m; }
+function drawHero(i, o){
+  var d = o.cards[3];
+  $('herofig').innerHTML = clockSvg(d.path.k);
+  var rows = [['Happening', FIGS.clock.data[d.path.k].line], ['Why', d.why], ['Bedside', o.cards[1].head + (o.cards[1].list[0] ? ': ' + o.cards[1].list[0] : '')]];
+  $('hrows').innerHTML = rows.map(function(r){ return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('');
+  var tag = $('ex-tag'); tag.textContent = EX ? 'Example' : 'Your values'; tag.className = 'ex' + (EX ? '' : ' you'); $('ex-again').hidden = EX;
+}
+function render(){
+  var i = read(), bad = implausible(i);
+  if (bad.length) NUMS.forEach(function(k){ if ((k === 'age' && (i.age < 18 || i.age > 110)) || (k === 'wt' && (i.wt < 30 || i.wt > 300)) || (k === 'crcl' && i.crcl > 250)) i[k] = null; });
+  var o = decide(i);
+  $('out').innerHTML = (bad.length ? '<div class="guard bad" data-word="Check the value">' + esc(bad.join(' ')) + '</div>' : '') + (EX ? '<p class="exnote"><span class="ex" style="margin:0">Example</span></p>' : '') + o.cards.map(cardHTML).join('');
+  drawHero(i, o); learnVals(i, o);
+}
+function leaveExample(keep){ if (!EX) return; EX = false; NUMS.forEach(function(k){ if (k !== keep) $(k).value = ''; }); st.t = {}; drawInputs(); }
+NUMS.forEach(function(k){ $(k).addEventListener('beforeinput', function(e){ if (EX && /^insert/.test(e.inputType || '')){ leaveExample(k); $(k).value = ''; } }); });
+$('inputs').addEventListener('input', function(e){ if (NUMS.indexOf(e.target.id) >= 0){ leaveExample(e.target.id); render(); } });
+$('inputs').addEventListener('change', function(e){ var k = e.target.getAttribute('data-t'); if (!k) return; var on = e.target.checked; leaveExample(''); st.t[k] = on; drawInputs(); render(); });
+$('inputs').addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-v]'); if (!b || b.disabled) return; var host = b.parentNode.id, v = b.getAttribute('data-v'); leaveExample(''); if (host === 'typeseg'){ st.type = v; if (badStrat().indexOf(st.strat) >= 0) st.strat = 'pci'; } if (host === 'stratseg') st.strat = v; drawInputs(); render(); });
+function setExample(){ EX = true; st = {type: 'nste', strat: 'pci', t: {}}; $('age').value = '64'; $('wt').value = '82'; $('crcl').value = '78'; drawInputs(); }
+$('ex-again').addEventListener('click', function(){ setExample(); render(); });
+
+/* ---------- Discharge ---------- */
+var ds = {maxst: true, htn: true}, DEX = true;
+function readDc(){ var i = {lvef: num('lvef'), ldl: num('ldl')}; TICKS_D.forEach(function(t){ if (ds[t[0]]) i[t[0]] = true; }); return i; }
+function renderDc(){ $('dout').innerHTML = (DEX ? '<p class="exnote"><span class="ex" style="margin:0">Example</span></p>' : '') + decideDc(readDc()).cards.map(cardHTML).join(''); var tag = $('dex-tag'); tag.textContent = DEX ? 'Example' : 'Your values'; tag.className = 'ex' + (DEX ? '' : ' you'); }
+function leaveDc(keep){ if (!DEX) return; DEX = false; ds = {}; ['lvef', 'ldl'].forEach(function(k){ if (k !== keep) $(k).value = ''; }); ticks('ticks-d', TICKS_D, ds); }
+['lvef', 'ldl'].forEach(function(k){ $(k).addEventListener('beforeinput', function(e){ if (DEX && /^insert/.test(e.inputType || '')){ leaveDc(k); $(k).value = ''; } }); });
+$('dinputs').addEventListener('input', function(e){ if (e.target.type !== 'checkbox'){ leaveDc(e.target.id); renderDc(); } });
+$('dinputs').addEventListener('change', function(e){ var k = e.target.getAttribute('data-t'); if (!k) return; var on = e.target.checked; leaveDc(''); ds[k] = on; ticks('ticks-d', TICKS_D, ds); renderDc(); });
+
+/* ---------- Tabs, figures, sheet ---------- */
+var tabs = [['t-tool','p-tool'],['t-dc','p-dc'],['t-learn','p-learn'],['t-prac','p-prac']];
+function show(t){ tabs.forEach(function(p){ var on = p[0] === t; $(p[0]).setAttribute('aria-selected', String(on)); $(p[1]).classList.toggle('on', on); }); }
+tabs.forEach(function(p){ $(p[0]).addEventListener('click', function(){ show(p[0]); }); });
+function goTo(id){ var el = $(id); if (!el) return false; var pan = el.closest('.panel'); if (pan) tabs.forEach(function(p){ if (p[1] === pan.id) show(p[0]); }); if (pan !== el) el.scrollIntoView(); return true; }
+function fromHash(){ var id = location.hash.slice(1); if (id) goTo(id); }
+window.addEventListener('hashchange', fromHash);
+function mountFig(host, id, state){
+  var F = FIGS[id];
+  function draw(k){ host.innerHTML = '<div class="states" role="group" aria-label="' + esc(F.t) + '">' + F.states.map(function(x){ return '<button class="sbtn" type="button" data-k="' + x + '" aria-pressed="' + (x === k) + '">' + esc(F.data[x].n) + '</button>'; }).join('') + '</div>' + F.svg(k) + '<p class="line1">' + esc(F.data[k].line) + '</p>'; }
+  host.onclick = function(e){ var b = e.target.closest && e.target.closest('[data-k]'); if (b) draw(b.getAttribute('data-k')); };
+  draw(state && F.data[state] ? state : F.states[0]);
+}
+var lastFocus = null;
+function openSheet(fig, state){ lastFocus = document.activeElement; $('sheet-t').textContent = FIGS[fig].t; mountFig($('sheet-b'), fig, state); $('scrim').hidden = false; $('sheet').hidden = false; $('sheet').scrollTop = 0; $('sheet-x').focus(); }
+function closeSheet(){ if ($('sheet').hidden) return; $('scrim').hidden = true; $('sheet').hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+$('sheet-x').addEventListener('click', closeSheet); $('scrim').addEventListener('click', closeSheet);
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeSheet(); });
+document.addEventListener('click', function(e){
+  var c = e.target.closest && e.target.closest('.chip[data-fig]'); if (c){ openSheet(c.getAttribute('data-fig'), c.getAttribute('data-state')); return; }
+  var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && goTo(a.getAttribute('href').slice(1))) e.preventDefault();
+});
+
+/* ---------- Learn ---------- */
+var LQ = {
+  'learn-clot': {q: 'Which drug blocks the ADP receptor on platelets?', o: ['Aspirin', 'Ticagrelor', 'Enoxaparin'], a: 1, why: FIGS.targets.data.p2y12.line, fig: 'targets'},
+  'learn-time': {q: 'Why is a month of DAPT the usual minimum before stepping down?', o: ['Bleeding risk is highest in the first month', 'Ischemic events and stent thrombosis cluster early', 'Clopidogrel takes a month to work'], a: 1, why: FIGS.risk.data.isch.line, fig: 'risk'},
+  'learn-paths': {q: 'A patient with AF needs an anticoagulant after PCI. Which P2Y12 inhibitor is preferred?', o: ['Prasugrel', 'Ticagrelor', 'Clopidogrel'], a: 2, why: FIGS.clock.data.oac.line, fig: 'clock', st: function(i, o){ return o.cards[3].path.k; }},
+  'learn-bb': {q: 'In which group is the case for a long-term beta-blocker after MI weakest?', o: ['LVEF under 40%', 'LVEF 40 to 49%', 'LVEF 50% or more'], a: 2, why: FIGS.bb.data.pres.line, fig: 'bb'}
+};
+var ANS = {}, SEEN = {}, LO = null;
+var NODES = [
+  {go: 'learn-clot', n: 'Plaque ruptures, platelets and thrombin build a clot', rx: 'aspirin, P2Y12 inhibitor, anticoagulant'},
+  {go: 'learn-time', n: 'Risk of a new clot is highest early', rx: 'two antiplatelets'},
+  {go: 'learn-paths', n: 'The first year: when to step down', v: 'path', rx: 'monotherapy, de-escalation, triple therapy'},
+  {go: 'learn-bb', n: 'After discharge: prevent the next one', rx: 'statin, beta-blocker, ACE inhibitor, rehab'}
+];
+var ALSO = [['trials', 'Trials'], ['p-dc', 'Discharge'], ['p-prac', 'Practice']];
+function nodeHTML(x){
+  var badge = '<span></span>';
+  if (x.v === 'path' && LO) badge = '<span class="nv" style="background:var(--fill);color:var(--ink)">' + esc(FIGS.clock.data[LO.cards[3].path.k].n) + '</span>';
+  return '<button class="node' + (SEEN[x.go] ? ' done' : '') + '" type="button" data-go="' + x.go + '"><span>' + esc(x.n) + (x.rx ? '<span class="rx">← ' + esc(x.rx) + '</span>' : '') + '</span>' + badge + '</button>';
+}
+function drawMap(){
+  $('lm-nodes').innerHTML = NODES.map(nodeHTML).join('<div class="lmar" aria-hidden="true">↓</div>') + '<div class="lmalso">' + ALSO.map(function(a){ return '<button class="node" type="button" data-go="' + a[0] + '"><span>' + esc(a[1]) + '</span><span></span></button>'; }).join('') + '</div>';
+  $('lm-prog').innerHTML = Object.keys(LQ).map(function(id){ return '<i class="' + (SEEN[id] ? 'd' : '') + '"></i>'; }).join('');
+}
+function learnVals(i, o){
+  LO = o;
+  $('lm-you').hidden = false; $('lm-you').textContent = (EX ? 'Example: ' : 'From your values: ') + (i.type === 'stemi' ? 'STEMI' : 'NSTE-ACS') + ', ' + STRATN[i.strat] + ' · ' + o.cards[1].head;
+  $('lm-ex').hidden = !EX;
+  Object.keys(LQ).forEach(function(id){ var Q = LQ[id]; mountFig($(id).querySelector('[data-figure]'), Q.fig, Q.st ? Q.st(i, o) : null); });
+  drawMap();
+}
+function drawQ(id){
+  var Q = LQ[id], host = document.querySelector('.pq[data-q="' + id + '"]'), a = ANS[id];
+  host.innerHTML = '<p class="label">Check yourself</p><p class="q">' + esc(Q.q) + '</p>' + Q.o.map(function(o, j){ var cls = a == null ? '' : j === Q.a ? ' ok' : j === a ? ' no' : ''; return '<button class="opt' + cls + '" type="button" data-o="' + j + '">' + esc(o) + '</button>'; }).join('') + (a == null ? '' : '<p class="line1 res"><b>' + (a === Q.a ? 'Right.' : 'Not quite.') + '</b> ' + esc(Q.why) + '</p>');
+}
+$('p-learn').addEventListener('click', function(e){
+  var t = e.target; if (!t.closest) return;
+  var o = t.closest('[data-o]'), g = t.closest('[data-go]'), pq = t.closest('.pq');
+  if (o && pq){ var id = pq.getAttribute('data-q'); if (ANS[id] == null){ ANS[id] = +o.getAttribute('data-o'); drawQ(id); } }
+  else if (g){ var go = g.getAttribute('data-go'); if (go === 'p-prac'){ show('t-prac'); window.scrollTo(0, 0); } else if (go === 'p-dc'){ show('t-dc'); window.scrollTo(0, 0); } else $(go).scrollIntoView(); }
+});
+Object.keys(LQ).forEach(drawQ);
+if ('IntersectionObserver' in window){
+  var obs = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting && !SEEN[e.target.id]){ SEEN[e.target.id] = true; drawMap(); } }); }, {rootMargin: '-35% 0px -35% 0px'});
+  Object.keys(LQ).forEach(function(id){ obs.observe($(id)); });
+}
+var JN = {
+  'learn-clot': ['Aspirin: 1, A. Oral P2Y12 inhibitor with aspirin: 1, A (2025 guideline 4.3).', 'Anticoagulant choices: 2025 guideline 4.4.'],
+  'learn-time': ['Ticagrelor monotherapy after 1 month: 1, A; one antiplatelet with high bleeding risk after 1 month: 2b, B-R (2025 guideline 11.1).', 'The curves are a schematic, not data.'],
+  'learn-paths': ['2025 guideline 11.1 and 11.1.1.', 'AUGUSTUS (2019) for the anticoagulant path.'],
+  'learn-bb': ['Early oral beta-blocker: 1, A (2025 guideline 4.6).', 'Pooled analyses: NEJM 2026 (LVEF 50% or more); Lancet 2025 (LVEF 40 to 49%).']
+};
+Object.keys(JN).forEach(function(id){
+  var c = $(id), fig = c.querySelector('[data-figure]');
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'jnb'; b.textContent = 'Sources'; b.setAttribute('aria-expanded', 'false');
+  var a = document.createElement('aside'); a.className = 'jn'; a.setAttribute('aria-label', 'Sources'); a.innerHTML = '<ol>' + JN[id].map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>';
+  fig.insertAdjacentElement('afterend', b); b.insertAdjacentElement('afterend', a); c.classList.add('has-jn');
+  b.addEventListener('click', function(){ var on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(on)); a.classList.toggle('on', on); });
+});
+$('trialbox').innerHTML = TRIALS.map(function(t){ return {y: (t.cite.match(/(?:19|20)\d\d/) || [''])[0], t: t}; }).sort(function(a, b){ return a.y - b.y; }).map(function(x){
+  var t = x.t;
+  return '<details class="tlx"><summary><span class="yr">' + x.y + '</span><span class="tq">' + esc(t.q) + '</span></summary><div class="trial"><p><span class="k">Design</span>' + esc(t.d) + '</p><p><span class="k">Result</span>' + esc(t.r) + '</p><p><span class="k">What it changed</span>' + esc(t.c) + '</p><p class="mono" style="font-size:var(--fs-sm)"><a href="https://doi.org/' + t.doi + '" rel="noopener">' + esc(t.cite) + '</a></p></div></details>';
+}).join('');
+$('go-prac').addEventListener('click', function(){ show('t-prac'); window.scrollTo(0, 0); });
+
+/* ---------- Practice ---------- */
+function caseInput(c){ var i = {type: 'nste', strat: 'pci', age: null, wt: null, crcl: null, lvef: null, ldl: null}; Object.keys(c.i).forEach(function(k){ i[k] = c.i[k]; }); return i; }
+$('practice').innerHTML = CASES.map(function(c, n){
+  return '<div class="card case"><p class="label">Case ' + (n + 1) + '</p><h2>' + esc(c.t) + '</h2><p>' + esc(c.s) + '</p><p><b>' + esc(c.q) + '</b></p><div class="row"><button class="btn" type="button" data-ans="' + n + '">Show the answer</button><button class="btn ghost" type="button" data-load="' + n + '">Open in the tool</button></div><div class="ans" id="ans' + n + '" hidden></div></div>';
+}).join('');
+$('practice').addEventListener('click', function(e){
+  var t = e.target.closest && e.target.closest('button'); if (!t) return;
+  var a = t.getAttribute('data-ans'), l = t.getAttribute('data-load');
+  if (a != null){ var c = CASES[a], box = $('ans' + a), cards = c.e === 'd' ? decideDc(caseInput(c)).cards : decide(caseInput(c)).cards; box.innerHTML = '<p>' + esc(c.p) + '</p>' + cards.map(cardHTML).join('').replace(/ id="[^"]*"/g, ''); box.hidden = false; t.hidden = true; }
+  if (l != null){
+    var c2 = CASES[l];
+    if (c2.e === 'd'){ DEX = false; ds = {}; TICKS_D.forEach(function(x){ if (c2.i[x[0]]) ds[x[0]] = true; }); $('lvef').value = has(c2.i.lvef) ? c2.i.lvef : ''; $('ldl').value = has(c2.i.ldl) ? c2.i.ldl : ''; ticks('ticks-d', TICKS_D, ds); renderDc(); show('t-dc'); }
+    else { EX = false; st = {type: c2.i.type, strat: c2.i.strat, t: {}}; TICKS_B.concat(TICKS_O).forEach(function(x){ if (c2.i[x[0]]) st.t[x[0]] = true; }); NUMS.forEach(function(k){ $(k).value = has(c2.i[k]) ? c2.i[k] : ''; }); drawInputs(); render(); show('t-tool'); }
+    window.scrollTo(0, 0);
+  }
+});
+
+/* ---------- Start on the worked examples ---------- */
+setExample();
+$('lvef').value = '55'; $('ldl').value = '82'; ticks('ticks-d', TICKS_D, ds);
+render(); renderDc(); fromHash();
+})();
+</script>
+<script id="deeper-data">
+/* Go deeper: mechanism, rationale and the common trap for each Learn chapter. Text only; no doses or thresholds beyond the tool's own. */
+(function(){ var D = {
+  "learn-clot": [["Mechanism", "A ruptured or eroded plaque exposes collagen and tissue factor. Platelets stick and release thromboxane and ADP, which recruit more platelets, while tissue factor starts the coagulation cascade that makes thrombin and fibrin."], ["Why it matters", "Aspirin and a P2Y12 inhibitor block two separate platelet signals, and the anticoagulant blocks fibrin formation, so the three together cover the clot from different sides in the acute phase."], ["Common trap", "Thinking the anticoagulant continues after PCI. In most patients it stops after revascularization; long-term, the two antiplatelets carry the protection."]],
+  "learn-time": [["Mechanism", "A new stent is bare to the blood until the artery lining grows over it, and the other plaques that caused the ACS stay active for months."], ["Why it matters", "That is why the trials of stopping aspirin in patients without an anticoagulant started only after at least a month of DAPT, in patients who had done well."], ["Common trap", "Stepping down in the first days. Without an anticoagulant, the guideline options start at 1 month or later; with one, aspirin stops at 1 to 4 weeks."]],
+  "learn-paths": [["Mechanism", "An anticoagulant and two antiplatelets act on separate pathways, so their bleeding risks add up."], ["Why it matters", "Clopidogrel is favored with an anticoagulant because the trials of this combination mostly used it, and prasugrel and ticagrelor bleed more."], ["Common trap", "Keeping triple therapy for months. Aspirin stops at 1 to 4 weeks for most patients who need an anticoagulant."]],
+  "learn-bb": [["Mechanism", "Beta-blockers slow the heart and reduce contractility, lowering oxygen demand and the risk of ventricular arrhythmias, which mattered most when infarcts were large and reperfusion was rare."], ["Why it matters", "With modern reperfusion and a preserved ejection fraction, the recent trials found little long-term benefit, while benefit remains with a reduced, and probably a mildly reduced, ejection fraction."], ["Common trap", "Starting a beta-blocker in a patient with heart failure, low output or heart block in the first day. Those are contraindications."]]
+};
+  Object.keys(D).forEach(function(id){ var c = document.getElementById(id); if (!c || c.querySelector(":scope > .deeper")) return; var d = document.createElement("details"); d.className = "deeper"; d.innerHTML = "<summary>Go deeper: mechanism and rationale</summary><div class=\"dpx\">" + D[id].map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>"; c.insertBefore(d, c.querySelector(":scope > .pq")); });
+})();
+</script>
+</body>
+</html>
