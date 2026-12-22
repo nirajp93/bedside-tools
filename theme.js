@@ -30,6 +30,8 @@
    has run, so other tools can link straight to a technique or diagram (see docs/design.md, exam links).
    It also puts the site's question search on every tool: a search button at the right of the bar opens the same
    search as the home page (tool list and matching in /search.js), so any question can be asked from any page.
+   It also makes number entry safe on every page: a decimal comma counts as a point, and a lab box holding a typed
+   value outside that lab's plausible range reads as blank and says "Check this value" (see the block near the end).
    It also loads /labs.js on pages with a [data-lab-import] block: the shared "Import labs" paste sheet (see labs.js).
    It also sets the type scale (--fs-xs 12 to --fs-num 30) and corner radii (--r-xs to --r-pill), and, for tools marked
    <html data-ds="2">, the shared warning box (.guard, .guard.bad, data-word) and trial card (.trial) styles.
@@ -391,7 +393,7 @@
     document.head.appendChild(late);
     try { nav(); } catch (e) {}
     // Lab import: pages with a [data-lab-import] block get /labs.js (paste results, confirm, fill). Others load nothing.
-    if (document.querySelector('[data-lab-import]')) { var lj = document.createElement('script'); lj.src = '/labs.js'; document.head.appendChild(lj); }
+    if (document.querySelector('[data-lab-import], input[data-lab]')) { var lj = document.createElement('script'); lj.src = '/labs.js'; document.head.appendChild(lj); }
     // A link ending in #fig-<id> opens that figure, as if its chip had been tapped: exam links from other
     // tools (/exam-cardiac/#fig-pulsus) and any figure chip on the site. Tools add nothing for this.
     try {
@@ -459,15 +461,96 @@
     l.href = '/fonts/atkinson-hyperlegible-' + f + '.woff2';
     document.head.appendChild(l);
   });
+  // Number entry safety, the same on every page (docs/standards.md, "Number entry"). Tools read box.value as usual.
+  // 1. A decimal comma counts as a point: "6,5" is read as 6.5, never cut to 6. A comma followed by exactly three
+  //    digits and nothing else ("1,200") is a thousands separator and is dropped.
+  // 2. A lab box (data-lab="<key>") holding a typed value outside that lab's plausible range (the range /labs.js
+  //    uses for imports) reads as blank, so no answer is built from a likely typo, and the box says why.
+  // Both work by reading through the input's value, so every tool and every box added later is covered.
+  (function () {
+    var desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    if (!desc || !desc.get || HTMLInputElement.prototype.__btNum) return;
+    var raw = function (el) { return desc.get.call(el); };
+    function numeric(el) { return el.inputMode === 'decimal' || el.inputMode === 'numeric' || el.hasAttribute('data-lab'); }
+    function fix(v) {
+      if (v.indexOf(',') < 0) return v;
+      var t = v.trim();
+      if (/^-?\d{1,3}(,\d{3})+$/.test(t)) return t.replace(/,/g, '');
+      if (/^-?\d*,\d+$/.test(t)) return t.replace(',', '.');
+      return v;
+    }
+    function check(el, v) {
+      var key = el.getAttribute('data-lab'), L = window.btLabs;
+      if (!key || !L || !L.range || v.trim() === '') return null;
+      var n = Number(v), r = L.range(key);
+      if (!r || !isFinite(n) || (n >= r.lo && n <= r.hi)) return null;
+      return r;
+    }
+    Object.defineProperty(HTMLInputElement.prototype, '__btNum', { value: true });
+    Object.defineProperty(HTMLInputElement.prototype, 'value', {
+      configurable: true, enumerable: desc.enumerable,
+      get: function () {
+        var v = raw(this);
+        if (!v || this.type === 'number' || !numeric(this)) return v;
+        v = fix(v);
+        return check(this, v) ? '' : v;
+      },
+      set: function (x) { desc.set.call(this, x); if (this.hasAttribute && this.hasAttribute('data-lab')) note(this); }
+    });
+    function fmt(x) { return String(x).replace('-', '−'); }
+    function note(el) {
+      var v = fix(raw(el) || ''), r = check(el, v), id = el.id ? 'bt-chk-' + el.id : '', box = id ? document.getElementById(id) : null;
+      if (!r) { if (box) box.remove(); el.removeAttribute('aria-invalid'); return; }
+      if (!box) {
+        box = document.createElement('p');
+        box.className = 'bt-chk'; box.setAttribute('role', 'status');
+        if (id) box.id = id;
+        el.insertAdjacentElement('afterend', box);
+        if (id) el.setAttribute('aria-describedby', ((el.getAttribute('aria-describedby') || '') + ' ' + id).trim());
+      }
+      el.setAttribute('aria-invalid', 'true');
+      box.textContent = 'Check this value: outside ' + fmt(r.lo) + '\u2013' + fmt(r.hi) + (r.unit ? ' ' + r.unit : '') + '. Not used.';
+    }
+    document.addEventListener('input', function (e) { var t = e.target; if (t && t.tagName === 'INPUT' && t.hasAttribute('data-lab')) note(t); }, true);
+    // Values typed before /labs.js arrived get their note once it has.
+    document.addEventListener('bt-labs-ready', function () {
+      [].forEach.call(document.querySelectorAll('input[data-lab]'), function (el) {
+        note(el);
+        if (check(el, fix(raw(el) || ''))) el.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    });
+    var st = document.createElement('style');
+    st.textContent = '.bt-chk{margin:4px 0 0;color:var(--warn);font-size:var(--fs-xs);line-height:1.35;font-weight:600}' +
+      'input[aria-invalid="true"]{border-color:var(--warn)!important;box-shadow:0 0 0 1px var(--warn)}';
+    document.head.appendChild(st);
+  })();
+
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
     // Pages open from the saved copy at once. If the site has a newer copy of this page and nothing has been
     // touched yet, show it straight away; otherwise it shows the next time the page is opened.
     var touched = false, t0 = Date.now();
     ['pointerdown', 'keydown', 'input'].forEach(function (t) { window.addEventListener(t, function () { touched = true; }, { capture: true, passive: true }); });
+    // Once the page is in use, a newer copy is never swapped in under the reader: a bar offers it instead, so an
+    // answer corrected on the site is not acted on in its old form for the rest of the visit.
+    function updated() {
+      if (document.getElementById('bt-upd')) return;
+      var bar = document.createElement('div');
+      bar.id = 'bt-upd'; bar.setAttribute('role', 'status');
+      bar.innerHTML = '<span>This page has been updated.</span><button type="button">Reload</button><button type="button" aria-label="Dismiss">\u00d7</button>';
+      var b = bar.querySelectorAll('button');
+      b[0].addEventListener('click', function () { location.reload(); });
+      b[1].addEventListener('click', function () { bar.remove(); });
+      document.body.appendChild(bar);
+    }
+    var ust = document.createElement('style');
+    ust.textContent = '#bt-upd{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;background:var(--ink);color:var(--bg);border-radius:var(--r-card);font:500 var(--fs-ui)/1.3 var(--sans);box-shadow:0 4px 16px var(--scrim)}' +
+      '#bt-upd span{flex:1}#bt-upd button{min-height:44px;min-width:44px;padding:0 12px;border:0;border-radius:var(--r-ctl);background:transparent;color:var(--bg);font:inherit;cursor:pointer}' +
+      '#bt-upd button:first-of-type{background:var(--accent);color:var(--accent-ink);font-weight:700}';
+    document.head.appendChild(ust);
     navigator.serviceWorker.addEventListener('message', function (e) {
       if (!e.data || e.data.bt !== 'page-updated' || e.data.path !== location.pathname) return;
-      if (touched || Date.now() - t0 > 4000 || window.scrollY > 40) return;
+      if (touched || Date.now() - t0 > 4000 || window.scrollY > 40) { updated(); return; }
       try {
         var k = 'bt-fresh', last = +sessionStorage.getItem(k) || 0;
         if (Date.now() - last < 15000) return; // never loop

@@ -328,6 +328,10 @@
     });
   }
 
-  window.btLabs = { parse: parse, keys: Object.keys(BY) };
+  /* Plausible range of each lab in the site unit, for /theme.js's typed-value check (a value typed outside it is
+     treated as blank and the box says "Check this value"). */
+  function range(key) { var d = BY[String(key || '').split('@')[0].replace(/_a$/, '')]; return d ? { lo: d[5][0], hi: d[5][1], unit: d[3], name: d[1] } : null; }
+  window.btLabs = { parse: parse, keys: Object.keys(BY), range: range };
+  try { document.dispatchEvent(new Event('bt-labs-ready')); } catch (e) {}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
