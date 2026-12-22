@@ -174,7 +174,7 @@ footer p{margin:0 0 8px}
 </div>
 
 <!-- ================= ASSESS ================= -->
-<section class="panel on" id="p-assess" role="tabpanel" aria-labelledby="t-assess">
+<section class="panel on" id="p-assess" role="tabpanel" aria-labelledby="t-assess" data-example="58-year-old, 85 kg, septic shock from pneumonia, SpO2 86% on high flow and tiring; the ICU team is intubating." data-ex-set='{"#physchips [data-ph=hypox]": true, "#macchips [data-mac=nonan]": true}'>
 <div class="two"><div class="col">
 <div class="card" id="needtube">
 <p class="label">Who needs a tube now</p>
@@ -191,10 +191,10 @@ footer p{margin:0 0 8px}
 <div class="card" id="inputs">
 <p class="label">The patient now</p>
 <div class="grid">
-<div class="fld"><label for="wt">Weight (kg, actual)</label><input id="wt" type="number" inputmode="decimal" min="30" max="250" placeholder="80"></div>
-<div class="fld"><label for="spo2">SpO2 now (%)</label><input id="spo2" type="number" inputmode="numeric" min="50" max="100" placeholder="92"></div>
-<div class="fld"><label for="hr">Heart rate</label><input id="hr" type="number" inputmode="numeric" min="20" max="250" placeholder="110"></div>
-<div class="fld"><label for="sbp">Systolic BP</label><input id="sbp" type="number" inputmode="numeric" min="30" max="260" placeholder="100"></div>
+<div class="fld"><label for="wt">Weight (kg, actual)</label><input id="wt" data-ex="85" type="number" inputmode="decimal" min="30" max="250" placeholder="80"></div>
+<div class="fld"><label for="spo2">SpO2 now (%)</label><input id="spo2" data-ex="86" type="number" inputmode="numeric" min="50" max="100" placeholder="92"></div>
+<div class="fld"><label for="hr">Heart rate</label><input id="hr" data-ex="122" type="number" inputmode="numeric" min="20" max="250" placeholder="110"></div>
+<div class="fld"><label for="sbp">Systolic BP</label><input id="sbp" data-ex="86" type="number" inputmode="numeric" min="30" max="260" placeholder="100"></div>
 </div>
 <p class="readout" id="siout" aria-live="polite"></p>
 <p class="sub" style="margin-top:12px">Physiology that makes the airway dangerous (tap all that apply)</p>
@@ -206,7 +206,7 @@ footer p{margin:0 0 8px}
 <p class="note" style="margin:8px 0 0">Nothing entered is sent or saved.</p>
 </div>
 </div><div class="col">
-<div id="physhost"></div>
+<div id="physhost" data-ex-out></div>
 <div class="card" id="macocha">
 <p class="label">Anatomic difficulty · MACOCHA</p>
 <div class="rchips" id="macchips" role="group" aria-label="MACOCHA items"></div>
@@ -530,11 +530,12 @@ function haeItems(wt){
 
 /* ---------- Render: assess ---------- */
 function chipRow(list, obj, attr){ return list.map(function(x){ return '<button type="button" class="rchip" data-' + attr + '="' + x[0] + '" aria-pressed="' + !!obj[x[0]] + '">' + esc(x[1]) + (x[2] ? '<small>+' + x[2] + '</small>' : '') + '</button>'; }).join(''); }
+function putRow(id, list, obj, attr){ var bs = $(id).querySelectorAll('button'); if (bs.length === list.length) [].forEach.call(bs, function(b, n){ b.setAttribute('aria-pressed', String(!!obj[list[n][0]])); }); else $(id).innerHTML = chipRow(list, obj, attr); }
 function renderChips(){
-  $('physchips').innerHTML = chipRow(PHYS, S.ph, 'ph');
-  $('preochips').innerHTML = chipRow(PREO, S.pre, 'pre');
-  $('suxchips').innerHTML = chipRow(SUX, S.sux, 'sx');
-  $('macchips').innerHTML = chipRow(MAC, S.mac, 'mac');
+  putRow('physchips', PHYS, S.ph, 'ph');
+  putRow('preochips', PREO, S.pre, 'pre');
+  putRow('suxchips', SUX, S.sux, 'sx');
+  putRow('macchips', MAC, S.mac, 'mac');
   $('pihchips').innerHTML = chipRow(PIHF, pihSel, 'pf');
   $('angseg').innerHTML = Object.keys(ANG).map(function(k){ return '<button type="button" class="sbx" data-ang="' + k + '" aria-pressed="' + (S.ang === k) + '">' + esc(ANG[k].n) + '</button>'; }).join('');
 }
@@ -834,7 +835,7 @@ function openSheet(id){ lastFocus = document.activeElement; if (id === 'ramp') {
 function closeSheet(){ $('sheet').hidden = true; $('scrim').hidden = true; $('sheet-b').innerHTML = ''; if (lastFocus) try { lastFocus.focus(); } catch (e) {} }
 function route(){ var h = decodeURIComponent((location.hash || '').slice(1)); if (!h) return; var el = $(h); if (!el) return; var p = el.closest('.panel'); if (p) selectTab(p.id.slice(2)); try { el.scrollIntoView({block:'start'}); } catch (e) {} }
 function renderAll(){ renderAssess(); renderDrugs(); }
-function toggle(obj, k, attr){ obj[k] = !obj[k]; renderChips(); renderAll(); var b = document.querySelector('[data-' + attr + '="' + k + '"]'); if (b) b.focus(); }
+function toggle(obj, k, attr){ obj[k] = !obj[k]; renderChips(); renderAll(); var b = document.querySelector('[data-' + attr + '="' + k + '"]'), a = document.activeElement; if (b && !(a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))) b.focus(); }
 
 document.addEventListener('click', function(e){
   var t = e.target.closest('button, a'); if (!t) return;
@@ -870,6 +871,11 @@ readInputs(); renderChips(); renderAll(); renderChecklist(); renderPih(); render
 route();
 })();
 </script>
+<script id="voice-data">
+/* Two voices for Go deeper (theme.js "Explain for" switch). NUANCE: extra science row; PT_DEEP: say it simply, picture it, check they got it. Text only: no dose or threshold beyond the tool's own cards. */
+var NUANCE = {"learn-apnea":"The oxyhemoglobin dissociation curve is flat at the top and steep lower down, so saturation stays near normal while the alveolar oxygen store drains and then falls fast once the steep part is reached. Apneic oxygenation works because the alveoli take up oxygen faster than they receive CO2 back, which draws gas in through an open airway by mass flow; it supplies oxygen but does nothing to remove CO2.","learn-bp":"In Guyton's model, venous return depends on the gap between mean systemic filling pressure and right atrial pressure. Induction drugs lower the filling pressure by relaxing veins and removing sympathetic tone, while positive-pressure breaths raise right atrial pressure, so both ends of the gradient move against the heart at once. This is why a high shock index before induction is associated with post-intubation hypotension.","learn-rv":"Ventricular interdependence works through the shared septum and the fixed space inside the pericardium: as the right ventricle dilates, the left ventricle is squeezed and fills less. The right ventricle is itself perfused by the gap between aortic and right ventricular pressure, so systemic hypotension starves it of blood and can start a spiral of ischemia, more dilation and lower output. Hypoxic pulmonary vasoconstriction is the reason low oxygen raises the load on it.","learn-acid":"pH depends on the ratio of bicarbonate to CO2 (Henderson-Hasselbalch), so when bicarbonate is very low, each rise in CO2 drops the pH more than it would in a normal patient. Winter's formula gives the CO2 that full respiratory compensation should reach; a measured CO2 above it shows the breathing is already failing to keep up.","learn-plans":"The UK Fourth National Audit Project (NAP4, Cook, Br J Anaesth 2011) found that airway events in intensive care and emergency departments were more likely than those in theatre to cause permanent harm: 61% of intensive care events ended in death or persistent neurological injury, and failure to use capnography contributed to 74% of those cases, alongside incomplete planning and delayed recognition. Task fixation, repeating the same attempt while saturation falls, is the human-factors failure that pre-stated plans and attempt limits are meant to break."};
+var PT_DEEP = {"learn-apnea":["Before we put the breathing tube in, your family member will breathe pure oxygen through a tight mask for a few minutes. This fills the lungs with oxygen so there is a store to use during the short time they are not breathing on their own. It gives the team extra time to place the tube safely.","It is like filling a scuba tank before a dive: the fuller the tank, the longer you can stay under.","\"Why do we give oxygen through the mask before the tube goes in?\""],"learn-bp":["Very sick people often keep their blood pressure up by their body working hard and squeezing the blood vessels. The medicines that put them to sleep for the breathing tube relax that effort, and the breathing machine pushes on the chest, so blood pressure can drop. The team gets blood pressure medicine ready before starting.","Picture a garden hose kept firm by someone squeezing it; when they let go and someone also steps on the line, the flow at the end drops.","\"Why might the blood pressure drop when the breathing tube goes in?\""],"learn-rv":["The right side of the heart pumps blood into the lungs and is built for an easy job. When the lungs are under strain, as with a blood clot, the breathing tube and machine can make that job harder very quickly. The team plans extra care to protect this side of the heart.","It is like a small bicycle pump: fine for a tire at low pressure, but it struggles and balloons when the tire is already hard.","\"Which side of the heart is the team being extra careful with, and why?\""],"learn-acid":["Your family member has too much acid in the blood. Right now they are breathing very fast and deep to blow off a gas that would make the acid worse. When the breathing tube goes in, the machine has to be set to breathe just as fast, or the acid can rise quickly.","It is like bailing water out of a leaking boat: the moment you stop bailing, the water starts rising.","\"Why is your family member breathing so fast right now?\""],"learn-plans":["Before starting, the team says out loud what they will do if the first way of placing the breathing tube does not work. Every backup plan has the same goal: getting oxygen into the lungs. This way everyone knows the next step and no time is lost.","It is like a pilot's checklist for an engine problem, read before takeoff so nobody has to invent a plan in the air.","\"What is the main goal of every backup plan the team talks about?\""]};
+</script>
 <script id="deeper-data">
 /* Go deeper: mechanism, rationale and the common trap for each Learn chapter. Text only; no doses or thresholds beyond the tool's own. */
 (function(){ var D = {
@@ -879,7 +885,7 @@ route();
 "learn-acid": [["Mechanism", "In severe metabolic acidosis, the brain drives fast, deep breathing to lower CO2 and hold the pH up. Apnea stops that compensation at once, and CO2 begins to rise."], ["Why it matters", "Even a short apnea, or a ventilator set at an ordinary rate, can drop the pH sharply in these patients, and very low pH depresses the heart and lowers the response to pressors."], ["Common trap", "Setting a routine respiratory rate after intubation in a patient who was breathing fast to compensate, then finding a much lower pH on the next gas."]],
 "learn-plans": [["Mechanism", "Each plan has one goal: oxygen reaching the lungs. Repeated laryngoscopy swells and bleeds the airway, so each failed attempt makes the next one harder and makes mask ventilation harder too."], ["Why it matters", "Saying the plans aloud before induction means the team moves to the next plan on time instead of trying the same thing again while saturation falls."], ["Common trap", "Losing count of attempts, or delaying front-of-neck access because the decision was never stated in advance."]]
 };
-  function add(){ Object.keys(D).forEach(function(id){ var c = document.getElementById(id); if (!c || c.querySelector(":scope > .deeper")) return; var d = document.createElement("details"); d.className = "deeper"; d.innerHTML = "<summary>Go deeper: mechanism and rationale</summary><div class=\"dpx\">" + D[id].map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>"; c.appendChild(d); }); }
+  function add(){ Object.keys(D).forEach(function(id){ var c = document.getElementById(id); if (!c || c.querySelector(":scope > .deeper")) return; var d = document.createElement("details"); d.className = "deeper"; var rows = D[id].concat(window.NUANCE && NUANCE[id] ? [["The nuance", NUANCE[id]]] : []), P = window.PT_DEEP && PT_DEEP[id]; d.innerHTML = "<summary>" + (P ? "<span data-v=\"sci\">Go deeper: mechanism and rationale</span><span data-v=\"pt\">Explain it to a patient</span>" : "Go deeper: mechanism and rationale") + "</summary><div class=\"dpx\"" + (P ? " data-v=\"sci\"" : "") + ">" + rows.map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>" + (P ? "<div class=\"dpx\" data-v=\"pt\">" + [["Say it simply", P[0]], ["Picture it", P[1]], ["Check they got it", P[2]]].map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>" : ""); c.appendChild(d); }); }
   add();
 })();
 </script>
