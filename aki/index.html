@@ -139,18 +139,18 @@ footer p{margin:0 0 8px}
   <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
 </div>
 
-<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool">
+<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool" data-example="78-year-old admitted with vomiting and diarrhea for 3 days, on lisinopril, making little urine.">
   <div id="inputs">
   <div data-lab-import class="card" id="creat">
     <p class="label">Creatinine (mg/dL)</p>
     <div class="grid">
-      <div class="field"><label for="cr0">Baseline</label><input id="cr0" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="cr1">Now</label><input id="cr1" data-lab="cr" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="cr0">Baseline</label><input id="cr0" data-ex="1.0" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="cr1">Now</label><input id="cr1" data-lab="cr" data-ex="2.3" inputmode="decimal" autocomplete="off"></div>
     </div>
     <p class="q">The rise happened over</p>
     <div class="seg" data-seg="win" role="group" aria-label="Time of the rise">
       <button class="sbtn" data-v="48" aria-pressed="true">48 h or less</button>
-      <button class="sbtn" data-v="7d" aria-pressed="false">2 to 7 days</button>
+      <button class="sbtn" data-v="7d" aria-pressed="false" data-ex-tap>2 to 7 days</button>
       <button class="sbtn" data-v="long" aria-pressed="false">More than 7 days</button>
     </div>
     <p class="note" style="margin:8px 0 0">Timing unknown? KDIGO allows a rise to be presumed to have happened within 7 days when the illness suggests it is recent: choose 2 to 7 days. If a rise of 0.3 or more happened within any 48-hour span, at any point, choose 48 h or less.</p>
@@ -160,18 +160,18 @@ footer p{margin:0 0 8px}
   <div class="card" id="uo">
     <p class="label">Urine output</p>
     <div class="grid">
-      <div class="field"><label for="uml">Urine (mL)</label><input id="uml" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="uh">Over (hours)</label><input id="uh" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="wt">Weight (kg)</label><input id="wt" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="uml">Urine (mL)</label><input id="uml" data-ex="180" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="uh">Over (hours)</label><input id="uh" data-ex="12" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="wt">Weight (kg)</label><input id="wt" data-ex="70" inputmode="decimal" autocomplete="off"></div>
     </div>
     <p class="note" style="margin:8px 0 0">The KDIGO 2026 draft uses ideal body weight; actual weight in obesity makes the rate look lower.</p>
   </div>
   <div class="card" id="indices">
     <p class="label">Urine and blood chemistry</p>
     <div class="grid">
-      <div class="field"><label for="sna">Serum Na</label><input id="sna" data-lab="na" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="una">Urine Na</label><input id="una" data-lab="una" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="ucr">Urine creat</label><input id="ucr" data-lab="ucr" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="sna">Serum Na</label><input id="sna" data-lab="na" data-ex="138" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="una">Urine Na</label><input id="una" data-lab="una" data-ex="12" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="ucr">Urine creat</label><input id="ucr" data-lab="ucr" data-ex="110" inputmode="decimal" autocomplete="off"></div>
       <div class="field"><label for="bun">BUN</label><input id="bun" data-lab="bun" inputmode="decimal" autocomplete="off"></div>
       <div class="field"><label for="uun">Urine urea N</label><input id="uun" data-lab="uun" inputmode="decimal" autocomplete="off"></div>
     </div>
@@ -193,7 +193,7 @@ footer p{margin:0 0 8px}
     <div class="checks" id="ticks-m"></div>
   </div>
   </div>
-  <div id="out"><div class="card empty">Enter baseline and current creatinine, or urine output, to start. Add urine chemistry, sediment and drugs to find the cause.</div></div>
+  <div id="out" data-ex-out><div class="card empty">Enter baseline and current creatinine, or urine output, to start. Add urine chemistry, sediment and drugs to find the cause.</div></div>
 </div>
 
 <div class="panel" id="p-learn" role="tabpanel" aria-labelledby="t-learn">
@@ -874,7 +874,7 @@ $('practice').innerHTML = CASES.map(function(c, n){
 $('practice').addEventListener('click', function(e){
   var a = e.target.getAttribute('data-ans'), l = e.target.getAttribute('data-load');
   if (a != null){ var c = CASES[a]; var box = $('ans' + a); var b = build(c.i); box.innerHTML = '<p>' + esc(c.p) + '</p>' + b.html.replace(/ id="[^"]*"/g, ''); box.hidden = false; e.target.hidden = true; }
-  if (l != null) load(CASES[l].i);
+  if (l != null){ if (window.btExample) window.btExample.leave(); load(CASES[l].i); }
 });
 function load(i){
   NUMS.forEach(function(k){ $(k).value = i[k] != null ? i[k] : ''; });
@@ -888,10 +888,15 @@ function load(i){
 fromHash();
 })();
 </script>
+<script id="voice-data">
+/* Two voices for Go deeper (theme.js "Explain for" switch). NUANCE: extra science row; PT_DEEP: say it simply, picture it, check they got it. Text only: no dose or threshold beyond the tool's own cards. */
+var NUANCE = {"learn-where":"The outer medulla normally runs close to hypoxia because oxygen short-circuits between the descending and ascending vasa recta (countercurrent exchange), so the straight (S3) proximal tubule and the medullary thick ascending limb are the first segments to die when flow falls (Brezis and Rosen, NEJM 1995). Filtration is also defended by tubuloglomerular feedback, in which the macula densa senses distal chloride delivery and adjusts the afferent arteriole.","learn-lag":"Waikar and Bonventre modelled creatinine kinetics (JASN 2009) and showed that a percentage rise reaches staging thresholds later when baseline kidney function is already poor, while the absolute rise behaves more consistently. Chen's kinetic eGFR (JASN 2013) estimates filtration while creatinine is still changing, using the rate of rise relative to the maximum possible rise.","learn-tubule":"FENa was introduced by Espinel (JAMA 1976) in oliguric patients; Carvounis (Kidney Int 2002) proposed FEUrea for patients on diuretics, but later cohorts such as Pepin (AJKD 2007) found FEUrea less discriminating than first reported. Both indices compare the fraction of filtered solute that is excreted, so they read tubular behaviour, not perfusion directly.","learn-sediment":"Perazella's urine sediment score (CJASN 2008), which counts granular casts and tubular epithelial cells per field, separated acute tubular necrosis from prerenal injury, and in a later cohort (CJASN 2010) it predicted worsening AKI. Uromodulin was long known as Tamm-Horsfall protein and is made mainly in the thick ascending limb."};
+var PT_DEEP = {"learn-where":["Your kidneys can get into trouble in three places: not enough blood reaching them, damage inside the kidney itself, or a blockage that stops urine draining out. Each one has different causes and a different fix, so our first job is to find which one it is.","Think of a coffee machine: it fails if no water comes in, if the filter is broken, or if the spout is clogged.","\"Can you tell me the three places where the kidney problem could be coming from?\""],"learn-lag":["The creatinine blood test is how we follow your kidneys, but it is slow. It can take a few days to show how much the kidneys have been hurt, and it can keep going up for a day or two even after they start to heal.","It is like the smoke from a fire that has just been put out: the smoke keeps drifting for a while after the flames stop.","\"If your creatinine is still a little higher tomorrow, what might that mean?\""],"learn-tubule":["Part of the kidney, called the tubule, decides how much salt to keep and how much to let go into the urine. By measuring the salt in your urine and blood, we can tell whether that part is still working hard to save salt or whether it is injured.","It is like a sponge: a healthy sponge soaks up and holds water, while a torn one lets it drip straight through.","\"What does the salt test in your urine help us figure out?\""],"learn-sediment":["We look at a drop of your urine under a microscope. Tiny tube-shaped clumps, called casts, are made inside the kidney, so what is trapped in them tells us what kind of damage is going on.","A cast is like jelly set in a mold: when it slides out, it keeps the shape of the tube and holds whatever was inside it.","\"Why are we looking at your urine under a microscope?\""]};
+</script>
 <script id="deeper-data">
 /* Go deeper: mechanism, rationale and the common trap for each Learn chapter. Text only; no doses or thresholds beyond the tool's own. */
 (function(){ var D = {"learn-where": [["Mechanism", "Filtration needs three things: enough pressure arriving at the glomerulus, an intact filter and tubule, and an open path out. The pressure inside the glomerulus is set by two small arteries. Prostaglandins hold the incoming one open and angiotensin II holds the outgoing one tight. In any low-flow state both are already working at their limit."], ["Why it matters", "This is why an NSAID (the incoming artery narrows) or an ACE inhibitor or ARB (the outgoing artery relaxes) can drop filtration abruptly in volume depletion, heart failure or cirrhosis. The fall is hemodynamic and reverses when the drug stops. If low perfusion goes on, the tubule segments that normally live close to hypoxia die: prerenal injury becomes acute tubular necrosis."], ["Common trap", "Prerenal does not mean give fluid. Heart failure and cirrhosis are prerenal states with too much total body fluid. And obstruction has to affect both kidneys, or a single working kidney, to raise the creatinine; a normal urine volume does not exclude a partial obstruction."]], "learn-lag": [["Mechanism", "Muscle makes creatinine at a steady rate and filtration removes it. When filtration falls, production carries on and the level climbs until the amount filtered again equals the amount made. Reaching that new steady state takes days, and until then the creatinine understates the injury. Fluid given during resuscitation dilutes it and slows the rise further."], ["Why it matters", "An eGFR assumes a steady state, so it is not valid while the creatinine is moving. A creatinine that doubles within a day means filtration has fallen by far more than half. Dose kidney-cleared drugs for the filtration you infer, and watch the urine output, which changes sooner."], ["Common trap", "Low muscle mass (the elderly, cirrhosis, amputation) makes little creatinine, so a small rise hides a large loss. In the other direction, trimethoprim and cimetidine block creatinine secretion by the tubule and raise the level with no change in filtration."]], "learn-tubule": [["Mechanism", "A healthy tubule facing low perfusion is driven by angiotensin, aldosterone and sympathetic nerves to reclaim nearly all of the filtered sodium, so very little reaches the urine. An injured tubule cannot do this and sodium escapes. Urea is reabsorbed passively with water in the proximal tubule, upstream of where loop diuretics act, so it stays low in a prerenal state even on a diuretic."], ["Why it matters", "These indices test what the tubule is doing, not what caused the injury. A low value means an intact tubule holding on to sodium. That is the pattern of prerenal states, but also of early obstruction, contrast injury, rhabdomyolysis, glomerulonephritis and hepatorenal syndrome."], ["Common trap", "They were validated in patients making little urine. Chronic kidney disease raises the baseline, diuretics raise the sodium index, and in studies both perform only moderately. Treat the result as one clue, read with the history and the sediment."]], "learn-sediment": [["Mechanism", "Casts form in the distal tubule, where a protein secreted by the tubule itself (uromodulin) gels in concentrated, acidic urine and traps whatever is in the lumen. Nothing gives a hyaline cast; dead tubular cells give granular, muddy brown casts; red cells that crossed the glomerulus give red cell casts; white cells from an inflamed interstitium give white cell casts."], ["Why it matters", "A cast can only form inside the kidney, so its contents prove where the problem is. The sediment is the one bedside test that reads intrinsic injury directly: muddy brown casts mean tubular necrosis whatever the sodium index says, and red cell casts or misshapen red cells mean glomerulonephritis and an urgent workup."], ["Common trap", "Automated urinalysis reports casts poorly: look at a fresh spun sample or ask nephrology to. A bland sediment does not exclude tubular necrosis. A dipstick positive for blood with no red cells on microscopy points to myoglobin or free hemoglobin."]]};
-  function add(){ Object.keys(D).forEach(function(id){ var c = document.getElementById(id); if (!c || c.querySelector(":scope > .deeper")) return; var host = c.matches(".card,.lsec,section,.chap") ? c : null; if (!host){ var n = c.nextElementSibling; while (n && !n.matches(".card")) n = n.nextElementSibling; host = n; } if (!host || host.querySelector(":scope > .deeper")) return; var d = document.createElement("details"); d.className = "deeper"; d.innerHTML = "<summary>Go deeper: mechanism and rationale</summary><div class=\"dpx\">" + D[id].map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>"; var last = host.querySelector(":scope > .row"); if (last) host.insertBefore(d, last); else host.appendChild(d); }); }
+  function add(){ Object.keys(D).forEach(function(id){ var c = document.getElementById(id); if (!c || c.querySelector(":scope > .deeper")) return; var host = c.matches(".card,.lsec,section,.chap") ? c : null; if (!host){ var n = c.nextElementSibling; while (n && !n.matches(".card")) n = n.nextElementSibling; host = n; } if (!host || host.querySelector(":scope > .deeper")) return; var d = document.createElement("details"); d.className = "deeper"; var rows = D[id].concat(window.NUANCE && NUANCE[id] ? [["The nuance", NUANCE[id]]] : []), P = window.PT_DEEP && PT_DEEP[id]; d.innerHTML = "<summary>" + (P ? "<span data-v=\"sci\">Go deeper: mechanism and rationale</span><span data-v=\"pt\">Explain it to a patient</span>" : "Go deeper: mechanism and rationale") + "</summary><div class=\"dpx\"" + (P ? " data-v=\"sci\"" : "") + ">" + rows.map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>" + (P ? "<div class=\"dpx\" data-v=\"pt\">" + [["Say it simply", P[0]], ["Picture it", P[1]], ["Check they got it", P[2]]].map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>" : ""); var last = host.querySelector(":scope > .row"); if (last) host.insertBefore(d, last); else host.appendChild(d); }); }
   add(); document.addEventListener("click", function(){ setTimeout(add, 0); }); document.addEventListener("input", function(){ setTimeout(add, 0); });
 })();
 </script>

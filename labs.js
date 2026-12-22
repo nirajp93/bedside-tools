@@ -291,6 +291,7 @@
   function fill() {
     var ticks = sheet.querySelectorAll('.bt-lab-list input:checked');
     if (!ticks.length) { var err = sheet.querySelector('.bt-lab-err'); err.textContent = 'No values ticked.'; err.hidden = false; return; }
+    if (window.btExample) window.btExample.leave(); // imported values never mix with a worked example
     var filled = 0, whens = {};
     Array.prototype.forEach.call(ticks, function (t) {
       var x = result[+t.getAttribute('data-i')];
@@ -327,6 +328,10 @@
     });
   }
 
-  window.btLabs = { parse: parse, keys: Object.keys(BY) };
+  /* Plausible range of each lab in the site unit, for /theme.js's typed-value check (a value typed outside it is
+     treated as blank and the box says "Check this value"). */
+  function range(key) { var d = BY[String(key || '').split('@')[0].replace(/_a$/, '')]; return d ? { lo: d[5][0], hi: d[5][1], unit: d[3], name: d[1] } : null; }
+  window.btLabs = { parse: parse, keys: Object.keys(BY), range: range };
+  try { document.dispatchEvent(new Event('bt-labs-ready')); } catch (e) {}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();

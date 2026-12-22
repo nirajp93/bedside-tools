@@ -127,7 +127,7 @@ footer p{margin:0 0 8px}
   <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
 </div>
 
-<div class="panel on" id="p-assess" role="tabpanel" aria-labelledby="t-assess">
+<div class="panel on" id="p-assess" role="tabpanel" aria-labelledby="t-assess" data-example="59-year-old with pneumonia, no lung disease, 2 hours into high flow at 50 L/min and FiO2 60%; still breathing fast." data-ex-set='{"#cause [data-c=hypox]": true, "#device [data-d=hfnc]": true}'>
   <div>
     <div data-lab-import class="card" id="inputs">
       <div class="grp" id="cause-grp">
@@ -142,19 +142,19 @@ footer p{margin:0 0 8px}
         <p class="label">On now</p>
         <div class="seg" id="device"></div>
         <div class="fields">
-          <div class="fld" id="flow-f"><label for="flow">Flow, L/min</label><input id="flow" type="number" inputmode="decimal" min="0" max="80" autocomplete="off"></div>
-          <div class="fld" id="fio2-f"><label for="fio2">FiO2, %</label><input id="fio2" type="number" inputmode="decimal" min="21" max="100" autocomplete="off"></div>
-          <div class="fld"><label for="hrs">Hours on it</label><input id="hrs" type="number" inputmode="decimal" min="0" max="240" autocomplete="off"></div>
+          <div class="fld" id="flow-f"><label for="flow">Flow, L/min</label><input id="flow" data-ex="50" type="number" inputmode="decimal" min="0" max="80" autocomplete="off"></div>
+          <div class="fld" id="fio2-f"><label for="fio2">FiO2, %</label><input id="fio2" data-ex="60" type="number" inputmode="decimal" min="21" max="100" autocomplete="off"></div>
+          <div class="fld"><label for="hrs">Hours on it</label><input id="hrs" data-ex="2" type="number" inputmode="decimal" min="0" max="240" autocomplete="off"></div>
         </div>
       </div>
       <div class="grp" id="vitals">
         <p class="label">Numbers</p>
         <div class="fields">
-          <div class="fld"><label for="spo2">SpO2, %</label><input id="spo2" type="number" inputmode="decimal" min="50" max="100" autocomplete="off"></div>
-          <div class="fld"><label for="rr">Resp. rate</label><input id="rr" type="number" inputmode="decimal" min="4" max="70" autocomplete="off"></div>
-          <div class="fld"><label for="ph">pH</label><input id="ph" data-lab="ph_a" type="number" inputmode="decimal" step="0.01" min="6.8" max="7.8" autocomplete="off"></div>
-          <div class="fld"><label for="paco2">PaCO2, mm Hg</label><input id="paco2" data-lab="pco2_a" type="number" inputmode="decimal" min="10" max="150" autocomplete="off"></div>
-          <div class="fld"><label for="pao2">PaO2, mm Hg</label><input id="pao2" data-lab="pao2" type="number" inputmode="decimal" min="20" max="600" autocomplete="off"></div>
+          <div class="fld"><label for="spo2">SpO2, %</label><input id="spo2" data-ex="92" type="number" inputmode="decimal" min="50" max="100" autocomplete="off"></div>
+          <div class="fld"><label for="rr">Resp. rate</label><input id="rr" data-ex="34" type="number" inputmode="decimal" min="4" max="70" autocomplete="off"></div>
+          <div class="fld"><label for="ph">pH</label><input id="ph" data-ex="7.45" data-lab="ph_a" type="number" inputmode="decimal" step="0.01" min="6.8" max="7.8" autocomplete="off"></div>
+          <div class="fld"><label for="paco2">PaCO2, mm Hg</label><input id="paco2" data-ex="33" data-lab="pco2_a" type="number" inputmode="decimal" min="10" max="150" autocomplete="off"></div>
+          <div class="fld"><label for="pao2">PaO2, mm Hg</label><input id="pao2" data-ex="64" data-lab="pao2" type="number" inputmode="decimal" min="20" max="600" autocomplete="off"></div>
         </div>
         <p class="note" style="margin:8px 0 0">Blood gas values are optional. A venous gas gives pH and a rough PaCO2, not PaO2.</p>
       </div>
@@ -165,7 +165,7 @@ footer p{margin:0 0 8px}
       <div class="row"><button class="btn ghost" id="clear">Clear</button></div>
     </div>
   </div>
-  <div id="results" aria-live="polite"></div>
+  <div id="results" aria-live="polite" data-ex-out></div>
 </div>
 
 <div class="panel" id="p-dev" role="tabpanel" aria-labelledby="t-dev">
@@ -662,12 +662,13 @@ function blank(){ return {cause:null, ext:'high', dev:null, flow:null, fio2:null
 st = blank();
 var NUMS = ['flow','fio2','hrs','spo2','rr','ph','paco2','pao2'];
 function segHtml(arr, cur, attr){ return arr.map(function(a){ return '<button class="sbtn" ' + attr + '="' + a[0] + '" aria-pressed="' + (cur === a[0]) + '">' + esc(a[1]) + '</button>'; }).join(''); }
+function putSeg(host, arr, on){ var bs = host.querySelectorAll('button'); if (bs.length !== arr.length) return false; [].forEach.call(bs, function(b, n){ b.setAttribute('aria-pressed', String(on(arr[n][0]))); }); return true; }
 function render(){
-  $('cause').innerHTML = segHtml(CAUSES, st.cause, 'data-c');
-  $('ext').innerHTML = segHtml(EXTS, st.ext, 'data-e');
+  if (!putSeg($('cause'), CAUSES, function(k){ return st.cause === k; })) $('cause').innerHTML = segHtml(CAUSES, st.cause, 'data-c');
+  if (!putSeg($('ext'), EXTS, function(k){ return st.ext === k; })) $('ext').innerHTML = segHtml(EXTS, st.ext, 'data-e');
   $('ext-grp').hidden = st.cause !== 'postext';
-  $('device').innerHTML = segHtml(DEVICES, st.dev, 'data-d');
-  $('flags').innerHTML = FLAGS.map(function(f){ return '<button class="sbtn" data-f="' + f[0] + '" aria-pressed="' + !!st.flags[f[0]] + '">' + esc(f[1]) + '</button>'; }).join('');
+  if (!putSeg($('device'), DEVICES, function(k){ return st.dev === k; })) $('device').innerHTML = segHtml(DEVICES, st.dev, 'data-d');
+  if (!putSeg($('flags'), FLAGS, function(k){ return !!st.flags[k]; })) $('flags').innerHTML = FLAGS.map(function(f){ return '<button class="sbtn" data-f="' + f[0] + '" aria-pressed="' + !!st.flags[f[0]] + '">' + esc(f[1]) + '</button>'; }).join('');
   $('flow-f').hidden = !(st.dev === 'nc' || st.dev === 'mask' || st.dev === 'nrb' || st.dev === 'hfnc');
   $('fio2-f').hidden = !(st.dev === 'venturi' || st.dev === 'hfnc' || st.dev === 'niv');
   NUMS.forEach(function(k){ var v = st[k]; $(k).value = has(v) ? v : ''; });
@@ -867,7 +868,7 @@ function caseState(n){ var s = blank(), i = CASES[n].i; Object.keys(i).forEach(f
 $('practice').addEventListener('click', function(e){
   var a = e.target.getAttribute('data-ans'), l = e.target.getAttribute('data-load');
   if (a != null){ var box = $('ans' + a); box.innerHTML = '<p>' + esc(POINT[a]) + '</p>' + resultsHtml(caseState(+a), true); box.hidden = false; e.target.hidden = true; }
-  if (l != null){ st = caseState(+l); render(); show('t-assess'); window.scrollTo(0, 0); }
+  if (l != null){ if (window.btExample) window.btExample.leave(); st = caseState(+l); render(); show('t-assess'); window.scrollTo(0, 0); }
 });
 
 /* ---------- Tabs, pills ---------- */
@@ -888,6 +889,11 @@ render(); drawRox(); fromHash();
 window.__o2 = {engine: engine, rox: roxBand, sev: invSev, cases: CASES, caseState: caseState};
 })();
 </script>
+<script id="voice-data">
+/* Two voices for Go deeper (theme.js "Explain for" switch). NUANCE: extra science row; PT_DEEP: say it simply, picture it, check they got it. Text only: no dose or threshold beyond the tool's own cards. */
+var NUANCE = {"learn-curve":"The curve shifts right (a higher P50, easier unloading to tissue) with acidosis, a high CO2, fever and more 2,3-DPG; the part due to acid and CO2 is the Bohr effect. Sjoding (NEJM 2020) found occult hypoxemia, a normal-looking SpO2 with a low arterial saturation, more often in Black than in White patients, a bias attributed to light absorption by skin pigment and to oximeter calibration in mostly lighter-skinned volunteers.","learn-why":"In COPD, high-flow oxygen raises the CO2 mainly by releasing hypoxic pulmonary vasoconstriction, which worsens ventilation-perfusion mismatch, and by the Haldane effect, not chiefly by removing a hypoxic drive: Aubier (Am Rev Respir Dis 1980) found minute ventilation fell only slightly. In Austin's prehospital trial (BMJ 2010), titrated oxygen lowered mortality in COPD exacerbations compared with high-flow oxygen.","learn-ladder":"Despite the name, air-entrainment (Venturi) masks are generally explained by jet mixing at a fixed orifice rather than a true Venturi effect; the orifice sets the ratio of entrained room air to oxygen, so the FiO2 stays fixed as long as the total flow exceeds what the patient draws in. Low-flow devices deliver a variable FiO2 because the patient's peak inspiratory flow exceeds what they supply.","learn-hfnc":"In FLORALI (Frat, NEJM 2015) the primary outcome, intubation by day 28, did not differ significantly overall; fewer intubations were seen in a post hoc analysis of the more hypoxemic patients, and 90-day mortality, a secondary outcome, was lower with high flow. Later meta-analyses (Rochwerg, Intensive Care Med 2019) found less intubation than with standard oxygen but no difference in mortality.","learn-niv":"Brochard's trial (NEJM 1995) showed that NIV in acidotic COPD exacerbations reduced intubation and in-hospital mortality, the foundation of its strongest indication. In new hypoxemic failure, Patel's single-centre trial (JAMA 2016) found fewer intubations with a helmet than a face mask, but it was stopped early and has not settled the question.","learn-rox":"The ROX index divides the SpO2/FiO2 ratio by the respiratory rate; it was derived (Roca, J Crit Care 2016) and validated (Roca, AJRCCM 2019) in pneumonia on high flow. It relies on SpO2/FiO2 as a surrogate for PaO2/FiO2 (Rice, Chest 2007), a relation that breaks down once the saturation is near the flat top of the curve.","learn-late":"Strong breathing efforts can themselves injure the lung, a hypothesis named patient self-inflicted lung injury (P-SILI) by Brochard, Slutsky and Pesenti (AJRCCM 2017). In an observational study, Kang (Intensive Care Med 2015) found higher ICU mortality in patients intubated later after high-flow failure, though residual confounding cannot be excluded."};
+var PT_DEEP = {"learn-curve":["The clip on your finger estimates how much oxygen your blood is carrying. We aim for a safe range rather than the highest number, because above a certain point extra oxygen adds very little and can even cause harm in some lungs.","It is like filling a glass of water: once it is nearly full, pouring more just spills over.","\"Why don't we aim for 100 on the finger monitor?\""],"learn-why":["Low oxygen can happen for different reasons: parts of the lung not getting enough air, blood passing areas of lung that are full of fluid or collapsed, or breathing that is too slow or shallow. Extra oxygen helps some of these much more than others, which is why we check how you respond.","It is like a crowded shop: opening more doors helps if the aisles are open, but not if a whole aisle is blocked off.","\"Why might more oxygen alone not be enough for your breathing?\""],"learn-ladder":["There are several ways to give you oxygen, from small tubes in the nose to masks and special machines. We start with the simplest one that works and step up if your breathing needs more help.","It is like choosing a garden hose, a sprinkler or a fire hose depending on how big the fire is.","\"What would make us move you to a stronger oxygen device?\""],"learn-hfnc":["High-flow oxygen blows warm, moist air into your nose at a fast rate. It can make breathing easier and more comfortable than a regular mask, but we watch closely to make sure it is working and you are not getting tired.","It is like a fan blowing fresh air into a stuffy room: it clears out the stale air so each breath brings in more oxygen.","\"What should you tell us if you feel your breathing getting harder on the high-flow oxygen?\""],"learn-niv":["A machine called BiPAP or CPAP pushes air into your lungs through a tight-fitting mask. It helps keep your airways open, rests tired breathing muscles and helps clear carbon dioxide, without needing a breathing tube. If the mask feels too tight or you feel you cannot breathe, tell us or press the call button and we will adjust it.","It is like a gentle wind at your back while you walk uphill: you still do the walking, but with less effort.","\"What should you do if the mask feels too tight or you feel you can't breathe with it?\""],"learn-rox":["We use a simple score that combines your oxygen level, how much oxygen you are getting, and how fast you are breathing. Checking it over time tells us early on whether the high-flow oxygen is enough or whether you need more support.","It is like a car's fuel gauge and speedometer read together: one alone does not tell you whether you will make it to the next station.","\"Why do we keep counting how fast you are breathing?\""],"learn-late":["Breathing machines that use a mask can help a lot, but they do not work for everyone. We set a time to check how you are doing, and if you are not improving, a breathing tube may be the safer choice rather than waiting until you are exhausted.","It is like a hiker who keeps going on an injured ankle: knowing when to call for help early keeps things safer.","\"What will we be checking to decide whether the mask is working?\""]};
+</script>
 <script id="deeper-data">
 /* Go deeper: mechanism, rationale and the common trap for each Learn chapter. Text only; no doses or thresholds beyond the tool's own. */
 (function(){ var D = {
@@ -899,7 +905,7 @@ window.__o2 = {engine: engine, rox: roxBand, sev: invSev, cases: CASES, caseStat
 "learn-rox": [["Mechanism", "The index combines how well the patient oxygenates for the oxygen given with how hard they are breathing to do it."], ["Why it matters", "It gives an early, repeatable trigger to reconsider high flow before the patient is exhausted."], ["Common trap", "Using FiO2 as a percentage instead of a fraction, using it outside pneumonia without caution, or calculating it with an SpO2 near 100%, where the ratio flattens."]],
 "learn-late": [["Mechanism", "A patient struggling against failing support breathes with large swings in chest pressure and tires. Those swings may themselves worsen lung injury, a hypothesis not yet proven."], ["Why it matters", "Observational studies link delayed intubation with higher mortality, so every start of non-invasive support comes with a recheck time and a line that means intubate."], ["Common trap", "Reading a better saturation after more support as improvement when the rate and effort have not changed."]]
 };
-  function add(){ Object.keys(D).forEach(function(id){ var host = document.getElementById(id); if (!host || host.querySelector(":scope > .deeper")) return; var d = document.createElement("details"); d.className = "deeper"; d.innerHTML = "<summary>Go deeper: mechanism and rationale</summary><div class=\"dpx\">" + D[id].map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>"; host.appendChild(d); }); }
+  function add(){ Object.keys(D).forEach(function(id){ var host = document.getElementById(id); if (!host || host.querySelector(":scope > .deeper")) return; var d = document.createElement("details"); d.className = "deeper"; var rows = D[id].concat(window.NUANCE && NUANCE[id] ? [["The nuance", NUANCE[id]]] : []), P = window.PT_DEEP && PT_DEEP[id]; d.innerHTML = "<summary>" + (P ? "<span data-v=\"sci\">Go deeper: mechanism and rationale</span><span data-v=\"pt\">Explain it to a patient</span>" : "Go deeper: mechanism and rationale") + "</summary><div class=\"dpx\"" + (P ? " data-v=\"sci\"" : "") + ">" + rows.map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>" + (P ? "<div class=\"dpx\" data-v=\"pt\">" + [["Say it simply", P[0]], ["Picture it", P[1]], ["Check they got it", P[2]]].map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>" : ""); host.appendChild(d); }); }
   add();
 })();
 </script>

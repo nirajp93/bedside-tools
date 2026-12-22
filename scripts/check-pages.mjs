@@ -101,6 +101,27 @@ async function phoneChecks(page, tag, slug) {
     .filter(t => t.textContent.trim() && !t.closest('.bt-bar') && parseFloat(getComputedStyle(t).fontSize) < 11.95)
     .map(t => `"${t.textContent.trim().slice(0, 24)}" ${getComputedStyle(t).fontSize}`));
   if (tiny.length) add('error', tag, `${tiny.length} diagram label(s) under 12 px, e.g. ${[...new Set(tiny)].slice(0, 3).join('; ')}`);
+  // Number entry (theme.js): a decimal comma reads as a point, and a lab box with an implausible typed value reads
+  // as blank and shows its "Check this value" note.
+  const num = await page.evaluate(async () => {
+    const box = [...document.querySelectorAll('input[data-lab]')].find(el => el.offsetParent && el.type !== 'number');
+    if (!box) return null;
+    for (let i = 0; i < 40 && !(window.btLabs && window.btLabs.range); i++) await new Promise(r => setTimeout(r, 50));
+    const r = window.btLabs && window.btLabs.range(box.getAttribute('data-lab'));
+    if (!r) return null;
+    const put = v => { box.value = v; box.dispatchEvent(new Event('input', { bubbles: true })); };
+    const mid = (r.lo + r.hi) / 2, txt = String(Math.round(mid * 10) / 10);
+    put(txt.includes('.') ? txt.replace('.', ',') : txt + ',5');
+    const comma = box.value, want = txt.includes('.') ? txt : txt + '.5';
+    put(String(r.hi * 10 + 1));
+    const blank = box.value === '', noted = !!(box.id && document.getElementById('bt-chk-' + box.id));
+    put('');
+    return { id: box.id, comma, want, blank, noted };
+  });
+  if (num) {
+    if (num.comma !== num.want) add('error', tag, `#${num.id}: a decimal comma was read as "${num.comma}", not "${num.want}"`);
+    if (!num.blank || !num.noted) add('error', tag, `#${num.id}: an implausible lab value was used, or showed no "Check this value" note`);
+  }
   const small = await page.evaluate(() => {
     const sel = 'button, select, summary, [role=button], [role=tab], input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range])';
     const out = [];

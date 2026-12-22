@@ -82,6 +82,15 @@ first change of any kind (typing, ticking, a choice, Import labs, loading a prac
 value before the change applies, so example and real values never mix. The Learn map says `example` while it
 is on.
 
+Build it with the shared engine in `theme.js`, not by hand: put `data-example="<one-line case>"` on the tool's
+input area (its tab panel), `data-ex="<value>"` on each input or select (`data-ex` alone on a checkbox),
+`data-ex-tap` on each choice button the case picks, and `data-ex-out` on the answer area. Controls the tool builds
+in script are named on the area with `data-ex-set='{"<selector>": "<value>" or true}'`. theme.js fills the case,
+tags the inputs `Example` (then `Your values`, with Show example), names the case above the answer, clears it on
+the reader's first change, and puts each choice group back where it opened. Import labs clears it too; a tool's
+own case loader calls `window.btExample.leave()` first. Older hand-built examples (hyperkalemia, hit) stay as they
+are. The case is clinical content: it is checked like any other row of the decision table.
+
 ## Hero archetypes [now]
 
 | Archetype | Use when | Example |
@@ -118,6 +127,10 @@ under 12 px. A tool marks itself as on this system with `<html lang="en" data-ds
 | `--fs-xl` | 21 px | Chapter and section headings |
 | `--fs-2xl` | 26 px | Tool title |
 | `--fs-num` | 30 px | The hero's big number |
+
+Diagram labels are 12 user units, and a drawing is 340 to 360 units wide. On a phone `theme.js` lets a diagram
+in a card (`svg.fig`, or the `svg` directly inside `.fig`) use 12 px of the card's padding on each side, so a
+390 px screen shows those labels at about 11.6 to 12.3 px. Keep new drawings at most 360 units wide.
 
 Corners (squarer since the handbook redesign): `--r-xs` 2 px (thin bars, ticks), `--r-sm` 4 px (small tags,
 tinted entries), `--r-ctl` 6 px (controls, fields, boxes inside a card), `--r-card` 8 px (cards),
