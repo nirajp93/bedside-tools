@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en" data-ds="2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status epilepticus · bedside.tools</title>
+<meta name="description" content="Status epilepticus in adults: the next drug and its weight-based dose, which second-line drug fits, anesthetic infusions, continuous EEG goals and pattern reading, the cause workup and NORSE.">
+<script src="/theme.js"></script>
+<style>
+:root{--bg:#F6F8F8;--card:#FFFFFF;--ink:#13191B;--muted:#505A5D;--line:#DCE2E3;--accent:#00708A;--warn:#9A3B00;--warnbg:#FFF6EC}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:var(--fs-base);line-height:1.5}
+.mono{font-family:var(--mono)}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+a{color:var(--accent)}
+.back{font-size:var(--fs-ui);text-decoration:none;display:inline-block;min-height:44px;line-height:44px}
+h1{font-size:var(--fs-2xl);margin:4px 0 4px;letter-spacing:-.01em}
+.purpose{color:var(--muted);margin:0 0 20px}
+.tabs{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;min-width:0;min-height:44px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;border-radius:0;padding:0 10px;font:inherit;font-size:var(--fs-ui);font-weight:500;color:var(--muted);cursor:pointer}
+.tab[aria-selected="true"]{border-bottom-color:var(--accent);color:var(--ink);font-weight:600}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:16px;margin-bottom:14px}
+.card h2{font-size:var(--fs-lg);margin:0 0 4px}
+.card.alarm{border-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
+.label{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.head{font-family:var(--mono);font-size:var(--fs-base);font-weight:600;margin:0 0 4px;overflow-wrap:anywhere}
+.dose{font-family:var(--mono);font-size:var(--fs-ui);display:block;overflow-wrap:anywhere}
+.sub{font-size:var(--fs-ui);color:var(--muted);margin:4px 0 0}
+.note{font-size:var(--fs-ui);color:var(--muted)}
+.okline{border-left:3px solid var(--ok);background:var(--okbg);padding:8px 10px;border-radius:0 var(--r-ctl) var(--r-ctl) 0;margin-top:8px;font-size:var(--fs-ui)}
+.tier{display:inline-block;font-family:var(--mono);font-size:var(--fs-xs);border:1px solid var(--line);border-radius:var(--r-pill);padding:2px 8px;color:var(--muted);margin:6px 6px 0 0}
+.whyline{margin:10px 0 0;font-size:var(--fs-ui);color:var(--muted)}
+.whyline b{color:var(--ink);font-weight:600}
+details.more{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
+summary{cursor:pointer;color:var(--accent);font-weight:600;min-height:44px;line-height:44px}
+details p{margin:0 0 8px;font-size:var(--fs-md)}
+.tab:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rungs{display:grid;gap:4px}
+.rung{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:48px;border:1px solid var(--line);border-radius:var(--r-ctl);padding:4px 10px;font:inherit;font-size:var(--fs-ui);color:var(--ink);background:var(--card);cursor:pointer;text-align:left}
+.rung b{font-family:var(--mono);font-weight:600;font-size:var(--fs-sm)}
+.rung.sugg{background:var(--fill)}
+.rung[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.tag{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.04em;text-transform:uppercase;border-radius:var(--r-pill);padding:1px 7px;background:var(--accent);color:var(--accent-ink);white-space:nowrap}
+.tag.soft{background:var(--fill);color:var(--muted)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.sbtn{min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-ui);cursor:pointer;text-align:left}
+.sbtn:disabled{opacity:.6;cursor:default}
+.sbtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.sbtn.w[aria-pressed="true"]{border-color:var(--warn);color:var(--warn)}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 12px;margin-top:6px}
+.field{display:flex;flex-direction:column;gap:2px}
+.field label{font-size:var(--fs-sm);color:var(--muted)}
+.uw{display:flex;align-items:center;gap:6px}
+.uw .u{flex:none;font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted);white-space:nowrap}
+.field input{width:100%;min-width:0;flex:1 1 auto;min-height:44px;border:1px solid var(--line);border-radius:var(--r-ctl);padding:8px 10px;font:inherit;font-family:var(--mono);background:var(--card);color:var(--ink)}
+.line{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.line:first-of-type{border-top:0;padding-top:0}
+.line .k{font-family:var(--mono);font-size:var(--fs-sm);font-weight:600;color:var(--accent);padding-top:2px}
+.line p{margin:0;font-size:var(--fs-md)}
+.line .src{display:block;font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted);margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--fill);color:var(--ink);font:inherit;font-size:var(--fs-ui);cursor:pointer}
+.chip i{width:9px;height:9px;border-radius:var(--r-xs);background:var(--accent);flex:none}
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:90vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:8px 16px 24px;max-width:560px;margin:0 auto}
+.sheethead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sheethead h2{font-size:var(--fs-lg);margin:0}
+.xbtn{min-height:44px;min-width:44px;border:0;background:transparent;color:var(--accent);font:inherit;font-weight:600;cursor:pointer}
+.fig{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
+.fig text{font-family:var(--mono)}
+.line1{font-size:var(--fs-md);margin:10px 0 0}
+.btn{min-height:44px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:var(--r-ctl);padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ans{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.chap{scroll-margin-top:70px}
+.cause{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:var(--fs-md)}
+.cause small{color:var(--muted);font-size:var(--fs-sm);text-align:right;flex:0 1 58%}
+.cause.less>span{color:var(--muted)}
+.cause.fav>span{font-weight:700}
+.cause.fav>span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:8px}
+.zone{display:flex;height:12px;border-radius:var(--r-pill);overflow:hidden;margin:12px 0 4px;border:1px solid var(--line)}
+.zone span{display:block;background:var(--fill);border-right:1px solid var(--card)}
+.zone span.on{background:var(--accent)}
+.zone span.bad.on{background:var(--warn)}
+.zone span.crit.on{background:var(--bad)}
+.zname{font-family:var(--mono);font-size:var(--fs-sm);font-weight:600}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--accent)}
+.dp{border:1px solid var(--line);border-radius:var(--r-ctl);padding:2px 12px;margin-top:10px}
+.dp>div{padding:9px 0;border-top:1px solid var(--line)}
+.dp>div:first-child{border-top:0}
+.dp .dl{display:block;font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.dp p{margin:0;font-size:var(--fs-ui)}
+.big{font-family:var(--mono);font-size:var(--fs-2xl);font-weight:600;line-height:1.15}
+ul.plain{margin:6px 0 0;padding-left:18px}
+ul.plain li{margin:0 0 6px;font-size:var(--fs-md)}
+footer{margin-top:28px;font-size:var(--fs-sm);color:var(--muted)}
+footer p{margin:0 0 8px}
+.deeper{margin-top:14px;border-top:1px solid var(--line)}
+.deeper>summary{min-height:44px;display:flex;align-items:center;gap:8px;color:var(--accent);font-weight:600;font-size:var(--fs-md);cursor:pointer;list-style:none}
+.deeper>summary::-webkit-details-marker{display:none}
+.deeper>summary::before{content:"+";font-family:var(--mono);font-size:var(--fs-lg);line-height:1;width:14px;text-align:center}
+.deeper[open]>summary::before{content:"\2212"}
+.deeper .dpx{border:1px solid var(--line);border-radius:var(--r-ctl);padding:2px 12px;background:var(--card)}
+.deeper .dpx>div{padding:10px 0;border-top:1px solid var(--line)}
+.deeper .dpx>div:first-child{border-top:0}
+.deeper .dl{display:block;font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 3px}
+.deeper p{font-size:var(--fs-md);line-height:1.45;margin:0}
+.lmyou{font-family:var(--mono);font-size:var(--fs-sm);background:var(--fill);border-radius:var(--r-ctl);padding:6px 10px;margin:0 0 10px}
+.lmpair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.node{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-height:48px;border:1px solid var(--line);border-radius:var(--r-ctl);padding:6px 10px;background:var(--card);cursor:pointer;text-align:left;font:inherit;font-size:var(--fs-md);color:var(--ink)}
+.node .rx{display:block;font-family:var(--mono);font-size:var(--fs-xs);color:var(--accent);margin-top:1px}
+.node .nv{font-family:var(--mono);font-size:var(--fs-xs);padding:2px 8px;border-radius:var(--r-pill);white-space:nowrap}
+.node.done{border-color:var(--accent)}
+.node.fixed{cursor:default}
+.lmar{font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted);text-align:center;line-height:1;padding:3px 0}
+.lmalso{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.lmalso .node{font-size:var(--fs-sm);min-height:44px}
+.lmprog{display:flex;gap:4px;margin-top:12px}.lmprog i{flex:1;height:4px;border-radius:var(--r-xs);background:var(--fill)}.lmprog i.d{background:var(--accent)}
+.pq{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.pq .q{font-size:var(--fs-md);margin:0 0 6px}
+.opt{display:block;width:100%;min-height:44px;text-align:left;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);padding:8px 12px;font:inherit;font-size:var(--fs-md);color:var(--ink);cursor:pointer;margin-top:6px}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.no{border-color:var(--bad);background:var(--badbg)}
+.pq .res b{font-weight:600}
+/* Journal voice on the reading surface (docs/design.md): serif headings and body, numbered figures, sources. */
+#p-learn{counter-reset:fig}
+#p-learn .chap{counter-increment:fig}
+#p-learn .chap>h2{font-family:var(--serif);font-size:var(--fs-xl);font-weight:600;line-height:1.25;letter-spacing:0}
+#p-learn .chap>.sub,#p-learn .pq .q,#p-learn .chap .line1,#p-learn .deeper p,#p-learn .trial p,#p-learn .tlx .tq{font-family:var(--serif);font-size:var(--fs-base);line-height:1.6}
+#p-learn .chap [data-figure] .line1{font-size:var(--fs-md);line-height:1.5;color:var(--muted)}
+#p-learn .chap [data-figure] .line1::before{content:"Figure " counter(fig) ". ";font-weight:600;color:var(--ink)}
+#p-learn .trial .k{font-family:var(--mono)}
+.jnb{display:inline-flex;align-items:center;min-height:44px;border:0;background:none;padding:0;color:var(--accent);font:inherit;font-size:var(--fs-ui);font-weight:600;cursor:pointer}
+.jn{display:none;font-family:var(--mono);font-size:var(--fs-xs);line-height:1.45;color:var(--muted)}
+.jn.on{display:block}
+.jn ol{margin:4px 0 8px;padding-left:18px}.jn li{margin-bottom:6px}
+@media (min-width:1000px){
+  #p-learn .chap.has-jn{display:grid;grid-template-columns:minmax(0,1fr) 170px;column-gap:16px}
+  #p-learn .chap.has-jn>*{grid-column:1}
+  #p-learn .chap.has-jn>.jn{display:block;grid-column:2;grid-row:1 / span 20;align-self:start;border-left:1px solid var(--line);padding-left:12px}
+  #p-learn .chap.has-jn>.jn ol{margin-top:0}
+  #p-learn .chap.has-jn>.jnb{display:none}
+}
+.tlx{border-top:1px solid var(--line);margin:0;padding:0}
+.tlx>summary{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center;min-height:48px;line-height:1.35;color:var(--ink);font-weight:400;list-style:none;padding:6px 0}
+.tlx>summary::-webkit-details-marker{display:none}
+.tlx .yr{font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted)}
+.tlx .tq{font-size:var(--fs-md)}
+.tlx[open]>summary .tq{font-weight:600}
+.tlx .trial{margin:4px 0 12px;border-top:0;padding-top:0}
+.lmalso.two{grid-template-columns:1fr 1fr}
+.chap{scroll-margin-top:70px}
+.tag.warnt{background:var(--warnbg);color:var(--warn)}
+.tag.badt{background:var(--badbg);color:var(--bad)}
+.dr{padding:10px 0;border-top:1px solid var(--line)}
+.dr:first-of-type{border-top:0;padding-top:0}
+.drh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:var(--fs-md)}
+.dr .note{display:block}
+.dr.no .drh b,.dr.no .dose{color:var(--muted)}
+.drw{display:block;font-size:var(--fs-ui);margin-top:2px}
+.zt{display:grid;grid-template-columns:repeat(4,1fr);font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted);text-align:center;margin-bottom:4px}
+@media (max-width:899px){
+  #p-plan.on{display:flex;flex-direction:column}
+  #p-plan>div{display:contents}
+  #p-plan>div:last-child>*{order:1}
+  #flags{order:2}
+  #p-plan>div:last-child>#second,#p-plan>div:last-child>#after,#p-plan>div:last-child>#outcome{order:3}
+}
+@media (min-width:900px){
+  .wrap{max-width:1040px}
+  #p-plan.on{display:grid;grid-template-columns:420px minmax(0,1fr);gap:20px;align-items:start}
+  #p-inf.on,#p-eeg.on{display:grid;grid-template-columns:400px minmax(0,1fr);gap:20px;align-items:start}
+  #p-cause,#p-learn,#p-prac{max-width:720px;margin:0 auto}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="/">← bedside.tools</a>
+<h1>Status epilepticus</h1>
+<p class="purpose">Adults. The next drug and its dose, the anesthetic infusions, what the EEG means, and how to find the cause.</p>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" id="t-plan" aria-selected="true" aria-controls="p-plan">Plan</button>
+  <button class="tab" role="tab" id="t-inf" aria-selected="false" aria-controls="p-inf">Infusions</button>
+  <button class="tab" role="tab" id="t-eeg" aria-selected="false" aria-controls="p-eeg">EEG</button>
+  <button class="tab" role="tab" id="t-cause" aria-selected="false" aria-controls="p-cause">Cause</button>
+  <button class="tab" role="tab" id="t-learn" aria-selected="false" aria-controls="p-learn">Learn</button>
+  <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
+</div>
+
+<div class="panel on" id="p-plan" role="tabpanel" aria-labelledby="t-plan" data-example="64-year-old, 70 kg, convulsing for 25 minutes after one full dose of lorazepam; glucose 118, sodium 138." data-ex-set='{"#seeseg [data-see=conv]": true, "#rungs [data-r=r1]": true}'>
+  <div>
+    <div class="card" id="now">
+      <p class="label">What do you see?</p>
+      <div class="seg" id="seeseg" style="margin-top:0"></div>
+    </div>
+    <div class="card" id="ladder">
+      <p class="label">Tap the last step already given</p>
+      <div class="rungs" id="rungs"></div>
+      <div id="clock"></div>
+      <div class="seg" id="useg"></div>
+      <div id="slwrap" hidden><p class="sub" style="margin:12px 0 0">Which second-line drug was loaded?</p><div class="seg" id="slseg" style="margin-top:4px"></div></div>
+    </div>
+    <div data-lab-import class="card" id="patient">
+      <p class="label">The patient</p>
+      <div class="fields">
+        <div class="field"><label for="f-wt">Weight, kg</label><span class="uw"><input id="f-wt" data-ex="70" class="num" data-k="wt" type="number" inputmode="decimal"><span class="u" aria-hidden="true">kg</span></span></div>
+        <div class="field"><label for="f-min">Minutes since it started</label><span class="uw"><input id="f-min" data-ex="25" class="num" data-k="min" type="number" inputmode="numeric"><span class="u" aria-hidden="true">min</span></span></div>
+        <div class="field"><label for="f-glu">Glucose, mg/dL</label><span class="uw"><input id="f-glu" data-ex="118" data-lab="glu" class="num" data-k="glu" type="number" inputmode="decimal"><span class="u" aria-hidden="true">mg/dL</span></span></div>
+        <div class="field"><label for="f-na">Sodium, mmol/L</label><span class="uw"><input id="f-na" data-ex="138" data-lab="na" class="num" data-k="na" type="number" inputmode="decimal"><span class="u" aria-hidden="true">mmol/L</span></span></div>
+        <div class="field"><label for="f-crcl">Creatinine clearance</label><span class="uw"><input id="f-crcl" class="num" data-k="crcl" type="number" inputmode="decimal"><span class="u" aria-hidden="true">mL/min</span></span></div>
+      </div>
+      <div class="seg" id="tseg"></div>
+      <div id="chk-p"></div>
+    </div>
+    <div class="card" id="flags">
+      <p class="label">What changes the drug? Tick any</p>
+      <div class="seg" id="fseg" style="margin-top:0"></div>
+    </div>
+  </div>
+  <div>
+    <div id="plan-out" data-ex-out></div>
+    <div id="second"></div>
+    <div id="after"></div>
+    <div class="card" id="outcome">
+      <p class="label">What to tell the family</p>
+      <p class="head">No single feature or score predicts who will survive to leave hospital</p>
+      <p class="sub">Age, cause, duration, refractory status and the STESS and EMSE scores were each judged unreliable on their own. Recovery to near baseline can happen even after super-refractory status.</p>
+      <p class="whyline"><b>Why:</b> the infusions themselves can cause days to months of coma, so an early examination can look worse than the brain is.</p>
+      <details class="more"><summary>More</summary>
+        <p>The guideline panel gives hospital mortality of about 10% when status responds to first treatments, about 20% when refractory and up to 40% when super-refractory. The cause carries much of the outcome.</p>
+        <p>While the cause is unclear or sedatives are on board, hold off on a firm prognosis and say so. Talk early and often: <a href="/goals-of-care/">/goals-of-care/</a>.</p>
+        <span class="tier">NCS neuroprognostication 2026</span>
+      </details>
+    </div>
+  </div>
+</div>
+
+<div class="panel" id="p-inf" role="tabpanel" aria-labelledby="t-inf">
+  <div>
+    <div class="card" id="inf-in">
+      <p class="label">Which infusion?</p>
+      <div class="seg" id="dseg" style="margin-top:0"></div>
+      <div class="fields">
+        <div class="field"><label for="i-wt">Weight, kg</label><span class="uw"><input id="i-wt" class="num" data-k="wt" type="number" inputmode="decimal"><span class="u" aria-hidden="true">kg</span></span></div>
+      </div>
+      <div class="seg" id="iseg"></div>
+      <div id="chk-i"></div>
+    </div>
+    <div class="card" id="choose"></div>
+  </div>
+  <div>
+    <div id="drug"></div>
+    <div class="card" id="prop-rate">
+      <p class="label">Propofol: how high, for how long</p>
+      <label for="pslide" class="note">Rate</label>
+      <input type="range" id="pslide" min="20" max="200" step="5" value="50">
+      <div id="prop-out"></div>
+    </div>
+    <div class="card" id="wean">
+      <p class="label">Hold, then wean</p>
+      <p class="head">Hold 24 to 48 hours of EEG control, then come down slowly</p>
+      <div class="line"><span class="k">1</span><div><p>Before you wean, have at least one maintenance drug loaded and at a treating level.</p><span class="src">NCS 2012; expert practice</span></div></div>
+      <div class="line"><span class="k">2</span><div><p>Wean gradually with the EEG on. Keep the EEG for at least 24 hours after seizures stop and through the wean.</p><span class="src">NCS 2012</span></div></div>
+      <div class="line"><span class="k">3</span><div><p>Seizures return: go back to the last rate that worked, hold again, and add or change a maintenance drug. Recurrence on weaning counts as super-refractory.</p><span class="src">Expert practice; definition: NCS 2026</span></div></div>
+      <p class="whyline"><b>Why:</b> the infusion covers seizures only while it runs, so what is underneath it decides whether the wean holds.</p>
+      <details class="more"><summary>More</summary><p>The 24 to 48 hour hold is a weak recommendation on very low quality evidence. In one cohort, a longer first coma was linked with more recurrence, but sicker patients are kept asleep longer, so it does not show that holding longer causes failure.</p><span class="tier">NCS 2012 · weak, very low</span></details>
+    </div>
+  </div>
+</div>
+
+<div class="panel" id="p-eeg" role="tabpanel" aria-labelledby="t-eeg">
+  <div>
+    <div class="card" id="eeg-in">
+      <p class="label">Read the report: what is the pattern?</p>
+      <div class="seg" id="pseg" style="margin-top:0"></div>
+      <label for="hz" class="note" style="display:block;margin-top:12px">Average rate: <b class="mono" id="hz-l"></b></label>
+      <input type="range" id="hz" min="0.25" max="4" step="0.25" value="1.5">
+      <p class="sub" style="margin:4px 0 0">How long</p>
+      <div class="seg" id="durseg" style="margin-top:4px"></div>
+      <p class="sub" style="margin:12px 0 0">Also true</p>
+      <div class="seg" id="eseg" style="margin-top:4px"></div>
+    </div>
+  </div>
+  <div>
+    <div id="eeg-out"></div>
+    <div class="card" id="eeg-who">
+      <p class="label">Who needs continuous EEG, and for how long</p>
+      <p class="head">Not back to baseline 10 minutes after the seizure: connect it, ideally within 1 hour</p>
+      <ul class="plain">
+        <li>Coma of any cause with possible seizures, including after cardiac arrest.</li>
+        <li>Periodic or epileptiform discharges on a routine 30-minute EEG.</li>
+        <li>Brain hemorrhage, or altered mental status with suspected seizures that do not show.</li>
+        <li>Any anesthetic infusion or paralytic running for seizures.</li>
+      </ul>
+      <p class="sub"><b>How long:</b> at least 48 hours in a comatose patient with acute brain injury; at least 24 hours after seizures stop, and through the wean.</p>
+      <p class="whyline"><b>Why:</b> after convulsive status looked controlled, 48% of patients in one study still had seizures on EEG, and 14% were in nonconvulsive status.</p>
+      <div class="chips"><button class="chip" data-fig="hidden"><i></i>Seizures that stop showing</button></div>
+      <details class="more"><summary>More</summary><p>No continuous EEG at your hospital: get a routine EEG, repeat it if the patient is not waking, and call a center that can monitor. The randomized CERTA trial of continuous against routine EEG found more seizures and no difference in survival, but it left out patients with a recent seizure or status, so it does not argue against monitoring here.</p><span class="tier">NCS 2012 · class I, level B</span><span class="tier">DeLorenzo 1998 · cohort, 164</span></details>
+    </div>
+    <div class="card" id="eeg-goal">
+      <p class="label">What to ask the EEG for</p>
+      <p class="head">Stopping seizures is the goal. Burst suppression is an option, not a rule</p>
+      <div data-figure="depth"></div>
+      <span class="tier">Stop seizures: NCS 2012 · I, B</span><span class="tier">Diffuse beta, burst suppression, flat: IIb, C</span>
+    </div>
+  </div>
+</div>
+
+<div class="panel" id="p-cause" role="tabpanel" aria-labelledby="t-cause">
+  <div class="card" id="workup">
+    <div class="guard bad" data-word="Do not wait" style="margin:0 0 12px">Fever, a stiff neck, immune suppression or no cause found: treat for bacterial meningitis and herpes encephalitis now; the lumbar puncture can follow. Doses: <a href="/abx-empiric/#syndromes">/abx-empiric/</a>.</div>
+    <p class="label">Send while you treat</p>
+    <div class="line"><span class="k">1</span><div><p><b>Everyone:</b> fingerstick glucose; sodium, calcium, magnesium, kidney function; blood count; seizure drug levels; head CT; continuous EEG if not waking.</p><span class="src">NCS 2012</span></div></div>
+    <div class="line"><span class="k">2</span><div><p><b>By the picture:</b> pregnancy test, toxicology, alcohol, liver tests, ammonia, blood gas, troponin and ECG. Lactate is often raised after a convulsion.</p><span class="src">NCS 2012; expert practice</span></div></div>
+    <div class="line"><span class="k">3</span><div><p><b>Only when those do not explain it:</b> lumbar puncture (after the CT; sooner with fever) and MRI with contrast.</p><span class="src">NCS 2012; expert practice</span></div></div>
+  </div>
+  <div class="card" id="narrow">
+    <p class="label">Narrow it: tap what you have found</p>
+    <div class="seg" id="ctseg" style="margin-top:0"></div>
+    <div id="ctbox" style="margin-top:10px"></div>
+    <p class="note" style="margin:10px 0 0">Expert practice. More than one cause can be true: a missed dose does not rule out an infection.</p>
+  </div>
+  <div class="card" id="norse">
+    <p class="label">No cause: NORSE</p>
+    <p class="head">New refractory status, no active epilepsy or other relevant neurological disorder, and no clear acute structural, toxic or metabolic cause</p>
+    <p class="sub" style="margin-bottom:10px">With a fever 2 weeks to 24 hours before it began, it is called FIRES.</p>
+    <div class="line"><span class="k">48h</span><div><p><b>From admission:</b> MRI with contrast, lumbar puncture, a broad infection screen, neural antibodies in serum <b>and</b> CSF, and stored samples. Then look for a tumor: CT, pelvic or testicular ultrasound, PET.</p><span class="src">International consensus 2022</span></div></div>
+    <div class="line"><span class="k">72h</span><div><p><b>From onset:</b> first-line immunotherapy with neurology, once common infections are ruled out: methylprednisolone 20–30 mg/kg/day IV (maximum 1 g a day) for 3 to 5 days, or IVIG 2 g/kg in total over 2 to 5 days, or both.</p><span class="src">International consensus 2022</span></div></div>
+    <div class="line"><span class="k">7d</span><div><p><b>From onset:</b> no better: second-line treatment chosen by specialists. Rituximab if an antibody is found; IL-1 or IL-6 blockade if no cause is found. Ketogenic diet is an option; the panel did not agree on its timing in adults.</p><span class="src">International consensus 2022</span></div></div>
+    <p class="whyline"><b>Why:</b> about half of these cases never get a cause, and in adults the commonest cause found is autoimmune, so immune treatment starts before the antibody results are back.</p>
+    <details class="more"><summary>More</summary><p>In the first large US series of 130 adults, 67 (52%) stayed cryptogenic. The consensus is expert agreement, because trials do not exist. Send antibodies before IVIG: donor antibodies can muddy the result (expert practice). Call a tertiary epilepsy or neurocritical care center early.</p><span class="tier">Wickström 2022 · consensus</span><span class="tier">Gaspard 2015 · cohort, 130</span></details>
+  </div>
+  <div class="card" id="mimic">
+    <p class="label">Could it be a functional seizure?</p>
+    <p class="head">No single sign settles it. When unsure, treat as epileptic and get the EEG</p>
+    <ul class="plain">
+      <li><b>Favor functional:</b> eyes held closed, side-to-side head or body movement, movements out of step with each other, pelvic thrusting, a course that waxes and wanes, crying during it, remembering it, no confusion after.</li>
+      <li><b>Worth a second look before</b> the second-line drug and again before intubation: these patients have been intubated for seizures they were not having.</li>
+    </ul>
+    <p class="whyline"><b>Why:</b> about 1 in 10 patients enrolled in ESETT turned out to have psychogenic seizures.</p>
+    <span class="tier">Avbersek 2010 · systematic review</span><span class="tier">ESETT 2019</span>
+  </div>
+</div>
+
+<div class="panel" id="p-learn" role="tabpanel" aria-labelledby="t-learn">
+  <div class="card" id="learnmap">
+    <p class="label">How a seizure becomes status</p>
+    <p class="lmyou" id="lm-you" hidden></p>
+    <div id="lm-nodes"></div>
+    <div class="lmprog" id="lm-prog" aria-hidden="true"></div>
+  </div>
+  <div class="card chap" id="learn-receptor"><p class="label">1 · The synapse</p><h2>Why the first drug works less well with each minute</h2><p class="sub">Benzodiazepines need GABA-A receptors on the cell surface. A seizure that goes on pulls them inside.</p><div data-figure="receptor"></div><div class="pq" data-q="learn-receptor"></div></div>
+  <div class="card chap" id="learn-yield"><p class="label">2 · Response</p><h2>Each line stops fewer seizures than the last</h2><p class="sub">In the Veterans Affairs trial most of the success came from the first drug. That is why a small first dose is an expensive mistake.</p><div data-figure="yield"></div><div class="pq" data-q="learn-yield"></div></div>
+  <div class="card chap" id="learn-clock"><p class="label">3 · Two clocks</p><h2>When to treat, and when injury begins</h2><p class="sub">The first time point says the seizure will not stop by itself. The second says it may now do lasting harm.</p><div data-figure="clock"></div><div class="pq" data-q="learn-clock"></div></div>
+  <div class="card chap" id="learn-drugs"><p class="label">4 · Drug targets</p><h2>Change the mechanism, not just the name</h2><p class="sub">Four targets cover most of what you will give. When one fails, the next drug should pull a different lever.</p><div data-figure="target"></div><div class="pq" data-q="learn-drugs"></div></div>
+  <div class="card chap" id="learn-hidden"><p class="label">5 · Hidden seizures</p><h2>The shaking stops before the seizure does</h2><p class="sub">Movement and brain activity come apart as status goes on. The quiet patient who does not wake is the one to worry about.</p><div data-figure="hidden"></div><div class="pq" data-q="learn-hidden"></div></div>
+  <div class="card chap" id="learn-depth"><p class="label">6 · Anesthetic depth</p><h2>How deep is deep enough</h2><p class="sub">Deeper suppression costs blood pressure and ventilator days, and no trial shows it saves more brain.</p><div data-figure="depth"></div><div class="pq" data-q="learn-depth"></div></div>
+  <div class="card chap" id="trials"><p class="label">7 · Trials</p><h2>What the trials settled, and what they did not</h2><p class="sub">The first two steps rest on good trials. Past them, evidence is thin: the one randomized trial of anesthetic infusions in adults that we found stopped after 24 patients.</p><div id="trialbox" style="margin-top:10px"></div><div class="row"><button class="btn" id="go-prac">Try the practice cases</button></div></div>
+</div>
+
+<div class="panel" id="p-prac" role="tabpanel" aria-labelledby="t-prac">
+  <div id="practice"></div>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t" hidden>
+  <div class="sheethead"><h2 id="sheet-t"></h2><button class="xbtn" id="sheet-x">Close</button></div>
+  <div id="sheet-b"></div>
+</div>
+
+<footer>
+<p>For education only. Not a substitute for clinical judgment. For adults; children use different doses. Ketamine for seizures is off-label. Follow your hospital's infusion protocols and concentrations.</p>
+<p>Privacy: everything runs in your browser. Nothing you enter is sent anywhere or stored, and there are no analytics. Do not enter names, record numbers, or dates of birth.</p>
+<p><b>Last reviewed:</b> 22 December 2026</p>
+<p><b>Sources:</b> Glauser T et al., American Epilepsy Society guideline, treatment of convulsive status epilepticus, Epilepsy Curr 2016;16:48 (doi 10.5698/1535-7597-16.1.48); Brophy GM et al., Neurocritical Care Society guidelines for the evaluation and management of status epilepticus, Neurocrit Care 2012;17:3 (doi 10.1007/s12028-012-9695-z); Vossler DG et al., American Epilepsy Society review of refractory convulsive status epilepticus, Epilepsy Curr 2020;20:245 (doi 10.1177/1535759720928269); Neurocritical Care Society guidelines for neuroprognostication in status epilepticus, Neurocrit Care 2026 (doi 10.1007/s12028-025-02425-8); Trinka E et al., ILAE definition and classification of status epilepticus, Epilepsia 2015;56:1515 (doi 10.1111/epi.13121); Hirsch LJ et al., American Clinical Neurophysiology Society critical care EEG terminology, 2021 version, J Clin Neurophysiol 2021;38:1 (doi 10.1097/WNP.0000000000000806); Wickström R et al., international consensus recommendations for NORSE and FIRES, Epilepsia 2022;63:2840 (doi 10.1111/epi.17397); Gaspard N et al., Neurology 2015;85:1604 (doi 10.1212/WNL.0000000000001940); DeLorenzo RJ et al., Epilepsia 1998;39:833 (doi 10.1111/j.1528-1157.1998.tb01177.x); Avbersek A and Sisodiya S, J Neurol Neurosurg Psychiatry 2010;81:719 (doi 10.1136/jnnp.2009.197996); Hirsch LJ et al., NORSE consensus definitions, Epilepsia 2018;59:739 (doi 10.1111/epi.14016); ACOG District II, eclampsia checklist (magnesium dose); Rossetti AO et al., CERTA, JAMA Neurol 2020;77:1225 (doi 10.1001/jamaneurol.2020.2264); Ruijter BJ et al., TELSTAR, N Engl J Med 2022;386:724 (doi 10.1056/NEJMoa2115998); Naylor DE et al., J Neurosci 2005;25:7724 (doi 10.1523/JNEUROSCI.4944-04.2005) and Neurobiol Dis 2013;54:225 (doi 10.1016/j.nbd.2012.12.015); US labels for levetiracetam, fosphenytoin, valproate, lacosamide, phenobarbital, midazolam, propofol and ketamine. Trials are cited on their cards in the Learn tab.</p>
+</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function r0(x){ return Math.round(x); }
+function r1(x){ return Math.round(x * 10) / 10; }
+function rr(x){ return x >= 100 ? Math.floor(x / 10) * 10 : Math.floor(x); } /* rounds down, as on the code card */
+function num(v){ return v != null && v !== '' && isFinite(v); }
+function linkify(s){ return esc(s).replace(/\/(sedation|pressors|airway|goals-of-care|hyponatremia|rrt|calcium|electrolytes|abx-empiric|alcohol-withdrawal|post-arrest|nutrition)\/(#[a-z0-9-]+)?/g, '<a href="/$1/$2">/$1/</a>'); }
+
+/* ---------- Doses: every number here is in the decision table. First and second line match /rrt/#seizure. ---------- */
+function cap(per, max, kg){ var v = per * kg; return {v: Math.min(v, max), c: v >= max}; }
+var D = {
+  lzp: function(w){ if (!w) return '0.1 mg/kg, maximum 4 mg'; var d = cap(0.1, 4, w); return r1(d.v) + ' mg' + (d.c ? ' (maximum)' : ''); },
+  mdz: function(w){ return !w ? '10 mg (over 40 kg)' : (w > 40 ? '10 mg' : '5 mg'); },
+  dzp: function(w){ if (!w) return '0.15–0.2 mg/kg, maximum 10 mg'; var a = Math.min(Math.floor(1.5 * w) / 10, 10), b = Math.min(Math.floor(2 * w) / 10, 10); return a >= 10 ? '10 mg (maximum)' : a + '–' + b + ' mg'; },
+  lev: function(w){ if (!w) return '60 mg/kg, maximum 4500 mg'; var d = cap(60, 4500, w); return rr(d.v) + ' mg' + (d.c ? ' (maximum)' : ''); },
+  fos: function(w){ if (!w) return '20 mg PE/kg, maximum 1500 mg PE'; var d = cap(20, 1500, w); return rr(d.v) + ' mg PE' + (d.c ? ' (maximum)' : ''); },
+  vpa: function(w){ if (!w) return '40 mg/kg, maximum 3000 mg'; var d = cap(40, 3000, w); return rr(d.v) + ' mg' + (d.c ? ' (maximum)' : ''); },
+  pb: function(w){ return !w ? '15 mg/kg' : Math.floor(15 * w) + ' mg'; },
+  lcm: function(){ return '200–400 mg'; }
+};
+var RATE = {lev:'IV over about 10 min', fos:'IV, no faster than 150 mg PE/min, on a monitor', vpa:'IV over about 10 min', pb:'IV, no faster than 60 mg/min, airway ready', lcm:'IV; 200 mg over 15 min or longer'};
+var NAME = {lev:'Levetiracetam', fos:'Fosphenytoin', vpa:'Valproate', pb:'Phenobarbital', lcm:'Lacosamide'};
+var CHK = {
+  wt:{lo:20, hi:350, soft:120, msg:function(v){ return v > 350 ? 'Weight ' + v + ': above 350 kg, so probably pounds (' + v + ' lb = ' + r0(v / 2.2046) + ' kg). Not used until corrected.' : 'Weight ' + v + ' kg is below 20: check the value. Not used until corrected.'; }, softMsg:function(v){ return 'Weight ' + v + ' kg: check it is kilograms, not pounds (' + v + ' lb would be ' + r0(v / 2.2046) + ' kg). Doses use ' + v + ' kg.'; }},
+  glu:{lo:10, hi:2000, msg:function(v){ return 'Glucose ' + v + ' is outside 10 to 2000 mg/dL' + (v > 0 && v < 10 ? ': is it in mmol/L? (' + v + ' mmol/L = ' + r0(v * 18) + ' mg/dL)' : ': check the value') + '. Not used until corrected.'; }},
+  na:{lo:90, hi:200, msg:function(v){ return 'Sodium ' + v + ' is outside 90 to 200 mmol/L: check the value. Not used until corrected.'; }},
+  min:{lo:0, hi:20160, msg:function(v){ return 'Minutes ' + v + ': check the value. Not used until corrected.'; }},
+  crcl:{lo:0, hi:250, msg:function(v){ return 'Creatinine clearance ' + v + ' is outside 0 to 250 mL/min: check the value. Not used until corrected.'; }}
+};
+function bad(k, v){ var c = CHK[k]; return c && num(v) && (v < c.lo || v > c.hi); }
+function chkHtml(keys){ var act = document.activeElement, fk = act && act.classList && act.classList.contains('num') ? act.getAttribute('data-k') : null;
+  return keys.map(function(k){ var v = st[k], c = CHK[k]; if (!num(v) || k === fk) return ''; if (bad(k, v)) return '<div class="guard">' + esc(c.msg(+v)) + '</div>'; if (c.soft && v > c.soft) return '<div class="guard">' + esc(c.softMsg(+v)) + '</div>'; return ''; }).join(''); }
+
+var SEE = [['conv','Still convulsing'],['ncs','Convulsions stopped, not waking'],['eeg','Seizures on EEG only'],['base','Awake, back to baseline']];
+var RUNG = [
+  {k:'r1', t:'5 min', s:'Benzodiazepine, one full dose'},
+  {k:'r2', t:'20 min', s:'Second-line drug, full load'},
+  {k:'r3', t:'40 min', s:'Anesthetic infusion running'},
+  {k:'r4', t:'24 h', s:'On an anesthetic 24 hours or more, or back on weaning'}
+];
+var STAGE = ['Early status', 'Established status', 'Refractory status', 'On an anesthetic', 'Super-refractory status'];
+var TICKS = [['noiv','No IV access'],['intub','Intubated'],['hypot','Low blood pressure or on a pressor'],['preg','Pregnant or recently delivered'],['brady','Slow heart rate or AV block'],['liver','Severe liver disease'],['mito','Mitochondrial or urea cycle disorder'],['carba','On a carbapenem'],['dial','On dialysis'],['etoh','Alcohol withdrawal likely'],['arrest','After cardiac arrest']];
+
+/* ---------- Engine ---------- */
+/* Which second-line drug fits. s: 0 fits, 1 caution, 2 avoid. */
+function second(i){
+  var R = {lev:[0,[]], fos:[0,[]], vpa:[0,[]], lcm:[0,[]], pb:[0,[]]};
+  function add(k, s, t){ if (s > R[k][0]) R[k][0] = s; R[k][1].push(t); }
+  if (i.dial || (num(i.crcl) && i.crcl < 50)) add('lev', 0, 'full load; the kidneys change only the upkeep dose');
+  if (i.brady){ add('fos', 2, 'contraindicated with sinus bradycardia, SA block or second- or third-degree AV block'); add('lcm', 2, 'lengthens the PR interval and can worsen AV block'); }
+  if (i.hypot){ add('fos', 1, 'boxed warning: low blood pressure and arrhythmia with fast infusion'); add('pb', 1, 'can lower blood pressure further'); }
+  if (i.liver){ add('vpa', 2, 'contraindicated in significant liver disease'); add('lcm', 2, 'not recommended in severe liver disease'); add('pb', 2, 'contraindicated in marked liver impairment'); add('fos', 1, 'follow free levels'); }
+  if (i.mito) add('vpa', 2, 'contraindicated in POLG mitochondrial disease and urea cycle disorders');
+  if (i.carba) add('vpa', 2, 'carbapenems drop the valproate level, often below the treating range');
+  if (i.preg){ add('vpa', 2, 'highest fetal risk; last resort in pregnancy'); add('fos', 1, 'some fetal risk'); }
+  if (i.etoh) add('fos', 1, 'phenytoin does not prevent alcohol withdrawal seizures');
+  if (!i.intub) add('pb', 1, 'slows breathing, more so after benzodiazepines');
+  return ['lev','fos','vpa','lcm','pb'].map(function(k){ return {k:k, s:R[k][0], why:R[k][1], given:!!(i.lvl >= 2 && i.sl && i.sl[k])}; });
+}
+function clockRung(min){ return min < 5 ? 0 : min < 20 ? 1 : min < 40 ? 2 : 3; }
+function names(L){ return L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' or ' + L[L.length - 1]; }
+
+function plan(i){
+  var w = i.wt, L = [], o = {lvl:i.lvl || 0, see:i.see || 'conv', guards:[], bad:[], lines:L, tiers:[], figs:[], why:'', head:'', label:''};
+  function add(x, src){ L.push([x, src]); }
+  var S = second(i), fit = S.filter(function(d){ return (d.k === 'lev' || d.k === 'fos' || d.k === 'vpa') && d.s === 0 && !d.given; });
+  if (!fit.length) fit = S.filter(function(d){ return (d.k === 'lev' || d.k === 'fos' || d.k === 'vpa') && d.s === 1 && !d.given; });
+  var one = fit[0], fitN = names(fit.map(function(d){ return NAME[d.k].toLowerCase(); }));
+  var on = o.see !== 'base', lvl = o.lvl, given = S.filter(function(d){ return d.given; }).map(function(d){ return NAME[d.k].toLowerCase(); });
+  o.blank = !entered(i);
+  o.label = o.see === 'base' ? 'Seizure stopped' : (o.see === 'conv' && lvl === 0 && num(i.min) && i.min < 5) ? 'Seizure, not yet status' : (o.see === 'ncs' && lvl < 3 ? 'Possible nonconvulsive status' : STAGE[lvl]);
+
+  /* Guards that can change the whole plan */
+  if (num(i.glu) && i.glu < 60) o.bad.push('Glucose ' + i.glu + ': thiamine 100 mg IV, then dextrose 50% 50 mL IV now.');
+  if (on && num(i.na) && i.na < 125) o.bad.push('Sodium ' + i.na + ' with seizures: treat as severe symptomatic hyponatremia. Hypertonic saline dose and limits: /hyponatremia/.');
+  if (i.preg) o.bad.push('From about 20 weeks to 6 weeks after delivery, with no known epilepsy: treat as eclampsia until shown otherwise. Magnesium sulfate 4–6 g IV over 20 minutes, then 1–2 g/h; no line, 10 g IM (5 g in each buttock). Not with myasthenia gravis, kidney failure or pulmonary edema. Call obstetrics now. Still seizing: also give the step below. Earlier in pregnancy, or known epilepsy: treat as usual status. (ACOG District II checklist; window: standard obstetric definition)');
+  if (on && i.under && lvl > 0 && lvl < 3) o.guards.push(lvl === 1 ? 'The benzodiazepine dose was small: complete the full dose and start the second-line load together. Do not wait to see if the first works.' : 'The benzodiazepine was never given in full. Complete it while the next step is set up; it may still work.');
+  if (o.see === 'conv' && num(i.min)){
+    var cr = clockRung(i.min);
+    if (cr >= 2 && lvl === 0) o.guards.push(i.min + ' minutes and no benzodiazepine: give the full dose now and draw up the second-line load at the same time.');
+    else if (cr === 3 && lvl === 1) o.guards.push(i.min + ' minutes with only a benzodiazepine given: start the second-line load now and call the ICU for an airway and an infusion.');
+    else if (cr > lvl && lvl > 0 && lvl < 3) o.guards.push('Treatment is behind the clock: ' + i.min + ' minutes in, move to the next step now.');
+  }
+  if (i.arrest) o.guards.push('After cardiac arrest, seizures and rhythmic patterns follow their own rules: /post-arrest/#neuro.');
+  if (i.etoh) o.guards.push('Alcohol withdrawal: benzodiazepines are the treatment, often in repeated doses. Phenobarbital also treats withdrawal but needs an ICU setting: /alcohol-withdrawal/. Status is unusual in withdrawal alone, so look for a second cause.');
+  if (on && lvl >= 2 && !given.length) o.guards.push('Tick which second-line drug was loaded, so this plan does not offer the same one again.');
+  if (on && i.noiv && lvl >= 1) o.guards.push('No IV: place an intraosseous line now. The second-line loads and infusions go IV or intraosseous, not IM; so do repeat doses of lorazepam or diazepam (expert practice).');
+
+  if (o.see === 'base'){
+    o.head = lvl >= 3 ? 'Keep the EEG on, hold the infusion, then wean slowly' : 'Stop here, load a maintenance drug, find the cause';
+    if (lvl < 2) add(num(i.min) && i.min < 5 && lvl === 0 ? 'Stopped by itself in under 5 minutes: a single seizure, not status. No loading dose by default; look for a trigger.' : 'Load ' + (one ? fitN : 'a second-line drug') + ' so it does not come back' + (one ? ': ' + NAME[one.k].toLowerCase() + ' ' + D[one.k](w) : '') + '. You can leave it out if the cause was found and fully corrected, such as low glucose.', 'NCS 2012; AES 2016 asks only for symptomatic care once at baseline');
+    else if (lvl < 3) add('The load is in. Start upkeep doses on time (table below).', 'AES 2020 review; labels');
+    else add('Hold 24 to 48 hours of seizure control on EEG, then wean with a maintenance drug on board (Infusions tab).', 'NCS 2012 · weak, very low');
+    add('Not fully back to baseline 10 minutes after the seizure: get an EEG.', 'NCS 2012 · I, B');
+    add('Missed doses? Send levels before the next dose and restart home drugs.', 'Expert practice');
+    add('Work up the cause (Cause tab).', 'NCS 2012');
+    o.why = 'The benzodiazepine wears off within hours; a longer-acting drug covers the time when seizures most often return.';
+    o.tiers = ['NCS 2012','AES 2016']; o.figs = [['yield','Response to each drug']];
+  } else if (o.see === 'ncs' && lvl < 3){
+    o.head = 'Get an EEG now: the seizure may still be going';
+    add('Continuous EEG, connected within 1 hour. Call while you do the rest.', 'NCS 2012 · I, B');
+    add('Check for other reasons: glucose, sodium, sedative on board, a bleed or stroke. Head CT if not done.', 'NCS 2012; expert practice');
+    if (lvl === 0) add('No drug given yet and subtle twitching or eye movement: give lorazepam ' + D.lzp(w) + ' IV now.', 'AES 2016 dose; use here expert practice');
+    if (lvl < 2) add('Load a second-line drug while you wait: ' + (one ? NAME[one.k].toLowerCase() + ' ' + D[one.k](w) + ' ' + RATE[one.k] : 'see the chooser below') + '.', 'NCS 2012');
+    else add('Second-line load is in: do not add an anesthetic for sleepiness alone. Let the EEG decide.', 'Expert practice');
+    add('Protect the airway on examination, not on the drowsiness alone; many wake within the hour.', 'Expert practice');
+    o.why = 'After convulsions were controlled, 48% of patients in one study still had seizures on EEG. Movement had stopped; the seizure had not.';
+    o.tiers = ['NCS 2012 · cEEG I, B','DeLorenzo 1998']; o.figs = [['hidden','Seizures that stop showing']];
+  } else if (lvl === 0){
+    if (o.see === 'conv' && num(i.min) && i.min < 5){
+      o.head = 'Under 5 minutes: stabilize, and draw up the benzodiazepine';
+      add('Time it. Turn on the side, oxygen, monitor, IV access, fingerstick glucose.', 'AES 2016');
+      add('At 5 minutes give ' + (i.noiv ? 'midazolam ' + D.mdz(w) + ' IM.' : 'lorazepam ' + D.lzp(w) + ' IV.'), 'AES 2016 · Level A');
+      o.why = 'Most convulsions stop by themselves within a few minutes. One that reaches 5 usually will not, so that is when treatment starts.';
+      o.figs = [['clock','The two time points']];
+    } else {
+      o.head = i.noiv ? 'Midazolam ' + D.mdz(w) + ' IM now' : 'Lorazepam ' + D.lzp(w) + ' IV now';
+      if (i.noiv) add('Midazolam ' + D.mdz(w) + ' into the thigh, one dose. Keep trying for a line.', 'AES 2016 · Level A');
+      else add('Lorazepam ' + D.lzp(w) + ' IV; repeat once if still seizing. Or diazepam ' + D.dzp(w) + ' IV, repeat once. No line: midazolam ' + D.mdz(w) + ' IM, one dose.', 'AES 2016 · Level A');
+      add('Give the whole dose at once. Bag and airway kit at the bedside.', 'AES 2016; expert practice');
+      add('Fingerstick glucose now. Send sodium, calcium, magnesium and drug levels.', 'AES 2016; NCS 2012');
+      add('Draw up the second-line load now, so it can start by 20 minutes' + (one ? ': ' + NAME[one.k].toLowerCase() + ' ' + D[one.k](w) : '') + '.', 'AES 2016');
+      o.why = 'The first drug does most of the work: in the Veterans Affairs trial it stopped just over half of seizures and the second only 7% more.';
+      o.figs = [['yield','Response to each drug'],['receptor','Why minutes matter']];
+    }
+    o.tiers = ['AES 2016 · Level A (benzodiazepine)'];
+  } else if (lvl === 1){
+    o.head = 'Load one second-line drug now' + (one ? ': ' + fitN : '');
+    fit.forEach(function(d, n){ add((n ? 'Or ' + NAME[d.k].toLowerCase() : NAME[d.k]) + ' ' + D[d.k](w) + ' ' + RATE[d.k] + '.', 'AES 2016 · ' + (d.k === 'vpa' ? 'Level B' : 'Level U') + '; ESETT'); });
+    add('Lorazepam or diazepam may be repeated once if it has not been. Do not wait for it to work.', 'AES 2016 · Level A');
+    add('Call the ICU and have the airway kit ready. About half do not respond fully, and about 1 in 5 were intubated within an hour.', 'ESETT 2019; expert practice');
+    o.why = 'Levetiracetam, fosphenytoin and valproate each stopped about half of seizures in ESETT, so pick by the patient and by what arrives first.';
+    o.tiers = ['AES 2016','ESETT 2019 · randomized, 384']; o.figs = [['target','Where each drug acts'],['receptor','Why the next one differs']];
+  } else if (lvl === 2){
+    var soft = o.see === 'eeg' && !i.intub, C = choose(i);
+    if (soft){
+      var alt = S.filter(function(d){ return d.k !== 'pb' && d.s === 0 && !d.given; });
+      o.head = 'Try another non-sedating drug before an anesthetic';
+      if (!given.length) add('Load one not used yet, with doses in the chooser below.', 'NCS 2012');
+      else if (alt.length) add('Load one not used yet: ' + names(alt.map(function(d){ return NAME[d.k].toLowerCase() + ' ' + D[d.k](w); })) + ' IV.', 'NCS 2012; TRENdS (lacosamide 400 mg)');
+      else add('The non-sedating drugs each have a problem here: decide with neurology.', 'Expert practice');
+      if (i.hypot) add('Blood pressure is low: correct it first (/pressors/) and settle the next step with neurology and the ICU. Avoid fosphenytoin while it is low.', 'Expert practice; fosphenytoin label');
+      add('Anesthetic infusion if seizures go on, consciousness falls, or convulsions return.', 'Expert practice');
+      add('Stay on continuous EEG.', 'NCS 2012 · I, B');
+      o.why = 'Without convulsions the danger is slower, and intubation and coma carry their own harm, so one more awake option is reasonable.';
+      o.tiers = ['NCS 2012 · may be considered','Order: expert practice']; o.figs = [['target','Where each drug acts']];
+    } else {
+      o.head = 'Refractory: anesthetic infusion, with an airway and EEG';
+      add((i.intub ? 'Tube is in: check position and ventilation.' : 'Intubate: /airway/. A paralytic hides convulsions, so from here only the EEG shows seizures.'), 'AES 2016; expert practice');
+      var mdl = 'midazolam load ' + (w ? r0(0.2 * w) + ' mg' : '0.2 mg/kg') + ' at 2 mg/min', ktl = 'ketamine load ' + (w ? r0(w) + '–' + r0(2.5 * w) + ' mg' : '1–2.5 mg/kg');
+      if (i.hypot) add('Pressure is low: correct it and start a pressor first (/pressors/). Then ' + mdl + (C.ket[0] === 2 ? '' : '; add ' + ktl + ' if the pressure will not hold it' + (i.preg ? ' (AES review: avoid in the third trimester)' : '')) + '. Avoid propofol and pentobarbital loads while it is low. Rates: Infusions tab.', 'NCS 2012; ketamine: AES 2020 review, Level U; order: expert practice');
+      else add('Start midazolam or propofol: ' + mdl + ', or propofol load ' + (w ? r0(w) + '–' + r0(2 * w) + ' mg' : '1–2 mg/kg') + '. Rates: Infusions tab.', 'NCS 2012 · midazolam IIa, B; propofol IIb, B');
+      if (!i.hypot) add('Pressor drawn up before the load: /pressors/.', 'NCS 2012; expert practice');
+      add('Continuous EEG within 1 hour, not after the scan list is done.', 'NCS 2012 · I, B');
+      add('If the infusion is not ready, another second-line load is an accepted alternative, not a reason to delay' + (i.hypot && one && one.k === 'fos' ? '; none fits while the pressure is low, so ask neurology' : one && given.length ? ': ' + NAME[one.k].toLowerCase() + ' ' + D[one.k](w) : '') + '.', 'AES 2016 · Level U');
+      o.why = 'Two mechanisms have failed, and each later drug works less often. Waiting for a third slower drug mostly buys more seizure time.';
+      o.tiers = ['AES 2016 · Level U','NCS 2012']; o.figs = [['depth','How deep to go'],['receptor','Why benzodiazepines fade']];
+    }
+  } else if (lvl === 3){
+    o.head = o.see === 'ncs' ? 'On an infusion: judge by EEG, not by movement' : 'Seizing through the infusion: bolus, then raise the rate';
+    if (o.see === 'ncs') add('Not waking is expected on the infusion. Keep continuous EEG and treat what it shows.', 'NCS 2012');
+    if (i.hypot) add('Pressure is low: raise it with a pressor (/pressors/) before any bolus or rate rise, and avoid propofol and pentobarbital boluses.' + (choose(i).ket[0] === 2 ? ' No infusion is clean here: decide with neurocritical care.' : ''), 'NCS 2012; expert practice');
+    add('Breakthrough on EEG or at the bedside: bolus and step up the rate (Infusions tab gives the size of each).', 'NCS 2012');
+    add('Near the top of the range: add a drug with a different target' + (choose(i).ket[0] === 2 ? '; ketamine is the usual one, but it is marked Avoid here, so change to another infusion with neurocritical care.' : ', such as ketamine with midazolam.'), 'AES 2020 review; expert practice');
+    add('Keep maintenance drugs going and check levels.', 'NCS 2012');
+    add('Look again for the cause. No cause by now: NORSE workup (Cause tab).', 'NORSE consensus 2022');
+    o.why = 'The infusion holds seizures down; it does not treat what starts them.';
+    o.tiers = ['NCS 2012','AES 2020 review']; o.figs = [['depth','How deep to go'],['target','Where each drug acts']];
+  } else {
+    o.head = 'Super-refractory: add a different target, and hunt the cause again';
+    if (i.hypot) add('Pressure is low: raise it with a pressor (/pressors/) before any bolus or rate rise, and avoid propofol and pentobarbital boluses.' + (choose(i).ket[0] === 2 ? ' No infusion is clean here: decide with neurocritical care.' : ''), 'NCS 2012; expert practice');
+    add((choose(i).ket[0] === 2 ? 'Ketamine is marked Avoid here because a pressure rise would be dangerous: change to another infusion with neurocritical care' : i.hypot ? 'Add ketamine to midazolam if not used' : 'Add ketamine to midazolam if not used, or change to pentobarbital') + ' (Infusions tab).', 'AES 2020 review; cohorts only');
+    add('No cause found: start first-line immunotherapy with neurology within 72 hours of onset, once common infections are ruled out (Cause tab). Past 72 hours: it is late, not too late.', 'NORSE consensus 2022');
+    add('Two or more maintenance drugs at treating levels before the next wean.', 'Expert practice');
+    add('Call a tertiary epilepsy or neurocritical care center. Ask about ketogenic diet and, for a focal lesion, surgery.', 'AES 2020 review; expert practice');
+    add('Meet the family; do not forecast early: /goals-of-care/.', 'NCS 2026');
+    o.why = 'After a day of seizures animal studies suggest fewer GABA receptors within reach and more NMDA receptors, so more of the same drug does less.';
+    o.tiers = ['Evidence: cohorts and expert agreement']; o.figs = [['receptor','Why ketamine is tried'],['depth','How deep to go']];
+  }
+  return o;
+}
+
+/* Infusions */
+var INF = {
+  mid:{n:'Midazolam', acts:'GABA-A', load:[0.2,0.2], loadNote:'at 2 mg/min', lo:0.05, hi:2, unit:'mg/kg/h', bol:[0.1,0.2], step:'raise by 0.05–0.1 mg/kg/h every 3 to 4 hours', stepK:[0.05,0.1],
+    watch:['Tolerance builds with prolonged use, so the rate climbs. The usual adult maximum is about 0.4–1.2 mg/kg/h (AES 2020).','An active metabolite builds up in kidney failure and prolongs coma.'], tier:'NCS 2012 · IIa, B', why:'It has the best guideline grade of the infusions and may lower blood pressure less than pentobarbital (NCS).'},
+  prop:{n:'Propofol', acts:'GABA-A', load:[1,2], loadNote:'IV', lo:1.8, hi:12, unit:'mg/kg/h', bol:[1,1], step:'raise by 5–10 mcg/kg/min every 5 minutes, or bolus', 
+    watch:['Propofol infusion syndrome: acidosis, high potassium, rising CK and triglycerides, new heart block or bradycardia. Stop the drug.','Check triglycerides and CK while it runs, daily at higher rates (expert practice). Count its fat calories: /nutrition/.'], tier:'NCS 2012 · IIb, B', why:'It works and clears within minutes, which makes an early wake-up possible, but the dose that controls seizures sits close to the dose that harms.'},
+  ket:{n:'Ketamine', acts:'NMDA', load:[1,2.5], loadNote:'IV', lo:1, hi:10, unit:'mg/kg/h', bol:null, step:'no published step size in the guidelines; titrate to EEG with neurocritical care',
+    watch:['Raises blood pressure and heart rate: avoid where a rise is dangerous (label). Third trimester: animal studies show harm to the fetal brain, and the AES review says avoid.','Combine it with a benzodiazepine, which acts on the other receptor. Watch liver tests with long use.'], tier:'AES 2020 review · Level U, off-label', why:'It blocks NMDA receptors, which gain importance as GABA receptors are lost, and it supports blood pressure.'},
+  pent:{n:'Pentobarbital', acts:'GABA-A', load:[5,15], loadNote:'no faster than 50 mg/min; may add 5–10 mg/kg', lo:0.5, hi:5, unit:'mg/kg/h', bol:[5,5], step:'raise by 0.5–1 mg/kg/h every 12 hours', stepK:[0.5,1],
+    watch:['Expect low blood pressure: have the pressor connected before the load. It also depresses the heart.','Ileus and infection are common, and it takes days to clear, so the examination is lost for longer.'], tier:'NCS 2012 · IIb, B', why:'It is the deepest option and the slowest to leave, so it is usually kept for when midazolam, propofol or ketamine has failed.'}
+};
+var IT = [['hypot','Low blood pressure or on a pressor'],['kid','Kidney failure'],['htn','A blood pressure rise would be dangerous'],['preg','Pregnant'],['long','Propofol for more than 48 hours']];
+function choose(i){
+  var R = {mid:[0,'First choice for many units'], prop:[0,'Fast on, fast off'], ket:[0,'Different target; add to midazolam'], pent:[1,'Usually after the others']};
+  if (i.hypot){ R.mid = [0,'May lower blood pressure less than the others; go slowly']; R.prop = [1,'Low blood pressure: pressor first, or another drug']; R.ket = [0,'Supports blood pressure']; R.pent = [2,'Low blood pressure is expected']; }
+  if (i.kid || i.dial || (num(i.crcl) && i.crcl < 30)) R.mid = [1,'Active metabolite builds up in kidney failure'];
+  if (i.long) R.prop = [2,'Beyond 48 hours: keep at 67 mcg/kg/min or less, or change'];
+  if (i.htn) R.ket = [2,'Contraindicated where a pressure rise is a serious hazard'];
+  if (i.preg && R.ket[0] < 2) R.ket = [1,'Avoid in the third trimester'];
+  return R;
+}
+/* EEG pattern reader: ACNS 2021 */
+var PAT = [['pd','Periodic discharges'],['sw','Spike-and-wave or sharp-and-wave'],['lrda','Rhythmic delta, one side or each side on its own'],['grda','Rhythmic delta, both sides together']];
+var DUR = [['0','Under 10 seconds'],['1','10 seconds to 10 minutes'],['2','10 minutes or more, or 20% of an hour']];
+var ET = [['evo','Definite evolution'],['plus','"Plus" features'],['flu','Fluctuates'],['clin','Movement or sign in time with it'],['both','IV drug: EEG and patient both better'],['eegonly','IV drug: only the EEG better']];
+function readEEG(e){
+  var hz = e.hz, d = +e.dur, disch = e.pat === 'pd' || e.pat === 'sw', mod = (e.plus && e.pat !== 'sw') || e.flu;
+  var szPat = (disch && hz > 2.5) || e.evo;
+  var iic = (disch && hz > 1 && hz <= 2.5) || (disch && hz >= 0.5 && hz <= 1 && mod) || (e.pat === 'lrda' && hz > 1 && mod);
+  var r = {k:'none', t:'', act:[], why:''};
+  if (e.both && !e.clin && d === 0){ r.k = 'short'; r.why = 'Under 10 seconds, only a sign locked in time to the pattern makes it a seizure.'; }
+  else if (e.clin || e.both){ r.k = d === 2 ? 'ecse' : 'ecsz'; r.why = e.clin ? 'A sign locked in time to the pattern makes it a seizure at any rate, even a slow one.' : 'The EEG and the patient both improved with an IV seizure drug, so the pattern was a seizure.'; }
+  else if (szPat && d >= 1){ r.k = d === 2 ? 'ese' : 'esz'; r.why = e.evo ? 'Definite evolution in rate, location or shape for 10 seconds or more is a seizure without any movement.' : 'Discharges faster than 2.5 a second for 10 seconds or more are a seizure without any movement.'; }
+  else if (d === 0 && (szPat || iic)){ r.k = 'short'; r.why = 'The definitions need at least 10 seconds.'; }
+  else if (iic){ r.k = e.eegonly && d === 2 ? 'pecse' : 'iic'; r.why = e.eegonly && d === 2 ? 'The EEG cleared with the drug but the patient did not, so status is possible, not proven.' : 'The rate is too slow to be called a seizure and too fast to ignore.'; }
+  else r.why = e.pat === 'grda' ? 'Rhythmic delta on both sides together, without evolution, is left out of the continuum by definition.' : 'The rate is too slow, without the features that would move it onto the continuum.';
+  return r;
+}
+var EEGT = {
+  ecse:{t:'Electroclinical status epilepticus', s:2, act:['Treat as status: next step on the Plan tab.','For a two-sided convulsion the time needed is 5 minutes, not 10.']},
+  ecsz:{t:'Electroclinical seizure', s:2, act:['Treat it, and watch how often it returns: 20% of any hour is status.','A two-sided convulsion becomes status at 5 minutes.']},
+  ese:{t:'Electrographic status epilepticus', s:2, act:['Treat as status on EEG: Plan tab, "Seizures on EEG only".','Non-sedating drugs first if the patient is stable and not intubated.']},
+  esz:{t:'Electrographic seizure', s:2, act:['Load or raise a non-sedating drug, and keep the EEG on.','Add up the burden: 20% of any hour is status.']},
+  pecse:{t:'Possible electroclinical status', s:1, act:['Keep the non-sedating drug that cleared the EEG and re-examine over the next day.','Look for another reason for the coma.']},
+  iic:{t:'Ictal-interictal continuum', s:1, act:['Try a non-sedating IV seizure drug and re-examine: does the patient improve, or only the tracing?','Look for the cause: new lesion, infection, metabolic, a drug such as cefepime.','Do not start an anesthetic for this pattern alone.']},
+  short:{t:'Too short to call a seizure', s:0, act:['Ask how often it comes and keep recording: brief bursts can come before full seizures.']},
+  none:{t:'Not a seizure, not on the continuum', s:0, act:['Look for other causes of the altered state: metabolic, drugs, a lesion.','Keep recording if suspicion stays high.']}
+};
+
+/* ---------- State ---------- */
+function fresh(){ return {see:null, lvl:0, sl:{}, drug:'mid', pat:'pd', dur:'1', hz:1.5}; }
+var st = fresh();
+function inputs(){ var i = {}; Object.keys(st).forEach(function(k){ i[k] = bad(k, st[k]) ? null : st[k]; }); i.wt = num(i.wt) ? +i.wt : null; return i; }
+function entered(i){ return !!i.see || i.lvl > 0 || i.under || TICKS.some(function(t){ return !!i[t[0]]; }) || ['wt','min','glu','na','crcl'].some(function(k){ return num(i[k]); }); }
+/* ---------- Views ---------- */
+function lineHtml(L){ return L.map(function(x, n){ return '<div class="line"><span class="k">' + (n + 1) + '</span><div><p>' + linkify(x[0]) + '</p><span class="src">' + esc(x[1]) + '</span></div></div>'; }).join(''); }
+function chipsHtml(f){ return '<div class="chips">' + f.map(function(x){ return '<button class="chip" data-fig="' + x[0] + '"><i></i>' + esc(x[1]) + '</button>'; }).join('') + '</div>'; }
+function tierHtml(T){ return T.map(function(t){ return '<span class="tier">' + esc(t) + '</span>'; }).join(''); }
+function guardHtml(o){ return o.bad.map(function(g){ return '<div class="guard bad" data-word="First" style="margin:0 0 10px">' + linkify(g) + '</div>'; }).join('') + o.guards.map(function(g){ return '<div class="guard" style="margin:0 0 10px">' + linkify(g) + '</div>'; }).join(''); }
+function dpHtml(rows){ return '<div class="dp">' + rows.map(function(r){ return '<div><span class="dl">' + r[0] + '</span><p>' + linkify(r[1]) + '</p></div>'; }).join('') + '</div>'; }
+
+function planHtml(o, i, noIds){
+  return '<div class="card"' + (noIds ? '' : ' id="plan"') + '><p class="label">' + (o.blank ? 'If a convulsion reaches 5 minutes' : esc(o.label)) + '</p>' + guardHtml(o) +
+    '<p class="head" style="margin-bottom:10px">' + esc(o.head) + '</p>' + lineHtml(o.lines) +
+    '<p class="whyline"><b>Why:</b> ' + esc(o.why) + '</p>' + (noIds ? '' : chipsHtml(o.figs)) +
+    '<details class="more"><summary>More</summary><p>Status epilepticus is a seizure of 5 minutes or more, or seizures without return to baseline between them. It is refractory when it goes on after one adequate benzodiazepine and one second-line drug, whatever the time, and super-refractory when it goes on, or comes back on weaning, 24 hours or more after an anesthetic began.</p><p>The American Epilepsy Society found no good evidence for the third step (Level U): it lists repeating a second-line drug or giving anesthetic doses. This tool leads with the anesthetic for convulsions and coma, and with another non-sedating drug for a stable patient whose seizures show only on EEG. That order is a judgment.</p><p>First-hour card with the same doses: <a href="/rrt/#seizure">/rrt/</a>.</p>' + tierHtml(o.tiers) + '</details></div>';
+}
+function secondHtml(i, noIds){
+  var S = second(i).sort(function(a, b){ return a.s - b.s; }), T = ['','Caution','Avoid'];
+  return '<div class="card"' + (noIds ? '' : ' id="second-line"') + '><p class="label">Which second-line drug</p>' + S.map(function(d){
+    return '<div class="dr' + (d.s === 2 ? ' no' : '') + '"><div class="drh"><b>' + NAME[d.k] + '</b>' + (d.given ? '<span class="tag soft">Given</span>' : d.s ? '<span class="tag ' + (d.s === 2 ? 'badt' : 'warnt') + '">' + T[d.s] + '</span>' : '') + '</div><span class="dose">' + esc(D[d.k](i.wt)) + '</span><span class="note">' + esc(RATE[d.k]) + '</span>' + (d.why.length ? '<span class="drw">' + esc(d.why.join('; ').replace(/^./, function(c){ return c.toUpperCase(); })) + '.</span>' : '') + '</div>'; }).join('') +
+    '<p class="whyline"><b>Why:</b> the first three were equal in ESETT (47%, 45% and 46% stopped), so the patient in front of you decides. Lacosamide and phenobarbital are for when those do not fit.</p>' + (noIds ? '' : chipsHtml([['target','Where each drug acts']])) +
+    '<details class="more"><summary>More</summary><p><b>Levetiracetam:</b> few interactions; can cause agitation later. The label gives it over 15 minutes; ESETT used 10.</p><p><b>Fosphenytoin:</b> ordered in phenytoin equivalents (PE); mix-ups have killed. ECG and blood pressure during the infusion and for 10 to 20 minutes after. Also contraindicated with past phenytoin liver injury, hydantoin allergy or delavirdine. Avoid it when a sodium-channel-blocking drug caused the seizure (expert practice).</p><p><b>Valproate:</b> can cause high ammonia, low platelets and pancreatitis; caution with a head injury or bleeding. The label infuses it over 60 minutes at 20 mg/min or less; ESETT used 10 minutes.</p><p><b>Phenobarbital:</b> AES dose 15 mg/kg once; NCS lists 20 mg/kg. Contraindicated in porphyria, marked liver impairment and severe respiratory distress. Peak effect can take 15 minutes or more, so do not stack doses.</p><p><b>Lacosamide:</b> NCS lists it only for refractory status (IIb, C). In TRENdS, 400 mg was no worse than fosphenytoin for nonconvulsive seizures. Get an ECG first. The label loads 200 mg.</p><p>Kidney or liver disease changes the upkeep dose, not the first load (expert practice), unless the drug is marked Avoid.</p>' + tierHtml(['AES 2016 · fosphenytoin, levetiracetam U; valproate, phenobarbital B','NCS 2012','US labels']) + '</details></div>';
+}
+function levUp(i){
+  if (i.dial) return ['500–1000 mg every 24 hours, plus 250–500 mg after dialysis', 'On dialysis'];
+  if (!num(i.crcl)) return ['500–1500 mg every 12 hours if CrCl is over 80', 'Enter creatinine clearance to adjust'];
+  if (i.crcl > 80) return ['500–1500 mg every 12 hours', 'CrCl ' + i.crcl];
+  if (i.crcl >= 50) return ['500–1000 mg every 12 hours', 'CrCl ' + i.crcl];
+  if (i.crcl >= 30) return ['250–750 mg every 12 hours', 'CrCl ' + i.crcl];
+  return ['250–500 mg every 12 hours', 'CrCl ' + i.crcl];
+}
+function afterHtml(i){
+  var l = levUp(i), w = i.wt, low = i.dial || (num(i.crcl) && i.crcl < 30);
+  var rows = [
+    ['Levetiracetam', l[0] + '. ' + l[1] + '. After status, the top of the range is usual.'],
+    ['Lacosamide', i.liver ? 'Avoid: not recommended in severe liver disease.' : i.brady ? 'Avoid with AV block or a slow heart rate unless cardiology agrees: it lengthens the PR interval.' : (low ? 'At most 150 mg every 12 hours: with CrCl under 30 the label lowers the maximum by 25%' + (i.dial ? '; up to half a dose extra after dialysis' : '') : '200 mg every 12 hours (AES review; the label starts at 100 mg)') + '. Mild or moderate liver disease also lowers the maximum by 25%. ECG for the PR interval.'],
+    ['Valproate', i.liver ? 'Avoid: contraindicated in significant liver disease.' : i.mito ? 'Avoid: contraindicated in POLG mitochondrial and urea cycle disorders.' : i.carba ? 'Avoid with a carbapenem: the level falls and dose increases do not make up for it.' : i.preg ? 'Avoid in pregnancy unless nothing else works.' : (w ? r0(5 * w) + '–' + r0(15 * w) + ' mg' : '5–15 mg/kg') + ' every 6 hours, at most ' + (w ? r0(60 * w) + ' mg a day' : '60 mg/kg a day') + '. Start soon after the load, not 12 hours later. Set the dose by level with pharmacy' + (low ? ', using the free level in kidney failure' : '') + '; check ammonia and platelets.'],
+    ['Fosphenytoin', i.brady ? 'Avoid: contraindicated with sinus bradycardia, SA block or second- or third-degree AV block.' : '4–6 mg PE/kg a day in divided doses' + (w ? ' = ' + r0(4 * w) + '–' + r0(6 * w) + ' mg PE a day' : '') + '. Adjust by level, checked no sooner than 2 hours after the IV load: total 10–20 mcg/mL, free 1–2 mcg/mL. Use the free level with low albumin, kidney or liver disease.']
+  ];
+  return '<div class="card" id="upkeep"><p class="label">After the load: upkeep doses</p><p class="head">Start upkeep on time: levetiracetam about 12 hours after the load</p>' + dpHtml(rows) +
+    '<p class="whyline"><b>Why:</b> a load covers hours, not days; the gap before the first upkeep dose is where seizures slip back.</p>' +
+    '<details class="more"><summary>More</summary><p>Continue home seizure drugs as well, IV if the gut is not working. Levetiracetam bands are from the label; 1500 mg every 12 hours is the label maximum.</p>' + tierHtml(['Levetiracetam, fosphenytoin: US labels','Lacosamide, valproate: AES 2020 review','Timing: expert practice']) + '</details></div>';
+}
+function clockHtml(i){
+  if (!num(i.min)) return '';
+  var z = clockRung(i.min), Z = ['0–5','5–20','20–40','Over 40'], T = ['Stabilize','Benzodiazepine','Second-line drug','Anesthetic'];
+  return '<div class="zone" style="margin-top:14px">' + Z.map(function(n, k){ return '<span class="' + (k === z ? 'on' : '') + (k === 3 ? ' crit' : k ? ' bad' : '') + '" style="width:25%"></span>'; }).join('') + '</div><div class="zt" aria-hidden="true">' + Z.map(function(n){ return '<span>' + n + '</span>'; }).join('') + '</div><span class="zname">' + esc(i.min) + ' min: the clock says ' + T[z].toLowerCase() + '</span>';
+}
+
+function drugHtml(i, noIds){
+  var d = INF[i.drug], w = i.wt, k = i.drug, L = [];
+  function mg(a, b){ return !w ? (a === b ? a : a + '–' + b) + ' mg/kg' : (r0(a * w) === r0(b * w) ? r0(a * w) : r0(a * w) + '–' + r0(b * w)) + ' mg'; }
+  function rate(a, b){ return (a === b ? a : a + '–' + b) + ' mg/kg/h' + (w ? ' = ' + r1(a * w) + '–' + r1(b * w) + ' mg/h' : ''); }
+  var load = 'Load ' + mg(d.load[0], d.load[1]) + ' ' + d.loadNote;
+  if (k === 'mid' && w) load += ' (about ' + r0(0.2 * w / 2) + ' min)';
+  if (k === 'pent' && w) load += ' (at least ' + Math.ceil(5 * w / 50) + '–' + Math.ceil(15 * w / 50) + ' min)';
+  L.push([load + '.', k === 'ket' ? 'AES 2020 review' : 'NCS 2012']);
+  if (k === 'prop') L.push(['Start 20 mcg/kg/min' + (w ? ' = ' + r0(20 * 60 * w / 1000) + ' mg/h' : '') + '. Range 30–200 mcg/kg/min' + (w ? ' = ' + r0(30 * 60 * w / 1000) + '–' + r0(200 * 60 * w / 1000) + ' mg/h' : '') + '; the slider shows where the danger starts.', 'NCS 2012; label']);
+  else if (k === 'ket') L.push(['Studied range ' + rate(1, 7) + '. The mean in the largest US cohort was 2.2 mg/kg/h. The AES review table lists 3–10; do not start there by default.', 'AES 2020 review; Alkhachroum 2020']);
+  else L.push([(k === 'mid' ? 'Run ' : 'Run ') + rate(d.lo, d.hi) + '.' + (k === 'mid' ? ' Start low and let the EEG set the rate.' : ''), 'NCS 2012']);
+  L.push(['Still seizing: ' + (d.bol ? 'bolus ' + mg(d.bol[0], d.bol[1]) + ' and ' : '') + d.step + (d.stepK && w ? ' (' + r1(d.stepK[0] * w) + '–' + r1(d.stepK[1] * w) + ' mg/h)' : '') + '.', k === 'ket' ? 'Expert practice' : 'NCS 2012']);
+  var g = choose(i)[k], guards = '';
+  if (g[0] === 2) guards += '<div class="guard bad" data-word="Avoid">' + esc(g[1]) + '.</div>'; else if (g[0] === 1 && k !== 'pent') guards += '<div class="guard">' + esc(g[1]) + '.</div>';
+  guards += '<div class="guard">Intubated, on continuous EEG, with a pressor ready (/pressors/) before the load.</div>'.replace('/pressors/', '<a href="/pressors/">/pressors/</a>');
+  return '<div class="card"' + (noIds ? '' : ' id="drug-card"') + '><p class="label">' + d.n + ' · acts on ' + d.acts + '</p>' + (w ? '' : '<p class="sub" style="margin:0 0 8px">Enter a weight for doses in mg.</p>') + lineHtml(L) + guards +
+    '<ul class="plain" style="margin-top:12px">' + d.watch.map(function(x){ return '<li>' + linkify(x) + '</li>'; }).join('') + '</ul><p class="whyline"><b>Why:</b> ' + esc(d.why) + '</p>' + (noIds ? '' : chipsHtml([['target','Where it acts'],['depth','How deep to go']])) + '<div>' + tierHtml([d.tier]) + '</div></div>';
+}
+function chooseHtml(i){
+  var R = choose(i), T = ['Fits','Caution','Avoid'];
+  return '<p class="label">Which one fits</p>' + ['mid','prop','ket','pent'].map(function(k, n){ return '<div class="cause' + (R[k][0] === 2 ? ' less' : '') + '"><span>' + INF[k].n + '</span><small>' + (R[k][0] ? '<b>' + T[R[k][0]] + '.</b> ' : '') + esc(R[k][1]) + '</small></div>'; }).join('') +
+    '<p class="whyline"><b>Why:</b> no trial has shown one infusion to be better, so side effects decide.</p><details class="more"><summary>More</summary><p>The one randomized comparison, propofol against barbiturates, stopped after 24 of 150 patients: control in 43% against 22%, not significant, with longer ventilation on barbiturates. The NCS panel found too little evidence to prefer an agent. The order here is a judgment from side effects.</p>' + tierHtml(['NCS 2012','Rossetti 2011 · underpowered','Order: expert practice']) + '</details>';
+}
+function drawProp(){
+  var v = +$('pslide').value, w = inputs().wt, long = !!st.long, mgkgh = v * 0.06, z = v <= 67 ? 0 : v <= 83 ? 1 : 2, N = ['Up to 67: inside the label ceiling','68–83: above the label ceiling of 4 mg/kg/h','Over 83: over 5 mg/kg/h, the infusion syndrome range'];
+  var kcal = w ? r0(mgkgh * w * 24 / 10 * 1.1) : null;
+  $('prop-out').innerHTML = '<p class="big">' + v + ' mcg/kg/min</p><span class="dose">= ' + r1(mgkgh) + ' mg/kg/h' + (w ? ' = ' + r0(mgkgh * w) + ' mg/h' : '') + '</span>' +
+    '<div class="zone">' + [26, 9, 65].map(function(p, k){ return '<span class="' + (k === z ? 'on' : '') + (k === 2 ? ' crit' : k ? ' bad' : '') + '" style="width:' + p + '%"></span>'; }).join('') + '</div><span class="zname">' + N[z] + '</span>' +
+    (z && long ? '<div class="guard bad" data-word="Lower it">More than 48 hours at this rate: add midazolam or ketamine and bring propofol to 67 mcg/kg/min or less.</div>' : '') +
+    dpHtml([
+      ['What is happening', ['Deep sedation, and seizure control in some patients. The fat load is modest.', 'Seizure control is likelier, and so is low blood pressure. Muscle and heart cells start to struggle to burn fat if this goes on.', 'Rates this high are used for hours, not days. The risk is failure of the heart and muscle with acidosis and high potassium.'][z]],
+      ['Why the rule', ['The label sets 4 mg/kg/h as the ceiling for ICU sedation unless benefit outweighs risk.', 'NCS lets seizure doses go higher but asks for caution above 80 mcg/kg/min for more than 48 hours.', 'The label ties the syndrome to more than 5 mg/kg/h for more than 48 hours; NCS lists up to 200 mcg/kg/min for seizures.'][z]],
+      ['At the bedside', (kcal ? 'At ' + w + ' kg this rate carries about ' + kcal + ' kcal of fat a day: tell nutrition (/nutrition/). ' : 'Enter a weight to see the fat calories. ') + ['Triglycerides while it runs.', 'Daily CK, triglycerides, lactate and ECG (expert practice).', 'Plan the way down now: add a second drug, and check CK, triglycerides, potassium, lactate and ECG at least daily (expert practice).'][z]]
+    ]) + '<div>' + tierHtml(['Propofol label','NCS 2012 · IIb, B']) + '</div>';
+}
+
+function wave(e){
+  var p = '', X0 = 14, W = 322, mid = 62, secs = 5, n = 644;
+  for (var x = 0; x <= n; x++){
+    var t = x / n * secs, f = e.evo ? e.hz * (1.35 - 0.5 * t / secs) : e.hz, ph = e.evo ? e.hz * (1.35 * t - 0.25 * t * t / secs) : f * t, c = ph - Math.floor(ph), y = 2.2 * Math.sin(t * 19) + 1.4 * Math.sin(t * 43 + 1), amp = e.evo ? 0.7 + 0.5 * t / secs : 1;
+    if (e.flu && t > 1.8 && t < 3) amp *= 0.35;
+    var width = Math.min(0.09 * f, 0.4), s = c < width ? Math.sin(c / width * Math.PI) : 0;
+    if (e.pat === 'pd') y += -34 * amp * s + (c >= width && c < width * 2.2 ? 9 * amp * Math.sin((c - width) / (width * 1.2) * Math.PI) : 0);
+    else if (e.pat === 'sw') y += c < width ? -34 * amp * s : 20 * amp * Math.sin((c - width) / (1 - width) * Math.PI);
+    else y += -24 * amp * Math.sin(ph * 2 * Math.PI);
+    if (e.plus && e.pat !== 'sw') y += 5 * Math.sin(t * 88);
+    p += (x ? 'L' : 'M') + r1(X0 + x / n * W) + ' ' + r1(mid + y);
+  }
+  var h = ''; for (var k = 0; k <= secs; k++){ var gx = X0 + k * W / secs; h += '<path d="M' + r1(gx) + ' 14 V110" stroke="var(--line)"/>' + tx(gx, 126, k + (k === secs ? ' s' : ''), {a:k === secs ? 'end' : k ? 'middle' : 'start', z:10.5, f:'var(--muted)'}); }
+  return svg(h + '<path d="' + p + '" fill="none" stroke="var(--accent)" stroke-width="1.6"/>', 132);
+}
+function eegHtml(e){
+  var r = readEEG(e), t = EEGT[r.k];
+  return '<div class="card" id="eeg-read"><p class="label">What this pattern is</p><p class="head">' + esc(t.t) + '</p>' + wave(e) + '<p class="note" style="margin:0 0 4px">Drawn from your settings to show the shape. Not a real recording.</p>' +
+    lineHtml(t.act.map(function(a, n){ return [a, r.k === 'iic' || r.k === 'none' || r.k === 'short' || r.k === 'pecse' ? 'ACNS 2021 definition; action expert practice' : (n ? 'ACNS 2021' : 'ACNS 2021 definition; action expert practice')]; })) +
+    '<p class="whyline"><b>Why:</b> ' + esc(r.why) + '</p><details class="more"><summary>More</summary><p><b>Seizure on EEG:</b> spikes or sharp waves averaging more than 2.5 a second for 10 seconds or more, or any pattern with definite evolution for 10 seconds or more. <b>Status on EEG:</b> 10 minutes without a break, or 20% of any hour.</p><p><b>Continuum:</b> periodic discharges or spike-and-wave at more than 1 and up to 2.5 a second; at 0.5 to 1 with a plus feature or fluctuation; or one-sided rhythmic delta faster than 1 with a plus feature or fluctuation. Rhythmic delta on both sides together (generalized) is excluded. Plus features are not scored for spike-and-wave.</p><p><b>Plus features</b> are fast activity, or rhythmic delta or sharp waves riding on the pattern, that make it look more like a seizure. <b>Evolution</b> means at least two steps in a row: rate changing the same way by 0.5 a second or more each time, a new shape each time, or spread into or out of at least two electrode sites.</p><p>In the TELSTAR trial, suppressing rhythmic and periodic patterns after cardiac arrest did not improve outcome (poor outcome 90% against 92%).</p>' + tierHtml(['ACNS 2021 · definitions','TELSTAR 2022 · randomized, 172']) + '</details></div>';
+}
+
+/* ---------- Cause ---------- */
+var CT = [['miss','Epilepsy, missed doses or low level'],['focal','New focal sign or lesion on CT'],['fever','Fever, or cells in the CSF'],['metab','Abnormal glucose or electrolytes'],['tox','Alcohol, drug or new medicine'],['bp','Pregnancy or very high blood pressure'],['none','First tests all normal']];
+var DX = [
+  ['Missed or low seizure drug', ['miss'], 'No epilepsy or missed dose reported', 'Reload the drug they were on; ask why it was missed'],
+  ['Stroke or brain hemorrhage, new or old', ['focal'], 'No focal sign or lesion', 'CT angiogram if sudden; MRI'],
+  ['Brain tumor', ['focal'], 'No focal sign or lesion', 'MRI with contrast'],
+  ['Low glucose, sodium, calcium or magnesium', ['metab'], 'Values not abnormal', 'Correct it first: /hyponatremia/, /calcium/, /electrolytes/'],
+  ['Alcohol or sedative withdrawal', ['tox'], 'No withdrawal history', '/alcohol-withdrawal/; still image the brain'],
+  ['Drug or toxin', ['tox'], 'No exposure found', 'Bupropion, tramadol, cocaine, tricyclics, cefepime in kidney failure. Isoniazid: pyridoxine; call poison control'],
+  ['Meningitis or herpes encephalitis', ['fever','focal'], 'Less likely without fever, CSF cells or a focal sign, but not ruled out', 'Treat first: /abx-empiric/; HSV PCR and MRI'],
+  ['Autoimmune encephalitis', ['fever','none'], 'Less likely while another cause explains it', 'Antibodies in serum and CSF; search for a tumor'],
+  ['PRES or eclampsia', ['bp'], 'Blood pressure not high, not pregnant', 'Magnesium and obstetrics if pregnant; MRI'],
+  ['Cryptogenic NORSE', ['none'], 'Only after the others are excluded', 'Start the timeline below']
+];
+var ctOn = {};
+function drawCT(){
+  setSeg('ctseg', CT.map(function(c){ return '<button class="sbtn" data-ct="' + c[0] + '" aria-pressed="' + (!!ctOn[c[0]]) + '">' + esc(c[1]) + '</button>'; }).join(''));
+  var any = Object.keys(ctOn).some(function(k){ return ctOn[k]; });
+  $('ctbox').innerHTML = DX.map(function(d){ var keep = !any || d[1].some(function(f){ return ctOn[f]; });
+    return '<div class="cause' + (keep ? (any ? ' fav' : '') : ' less') + '"><span>' + esc(d[0]) + '</span><small>' + linkify(keep ? (any ? 'Next: ' + d[3] : d[3]) : d[2]) + '</small></div>'; }).join('');
+}
+
+/* ---------- Render ---------- */
+/* Choice buttons keep their elements between draws; only the pressed state changes. */
+function setSeg(id, html){ var h = $(id), t = document.createElement('div'); t.innerHTML = html; var a = h.children, b = t.children; if (a.length && a.length === b.length){ for (var n = 0; n < a.length; n++){ a[n].setAttribute('aria-pressed', b[n].getAttribute('aria-pressed')); if (a[n].className !== b[n].className) a[n].className = b[n].className; if (a[n].innerHTML !== b[n].innerHTML) a[n].innerHTML = b[n].innerHTML; } } else h.innerHTML = html; }
+function segs(id, attr, list, on){ setSeg(id, list.map(function(x){ return '<button class="sbtn" type="button" ' + attr + '="' + x[0] + '" aria-pressed="' + (!!on(x[0])) + '">' + esc(x[1]) + '</button>'; }).join('')); }
+function tick(k){ return st[k]; }
+function render(){
+  var i = inputs(), o = plan(i), next = o.see === 'base' || o.see === 'ncs' ? -1 : (o.lvl === 0 && num(i.min) && i.min < 5) ? -1 : Math.min(o.lvl, 3);
+  segs('seeseg', 'data-see', SEE, function(k){ return st.see === k; });
+  setSeg('rungs', RUNG.map(function(r, n){ var on = st.lvl === n + 1, done = st.lvl > n; return '<button class="rung' + (n === next && !o.blank ? ' sugg' : '') + '" type="button" data-r="' + r.k + '" aria-pressed="' + on + '"><b>' + r.t + '</b><span>' + esc(r.s) + '</span>' + (done ? '<span class="tag soft">Given</span>' : n === next && !o.blank ? '<span class="tag">Next</span>' : '<span></span>') + '</button>'; }).join(''));
+  $('clock').innerHTML = clockHtml(i);
+  segs('useg', 'data-t', [['under','The benzodiazepine dose was small or split']], tick);
+  $('slwrap').hidden = st.lvl < 2; segs('slseg', 'data-sl', [['lev','Levetiracetam'],['fos','Fosphenytoin'],['vpa','Valproate'],['lcm','Lacosamide'],['pb','Phenobarbital']], function(k){ return st.sl[k]; });
+  segs('tseg', 'data-t', TICKS.slice(0, 4), tick); segs('fseg', 'data-t', TICKS.slice(4), tick);
+  $('plan-out').innerHTML = planHtml(o, i);
+  $('second').innerHTML = secondHtml(i);
+  $('after').innerHTML = afterHtml(i);
+  segs('dseg', 'data-d', [['mid','Midazolam'],['prop','Propofol'],['ket','Ketamine'],['pent','Pentobarbital']], function(k){ return st.drug === k; });
+  segs('iseg', 'data-t', IT, tick);
+  $('choose').innerHTML = chooseHtml(i); $('drug').innerHTML = drugHtml(i); drawProp();
+  segs('pseg', 'data-p', PAT, function(k){ return st.pat === k; });
+  segs('durseg', 'data-dur', DUR, function(k){ return st.dur === k; });
+  segs('eseg', 'data-t', ET, tick); $('eseg').children[1].disabled = st.pat === 'sw';
+  $('hz').value = st.hz; $('hz-l').textContent = st.hz + ' a second'; $('eeg-out').innerHTML = eegHtml(st);
+  drawChecks();
+  [].forEach.call(document.querySelectorAll('.num'), function(el){ var v = st[el.getAttribute('data-k')]; if (document.activeElement !== el) el.value = num(v) ? v : ''; });
+  learnVals(i, o);
+}
+function drawChecks(){ $('chk-p').innerHTML = chkHtml(['wt','min','glu','na','crcl']); $('chk-i').innerHTML = chkHtml(['wt']); }
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('button'); if (!b) return;
+  var a = function(k){ return b.getAttribute('data-' + k); }, v;
+  if ((v = a('see'))){ st.see = st.see === v ? null : v; render(); }
+  else if ((v = a('r')) && v.length === 2){ var n = +v.slice(1); st.lvl = st.lvl === n ? n - 1 : n; render(); }
+  else if ((v = a('t'))){ st[v] = !st[v]; if (v === 'both' && st.both) st.eegonly = false; if (v === 'eegonly' && st.eegonly) st.both = false; render(); }
+  else if ((v = a('sl'))){ st.sl[v] = !st.sl[v]; render(); }
+  else if ((v = a('d'))){ st.drug = v; render(); }
+  else if ((v = a('p'))){ st.pat = v; render(); }
+  else if ((v = a('dur'))){ st.dur = v; render(); }
+  else if ((v = a('ct'))){ ctOn[v] = !ctOn[v]; drawCT(); }
+});
+document.addEventListener('input', function(e){ var el = e.target;
+  if (el.id === 'pslide'){ drawProp(); return; }
+  if (el.id === 'hz'){ st.hz = +el.value; $('hz-l').textContent = st.hz + ' a second'; $('eeg-out').innerHTML = eegHtml(st); return; }
+  if (!el.classList || !el.classList.contains('num')) return; st[el.getAttribute('data-k')] = el.value === '' ? null : +el.value; render(); });
+document.addEventListener('focusout', function(e){ var el = e.target; if (el.classList && el.classList.contains('num')) setTimeout(drawChecks, 0); });
+
+/* ---------- Figures ---------- */
+function svg(h, vb){ return '<svg class="fig" viewBox="0 0 350 ' + vb + '" role="img" aria-hidden="true">' + h + '</svg>'; }
+function tx(x, y, s, o){ o = o || {}; return '<text x="' + r1(x) + '" y="' + y + '" font-size="' + (o.z || 12) + '" text-anchor="' + (o.a || 'start') + '" fill="' + (o.f || 'var(--ink)') + '"' + (o.b ? ' font-weight="600"' : '') + ' style="font-family:var(--mono)">' + esc(s) + '</text>'; }
+function trace(y, amp, kind, x0, x1){ var p = ''; for (var x = x0; x <= x1; x += 1){ var t = (x - x0) / 14, v; if (kind === 'sz'){ var c = t - Math.floor(t); v = c < 0.28 ? -Math.sin(c / 0.28 * Math.PI) : 0.55 * Math.sin((c - 0.28) / 0.72 * Math.PI); } else if (kind === 'bs'){ var u = (x - x0) % 110; v = u < 26 ? Math.sin(u * 1.1) * Math.sin(u / 26 * Math.PI) : 0.03 * Math.sin(x); } else if (kind === 'flat') v = 0.03 * Math.sin(x); else v = 0.24 * Math.sin(x * 0.9) + 0.18 * Math.sin(x * 0.37 + 1); p += (p ? 'L' : 'M') + x + ' ' + r1(y + v * amp); } return '<path d="' + p + '" fill="none" stroke="var(--accent)" stroke-width="1.8"/>'; }
+function rec(x, y, col, open){ return '<rect x="' + (x - 11) + '" y="' + (y - 13) + '" width="9" height="26" rx="3" fill="' + col + '"/><rect x="' + (x + 2) + '" y="' + (y - 13) + '" width="9" height="26" rx="3" fill="' + col + '"/>'; }
+var FIGS = {
+  receptor:{t:'Receptors move during a seizure', states:['early','late'], data:{
+    early:{n:'First minutes', line:'GABA-A receptors sit on the surface, where a benzodiazepine can reach them. The brake still works.'},
+    late:{n:'After about an hour', line:'In rat brain after about an hour of status, GABA-A receptors have been pulled inside and more NMDA receptors sit on the surface. The brake weakens as the accelerator grows. Illustrative; the timing in people is not known.'}}, svg:function(k){
+    var late = k === 'late', G = 'var(--accent)', N = 'var(--warn)', h = '<rect x="10" y="84" width="330" height="106" rx="12" fill="var(--fill)"/><path d="M10 84 H340" stroke="var(--ink)" stroke-width="2.5"/>' + tx(14, 22, 'synapse', {f:'var(--muted)'}) + tx(14, 182, 'inside the cell', {f:'var(--muted)'});
+    (late ? [60] : [60, 110, 160]).forEach(function(x){ h += rec(x, 84, G); });
+    if (late) [[118,140],[158,150]].forEach(function(q){ h += '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="19" fill="none" stroke="var(--muted)" stroke-dasharray="3 3"/>' + rec(q[0], q[1], G); });
+    (late ? [225, 265, 305] : [265]).forEach(function(x){ h += rec(x, 84, N); });
+    return svg(h + tx(110, 52, 'GABA-A: ' + (late ? 'fewer' : 'plenty'), {a:'middle', b:1, f:G}) + tx(265, 52, 'NMDA: ' + (late ? 'more' : 'few'), {a:'middle', b:1, f:N}), 196); }},
+  yield:{t:'What each drug adds', states:['a'], data:{a:{n:'', line:'Overt convulsive status in the Veterans Affairs trial, as summed up by the American Epilepsy Society: the first drug stopped 55.5%, the second 7.0% more, the third 2.3% more. The drugs were older ones.'}}, svg:function(){
+    var D3 = [['1st drug', 55.5], ['2nd', 7], ['3rd', 2.3]], h = '';
+    D3.forEach(function(d, n){ var y = 20 + n * 44; h += tx(78, y + 19, d[0], {a:'end'}) + '<rect x="86" y="' + y + '" width="' + r1(d[1] * 3.6) + '" height="28" rx="5" fill="' + (n ? 'var(--muted)' : 'var(--accent)') + '"/>' + tx(94 + d[1] * 3.6, y + 19, '+' + d[1] + '%', {b:1}); });
+    return svg(h, 156); }},
+  clock:{t:'The two time points', states:['tc','foc','abs'], data:{
+    tc:{n:'Convulsive', line:'Treat at 5 minutes. Lasting injury becomes likely from about 30.', a:5, b:30}, foc:{n:'Focal, awareness impaired', line:'Treat at 10 minutes. Lasting injury becomes a concern after 60 minutes or more.', a:10, b:60}, abs:{n:'Absence', line:'Treat at 10 to 15 minutes. When injury begins is not known.', a:10, b:null}}, svg:function(k){
+    var d = FIGS.clock.data[k], X = function(m){ return 20 + m * 4.4; }, end = X(70), h = '<rect x="20" y="40" width="' + r1(X(d.a) - 20) + '" height="30" fill="var(--fill)"/><rect x="' + r1(X(d.a)) + '" y="40" width="' + r1((d.b ? X(d.b) : end) - X(d.a)) + '" height="30" fill="var(--warn)" opacity="0.55"/>' + (d.b ? '<rect x="' + r1(X(d.b)) + '" y="40" width="' + r1(end - X(d.b)) + '" height="30" fill="var(--bad)"/>' : '');
+    h += tx(X(d.a), 30, 't1: treat', {b:1}) + (d.b ? tx(X(d.b), 94, 't2: injury', {a:d.b > 50 ? 'end' : 'middle', b:1, f:'var(--bad)'}) : tx(200, 94, 't2 not known', {a:'middle', f:'var(--muted)'}));
+    [0, 15, 30, 45, 60].forEach(function(m){ h += '<path d="M' + r1(X(m)) + ' 70 v8" stroke="var(--muted)"/>' + tx(X(m), 122, m, {a:'middle', z:10.5, f:'var(--muted)'}); });
+    return svg(h + tx(334, 122, 'min', {a:'end', z:10.5, f:'var(--muted)'}), 130); }},
+  target:{t:'Where each drug acts', states:['gaba','na','sv','nmda'], data:{
+    gaba:{n:'GABA-A', line:'Benzodiazepines, propofol, phenobarbital and pentobarbital all strengthen the brake. They share a target, so resistance to one makes the others work harder.', d:['lorazepam, midazolam','propofol','phenobarbital, pentobarbital']},
+    na:{n:'Sodium channel', line:'Fosphenytoin and lacosamide keep sodium channels shut, so neurons cannot fire in long runs. Valproate does this in part. The heart uses sodium channels too: watch the ECG.', d:['fosphenytoin','lacosamide','valproate, in part']},
+    sv:{n:'SV2A', line:'Levetiracetam binds a protein on the vesicles that release transmitter. Few interactions, little effect on blood pressure.', d:['levetiracetam']},
+    nmda:{n:'NMDA', line:'Ketamine blocks the accelerator. It is the one infusion here that does not depend on GABA-A receptors.', d:['ketamine']}}, svg:function(k){
+    var on = function(q){ return k === q; }, c = function(q){ return on(q) ? 'var(--accent)' : 'var(--muted)'; }, op = function(q){ return on(q) ? 1 : 0.75; };
+    var h = '<path d="M110 8 V52 Q60 60 60 96 H250 Q250 60 200 52 V8" fill="var(--fill)" stroke="var(--muted)"/><path d="M50 150 H260 V196 H50 Z" fill="var(--fill)" stroke="var(--muted)"/>' + tx(155, 126, 'gap', {a:'middle', z:10.5, f:'var(--muted)'});
+    h += '<g opacity="' + op('na') + '"><rect x="102" y="20" width="16" height="20" rx="4" fill="' + c('na') + '"/>' + tx(96, 34, 'Na channel', {a:'end', b:on('na'), f:c('na')}) + '</g>';
+    h += '<g opacity="' + op('sv') + '">' + [120, 155, 190].map(function(x){ return '<circle cx="' + x + '" cy="80" r="9" fill="none" stroke="' + c('sv') + '" stroke-width="3"/>'; }).join('') + tx(258, 84, 'SV2A', {b:on('sv'), f:c('sv')}) + '</g>';
+    h += '<g opacity="' + op('gaba') + '">' + rec(100, 150, c('gaba')) + tx(100, 184, 'GABA-A', {a:'middle', b:on('gaba'), f:c('gaba')}) + '</g><g opacity="' + op('nmda') + '">' + rec(210, 150, c('nmda')) + tx(210, 184, 'NMDA', {a:'middle', b:on('nmda'), f:c('nmda')}) + '</g>';
+    return svg(h + FIGS.target.data[k].d.map(function(s, n){ return tx(175, 218 + n * 17, s, {a:'middle', b:1}); }).join(''), 210 + FIGS.target.data[k].d.length * 17); }},
+  hidden:{t:'Seizures that stop showing', states:['conv','subtle','none'], data:{
+    conv:{n:'Convulsing', line:'Movement and EEG agree. Anyone can see it.', m:1}, subtle:{n:'Subtle', line:'Only small twitches of the face, eyes or fingers are left, while the EEG still seizes.', m:0.22}, none:{n:'EEG only', line:'Nothing to see. After convulsions were controlled, 48% of patients in one study still had seizures on EEG and 14% were in nonconvulsive status.', m:0}}, svg:function(k){
+    var m = FIGS.hidden.data[k].m, p = ''; for (var x = 20; x <= 336; x++) p += (x > 20 ? 'L' : 'M') + x + ' ' + r1(52 + 20 * m * Math.sin(x * 0.8) * (0.7 + 0.3 * Math.sin(x * 0.11)));
+    return svg(tx(20, 20, 'movement', {b:1}) + '<path d="' + p + '" fill="none" stroke="var(--ink)" stroke-width="1.8"/>' + tx(20, 104, 'EEG', {b:1}) + trace(134, 22, 'sz', 20, 336), 164); }},
+  depth:{t:'How deep to go', states:['stop','bs','flat'], data:{
+    stop:{n:'Seizures stopped', line:'The goal with the best support: no seizures on EEG, at the lightest dose that holds it.'},
+    bs:{n:'Burst suppression', line:'Bursts split by quiet stretches of 8 to 20 seconds (NCS) or 5 to 15 (AES review). A common target when seizures break through; not shown to be better.'},
+    flat:{n:'Flat', line:'Complete suppression. Listed as an option with weak support; it needs the most drug and the most pressor.'}}, svg:function(k){
+    return svg(trace(48, 26, k === 'stop' ? 'nl' : k, 14, 336) + tx(175, 104, {stop:'background, no seizures', bs:'burst, quiet, burst', flat:'complete suppression'}[k], {a:'middle', b:1}) + tx(175, 124, 'drug and pressor need: ' + {stop:'least', bs:'more', flat:'most'}[k], {a:'middle', f:'var(--muted)'}), 134); }}
+};
+function mountFig(host, id, state){
+  var F = FIGS[id];
+  function draw(k){ var d = F.data[k]; host.innerHTML = (F.states.length > 1 ? '<div class="seg" style="margin:10px 0">' + F.states.map(function(x){ return '<button class="sbtn" type="button" data-k="' + x + '" aria-pressed="' + (x === k) + '">' + esc(F.data[x].n) + '</button>'; }).join('') + '</div>' : '') + F.svg(k) + '<p class="line1">' + esc(d.line) + '</p>'; }
+  host.onclick = function(e){ var b = e.target.closest && e.target.closest('[data-k]'); if (b && F.data[b.getAttribute('data-k')]){ e.stopPropagation(); draw(b.getAttribute('data-k')); } };
+  draw(state && F.data[state] ? state : F.states[0]);
+}
+var lastFocus = null;
+function openSheet(fig){ lastFocus = document.activeElement; $('sheet-t').textContent = FIGS[fig].t; mountFig($('sheet-b'), fig); $('scrim').hidden = false; $('sheet').hidden = false; $('sheet').scrollTop = 0; $('sheet-x').focus(); }
+function closeSheet(){ if ($('sheet').hidden) return; $('scrim').hidden = true; $('sheet').hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+$('sheet-x').addEventListener('click', closeSheet); $('scrim').addEventListener('click', closeSheet);
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeSheet(); });
+document.addEventListener('click', function(e){ var c = e.target.closest && e.target.closest('[data-fig]'); if (c) openSheet(c.getAttribute('data-fig')); });
+document.querySelectorAll('[data-figure]').forEach(function(h){ mountFig(h, h.getAttribute('data-figure')); });
+
+/* ---------- Learn: a causal map with the patient's values on its nodes; chapters below. Seen marks last this visit only. ---------- */
+var LQ = {
+  'learn-receptor': {q:'Why does lorazepam work less well at 40 minutes than at 5?', o:['It is cleared faster during a seizure','Fewer GABA-A receptors are left on the surface to act on','NMDA receptors destroy it'], a:1, why:'In animal studies a continuing seizure pulls GABA-A receptors inside the cell, so there is less for a benzodiazepine to act on.', fig:'receptor', st:function(i, o){ return o.lvl >= 2 || (num(i.min) && i.min >= 40) ? 'late' : 'early'; }},
+  'learn-yield': {q:'A patient got lorazepam 1 mg and is still convulsing. What failed?', o:['Benzodiazepines','The dose','The diagnosis'], a:1, why:'One milligram is a fraction of 0.1 mg/kg (maximum 4 mg). Complete the full dose before calling the drug a failure.', fig:'yield'},
+  'learn-clock': {q:'A convulsion has lasted 5 minutes. Why treat now?', o:['Injury is already certain','It is unlikely to stop by itself','The guideline allows no drug before then'], a:1, why:'Five minutes is t1: past it a convulsion tends to go on. Injury becomes the concern from about 30 minutes, t2.', fig:'clock'},
+  'learn-drugs': {q:'Midazolam is near its ceiling and seizures go on. Which add-on changes the target?', o:['Propofol','Pentobarbital','Ketamine'], a:2, why:'Propofol and pentobarbital act on GABA-A as midazolam does. Ketamine blocks NMDA receptors.', fig:'target', st:function(i, o){ return o.lvl === 1 ? 'sv' : o.lvl >= 3 ? 'nmda' : 'gaba'; }},
+  'learn-hidden': {q:'Convulsions stopped 30 minutes ago and the patient is not waking. What is the next test?', o:['Repeat the drug level','EEG','Wait another hour'], a:1, why:'The guideline line is 10 minutes without return to baseline. Seizures without movement can only be seen on EEG.', fig:'hidden', st:function(i, o){ return o.see === 'conv' ? 'conv' : 'none'; }},
+  'learn-depth': {q:'EEG shows no seizures, but not burst suppression. Do you deepen the infusion?', o:['Yes, always reach burst suppression','No, seizures have stopped'], a:1, why:'Stopping seizures is the goal with the best support (class I). Burst suppression has weaker support (IIb).', fig:'depth'}
+};
+var NODES = [
+  {go:'learn-receptor', n:'The brake fades, the accelerator grows', rx:'why speed matters'},
+  {go:'learn-yield', n:'The first drug does most of the work', rx:'full benzodiazepine dose'},
+  {go:'learn-clock', n:'Status: 5 minutes, then 30', v:'min'},
+  {go:'learn-drugs', n:'Each step changes the target', rx:'second-line drug, ketamine', v:'lvl'},
+  {go:'learn-hidden', n:'Movement stops, seizure goes on', rx:'continuous EEG', v:'see'},
+  {go:'learn-depth', n:'Anesthetic: how deep', rx:'titrate to EEG'}
+];
+var ANS = {}, SEEN = {}, LV = {i:{}, o:{lvl:0}};
+function nodeHTML(x){
+  var i = LV.i, o = LV.o, val = '', col = ['fill','ink'];
+  if (x.v === 'min' && num(i.min)){ val = i.min + ' min'; if (i.min >= 5) col = ['warnbg','warn']; if (i.min >= 30) col = ['badbg','bad']; }
+  if (x.v === 'lvl' && i.lvl) val = 'step ' + i.lvl + ' given';
+  if (x.v === 'see' && i.see && i.see !== 'base') val = {conv:'convulsing', ncs:'not waking', eeg:'EEG only'}[i.see];
+  return '<button class="node' + (SEEN[x.go] ? ' done' : '') + '" type="button" data-go="' + x.go + '"><span>' + esc(x.n) + (x.rx ? '<span class="rx">← ' + esc(x.rx) + '</span>' : '') + '</span>' + (val ? '<span class="nv" style="background:var(--' + col[0] + ');color:var(--' + col[1] + ')">' + esc(val) + '</span>' : '<span></span>') + '</button>';
+}
+function drawMap(){
+  var ar = '<div class="lmar" aria-hidden="true">↓</div>';
+  $('lm-nodes').innerHTML = '<div class="lmpair">' + nodeHTML(NODES[0]) + nodeHTML(NODES[1]) + '</div>' + ar + NODES.slice(2).map(nodeHTML).join(ar) +
+    '<div class="lmalso two">' + [['trials','Trials'],['p-prac','Practice']].map(function(a){ return '<button class="node" type="button" data-go="' + a[0] + '"><span>' + a[1] + '</span><span></span></button>'; }).join('') + '</div>';
+  $('lm-prog').innerHTML = Object.keys(LQ).map(function(id){ return '<i class="' + (SEEN[id] ? 'd' : '') + '"></i>'; }).join('');
+}
+var figKey = '';
+function learnVals(i, o){
+  LV = {i:i, o:o};
+  $('lm-you').hidden = o.blank; $('lm-you').textContent = 'From the Plan tab: ' + o.label.toLowerCase() + (num(i.min) ? ' · ' + i.min + ' min' : '');
+  var key = [o.lvl, o.see, i.min].join('|');
+  if (key !== figKey){ figKey = key; Object.keys(LQ).forEach(function(id){ var Q = LQ[id]; mountFig($(id).querySelector('[data-figure]'), Q.fig, Q.st ? Q.st(i, o) : null); }); }
+  drawMap();
+}
+function drawQ(id){
+  var Q = LQ[id], host = document.querySelector('.pq[data-q="' + id + '"]'), a = ANS[id];
+  host.innerHTML = '<p class="label">Check yourself</p><p class="q">' + esc(Q.q) + '</p>' + Q.o.map(function(x, j){ return '<button class="opt' + (a == null ? '' : j === Q.a ? ' ok' : j === a ? ' no' : '') + '" type="button" data-o="' + j + '">' + esc(x) + '</button>'; }).join('') + (a == null ? '' : '<p class="line1 res"><b>' + (a === Q.a ? 'Right.' : 'Not quite.') + '</b> ' + esc(Q.why) + '</p>');
+}
+$('p-learn').addEventListener('click', function(e){
+  var o = e.target.closest('[data-o]'), g = e.target.closest('[data-go]'), pq = e.target.closest('.pq');
+  if (o && pq){ var id = pq.getAttribute('data-q'); if (ANS[id] == null){ ANS[id] = +o.getAttribute('data-o'); drawQ(id); } }
+  else if (g){ var go = g.getAttribute('data-go'); if (go === 'p-prac'){ show('t-prac'); window.scrollTo(0, 0); } else $(go).scrollIntoView(); }
+});
+Object.keys(LQ).forEach(drawQ);
+if ('IntersectionObserver' in window){
+  var so = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting && !SEEN[e.target.id]){ SEEN[e.target.id] = true; drawMap(); } }); }, {rootMargin:'-35% 0px -35% 0px'});
+  Object.keys(LQ).forEach(function(id){ so.observe($(id)); });
+}
+var JN = {
+  'learn-receptor':['GABA-A receptors move inside during status, in rats: Naylor 2005.','NMDA receptors gather on the surface after about an hour of status, in rats: Naylor 2013.'],
+  'learn-yield':['VA trial response by drug order, as summed up in AES 2016.'],
+  'learn-clock':['t1 and t2 by seizure type: ILAE 2015.'],
+  'learn-drugs':['Targets: US labels.'],
+  'learn-hidden':['48% and 14% on EEG after convulsions were controlled: DeLorenzo 1998, 164 patients.','10-minute line for EEG: NCS 2012.'],
+  'learn-depth':['Goals and grades: NCS 2012. Shorter burst intervals: AES 2020 review.']
+};
+Object.keys(JN).forEach(function(id){
+  var c = $(id), fig = c.querySelector('[data-figure]'), b = document.createElement('button'), a = document.createElement('aside');
+  b.type = 'button'; b.className = 'jnb'; b.textContent = 'Sources'; b.setAttribute('aria-expanded', 'false');
+  a.className = 'jn'; a.setAttribute('aria-label', 'Sources'); a.innerHTML = '<ol>' + JN[id].map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>';
+  fig.insertAdjacentElement('afterend', b); b.insertAdjacentElement('afterend', a); c.classList.add('has-jn');
+  b.addEventListener('click', function(){ var on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(on)); a.classList.toggle('on', on); });
+});
+
+/* ---------- Trials, oldest first ---------- */
+var TRIALS = [
+ {y:1998, q:'Which drug first? (VA Cooperative)', d:'Randomized, double-blind, veterans with overt or subtle convulsive status; four IV first treatments.', r:'Overt status, 384 patients: lorazepam stopped 64.9%, phenobarbital 58.2%, diazepam plus phenytoin 55.8%, phenytoin alone 43.6%. Subtle status, 134 patients: 7.7% to 24.2%, no difference between drugs.', c:'Lorazepam became the IV first choice. It also showed how poorly late, subtle status responds.', ref:'Treiman DM et al., N Engl J Med 1998;339:792', doi:'10.1056/NEJM199809173391202'},
+ {y:2011, q:'Propofol or a barbiturate for refractory status?', d:'Randomized, single-blind; planned 150 patients, stopped after 24 for slow recruitment.', r:'Controlled with the first course in 43% on propofol and 22% on a barbiturate (P = 0.40). Longer ventilation with barbiturates.', c:'Nothing settled. It is the only randomized comparison in adults that we found, and AES rates the third step Level U.', ref:'Rossetti AO et al., Neurocrit Care 2011;14:4', doi:'10.1007/s12028-010-9445-z'},
+ {y:2012, q:'No IV yet: is IM midazolam good enough? (RAMPART)', d:'Randomized, double-blind, paramedics treating convulsions of more than 5 minutes; IM midazolam against IV lorazepam.', r:'Seizure stopped without rescue on arrival: 73.4% IM against 63.4% IV (difference 10 points, 95% CI 4.0 to 16.1).', c:'IM midazolam is Level A. Do not delay treatment for a line.', ref:'Silbergleit R et al., N Engl J Med 2012;366:591', doi:'10.1056/NEJMoa1107494'},
+ {y:2014, q:'Higher or lower midazolam rates?', d:'Before-and-after cohort at one center, refractory status.', r:'Higher-dose protocol: withdrawal seizures 15% against 64%, hospital deaths 40% against 62%.', c:'Supports raising midazolam until seizures stop. Observational, so other care may explain part of it.', ref:'Fernandez A et al., Neurology 2014;82:359', doi:'10.1212/WNL.0000000000000054'},
+ {y:2016, q:'Cool the patient to protect the brain? (HYBERNATUS)', d:'Randomized, 270 ventilated patients with convulsive status; 32 to 34 °C for 24 hours against usual care.', r:'Good recovery at 90 days 49% against 43% (P = 0.43), with more adverse events when cooled.', c:'Cooling is not a treatment for status.', ref:'Legriel S et al., N Engl J Med 2016;375:2457', doi:'10.1056/NEJMoa1608193'},
+ {y:2018, q:'Lacosamide for seizures seen only on EEG? (TRENdS)', d:'Randomized, 74 patients with nonconvulsive seizures; lacosamide 400 mg against fosphenytoin 20 mg PE/kg.', r:'Seizures controlled in 63.3% against 50% (risk ratio 1.27, 90% CI 0.88 to 1.83): not inferior.', c:'Lacosamide is a fair choice for nonconvulsive seizures. Small trial, and not one of convulsive status.', ref:'Husain AM et al., Ann Neurol 2018;83:1174', doi:'10.1002/ana.25249'},
+ {y:2019, q:'Which second-line drug? (ESETT)', d:'Randomized, double-blind, 384 patients still seizing after benzodiazepines; levetiracetam, fosphenytoin or valproate.', r:'Seizure stopped and patient improving at 60 minutes: 47%, 45% and 46%.', c:'The three are equal, so pick by the patient. About 1 in 10 enrolled had psychogenic seizures.', ref:'Kapur J et al., N Engl J Med 2019;381:2103', doi:'10.1056/NEJMoa1905795'},
+ {y:2020, q:'Does ketamine work late? (Columbia cohort)', d:'Cohort, 68 patients with super-refractory status on ketamine, average 2.2 mg/kg/h.', r:'Seizure burden fell by at least half in 81%; seizures stopped in 63%. No rise in intracranial pressure was linked to it.', c:'The best case so far for ketamine. No comparison group; no adequate adult trial yet.', ref:'Alkhachroum A et al., Neurology 2020;95:e2286', doi:'10.1212/WNL.0000000000010611'}
+];
+$('trialbox').innerHTML = TRIALS.map(function(t){
+  return '<details class="tlx"><summary><span class="yr">' + t.y + '</span><span class="tq">' + esc(t.q) + '</span></summary><div class="trial"><p><span class="k">Design</span>' + esc(t.d) + '</p><p><span class="k">Result</span>' + esc(t.r) + '</p><p><span class="k">What it changed</span>' + esc(t.c) + '</p><p class="mono" style="font-size:var(--fs-sm)"><a href="https://doi.org/' + t.doi + '" rel="noopener">' + esc(t.ref) + '</a></p></div></details>'; }).join('');
+$('go-prac').addEventListener('click', function(){ show('t-prac'); window.scrollTo(0, 0); });
+
+/* ---------- Practice: cases run through the same engine ---------- */
+var CASES = [
+ {t:'Convulsing, and no line', s:'A 58-year-old, 90 kg, has been convulsing for 8 minutes. Two IV attempts have failed. Glucose 104.', q:'What do you give, and by what route?', i:{see:'conv', min:8, wt:90, glu:104, noiv:true}, p:'Midazolam 10 mg into the thigh, once. In RAMPART it beat IV lorazepam mostly because it got in sooner. Keep trying for a line, because the second-line load needs one.'},
+ {t:'The lorazepam did not work', s:'A 70 kg patient got lorazepam 2 mg twenty-five minutes ago and is still convulsing.', q:'Is this a benzodiazepine failure?', i:{see:'conv', min:25, wt:70, lvl:1, under:true}, p:'No: 2 mg is a small dose for 70 kg, where 0.1 mg/kg reaches the 4 mg maximum. Complete it, and start the second-line load at the same time because the clock is past 20 minutes.'},
+ {t:'Picking the second drug', s:'A 66 kg woman on meropenem, with second-degree AV block on the monitor, is still convulsing after a full dose of lorazepam. 22 minutes.', q:'Which second-line drug?', i:{see:'conv', min:22, wt:66, lvl:1, carba:true, brady:true}, p:'Levetiracetam. The AV block rules out fosphenytoin and argues against lacosamide; the carbapenem would drop a valproate level. At 60 mg/kg the dose is 3960 mg.'},
+ {t:'Quiet, but not waking', s:'Convulsions stopped after lorazepam and a full levetiracetam load. Forty minutes later he does not open his eyes; his left eyelid flickers. 80 kg.', q:'What do you need, and what do you hold off on?', i:{see:'ncs', wt:80, lvl:2, sl:{lev:true}}, p:'An EEG within the hour. The flicker may be a seizure that has stopped showing. Do not start an anesthetic for sleepiness alone.'},
+ {t:'Seizures on the monitor only', s:'EEG shows status in a drowsy patient who follows simple commands. She has had full doses of lorazepam and levetiracetam. 60 kg, breathing well, blood pressure normal.', q:'Intubate and start an infusion?', i:{see:'eeg', wt:60, lvl:2, sl:{lev:true}}, p:'Not yet. With a stable patient and no convulsions, another non-sedating load is reasonable: fosphenytoin, valproate or lacosamide. An anesthetic comes next if it fails or she worsens.'},
+ {t:'Back again on the wean', s:'Day 4. Previously healthy 27-year-old, 65 kg, fever a week before. Seizures returned as midazolam was weaned. MRI and first CSF are unhelpful.', q:'What is this called, and what are the two next moves?', i:{see:'eeg', wt:65, lvl:4, intub:true, sl:{lev:true, lcm:true}}, p:'Super-refractory status, and with no cause found it is NORSE (FIRES, given the fever). Add ketamine or another target, and start first-line immunotherapy with neurology, which is meant to begin within 72 hours of onset, so it is already late.'},
+ {t:'Thirty-four weeks', s:'34 weeks pregnant, blood pressure 172/110, convulsing for 6 minutes. 82 kg. No history of epilepsy.', q:'What is the first drug here?', i:{see:'conv', min:6, wt:82, preg:true}, p:'Magnesium sulfate 4–6 g IV over 20 minutes, with obstetrics at the bedside: this is eclampsia until shown otherwise. Still seizing at 6 minutes: give the benzodiazepine too. Avoid valproate.'},
+ {t:'A sodium of 111', s:'Marathon finisher, confused, then convulsing for 7 minutes. Sodium 111, glucose 96, 60 kg.', q:'Which treatment fixes the cause?', i:{see:'conv', min:7, wt:60, na:111, glu:96}, p:'Hypertonic saline. The benzodiazepine is still right at 7 minutes, but the seizure will return until the sodium rises. Dose and daily limits are in the hyponatremia tool.'}
+];
+$('practice').innerHTML = CASES.map(function(c, n){ return '<div class="card"><p class="label">Case ' + (n + 1) + '</p><h2>' + esc(c.t) + '</h2><p>' + esc(c.s) + '</p><p><b>' + esc(c.q) + '</b></p><div class="row"><button class="btn" type="button" data-ans="' + n + '">Show the answer</button><button class="btn ghost" type="button" data-load="' + n + '">Load into the plan</button></div><div class="ans" id="ans' + n + '" hidden></div></div>'; }).join('');
+$('practice').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  var a = b.getAttribute('data-ans'), l = b.getAttribute('data-load');
+  function load(c){ var s = fresh(); Object.keys(c.i).forEach(function(k){ s[k] = c.i[k]; }); s.sl = Object.assign({}, c.i.sl); return s; }
+  if (a != null){ var i = load(CASES[a]); $('ans' + a).innerHTML = '<p>' + esc(CASES[a].p) + '</p>' + planHtml(plan(i), i, true); $('ans' + a).hidden = false; b.hidden = true; }
+  if (l != null){ if (window.btExample) window.btExample.leave(); st = load(CASES[l]); render(); show('t-plan'); window.scrollTo(0, 0); }
+});
+
+/* ---------- Tabs ---------- */
+var tabs = [['t-plan','p-plan'],['t-inf','p-inf'],['t-eeg','p-eeg'],['t-cause','p-cause'],['t-learn','p-learn'],['t-prac','p-prac']];
+function show(t){ tabs.forEach(function(p){ var on = p[0] === t; $(p[0]).setAttribute('aria-selected', String(on)); $(p[1]).classList.toggle('on', on); }); }
+tabs.forEach(function(p){ $(p[0]).addEventListener('click', function(){ show(p[0]); }); });
+function fromHash(){ var id = location.hash.slice(1); if (!id) return; var el = $(id); if (!el) return; var pan = el.closest('.panel'); if (pan) tabs.forEach(function(p){ if (p[1] === pan.id) show(p[0]); }); el.scrollIntoView(); }
+window.addEventListener('hashchange', fromHash);
+drawCT(); render(); fromHash();
+window.__se = {plan:plan, second:second, choose:choose, readEEG:readEEG, D:D, levUp:levUp};
+})();
+</script>
+<script id="voice-data">
+/* Two voices for Go deeper (theme.js "Explain for" switch). NUANCE: extra science row; PT_DEEP: say it simply, picture it, check they got it. Text only: no dose or threshold beyond the tool's own cards. */
+var NUANCE = {"learn-receptor":"Naylor and colleagues measured synaptic currents in rat hippocampal slices after about an hour of status: the number of active GABA-A receptors per synapse fell, while NMDA receptors per synapse rose. Receptors outside the synapse behave differently from those inside it, one reason anesthetics that reach both can still work when benzodiazepines fail.","learn-yield":"The added yields of 7.0% and 2.3% come from later treatment within the Veterans Affairs trial, which used older drugs in a fixed order. ESETT later found about half responding to a second-line drug, but in a different population with a different outcome measure, so the two should not be compared directly.","learn-clock":"The 2015 ILAE definition replaced the older single cut-off of 30 minutes with two operational times. The convulsive values rest on animal work and clinical data; those for focal status are based on limited evidence and are open to revision.","learn-drugs":"Valproate has several actions, including on sodium channels and GABA, so it does not sit neatly in one box. Lacosamide favors slow inactivation of the sodium channel, while phenytoin favors fast inactivation.","learn-hidden":"DeLorenzo and colleagues monitored 164 patients for at least 24 hours after convulsive status was controlled. The persisting patterns were often seen only with prolonged recording, which is one argument against relying on a single 20 to 30 minute EEG.","learn-depth":"The ACNS defines burst suppression by how much of the record is suppressed (50 to 99%), while treatment papers describe the gap between bursts in seconds. Ask your EEG team which one they are reporting."};
+var PT_DEEP = {"learn-receptor":["The brain has a brake and an accelerator. In a long seizure the brake wears down, so the medicines that press on it stop working as well. That is why we treat fast, and why we may add a medicine that eases off the accelerator instead.","It is like brakes that overheat on a long downhill: they work well at the top and fade the longer you ride them.","\"Why did we move quickly to a second medicine?\""],"learn-yield":["The first medicine is the one most likely to stop the seizure, so we give the full amount right away. If it does not stop, we go to stronger medicines, which each help fewer people.","It is like putting out a small fire: the first bucket matters most, and a cupful will not do.","\"Can you tell me why we gave the full dose at once?\""],"learn-clock":["Most seizures stop by themselves within a few minutes. One that lasts five minutes probably will not, so that is when we give medicine. The longer it goes on, the more it can hurt the brain, so every step is timed.","It is like a pot boiling over: at first it may settle, but past a point someone has to turn down the heat.","\"At home, how many minutes into a seizure would you call for help?\""],"learn-drugs":["Seizure medicines work in different ways. When one does not do the job, we choose one that works another way instead of more of the same. Some need heart or liver checks, and we pick with that in mind.","It is like a locked door: if one key does not turn, you try a different key, not the same one harder.","\"Do you know of any heart, liver or pregnancy issue we should hear about before the next medicine?\""],"learn-hidden":["The shaking has stopped, but the brain may still be having seizures that we cannot see. The wires on the head let us check. If they show seizures, we treat them even though the body is still.","It is like a phone on silent: the screen is quiet but it may still be ringing.","\"What are the wires on the head for?\""],"learn-depth":["We are using strong medicine to keep the brain asleep so the seizures stop. We use as little as will do the job, because more can lower blood pressure and keep someone on the breathing machine longer. Waking up can take days after we turn it down.","It is like resting a sprained ankle: enough rest helps it settle, too much makes the rest of the body weaker.","\"What do you expect to see in the first days after we turn the medicine down?\""]};
+</script>
+<script id="deeper-data">
+/* Go deeper: mechanism, rationale and the common trap for each Learn chapter. Text only; no doses or thresholds beyond the tool's own. */
+(function(){ var D = {
+"learn-receptor": [["Mechanism", "GABA-A receptors cycle between the cell surface and the inside. During a long seizure more are pulled in than are returned, so inhibition falls, while NMDA receptors gather at the synapse and excitation rises. Both were shown in rat hippocampus."], ["Why it matters", "It explains two bedside facts: benzodiazepines work best early, and a drug that blocks NMDA receptors is a logical addition late."], ["Common trap", "Quoting the animal timing as a human clock. The direction of change is supported; the minutes in people are not known."]],
+"learn-yield": [["Mechanism", "A seizure that survives one adequate drug is a harder seizure: more time has passed, more receptors have moved, and serious causes are over-represented among those still seizing."], ["Why it matters", "Time and dose at the first step buy more than any choice at the third. Give the full weight-based dose, then have the second drug already drawn up."], ["Common trap", "Giving repeated small doses for fear of stopping breathing. A seizure that goes on also threatens breathing; have the airway kit ready and give the full dose."]],
+"learn-clock": [["Mechanism", "Early in a convulsion, blood pressure, heart rate and brain blood flow rise to meet demand. As it goes on that support can fail: pressure falls, oxygen drops, acid and temperature rise, and neurons are injured by the seizure itself."], ["Why it matters", "t1 is about whether the seizure will stop, and tells you when to treat. t2 is about harm, and tells you how fast to escalate."], ["Common trap", "Applying the convulsive clock to every seizure type. Focal and absence status allow a little more time, which can be spent avoiding coma."]],
+"learn-drugs": [["Mechanism", "Benzodiazepines, barbiturates and propofol strengthen GABA-A signaling. Fosphenytoin and lacosamide limit repeated sodium-channel firing, levetiracetam binds SV2A on transmitter vesicles, and ketamine blocks NMDA receptors."], ["Why it matters", "Pairing targets makes more sense than stacking drugs that share one. It also predicts side effects: sodium-channel drugs reach the heart, GABA drugs reach breathing and blood pressure."], ["Common trap", "Treating a seizure from a sodium-channel-blocking overdose, such as a tricyclic, with fosphenytoin, which adds to the same block."]],
+"learn-hidden": [["Mechanism", "As status goes on, the link between cortical firing and muscle movement weakens. Convulsions shrink to twitches and then to nothing while the discharges continue. Paralytics and sedatives hide movement too."], ["Why it matters", "A patient who has stopped shaking but is not waking may still be in status, and only an EEG can tell this from drug effect or a long recovery."], ["Common trap", "Calling it postictal and waiting. A postictal patient should be getting steadily better."]],
+"learn-depth": [["Mechanism", "Anesthetics slow cortical activity in steps: seizures stop, then activity breaks into bursts with quiet between, then it goes flat. Each step needs more drug, and blood pressure, gut movement and immune defense pay for it."], ["Why it matters", "Studies have not shown that a deeper target gives better outcomes. Treating to the lightest level that holds seizures limits harm."], ["Common trap", "Chasing the burst interval while the cause goes untreated, or weaning without a maintenance drug at a working level."]]
+};
+  function add(){ Object.keys(D).forEach(function(id){ var host = document.getElementById(id); if (!host || host.querySelector(":scope > .deeper")) return; var d = document.createElement("details"); d.className = "deeper"; var rows = D[id].concat(window.NUANCE && NUANCE[id] ? [["The nuance", NUANCE[id]]] : []), P = window.PT_DEEP && PT_DEEP[id]; d.innerHTML = "<summary>" + (P ? "<span data-v=\"sci\">Go deeper: mechanism and rationale</span><span data-v=\"pt\">Explain it to a patient</span>" : "Go deeper: mechanism and rationale") + "</summary><div class=\"dpx\"" + (P ? " data-v=\"sci\"" : "") + ">" + rows.map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>" + (P ? "<div class=\"dpx\" data-v=\"pt\">" + [["Say it simply", P[0]], ["Picture it", P[1]], ["Check they got it", P[2]]].map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>" : ""); host.appendChild(d); }); }
+  add();
+})();
+</script>
+</body>
+</html>
