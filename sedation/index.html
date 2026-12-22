@@ -143,7 +143,7 @@ footer p{margin:0 0 8px}
   <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
 </div>
 
-<div class="panel on" id="p-plan" role="tabpanel" aria-labelledby="t-plan">
+<div class="panel on" id="p-plan" role="tabpanel" aria-labelledby="t-plan" data-example="64-year-old, 75 kg, intubated 3 days for pneumonia, on propofol and fentanyl infusions; RASS −4 on morning rounds." data-ex-set='{"#rungs [data-r=\"-4\"]": true}'>
   <div>
     <div class="card" id="rass">
       <p class="label">Tap RASS now</p>
@@ -154,13 +154,13 @@ footer p{margin:0 0 8px}
     </div>
     <div class="card" id="patient">
       <p class="label">What else is true</p>
-      <div class="field"><label for="wt">Weight, kg</label><input id="wt" type="number" inputmode="decimal" min="30" max="250" placeholder="kg"></div>
+      <div class="field"><label for="wt">Weight, kg</label><input id="wt" data-ex="75" type="number" inputmode="decimal" min="30" max="250" placeholder="kg"></div>
       <div class="seg" id="ticks" style="margin-top:0"></div>
       <p class="note" style="margin:10px 0 0">Doses use the weight you enter. In obesity the right weight differs by drug: ask pharmacy.</p>
     </div>
   </div>
   <div>
-    <div id="plan-out"></div>
+    <div id="plan-out" data-ex-out></div>
     <div class="card" id="paralysis">
       <p class="label">If you are asked to paralyse</p>
       <div class="guard" style="margin-top:0">Deep sedation and analgesia first. A paralytic does nothing for awareness or pain.</div>
@@ -462,7 +462,7 @@ function render(){
   $('nmb-dose').textContent = w ? 'Cisatracurium ' + rng2(D.cisB[0]*w, D.cisB[1]*w, 'mg') + ' IV, then ' + sig(D.cisI * w * 60 / 1000) + ' mg/h (3 mcg/kg/min; reported range 0.5–10.2)' : 'Cisatracurium 0.15–0.2 mg/kg IV, then 3 mcg/kg/min (reported range 0.5–10.2)';
   drawDrugs(); drawCam();
 }
-$('rungs').addEventListener('click', function(e){ var b = e.target.closest('[data-r]'); if (b){ st.rass = +b.getAttribute('data-r'); render(); } });
+$('rungs').addEventListener('click', function(e){ var b = e.target.closest('[data-r]'); if (b){ var v = +b.getAttribute('data-r'); st.rass = st.rass === v ? null : v; render(); } });
 $('tseg').addEventListener('click', function(e){ var t = e.target.getAttribute('data-t'); if (t){ st.target = t; render(); } });
 $('rseg').addEventListener('click', function(e){ var t = e.target.getAttribute('data-rs'); if (t){ st.reason = t; render(); } });
 $('ticks').addEventListener('click', function(e){ var k = e.target.getAttribute('data-k'); if (k){ st[k] = !st[k]; render(); } });
@@ -519,7 +519,7 @@ $('findseg').addEventListener('click', function(e){ var f = e.target.getAttribut
 
 /* ---------- Figures ---------- */
 function svg(h, vb){ return '<svg class="fig" viewBox="0 0 350 ' + vb + '" role="img" aria-hidden="true">' + h + '</svg>'; }
-function tx(x, y, s, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" font-size="' + (o.z || 11.5) + '" text-anchor="' + (o.a || 'start') + '" fill="' + (o.f || 'var(--ink)') + '"' + (o.b ? ' font-weight="600"' : '') + ' style="font-family:var(--mono)">' + esc(s) + '</text>'; }
+function tx(x, y, s, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" font-size="' + (o.z || 12) + '" text-anchor="' + (o.a || 'start') + '" fill="' + (o.f || 'var(--ink)') + '"' + (o.b ? ' font-weight="600"' : '') + ' style="font-family:var(--mono)">' + esc(s) + '</text>'; }
 var CP = [['Face',['Relaxed','Tense, frowning','Grimacing']],['Body movement',['None','Guarding, slow','Restless, pulling at tubes']],['Ventilator',['Tolerating','Coughing but tolerating','Fighting the ventilator']],['Muscle tension',['Relaxed','Tense, rigid','Very tense or rigid']]];
 var REC = {gaba:{n:'Propofol, benzodiazepines', x:60, r:'GABA-A', line:'They open the GABA-A chloride channel across the brain. Depth has no ceiling: sedation, then anaesthesia, then apnoea.'},
   a2:{n:'Dexmedetomidine', x:140, r:'α2', line:'It switches off the locus coeruleus, the brainstem\'s arousal centre, through α2 receptors. The result resembles sleep: rousable, breathing largely preserved, heart rate slowed.'},
@@ -527,28 +527,28 @@ var REC = {gaba:{n:'Propofol, benzodiazepines', x:60, r:'GABA-A', line:'They ope
   nmda:{n:'Ketamine', x:300, r:'NMDA', line:'It blocks NMDA receptors: analgesia and dissociation with breathing and blood pressure maintained.'}};
 var FIGS = {
   rec:{t:'Where each drug acts', states:['gaba','a2','mu','nmda'], data:REC, svg:function(k){
-    var h = '<rect x="10" y="78" width="330" height="20" rx="10" fill="var(--fill)" stroke="var(--line)"/>' + tx(175, 142, 'receptors in the neuron membrane', {a:'middle', f:'var(--muted)', z:10.5});
+    var h = '<rect x="10" y="78" width="330" height="20" rx="10" fill="var(--fill)" stroke="var(--line)"/>' + tx(175, 142, 'receptors in the neuron membrane', {a:'middle', f:'var(--muted)', z:12});
     Object.keys(REC).forEach(function(q){ var r = REC[q], on = q === k; h += '<rect x="' + (r.x - 30) + '" y="52" width="60" height="72" rx="10" fill="' + (on ? 'var(--accent)' : 'var(--card)') + '" stroke="' + (on ? 'var(--accent)' : 'var(--muted)') + '" opacity="' + (on ? 1 : 0.8) + '"/>' + tx(r.x, 92, r.r, {a:'middle', b:1, f: on ? 'var(--accent-ink)' : 'var(--ink)', z:12}); });
-    var r = REC[k]; h += '<path d="M' + r.x + ' 22 V46" stroke="var(--accent)" stroke-width="2"/><path d="M' + (r.x - 5) + ' 40 L' + r.x + ' 48 L' + (r.x + 5) + ' 40" fill="none" stroke="var(--accent)" stroke-width="2"/>' + tx(Math.min(Math.max(r.x, 90), 260), 15, r.n, {a:'middle', b:1});
+    var r = REC[k]; h += '<path d="M' + r.x + ' 22 V46" stroke="var(--accent)" stroke-width="2"/><path d="M' + (r.x - 5) + ' 40 L' + r.x + ' 48 L' + (r.x + 5) + ' 40" fill="none" stroke="var(--accent)" stroke-width="2"/>' + tx(Math.min(Math.max(r.x, 104), 260), 15, r.n, {a:'middle', b:1});
     return svg(h, 150); }},
   offset:{t:'Offset after stopping an infusion', states:['h6','h12'], data:{h6:{n:'After 6 hours', line:'After a 6-hour fentanyl infusion the level takes about 200 minutes to halve. Remifentanil takes 3 to 4 minutes however long it ran.', v:200}, h12:{n:'After 12 hours', line:'After 12 hours fentanyl takes about 300 minutes to halve, and it keeps lengthening, unpredictably in organ failure. This is why long infusions wake slowly.', v:300}}, svg:function(k){
     var v = FIGS.offset.data[k].v, sc = 0.8;
     var h = tx(10, 24, 'Fentanyl', {b:1}) + '<rect x="10" y="32" width="' + (v * sc) + '" height="22" rx="5" fill="var(--accent)"/>' + tx(18 + v * sc, 48, v + ' min') +
       tx(10, 88, 'Remifentanil', {b:1}) + '<rect x="10" y="96" width="' + Math.max(4, 3.5 * sc) + '" height="22" rx="2" fill="var(--accent)"/>' + tx(22, 112, '3–4 min') +
-      tx(10, 142, 'Time for the drug level to halve after the infusion stops', {f:'var(--muted)', z:10.5});
-    return svg(h, 150); }},
+      tx(10, 142, 'Time for the drug level to halve', {f:'var(--muted)', z:12}) + tx(10, 158, 'after the infusion stops', {f:'var(--muted)', z:12});
+    return svg(h, 166); }},
   tof:{t:'Train-of-four', states:['t4','t2','t0'], data:{t4:{n:'4 twitches', line:'Four equal twitches: little or no block. The patient can move and breathe.', v:4}, t2:{n:'1–2 twitches', line:'One or two twitches: most receptors are blocked. A common target when the dose is titrated (expert practice).', v:2}, t0:{n:'0 twitches', line:'No twitches: complete block. More drug adds nothing; lower the rate until a twitch returns.', v:0}}, svg:function(k){
-    var v = FIGS.tof.data[k].v, h = tx(10, 18, 'Four stimuli to the ulnar nerve, 0.5 s apart', {f:'var(--muted)', z:10.5});
+    var v = FIGS.tof.data[k].v, h = tx(10, 18, 'Four stimuli to the ulnar nerve, 0.5 s apart', {f:'var(--muted)', z:12});
     for (var n = 0; n < 4; n++){ var on = n < v, ht = on ? 70 - n * (v === 4 ? 0 : 14) : 6; h += '<rect x="' + (50 + n * 70) + '" y="' + (110 - ht) + '" width="34" height="' + ht + '" rx="4" fill="' + (on ? 'var(--accent)' : 'var(--fill)') + '" stroke="var(--line)"/>' + tx(67 + n * 70, 128, String(n + 1), {a:'middle', f:'var(--muted)'}); }
-    h += '<path d="M30 110 H320" stroke="var(--muted)"/>' + tx(175, 146, 'thumb twitches seen', {a:'middle', f:'var(--muted)', z:10.5});
+    h += '<path d="M30 110 H320" stroke="var(--muted)"/>' + tx(175, 146, 'thumb twitches seen', {a:'middle', f:'var(--muted)', z:12});
     return svg(h, 152); }},
   rassfig:{t:'RASS', states:RASS.map(function(r){ return 'r' + r[0]; }), data:(function(){ var o = {}; RASS.forEach(function(r){ o['r' + r[0]] = {n: fmt(r[0]), line: r[1] + (r[2] ? ': ' + r[2].charAt(0).toLowerCase() + r[2].slice(1) + '.' : '.') + (r[0] >= -2 && r[0] <= 1 ? ' Inside the light band.' : r[0] <= -4 ? ' Deep: the CAM-ICU cannot be scored here.' : '')}; }); return o; })(), svg:function(k){
-    var cur = +k.slice(1), h = '<rect x="' + (20 + 3 * 31) + '" y="30" width="' + (4 * 31) + '" height="34" rx="8" fill="var(--okbg)"/>' + tx(20 + 5 * 31, 24, 'light band', {a:'middle', f:'var(--ok)', z:10.5});
-    RASS.forEach(function(r, n){ var x = 20 + n * 31 + 15.5, on = r[0] === cur; h += '<circle cx="' + x + '" cy="47" r="12" fill="' + (on ? 'var(--accent)' : 'var(--card)') + '" stroke="' + (on ? 'var(--accent)' : 'var(--muted)') + '"/>' + tx(x, 51, fmt(r[0]), {a:'middle', z:10.5, b:on, f: on ? 'var(--accent-ink)' : 'var(--ink)'}); });
-    h += tx(20, 84, 'agitated', {f:'var(--muted)', z:10.5}) + tx(330, 84, 'unarousable', {a:'end', f:'var(--muted)', z:10.5});
+    var cur = +k.slice(1), h = '<rect x="' + (20 + 3 * 31) + '" y="30" width="' + (4 * 31) + '" height="34" rx="8" fill="var(--okbg)"/>' + tx(20 + 5 * 31, 24, 'light band', {a:'middle', f:'var(--ok)', z:12});
+    RASS.forEach(function(r, n){ var x = 20 + n * 31 + 15.5, on = r[0] === cur; h += '<circle cx="' + x + '" cy="47" r="12" fill="' + (on ? 'var(--accent)' : 'var(--card)') + '" stroke="' + (on ? 'var(--accent)' : 'var(--muted)') + '"/>' + tx(x, 51, fmt(r[0]), {a:'middle', z:12, b:on, f: on ? 'var(--accent-ink)' : 'var(--ink)'}); });
+    h += tx(20, 84, 'agitated', {f:'var(--muted)', z:12}) + tx(330, 84, 'unarousable', {a:'end', f:'var(--muted)', z:12});
     return svg(h, 92); }},
   cpotfig:{t:'CPOT: pain when the patient cannot tell you', states:['a'], data:{a:{n:'Score', line:'Four domains, each 0 to 2, total 0 to 8. Above 2 is significant pain. For an extubated patient the ventilator row becomes vocalization.'}}, svg:function(){
-    var h = ''; CP.forEach(function(c, n){ var y = 14 + n * 34; h += tx(10, y + 14, c[0], {b:1}) + tx(130, y + 6, '0 ' + c[1][0], {z:10.5, f:'var(--muted)'}) + tx(130, y + 19, '2 ' + c[1][2], {z:10.5}) ; }); return svg(h, 146); }}
+    var h = ''; CP.forEach(function(c, n){ var y = 14 + n * 38; h += tx(10, y + 14, c[0], {b:1}) + tx(130, y + 5, '0 ' + c[1][0], {z:12, f:'var(--muted)'}) + tx(130, y + 20, '2 ' + c[1][2], {z:12}) ; }); return svg(h, 160); }}
 };
 function mountFig(host, id, state){
   var F = FIGS[id];
@@ -617,7 +617,7 @@ $('practice').innerHTML = CASES.map(function(c, n){ return '<div class="card"><p
 $('practice').addEventListener('click', function(e){
   var a = e.target.getAttribute('data-ans'), l = e.target.getAttribute('data-load');
   if (a != null){ var box = $('ans' + a); box.innerHTML = '<p>' + esc(POINT[a]) + '</p>' + planHtml(plan(CASES[a].i), true); box.hidden = false; e.target.hidden = true; }
-  if (l != null){ var i = CASES[l].i; st = {rass:null, target:'light', reason:'nmb', wt:null, intub:true}; Object.keys(i).forEach(function(k){ st[k] = i[k]; }); $('wt').value = $('wt2').value = i.wt; render(); show('t-plan'); window.scrollTo(0, 0); }
+  if (l != null){ if (window.btExample) window.btExample.leave(); var i = CASES[l].i; st = {rass:null, target:'light', reason:'nmb', wt:null, intub:true}; Object.keys(i).forEach(function(k){ st[k] = i[k]; }); $('wt').value = $('wt2').value = i.wt; render(); show('t-plan'); window.scrollTo(0, 0); }
 });
 
 /* ---------- Tabs, pills ---------- */
@@ -639,6 +639,11 @@ render(); drawCauses(); drawCpot(); drawSlide(); fromHash();
 window.__sed = {plan: plan, cam: cam};
 })();
 </script>
+<script id="voice-data">
+/* Two voices for Go deeper (theme.js "Explain for" switch). NUANCE: extra science row; PT_DEEP: say it simply, picture it, check they got it. Text only: no dose or threshold beyond the tool's own cards. */
+var NUANCE = {"learn-pain":"Behavioural pain scales, the CPOT (Gelinas 2006) and the BPS (Payen 2001), were validated in patients who could not self-report, by comparing scores during painful and non-painful care, and underpin the PADIS 'analgesia-first' (analgosedation) approach. A single-centre trial of no sedation with morphine alone (Strom, Lancet 2010) increased days without ventilation, but the larger NONSEDA trial (Olsen, NEJM 2020) found no significant mortality difference between no sedation and light sedation.","learn-depth":"Shehabi (Am J Respir Crit Care Med 2012) found that deep sedation in the first 48 hours was independently associated with delayed extubation and higher mortality, the basis of the 'early light sedation' concept. Kress (NEJM 2000) showed daily interruption of sedative infusions shortened ventilation, establishing that depth must be reassessed daily.","learn-benzo":"Midazolam's active metabolite, alpha-hydroxymidazolam glucuronide, accumulates in kidney failure, and midazolam itself is CYP3A4-dependent, so interacting drugs prolong it. Pandharipande (Anesthesiology 2006) found lorazepam an independent risk factor for transition to delirium.","learn-choice":"Dexmedetomidine acts on alpha-2 receptors in the locus coeruleus and engages the endogenous non-REM sleep pathway, which is why patients stay rousable. MENDS2 (Hughes, NEJM 2021) found no difference from propofol in sepsis with light targets, and SPICE III found no overall mortality difference, although a Bayesian reanalysis (Shehabi, Intensive Care Med 2021) suggested higher 90-day mortality with dexmedetomidine in patients 65 or younger.","learn-prop":"Propofol infusion syndrome is thought to involve inhibition of carnitine palmitoyltransferase I and mitochondrial respiratory chain complexes, impairing fatty acid oxidation; reported risk factors include high doses, long infusions, catecholamines, steroids and low carbohydrate intake. In a cohort of head-injured patients, a Brugada-like ECG (ST elevation in V1 to V3) appeared hours before fatal arrhythmia (Vernooy, Heart Rhythm 2006).","learn-del":"The CAM-ICU (Ely, JAMA 2001) and ICDSC (Bergeron 2001) were validated against expert psychiatric assessment. BRAIN-ICU (Pandharipande, NEJM 2013) found longer delirium was independently associated with worse global cognition at 3 and 12 months.","learn-anti":"In MIND-USA (Girard, NEJM 2018) 89% of patients had hypoactive delirium, so its null result applies most directly to quiet delirium; AID-ICU (2022) also found no significant benefit of haloperidol on days alive and out of hospital. Antipsychotics carry QT-prolonging and extrapyramidal risks that add to the reasons for a stop date.","learn-nmb":"ACURASYS (2010) found lower adjusted 90-day mortality with early cisatracurium in severe ARDS, but ROSE (2019), whose controls were lightly sedated rather than deeply sedated, found no difference, suggesting part of the earlier benefit reflected deep sedation in the control arm. Train-of-four monitoring tracks the depth of block, not the depth of sedation."};
+var PT_DEEP = {"learn-pain":["When your loved one cannot speak, they may still be in pain from tubes, injuries or being moved. Pain can look like restlessness or fighting the breathing machine. The team checks for pain using their face and body movements and treats it first, which often means they need less sleep medicine.","It is like a baby crying: you check if they are hungry or hurting before assuming they just need to sleep.","\"What signs might show that your loved one is in pain even if they cannot speak?\""],"learn-depth":["Your loved one is given just enough medicine to be calm and comfortable, but not deeply asleep. Lighter sleep helps them breathe more on their own and get off the breathing machine sooner. Deep sleep is only used when there is a specific reason.","It is like a dimmer switch rather than an on-off switch: we turn it down just enough.","\"Why might your loved one sometimes open their eyes or respond while on the breathing machine?\""],"learn-benzo":["Some calming medicines called benzodiazepines build up in body fat over time. When they are stopped, they can keep working for a long time, making it hard to wake up. They are also linked to confusion, so the team often prefers other medicines.","It is like a sponge that soaks up water and keeps dripping long after you turn off the tap.","\"Why might the team choose a different sleep medicine instead of a benzodiazepine?\""],"learn-choice":["The team chooses a sleep medicine based on how deeply your loved one needs to rest. One medicine keeps them calm but easy to wake, more like natural sleep. Another is used when deeper sleep is needed.","It is like choosing between a light blanket and a heavy one, depending on how cold the night is.","\"Why might the team switch your loved one's sleep medicine?\""],"learn-prop":["Propofol is a common sleep medicine in the ICU. Very rarely, at high doses for a long time, it can harm the heart and muscles. The team watches blood tests and switches medicines if warning signs appear.","It is like an engine running too long on the wrong fuel: it works fine at first, but strains if pushed too hard for too long.","\"Why does the team check blood tests while your loved one is on propofol?\""],"learn-del":["Delirium is a sudden confusion that can happen to very sick patients. It can look like restlessness, or more often, just being quiet and drowsy. The team tests your loved one's attention every day to catch it and look for causes they can fix.","It is like a radio slipping off the station: sometimes it is loud static, but often it just goes quiet.","\"Besides restlessness, what else can delirium look like?\""],"learn-anti":["Antipsychotic medicines can calm severe agitation or frightening thoughts, but they do not cure delirium or make it end sooner. The team uses them only when agitation is dangerous or very distressing. They usually should be stopped before your loved one goes home.","It is like turning down a fire alarm: it quiets the noise but does not put out the fire.","\"Before going home, can you ask whether any new calming medicines should be stopped?\""],"learn-nmb":["Sometimes the team gives a medicine that stops all muscle movement to help the lungs. It does not put the person to sleep or block pain, so sleep and pain medicine are given with it. Your loved one may look completely still but is kept asleep and comfortable.","It is like unplugging a keyboard: the computer still runs, but it cannot type anything.","\"Why does the team keep giving sleep medicine even though your loved one cannot move?\""]};
+</script>
 <script id="deeper-data">
 /* Go deeper: mechanism, rationale and the common trap for each Learn chapter. Text only; no doses or thresholds beyond the tool's own. */
 (function(){ var D = {
@@ -651,7 +656,7 @@ window.__sed = {plan: plan, cam: cam};
 "learn-anti": [["Mechanism", "Antipsychotics block dopamine receptors and reduce agitation and distressing perceptions. They do not correct the illness, drug effect or sleep loss that produced the delirium."], ["Why it matters", "In placebo-controlled trials haloperidol and ziprasidone did not shorten delirium, so the 2018 guideline advised against routine use and the 2025 update could not recommend for or against. In practice they are kept for symptoms that distress or endanger the patient."], ["Common trap", "The drug started for one bad night is still prescribed at discharge. Give every antipsychotic a stop date."]],
 "learn-nmb": [["Mechanism", "Neuromuscular blockers occupy the acetylcholine receptor on muscle so the nerve signal cannot trigger contraction. They do not cross into the brain: awareness and pain are untouched."], ["Why it matters", "Every sign used to judge sedation depends on muscle. Once the patient is paralysed those signs are gone, so depth is secured beforehand and, in usual practice, sedation is not reduced while the block is on."], ["Common trap", "Turning sedation down because the paralysed patient looks comfortable."]]
 };
-  function add(){ Object.keys(D).forEach(function(id){ var host = document.getElementById(id); if (!host || host.querySelector(":scope > .deeper")) return; var d = document.createElement("details"); d.className = "deeper"; d.innerHTML = "<summary>Go deeper: mechanism and rationale</summary><div class=\"dpx\">" + D[id].map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>"; host.appendChild(d); }); }
+  function add(){ Object.keys(D).forEach(function(id){ var host = document.getElementById(id); if (!host || host.querySelector(":scope > .deeper")) return; var d = document.createElement("details"); d.className = "deeper"; var rows = D[id].concat(window.NUANCE && NUANCE[id] ? [["The nuance", NUANCE[id]]] : []), P = window.PT_DEEP && PT_DEEP[id]; d.innerHTML = "<summary>" + (P ? "<span data-v=\"sci\">Go deeper: mechanism and rationale</span><span data-v=\"pt\">Explain it to a patient</span>" : "Go deeper: mechanism and rationale") + "</summary><div class=\"dpx\"" + (P ? " data-v=\"sci\"" : "") + ">" + rows.map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>" + (P ? "<div class=\"dpx\" data-v=\"pt\">" + [["Say it simply", P[0]], ["Picture it", P[1]], ["Check they got it", P[2]]].map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>" : ""); host.appendChild(d); }); }
   add();
 })();
 </script>
