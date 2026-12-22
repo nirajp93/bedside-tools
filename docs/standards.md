@@ -23,7 +23,9 @@ design and content audits ([workflow.md](workflow.md)).
    in the same pull request, not into the tool. **[checked: hardcoded colours, undefined names]**
 4. No theme code: no `prefers-color-scheme`, no theme `localStorage`, no toggle. `theme.js` adds the
    Auto / Light / Dark control to the end of the tool's `<footer>`, so every tool needs a `<footer>`. **[checked]**
-5. Any new site-wide setting (text size, units) goes in `theme.js`, so one change reaches every tool.
+5. Any new site-wide setting (text size, units) goes in `theme.js`, so one change reaches every tool. The
+   Science / Patient explanation switch is one: a tool only marks content `data-v="sci"` / `data-v="pt"` and
+   places `<div data-voice-switch></div>` (see teaching.md).
 
 ## Fonts
 
@@ -39,6 +41,17 @@ the Latin subset (≥ ≤ → Δ β, subscripts) fall back to the system font; t
 
 `theme.js` adds the manifest and icons and registers `/sw.js`; the home page saves every `live: true` tool.
 A tool adds nothing for this and must work with no connection after one load. **[checked: offline pass]**
+When a newer copy of an open page arrives after the reader has started using it, `theme.js` shows an
+"This page has been updated · Reload" bar instead of waiting silently for the next visit.
+
+## Number entry
+
+`theme.js` makes typed numbers safe on every page; a tool reads `box.value` as usual and adds no code of its own.
+A decimal comma in a decimal or numeric box reads as a point ("6,5" is 6.5); a comma before exactly three digits
+("1,200") is a thousands separator. A `data-lab` box holding a typed value outside that lab's plausible range (the
+range in `labs.js`) reads as blank, so the tool shows its "enter a value" state, and the box says "Check this
+value" with the range. So every box that takes a lab value should carry its `data-lab` key, even on a tool with no
+Import labs button. Never parse a value with `parseInt` on a decimal field. **[checked: page check]**
 
 ## Design
 

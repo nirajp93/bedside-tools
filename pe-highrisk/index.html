@@ -152,7 +152,7 @@ footer p{margin:0 0 8px}
   <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
 </div>
 
-<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool">
+<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool" data-example="57-year-old, 85 kg, PE on CT with a dilated RV and raised troponin; systolic 82 for 30 minutes despite fluid, lactate 3.8, no bleeding risks; catheter team on site, reperfusion expected within hours." data-ex-set='{"[data-t=rv]": true, "[data-t=bio]": true, "[data-t=ctyes]": true, "[data-t=x_cath]": true, "[data-t=soon]": true, "#hemoseg [data-v=pers]": true}'>
   <div id="inputs">
   <div class="card" id="category">
     <p class="label">Category</p>
@@ -163,10 +163,10 @@ footer p{margin:0 0 8px}
     <p class="label">Blood pressure and perfusion</p>
     <div class="states wrapit" id="hemoseg" role="group" aria-label="Blood pressure"></div>
     <div class="grid">
-      <div class="field"><label for="sbp">Systolic BP (mmHg)</label><input id="sbp" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="map">MAP (mmHg)</label><input id="map" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="lac">Lactate (mmol/L)</label><input id="lac" data-lab="lac" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="wt">Weight (kg)</label><input id="wt" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="sbp">Systolic BP (mmHg)</label><input id="sbp" data-ex="82" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="map">MAP (mmHg)</label><input id="map" data-ex="60" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="lac">Lactate (mmol/L)</label><input id="lac" data-ex="3.8" data-lab="lac" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="wt">Weight (kg)</label><input id="wt" data-ex="85" inputmode="decimal" autocomplete="off"></div>
     </div>
     <div class="checks one" id="ticks-h"></div>
   </div>
@@ -195,7 +195,7 @@ footer p{margin:0 0 8px}
     <div class="checks one" id="ticks-x"></div>
   </div>
   </div>
-  <div id="out"></div>
+  <div id="out" data-ex-out></div>
 </div>
 
 <div class="panel" id="p-learn" role="tabpanel" aria-labelledby="t-learn">
@@ -769,10 +769,15 @@ function caseInput(c){ var inp = {pick: '', hemo: 'held', resp: 'air'}; Object.k
 $('practice').addEventListener('click', function(e){
   var a = e.target.getAttribute('data-ans'), l = e.target.getAttribute('data-load');
   if (a != null){ var c = CASES[a], box = $('ans' + a), b = build(caseInput(c)); box.innerHTML = '<p>' + esc(c.p) + '</p>' + b.html.replace(/ id="[^"]*"/g, ''); box.hidden = false; e.target.hidden = true; }
-  if (l != null){ var c2 = CASES[l]; st = {pick: c2.i.pick || '', hemo: c2.i.hemo || 'held', resp: c2.i.resp || 'air', t: {}}; ALLT.forEach(function(t){ if (c2.i[t[0]]) st.t[t[0]] = true; }); drawInputs(); NUMS.forEach(function(k){ $(k).value = c2.i[k] != null ? c2.i[k] : ''; }); render(); show('t-tool'); window.scrollTo(0, 0); }
+  if (l != null){ if (window.btExample) window.btExample.leave(); var c2 = CASES[l]; st = {pick: c2.i.pick || '', hemo: c2.i.hemo || 'held', resp: c2.i.resp || 'air', t: {}}; ALLT.forEach(function(t){ if (c2.i[t[0]]) st.t[t[0]] = true; }); drawInputs(); NUMS.forEach(function(k){ $(k).value = c2.i[k] != null ? c2.i[k] : ''; }); render(); show('t-tool'); window.scrollTo(0, 0); }
 });
 drawInputs(); render(); fromHash();
 })();
+</script>
+<script id="voice-data">
+/* Two voices for Go deeper (theme.js "Explain for" switch). NUANCE: extra science row; PT_DEEP: say it simply, picture it, check they got it. Text only: no dose or threshold beyond the tool's own cards. */
+var NUANCE = {"learn-spiral":"The thin right ventricle is perfused during both systole and diastole under normal conditions, but when its pressure rises, systolic coronary flow falls and perfusion becomes dependent on the aortic-to-RV pressure gradient. This is why systemic vasopressors can help restore RV perfusion and interrupt the ischemic spiral.","learn-septum":"Ventricular interdependence works through both the shared septum and the fixed pericardial volume: a D-shaped left ventricle on short-axis echo shows the septal shift. Diastolic interaction dominates, so left ventricular preload falls even when its own contractility is normal.","learn-tube":"Pulmonary vascular resistance is lowest near functional residual capacity; positive-pressure ventilation and high lung volumes compress alveolar vessels and raise it, while hypercapnia and hypoxemia add vasoconstriction. Sympathetic tone that supports the failing RV is also blunted by induction agents.","learn-echo":"McConnell's sign, regional RV free-wall akinesis with apical sparing, was highly specific but only moderately sensitive for acute PE in early series, though right ventricular infarction can mimic it, and the 60/60 sign (short pulmonary acceleration time with a modest tricuspid gradient) can also suggest acute rather than chronic pressure overload.","learn-options":"Alteplase converts plasminogen to plasmin both in the clot and in circulation, which explains systemic fibrinogenolysis and bleeding; fibrin selectivity is relative, not absolute. Catheter-directed approaches aim to concentrate drug or mechanical action within the clot to limit systemic exposure.","trials":"PEITHO, in normotensive intermediate-high-risk PE, showed fewer hemodynamic decompensations with tenecteplase but more major and intracranial bleeding, with no clear mortality benefit. That trade-off frames why lysis is reserved for those at higher risk."};
+var PT_DEEP = {"learn-spiral":["A large clot blocks blood flow from the right side of the heart to the lungs. The right side strains and weakens, so less blood reaches the rest of the body, and that can get worse quickly.","Like a pump trying to push water through a blocked hose: it works harder, tires out, and the flow downstream drops.","\"Why might the team act quickly even if your blood pressure looks okay right now?\""],"learn-septum":["The two sides of the heart share a wall and a sac. When the right side swells from the clot, it squeezes the left side so it can't fill properly, which is why extra fluid doesn't always help.","Two balloons in one small bag: when one swells, the other gets squeezed.","\"Why might the team give only small amounts of IV fluid?\""],"learn-tube":["Putting someone on a breathing machine during a big lung clot can strain the heart further, so the team tries hard to avoid it and gets heart-support medicines ready first if it's needed.","Like asking a tired runner to carry an extra load at the worst moment.","\"Why might the team use high-flow oxygen first rather than a breathing tube?\""],"learn-echo":["An ultrasound of the heart shows if the right side is stretched and struggling. It helps the team decide quickly how serious the clot is when you're too unwell for other scans.","Like checking a tire for bulging when you can't see the nail.","\"What does the heart ultrasound tell the team about the clot?\""],"learn-options":["There are several ways to clear a large clot: clot-dissolving medicine, a thin tube that removes or dissolves the clot directly, surgery, or a machine that does the work of the heart and lungs for a while. Each has its own bleeding risk.","Like clearing a blocked drain: you can pour in a cleaner, send in a snake, or open the pipe.","\"What is the main risk of clot-dissolving medicine?\""],"trials":["Most studies of clot treatments included people who were less sick, because the sickest patients need help too fast to study. So doctors combine the evidence with what they see in you.","Like a map that is detailed for the main roads and sketchier for the back roads.","\"Why can't the team give you an exact number for how well each option works?\""]};
 </script>
 <script id="deeper-data">
 /* Go deeper: mechanism, rationale and the common trap for each Learn chapter. Text only; no doses or thresholds beyond the tool's own. */
@@ -784,7 +789,7 @@ drawInputs(); render(); fromHash();
 "learn-options": [["Mechanism", "Systemic lysis dissolves clot throughout the lungs within hours but also breaks down circulating fibrinogen everywhere. Catheter-directed lysis puts a small dose into the clot. Mechanical thrombectomy pulls clot out without a drug. Surgery removes it under direct vision. VA-ECMO bypasses the right heart and lungs while the clot is dealt with."], ["Why it matters", "The grades rise with severity: may be considered in D, reasonable in E1. In E2, lysis and ECMO are reasonable; surgery is not recommended unless the patient is on circulatory support, and catheter therapy is not graded. In cardiac arrest with confirmed PE, AHA 2025 rates surgical or percutaneous embolectomy as reasonable (2a). The bleeding risk and what the hospital can do decide between options of the same grade."], ["Common trap", "Treating catheter-directed lysis as drug-free. It still gives alteplase, so with an absolute contraindication a mechanical option or surgery comes first."]],
 "trials": [["Mechanism", "Most reperfusion trials enrolled patients with normal blood pressure, because shock is rare and too urgent to randomize. Their endpoints are often the RV/LV ratio or a composite driven by decompensation rather than death."], ["Why it matters", "Recommendations for categories D and E rest largely on physiology, small trials and observational data, which is why most are graded 2a or 2b and why the response team's judgment matters."], ["Common trap", "Reading a fall in the RV/LV ratio as proof of fewer deaths. No catheter trial has yet shown lower mortality."]]
 };
-  function add(){ Object.keys(D).forEach(function(id){ var c = document.getElementById(id); if (!c || c.querySelector(":scope > .deeper")) return; var d = document.createElement("details"); d.className = "deeper"; d.innerHTML = "<summary>Go deeper: mechanism and rationale</summary><div class=\"dpx\">" + D[id].map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>"; c.appendChild(d); }); }
+  function add(){ Object.keys(D).forEach(function(id){ var c = document.getElementById(id); if (!c || c.querySelector(":scope > .deeper")) return; var d = document.createElement("details"); d.className = "deeper"; var rows = D[id].concat(window.NUANCE && NUANCE[id] ? [["The nuance", NUANCE[id]]] : []), P = window.PT_DEEP && PT_DEEP[id]; d.innerHTML = "<summary>" + (P ? "<span data-v=\"sci\">Go deeper: mechanism and rationale</span><span data-v=\"pt\">Explain it to a patient</span>" : "Go deeper: mechanism and rationale") + "</summary><div class=\"dpx\"" + (P ? " data-v=\"sci\"" : "") + ">" + rows.map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>" + (P ? "<div class=\"dpx\" data-v=\"pt\">" + [["Say it simply", P[0]], ["Picture it", P[1]], ["Check they got it", P[2]]].map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>" : ""); c.appendChild(d); }); }
   add();
 })();
 </script>
