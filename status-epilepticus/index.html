@@ -717,7 +717,7 @@ function wave(e){
     if (e.plus && e.pat !== 'sw') y += 5 * Math.sin(t * 88);
     p += (x ? 'L' : 'M') + r1(X0 + x / n * W) + ' ' + r1(mid + y);
   }
-  var h = ''; for (var k = 0; k <= secs; k++){ var gx = X0 + k * W / secs; h += '<path d="M' + r1(gx) + ' 14 V110" stroke="var(--line)"/>' + tx(gx, 126, k + (k === secs ? ' s' : ''), {a:k === secs ? 'end' : k ? 'middle' : 'start', z:10.5, f:'var(--muted)'}); }
+  var h = ''; for (var k = 0; k <= secs; k++){ var gx = X0 + k * W / secs; h += '<path d="M' + r1(gx) + ' 14 V110" stroke="var(--line)"/>' + tx(gx, 126, k + (k === secs ? ' s' : ''), {a:k === secs ? 'end' : k ? 'middle' : 'start', f:'var(--muted)'}); }
   return svg(h + '<path d="' + p + '" fill="none" stroke="var(--accent)" stroke-width="1.6"/>', 132);
 }
 function eegHtml(e){
@@ -817,15 +817,15 @@ var FIGS = {
     tc:{n:'Convulsive', line:'Treat at 5 minutes. Lasting injury becomes likely from about 30.', a:5, b:30}, foc:{n:'Focal, awareness impaired', line:'Treat at 10 minutes. Lasting injury becomes a concern after 60 minutes or more.', a:10, b:60}, abs:{n:'Absence', line:'Treat at 10 to 15 minutes. When injury begins is not known.', a:10, b:null}}, svg:function(k){
     var d = FIGS.clock.data[k], X = function(m){ return 20 + m * 4.4; }, end = X(70), h = '<rect x="20" y="40" width="' + r1(X(d.a) - 20) + '" height="30" fill="var(--fill)"/><rect x="' + r1(X(d.a)) + '" y="40" width="' + r1((d.b ? X(d.b) : end) - X(d.a)) + '" height="30" fill="var(--warn)" opacity="0.55"/>' + (d.b ? '<rect x="' + r1(X(d.b)) + '" y="40" width="' + r1(end - X(d.b)) + '" height="30" fill="var(--bad)"/>' : '');
     h += tx(X(d.a), 30, 't1: treat', {b:1}) + (d.b ? tx(X(d.b), 94, 't2: injury', {a:d.b > 50 ? 'end' : 'middle', b:1, f:'var(--bad)'}) : tx(200, 94, 't2 not known', {a:'middle', f:'var(--muted)'}));
-    [0, 15, 30, 45, 60].forEach(function(m){ h += '<path d="M' + r1(X(m)) + ' 70 v8" stroke="var(--muted)"/>' + tx(X(m), 122, m, {a:'middle', z:10.5, f:'var(--muted)'}); });
-    return svg(h + tx(334, 122, 'min', {a:'end', z:10.5, f:'var(--muted)'}), 130); }},
+    [0, 15, 30, 45, 60].forEach(function(m){ h += '<path d="M' + r1(X(m)) + ' 70 v8" stroke="var(--muted)"/>' + tx(X(m), 122, m, {a:'middle', f:'var(--muted)'}); });
+    return svg(h + tx(334, 122, 'min', {a:'end', f:'var(--muted)'}), 130); }},
   target:{t:'Where each drug acts', states:['gaba','na','sv','nmda'], data:{
     gaba:{n:'GABA-A', line:'Benzodiazepines, propofol, phenobarbital and pentobarbital all strengthen the brake. They share a target, so resistance to one makes the others work harder.', d:['lorazepam, midazolam','propofol','phenobarbital, pentobarbital']},
     na:{n:'Sodium channel', line:'Fosphenytoin and lacosamide keep sodium channels shut, so neurons cannot fire in long runs. Valproate does this in part. The heart uses sodium channels too: watch the ECG.', d:['fosphenytoin','lacosamide','valproate, in part']},
     sv:{n:'SV2A', line:'Levetiracetam binds a protein on the vesicles that release transmitter. Few interactions, little effect on blood pressure.', d:['levetiracetam']},
     nmda:{n:'NMDA', line:'Ketamine blocks the accelerator. It is the one infusion here that does not depend on GABA-A receptors.', d:['ketamine']}}, svg:function(k){
     var on = function(q){ return k === q; }, c = function(q){ return on(q) ? 'var(--accent)' : 'var(--muted)'; }, op = function(q){ return on(q) ? 1 : 0.75; };
-    var h = '<path d="M110 8 V52 Q60 60 60 96 H250 Q250 60 200 52 V8" fill="var(--fill)" stroke="var(--muted)"/><path d="M50 150 H260 V196 H50 Z" fill="var(--fill)" stroke="var(--muted)"/>' + tx(155, 126, 'gap', {a:'middle', z:10.5, f:'var(--muted)'});
+    var h = '<path d="M110 8 V52 Q60 60 60 96 H250 Q250 60 200 52 V8" fill="var(--fill)" stroke="var(--muted)"/><path d="M50 150 H260 V196 H50 Z" fill="var(--fill)" stroke="var(--muted)"/>' + tx(155, 126, 'gap', {a:'middle', f:'var(--muted)'});
     h += '<g opacity="' + op('na') + '"><rect x="102" y="20" width="16" height="20" rx="4" fill="' + c('na') + '"/>' + tx(96, 34, 'Na channel', {a:'end', b:on('na'), f:c('na')}) + '</g>';
     h += '<g opacity="' + op('sv') + '">' + [120, 155, 190].map(function(x){ return '<circle cx="' + x + '" cy="80" r="9" fill="none" stroke="' + c('sv') + '" stroke-width="3"/>'; }).join('') + tx(258, 84, 'SV2A', {b:on('sv'), f:c('sv')}) + '</g>';
     h += '<g opacity="' + op('gaba') + '">' + rec(100, 150, c('gaba')) + tx(100, 184, 'GABA-A', {a:'middle', b:on('gaba'), f:c('gaba')}) + '</g><g opacity="' + op('nmda') + '">' + rec(210, 150, c('nmda')) + tx(210, 184, 'NMDA', {a:'middle', b:on('nmda'), f:c('nmda')}) + '</g>';
