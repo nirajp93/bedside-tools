@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en" data-ds="2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toxidromes and overdoses · bedside.tools</title>
+<meta name="description" content="Recognize the toxidrome from the signs, then treat: acetaminophen nomogram and acetylcysteine, salicylate, toxic alcohols, wide QRS, and drug-induced hyperthermia.">
+<script src="/theme.js"></script>
+<script id="voice-data">
+/* Two voices for Go deeper (theme.js "Explain for" switch). Text only: no dose or threshold beyond the tool's own cards. */
+var NUANCE = {"learn-rec":"Many drugs hit several receptors. Tricyclics block muscarinic, alpha and sodium channels at once, so an anticholinergic picture with low pressure or a wide QRS suggests one.","learn-ap":"NAPQI forms mostly around the central vein, where CYP2E1 is densest, so injury is centrilobular. Long-term alcohol use, fasting and enzyme-inducing drugs may raise the risk, but the nomogram is not adjusted for them.","learn-sa":"Protein binding saturates and clearance becomes zero order as the level rises, so a small extra dose or a small fall in kidney function can raise the level a great deal.","learn-al":"Ethanol competes for the same enzyme. A patient who also drank ethanol can stay without acidosis for hours, until the ethanol is gone.","learn-qrs":"The terminal 40 ms of the QRS turns rightward first, which is why a tall terminal R wave in aVR can appear early.","learn-cl":"Reflexes and clonus are usually stronger in the legs than in the arms. When truncal rigidity becomes severe, clonus may no longer be seen.","narrow":"Tests rule out best when timed: a first acetaminophen or salicylate level drawn too early can be falsely reassuring.","trials":"SNAP's main outcome was vomiting or needing an antiemetic, not liver injury, so it supports how to give acetylcysteine more than how long."};
+var PT_DEEP = {"learn-rec":["Medicines work by switching certain signals in the body up or down. Too much pushes one signal far too hard, and that causes a recognizable set of signs.","It is like a volume knob stuck at full, or at zero.","Ask them: why does the team look at your eyes and skin before the blood tests are back? They should say the signs point to which medicine it was."],"learn-ap":["Your liver breaks down acetaminophen safely until it is overloaded. Then a harmful by-product builds up. The drip gives your liver what it needs to clear it.","It is like a sink that drains well until the drain is blocked, and the treatment clears the drain.","Ask them: why do you need treatment if you feel fine? They should say the harm to the liver shows up later."],"learn-sa":["Too much aspirin makes the blood acidic, and it also makes you breathe fast. The fast breathing helps protect your brain.","It is like bailing water out of a leaking boat: it works only while you keep going.","Ask them: why are we careful with sleeping medicines right now? They should say slower breathing could make things worse."],"learn-al":["These liquids become dangerous when the body turns them into acid. The medicine blocks that step, and dialysis can clean out the acid already made.","It is like stopping a factory from making a harmful product, then clearing what has already been delivered.","Ask them: why start treatment before the test is back? They should say the harm builds up while we wait."],"learn-qrs":["Some medicines slow the heart's electrical signal. We can see it on the heart tracing and treat it through a drip.","It is like traffic slowing on a road with lanes closed. The treatment opens the lanes.","Ask them: why do we keep repeating the heart tracing? They should say it shows whether the signal is slowing or getting better."],"learn-cl":["Some medicines can cause fever, stiffness and confusion. The way the muscles jump or stiffen helps us tell which medicine is responsible.","One is like a spring that keeps bouncing. The other is like bending a lead pipe.","Ask them: which medicines should you tell every doctor about from now on? They should name the one that caused this."],"narrow":["We start with quick tests that look for problems we can treat right away, then narrow down the cause.","It is like checking the smoke, the stove and the wiring before opening up the walls.","Ask them: why might we treat before we are sure? They should say some treatments work best early."],"trials":["For many poisonings there are no large studies, so doctors rely on experience shared by many hospitals and poison centers.","It is like using a map drawn by many travelers rather than a satellite photo.","Ask them: who else is helping with your care? They should mention the poison center."]};
+</script>
+<style>
+:root{--bg:#F6F8F8; --card:#FFFFFF; --ink:#13191B; --muted:#505A5D; --line:#DCE2E3; --accent:#00708A; --warn:#9A3B00; --warnbg:#FFF6EC}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:var(--fs-base);line-height:1.5}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+a{color:var(--accent)}
+button{font:inherit;color:inherit}
+.back{font-size:var(--fs-ui);text-decoration:none;display:inline-block;min-height:44px;line-height:44px}
+h1{font-size:var(--fs-2xl);margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:var(--fs-lg);margin:0}
+h3{font-size:var(--fs-md);margin:0}
+.purpose{color:var(--muted);margin:0 0 16px}
+.mono{font-family:var(--mono)}
+.label{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:16px;margin:0 0 14px;display:flex;flex-direction:column;gap:12px}
+.card p{margin:0}
+.muted{color:var(--muted);font-size:var(--fs-ui)}
+.tier{display:inline-block;font-family:var(--mono);font-size:var(--fs-xs);border:1px solid var(--line);border-radius:var(--r-pill);padding:1px 8px;color:var(--muted);vertical-align:1px}
+.guard b{color:var(--warn)}
+.note{background:var(--fill);border-radius:var(--r-ctl);padding:10px 12px;font-size:var(--fs-ui)}
+ul.plain{margin:0;padding-left:20px}
+ul.plain li{margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:var(--fs-ui)}
+th{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-weight:500}
+td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.tblwrap{overflow-x:auto}
+details.more{border-top:1px solid var(--line);padding-top:4px}
+details.more summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:var(--fs-ui);min-height:44px;line-height:44px}
+details.more p,details.more li{font-size:var(--fs-ui)}
+details.more p{margin:0 0 8px}
+details.jump{border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);margin:0 0 14px}
+details.jump summary{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 14px;font-size:var(--fs-ui);cursor:pointer;list-style:none}
+details.jump summary::-webkit-details-marker{display:none}
+details.jump summary span:last-child{color:var(--accent);font-weight:600}
+.gal{padding:0 12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{min-height:56px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);padding:8px;font-size:var(--fs-ui);text-align:left;cursor:pointer;line-height:1.3}
+.tile b{display:block}
+.tile small{color:var(--muted);font-size:var(--fs-xs)}
+.tile[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.step{display:grid;gap:6px}
+.step .hd{font-size:var(--fs-ui);font-weight:600}
+.step .hd i{font-style:normal;font-family:var(--mono);color:var(--muted);margin-right:8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg.three{grid-template-columns:1fr 1fr 1fr}
+.seg button,.ctx button{min-height:44px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);font-size:var(--fs-ui);padding:4px 8px;cursor:pointer;line-height:1.25}
+.ctx{display:flex;flex-wrap:wrap;gap:6px}
+.ctx button{border-radius:var(--r-pill);padding:0 14px;font-size:var(--fs-sm)}
+.seg button[aria-pressed=true],.ctx button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nums label{display:grid;gap:4px;font-size:var(--fs-sm);color:var(--muted)}
+.nums input{min-height:44px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font-family:var(--mono);font-size:var(--fs-base);padding:0 10px;width:100%}
+.derived{font-family:var(--mono);font-size:var(--fs-sm);color:var(--muted)}
+.dxlist{display:grid;gap:8px;margin:0 0 14px}
+.dx{border:1px solid var(--line);border-radius:var(--r-ctl);padding:10px 12px;background:var(--card);display:grid;gap:2px}
+.dx .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.dx b{font-size:var(--fs-md)}
+.dx .st{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.dx.lik{border-color:var(--accent)}
+.dx.lik .st{color:var(--accent)}
+.dx.less b{color:var(--muted)}
+.dx small{font-size:var(--fs-sm);color:var(--ink);line-height:1.4}
+.answer{border-color:var(--accent)}
+.big{font-size:var(--fs-xl);font-weight:600;line-height:1.3}
+.acts{margin:0;padding-left:20px;display:grid;gap:8px}
+.acts li{font-size:var(--fs-md)}
+.why{font-size:var(--fs-ui)}
+.why b{font-weight:600}
+.btn{min-height:44px;padding:0 18px;border:1px solid var(--accent);border-radius:var(--r-pill);background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:var(--fs-ui);cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--accent)}
+.bad{border-color:var(--bad)}
+.bad .label{color:var(--bad)}
+.alarm{border:1px solid var(--bad);background:var(--badbg);border-radius:var(--r-ctl);padding:12px;display:grid;gap:6px}
+.alarm .label{color:var(--bad)}
+.alarm p{margin:0;font-size:var(--fs-md)}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fchip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--fill);color:var(--ink);font:inherit;font-size:var(--fs-ui);cursor:pointer;text-align:left}
+.fchip svg{flex:none;color:var(--accent)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 16px 12px;margin:0 -16px;scrollbar-width:none}
+.chips a{flex:none;min-height:44px;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--card);padding:0 14px;font-size:var(--fs-sm);text-decoration:none;color:var(--ink)}
+.ref .card,.chap{scroll-margin-top:70px}
+.pgrid{display:grid;gap:6px}
+.prow{display:grid;grid-template-columns:1.25fr repeat(5,1fr);gap:4px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);padding:6px 8px;min-height:44px;cursor:pointer;font-size:var(--fs-sm)}
+.prow.h{border:0;background:none;cursor:default;font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:0 8px;min-height:0}
+.prow b{font-size:var(--fs-sm)}
+.prow span{font-family:var(--mono);text-align:center}
+.prow[aria-expanded=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.pout{font-size:var(--fs-ui);border-left:3px solid var(--accent);padding:2px 0 2px 12px}
+.pout:empty{display:none}
+section.view{display:none;padding:4px 0 8px}
+section.view.on{display:block}
+nav.tabs{position:sticky;top:var(--bt-bar,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:16px}
+nav.tabs .wrap{display:flex;padding:0;overflow-x:auto;scrollbar-width:none;gap:4px}
+nav.tabs button{flex:1 0 auto;min-width:0;min-height:44px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;border-radius:0;padding:0 12px;font:inherit;font-size:var(--fs-md);font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+footer{margin-top:24px;padding:16px 0 8px;border-top:1px solid var(--line);font-size:var(--fs-xs);color:var(--muted);line-height:1.6}
+footer p{margin:0 0 6px}
+footer strong{color:var(--ink)}
+.fig{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
+.fig text{font-family:var(--mono)}
+.states{display:flex;gap:6px;overflow-x:auto;margin:10px -16px;padding:2px 16px 6px;scrollbar-width:none}
+.states::-webkit-scrollbar{display:none}
+.sbtn{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-ui);cursor:pointer;white-space:nowrap}
+.sbtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.line1{font-size:var(--fs-md);margin:10px 0 0}
+.labs6{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.lab{background:var(--fill);border-radius:var(--r-ctl);padding:6px 8px}
+.lab span{display:block;font-size:var(--fs-xs);color:var(--muted)}
+.lab b{font-family:var(--mono);font-size:var(--fs-sm)}
+.fscrim{position:fixed;inset:0;background:var(--scrim);z-index:30}
+.fsheet{position:fixed;left:0;right:0;bottom:0;z-index:31;max-height:90vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:8px 16px 24px;max-width:560px;margin:0 auto}
+.fsheethead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fxbtn{min-height:44px;min-width:44px;border:0;background:transparent;color:var(--accent);font:inherit;font-weight:600;cursor:pointer}
+.lpills{position:sticky;top:var(--bt-bar,0px);z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;margin:0 -16px 12px;padding:8px 16px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.lpills::-webkit-scrollbar{display:none}
+.lpill{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--card);color:var(--muted);font:inherit;font-size:var(--fs-ui);cursor:pointer;white-space:nowrap}
+.card.chap{display:block}
+.card.chap>*+*{margin-top:10px}
+.lead{font-size:var(--fs-ui);color:var(--muted);margin:0}
+.cause{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:var(--fs-md)}
+.cause small{color:var(--ink);font-size:var(--fs-sm);text-align:right;flex:0 1 52%}
+.cause.out span{color:var(--muted);text-decoration:line-through}
+.cause.less span{color:var(--muted)}
+.cause.fav span{font-weight:700}
+.cause.fav span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:8px}
+.zs{display:flex;gap:2px;height:8px;margin-top:8px}
+.zs i{display:block;border-radius:var(--r-pill);background:var(--line);flex:1}
+.zs i.on{background:var(--accent)}
+.zt{font-family:var(--mono);font-size:var(--fs-xs);margin:4px 0 0}
+.sl{margin-top:8px}
+.sl label{display:flex;justify-content:space-between;font-size:var(--fs-sm);color:var(--muted)}
+.sl label b{font-family:var(--mono);color:var(--ink)}
+.sl input[type=range]{width:100%;min-height:44px;accent-color:var(--accent)}
+.dp{margin-top:10px;border:1px solid var(--line);border-radius:var(--r-ctl);padding:2px 12px;background:var(--card)}
+.dp>div{padding:10px 0;border-top:1px solid var(--line)}
+.dp>div:first-child{border-top:0}
+.dp p{font-size:var(--fs-md);margin:2px 0 0}
+.dp p.label{font-size:var(--fs-xs)}
+.deeper{margin-top:14px;border-top:1px solid var(--line)}
+.deeper>summary{min-height:44px;display:flex;align-items:center;gap:8px;color:var(--accent);font-weight:600;font-size:var(--fs-md);cursor:pointer;list-style:none}
+.deeper>summary::-webkit-details-marker{display:none}
+.deeper>summary::before{content:"+";font-family:var(--mono);font-size:var(--fs-lg);line-height:1;width:14px;text-align:center}
+.deeper[open]>summary::before{content:"\2212"}
+.deeper .dpx{border:1px solid var(--line);border-radius:var(--r-ctl);padding:2px 12px;background:var(--card)}
+.deeper .dpx>div{padding:10px 0;border-top:1px solid var(--line)}
+.deeper .dpx>div:first-child{border-top:0}
+.deeper .dl{display:block;font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 3px}
+.deeper p{font-size:var(--fs-md);line-height:1.45;margin:0}
+.pagemsg{background:var(--fill);border-radius:var(--r-ctl);padding:10px 12px;font-size:var(--fs-md)}
+.opts{display:grid;gap:8px}
+.opt{min-height:44px;text-align:left;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);font-size:var(--fs-md);padding:8px 12px;cursor:pointer}
+.opt.right{border-color:var(--ok);color:var(--ok);font-weight:600}
+.opt.wrong{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.verdict{border-radius:var(--r-ctl);padding:10px 12px;font-weight:600}
+.verdict.ok{background:var(--okbg);color:var(--ok)} .verdict.no{background:var(--badbg);color:var(--bad)}
+.rowb{display:flex;gap:8px;flex-wrap:wrap}
+.vk-plate{border:1px solid var(--line);border-radius:var(--r-ctl);padding:6px;background:var(--card)}
+.vk-plate img{display:block;width:100%;height:auto;border-radius:var(--r-sm)}
+.vk-pw{position:relative}
+.vk-hot{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;border:2px solid var(--card);background:var(--accent);color:var(--accent-ink);font-family:var(--mono);font-size:var(--fs-xs);font-weight:700;padding:0;cursor:pointer}
+.vk-hot[aria-pressed=true]{background:var(--card);color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.vk-list{display:grid;gap:6px;margin-top:10px}
+.vk-list button{min-height:44px;text-align:left;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);font-size:var(--fs-ui);padding:6px 10px;cursor:pointer}
+.vk-list button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.vk-credit{display:block;font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted);text-align:right;margin:4px 2px 0}
+@media (min-width:1000px){
+  .wrap{max-width:1040px}
+  .readgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  .readgrid>div:last-child{position:sticky;top:calc(var(--bt-bar,0px) + 12px)}
+  .ref .cols{columns:2;column-gap:20px}
+  .ref .cols .card{break-inside:avoid;display:block}
+  .ref .cols .card>*+*{margin-top:12px}
+  .gal{grid-template-columns:repeat(4,1fr)}
+}
+
+nav.tabs .wrap::-webkit-scrollbar{display:none}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 96px minmax(0,1fr);gap:8px;align-items:center}
+.hcol{display:grid;gap:8px}
+.hcol label{display:grid;gap:2px;font-size:var(--fs-sm);color:var(--muted)}
+.hcol select{min-height:44px;width:100%;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font-family:var(--sans);font-size:var(--fs-base);padding:0 4px}
+.hcol select.set{border-color:var(--ink);font-weight:600}
+.hfig svg{display:block;width:100%;height:auto}
+.nums.two{grid-template-columns:1fr 1fr;align-items:end}
+.pgal{padding:0 0 14px;grid-template-columns:1fr 1fr}
+.acts .tier,.plain .tier,details .tier,.card p>.tier{margin-left:6px}
+.pz{gap:14px}
+.res{display:grid;gap:10px}
+.dose{border:1px solid var(--line);border-radius:var(--r-ctl);padding:4px 12px}
+.dose h3{padding:8px 0 4px}
+.dose .row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:var(--fs-ui)}
+.dose .row b{text-align:right;flex:0 1 62%}
+.dose .n{font-size:var(--fs-sm);color:var(--muted);padding:6px 0 8px;border-top:1px solid var(--line)}
+.cmp .prow{grid-template-columns:1.3fr 1fr 1fr 1fr}
+.cmp .prow span{font-size:var(--fs-xs);overflow-wrap:anywhere}
+@media (max-width:360px){.hero{grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr)}}
+@media (min-width:1000px){.pgal{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="back" href="/">← bedside.tools</a>
+  <h1>Toxidromes and overdoses</h1>
+  <p class="purpose">Match the signs to a toxidrome, then treat the poison. Call the poison center early: 1-800-222-1222 (US).</p>
+</header>
+<nav class="tabs" role="tablist"><div class="wrap">
+  <button role="tab" aria-selected="true" data-v="sort">Sort</button>
+  <button role="tab" aria-selected="false" data-v="poison">Poisons</button>
+  <button role="tab" aria-selected="false" data-v="hot">Hyperthermia</button>
+  <button role="tab" aria-selected="false" data-v="learn">Learn</button>
+  <button role="tab" aria-selected="false" data-v="practice">Practice</button>
+</div></nav>
+
+<main class="wrap">
+
+<section class="view on" id="v-sort" data-example="22-year-old, confused and picking at the air, unknown tablets. Pulse 128, BP 148/90, 38.6 °C, QRS 118 ms; wide pupils, hot dry skin, dry mouth, quiet bowel, full bladder." data-ex-set='{"[data-multi=signs] [data-v=reten]": true}'>
+  <div class="readgrid">
+    <div>
+      <div class="card" id="inputs">
+        <p class="label">What you see</p>
+        <div class="hero" id="signs">
+          <div class="hcol">
+            <label>Pupils<select id="pup" data-ex="wide"><option value="">Normal</option><option value="wide">Wide</option><option value="small">Small</option></select></label>
+            <label>Mouth, chest<select id="mouth" data-ex="drym"><option value="">Normal</option><option value="drym">Dry</option><option value="wet">Wet</option></select></label>
+            <label>Skin<select id="skin" data-ex="dry"><option value="">Normal</option><option value="dry">Hot, dry</option><option value="sweaty">Sweaty</option></select></label>
+            <label>Bowel<select id="bowel" data-ex="quiet"><option value="">Normal</option><option value="quiet">Quiet</option><option value="active">Active</option></select></label>
+          </div>
+          <div class="hfig" id="hfig"></div>
+          <div class="hcol">
+            <label>Mind<select id="mind" data-ex="agit"><option value="">Clear</option><option value="agit">Agitated</option><option value="sleepy">Sedated</option></select></label>
+            <label>Muscle<select id="tone"><option value="">Normal</option><option value="rigid">Rigid</option><option value="fasc">Twitchy</option></select></label>
+            <label>Reflexes<select id="refl"><option value="">Normal</option><option value="brisk">Brisk</option><option value="clonus">Clonus</option></select></label>
+          </div>
+        </div>
+        <p class="muted" id="canhide"><b>Can hide it:</b> two drugs at once. A mixed overdose can cancel signs, so a missing sign never excludes a poison.</p>
+        <div class="step" id="vitals">
+          <p class="hd">Vital signs and ECG</p>
+          <div class="nums">
+            <label>Heart rate<input id="hr" data-ex="128" type="number" inputmode="numeric" min="20" max="250" placeholder="/min"></label>
+            <label>Systolic<input id="sbp" data-ex="148" type="number" inputmode="numeric" min="30" max="280" placeholder="mmHg"></label>
+            <label>Breaths<input id="rr" type="number" inputmode="numeric" min="0" max="70" placeholder="/min"></label>
+            <label>Temp °C<input id="temp" data-ex="38.6" type="number" inputmode="decimal" step="0.1" min="25" max="44" placeholder="°C"></label>
+            <label>QRS<input id="qrs" data-ex="118" type="number" inputmode="numeric" min="40" max="300" placeholder="ms"></label>
+            <label>QTc<input id="qtc" type="number" inputmode="numeric" min="250" max="800" placeholder="ms"></label>
+            <label>Glucose<input id="sglu" type="number" inputmode="numeric" min="5" max="1500" placeholder="mg/dL"></label>
+          </div>
+        </div>
+        <div class="step" id="more-signs"><p class="hd">Also present</p><div class="ctx" role="group" aria-label="Also present" data-multi="signs"></div></div>
+        <div class="step" id="story"><p class="hd">Story</p><div class="ctx" role="group" aria-label="Story" data-multi="story"></div></div>
+        <div class="rowb"><button class="btn ghost" id="reset" type="button">Clear</button></div>
+      </div>
+    </div>
+    <div><div data-ex-out>
+      <div id="guards" aria-live="polite"></div>
+      <p class="label" style="margin:0 0 8px" id="dxlabel">The seven toxidromes</p>
+      <div class="dxlist" id="differential" aria-live="polite"></div>
+      <div id="answer" aria-live="polite"></div>
+    </div></div>
+  </div>
+  <div class="card" id="first-hour">
+    <h2>First hour, any overdose</h2>
+    <ol class="acts">
+      <li>Airway, breathing, circulation. Support breathing before giving an antidote.<span class="tier">Expert practice</span></li>
+      <li>Glucose now. ECG now, and again as the drug is absorbed.<span class="tier">Expert practice</span></li>
+      <li>Acetaminophen level in every intentional or unclear overdose, at 4 hours or later. It often causes no early signs.<span class="tier">Expert practice</span></li>
+      <li>Salicylate level, chemistry with anion gap, blood gas, lactate, CK if hot, rigid or found down, pregnancy test if relevant.<span class="tier">Expert practice</span></li>
+      <li>Activated charcoal 50 to 100 g by mouth, early, only if awake and the airway is safe. For acetaminophen, within about 4 hours, later after a very large or extended-release dose.<span class="tier">US and Canada consensus 2023</span></li>
+      <li>Call the poison center: <a href="tel:18002221222">1-800-222-1222</a> (US). Ask about every drug at home and what was recently stopped.<span class="tier">Expert practice</span></li>
+    </ol>
+    <p class="why"><b>Why:</b> the drugs that kill late often look harmless early. A level and an ECG find them while treatment still works.</p>
+    <p class="muted">After any intentional overdose: a safe room, one-to-one observation, and a psychiatry assessment once awake.</p>
+  </div>
+</section>
+
+<section class="view" id="v-poison">
+  <div class="gal pgal" id="pgal" role="group" aria-label="Choose a poison"></div>
+  <div class="card" id="wtcard"><div class="nums two"><label>Weight for doses<input id="wt" type="number" inputmode="decimal" min="20" max="300" placeholder="kg"></label><p class="muted" id="wtnote">Adults. Doses below fill in when a weight is entered.</p></div></div>
+
+  <div class="card pz" id="p-apap">
+    <h2>Acetaminophen</h2>
+    <div class="seg three" role="group" aria-label="Kind of overdose" data-s="amode"><button type="button" data-v="one" aria-pressed="true">Single, time known</button><button type="button" data-v="unk" aria-pressed="false">Time unknown</button><button type="button" data-v="rep" aria-pressed="false">Repeated over 24 h</button></div>
+    <div class="nums two"><label>Hours since<input id="ah" type="number" inputmode="decimal" step="0.5" min="0" max="96" placeholder="h"></label><label>Level<input id="al" type="number" inputmode="decimal" min="0" max="2000" placeholder="mcg/mL"></label></div>
+    <div class="ctx" role="group" aria-label="Acetaminophen details" data-f="af"><button type="button" data-v="big" aria-pressed="false">Over 10 g or 200 mg/kg</button><button type="button" data-v="huge" aria-pressed="false">30 g or more</button><button type="button" data-v="er" aria-pressed="false">Extended-release</button><button type="button" data-v="slow" aria-pressed="false">Opioid or anticholinergic effects</button><button type="button" data-v="alt" aria-pressed="false">AST or ALT abnormal</button><button type="button" data-v="sick" aria-pressed="false">Acidosis or confused</button></div>
+    <div id="nomo"></div>
+    <div id="aout" aria-live="polite"></div>
+  </div>
+
+  <div class="card pz" id="p-sal" hidden>
+    <h2>Salicylate</h2>
+    <div class="nums two"><label>Level<input id="sl" type="number" inputmode="decimal" min="0" max="300" placeholder="mg/dL"></label><p class="muted">Check the unit: 100 mg/dL is 1,000 mg/L.</p></div>
+    <div class="ctx" role="group" aria-label="Salicylate details" data-f="sf"><button type="button" data-v="ams" aria-pressed="false">Confused or drowsy</button><button type="button" data-v="oxy" aria-pressed="false">New oxygen need</button><button type="button" data-v="fail" aria-pressed="false">Worse on treatment</button><button type="button" data-v="ph" aria-pressed="false">pH 7.20 or less</button><button type="button" data-v="kid" aria-pressed="false">Impaired kidneys</button><button type="button" data-v="late" aria-pressed="false">Chronic or late</button><button type="button" data-v="nobic" aria-pressed="false">Cannot have bicarbonate</button></div>
+    <div id="sout" aria-live="polite"></div>
+  </div>
+
+  <div class="card pz" id="p-alc" hidden data-lab-import>
+    <h2>Toxic alcohols</h2>
+    <div class="guard bad" data-word="Now"><b>Suspected? Start fomepizole before the results.</b> A normal osmol gap does not exclude poisoning.</div>
+    <div class="seg three" role="group" aria-label="Which alcohol" data-s="tox"><button type="button" data-v="unk" aria-pressed="true">Not known</button><button type="button" data-v="me" aria-pressed="false">Methanol</button><button type="button" data-v="eg" aria-pressed="false">Ethylene glycol</button></div>
+    <div class="nums">
+      <label>Sodium<input id="na" data-lab="na" type="number" inputmode="numeric" min="95" max="190" placeholder="mEq/L"></label><label>Potassium<input id="k" data-lab="k" type="number" inputmode="decimal" step="0.1" min="1" max="10" placeholder="mEq/L"></label><label>Chloride<input id="cl" data-lab="cl" type="number" inputmode="numeric" min="60" max="150" placeholder="mEq/L"></label>
+      <label>Bicarb<input id="bic" data-lab="hco3" type="number" inputmode="numeric" min="1" max="55" placeholder="mEq/L"></label><label>BUN<input id="bun" data-lab="bun" type="number" inputmode="numeric" min="1" max="300" placeholder="mg/dL"></label><label>Glucose<input id="glu" data-lab="glu" type="number" inputmode="numeric" min="10" max="3000" placeholder="mg/dL"></label>
+      <label>Osm, measured<input id="osm" data-lab="osm" type="number" inputmode="numeric" min="200" max="600" placeholder="mOsm/kg"></label><label>Ethanol<input id="etoh" type="number" inputmode="numeric" min="0" max="800" placeholder="mg/dL"></label><label>pH<input id="ph" data-lab="ph" type="number" inputmode="decimal" step="0.01" min="6.5" max="7.9" placeholder="7.xx"></label>
+      <label id="lvlwrap" hidden>Its level<input id="tl" type="number" inputmode="decimal" min="0" max="2000" placeholder="mg/dL"></label>
+    </div>
+    <div class="ctx" role="group" aria-label="Toxic alcohol details" data-f="tf"><button type="button" data-v="coma" aria-pressed="false">Coma or seizure</button><button type="button" data-v="vision" aria-pressed="false">New vision loss</button><button type="button" data-v="aki" aria-pressed="false">Kidney injury</button><button type="button" data-v="crys" aria-pressed="false">Oxalate crystals</button><button type="button" data-v="nofom" aria-pressed="false">No fomepizole available</button></div>
+    <div id="tout" aria-live="polite"></div>
+  </div>
+  <div id="pcards"></div>
+</section>
+
+<section class="view ref" id="v-hot">
+  <nav class="chips" aria-label="Hyperthermia sections"><a href="#h-cool">Cool first</a><a href="#h-hunter">Hunter rules</a><a href="#h-compare">Side by side</a><a href="#h-ser">Serotonin</a><a href="#h-nms">NMS</a><a href="#h-mh">Malignant hyperthermia</a><a href="#h-stroke">Heat stroke</a><a href="#h-other">Other drugs</a></nav>
+  <div class="card bad" id="h-cool"><p class="label">Cool first, name it second</p>
+    <p class="big">Core over 40 °C and unwell: ice-water immersion now</p>
+    <ul class="plain"><li>Water at 1 to 5 °C. If there is no ice, tepid water at 8 to 17 °C or tarp-assisted cooling.<span class="tier">AHA 2025, class 2a</span></li><li>Cool at 0.15 °C a minute or faster. Stop at 38.6 °C.<span class="tier">AHA 2025, class 2a</span></li><li>Use a core temperature: rectal, bladder or esophageal.<span class="tier">Expert practice</span></li><li>Agitated or shivering: benzodiazepine. Still rigid or rising: intubate and paralyze with a non-depolarizing drug.<span class="tier">Expert practice</span></li><li>Skip antipyretics: this heat comes from muscle, not from the thermostat.<span class="tier">Expert practice; WMS 2024 for heat illness</span></li></ul>
+    <p class="why"><b>Why:</b> time spent over 40 °C is what injures the brain, liver and muscle. The cause changes the drug, not the need to cool.</p></div>
+  <div class="card" id="h-hunter"><h2>Hunter rules for serotonin toxicity</h2><p class="muted">Tap what is present.</p>
+    <div class="ctx" role="group" aria-label="Hunter findings" id="hun"></div><div id="hunout" aria-live="polite"></div>
+    <div class="fchips"><button class="fchip" type="button" data-fig="cl" data-st="clo"><span>Clonus or rigidity</span></button></div>
+    <details class="more"><summary>More</summary><p>Any one is enough after a serotonergic drug: spontaneous clonus; inducible clonus with agitation or sweating; ocular clonus with agitation or sweating; tremor with hyperreflexia; hypertonia with a temperature over 38 °C and ocular or inducible clonus.</p><p>In 2,222 overdoses the rules were 84% sensitive and 97% specific against a toxicologist's diagnosis. Severe rigidity can hide clonus, so a rigid hot patient can miss the rules.<span class="tier">Dunkley 2003</span></p></details></div>
+  <div class="card" id="h-compare"><h2>Side by side</h2><p class="muted">Tap a row for the feature that separates it.</p><div id="cmp" class="pgrid cmp"></div><div class="pout" id="cmpout"></div><p class="muted"><span class="tier">Review level</span> Typical patterns. Early cases overlap.</p></div>
+  <div class="cols" id="hcards"></div>
+</section>
+
+<section class="view" id="v-learn">
+  <div data-voice-switch></div>
+  <div class="lpills" id="lpills"></div>
+  <div class="card chap" id="learn-rec" data-pill="Receptors"><p class="label">Start here</p><h2>Each toxidrome is a receptor pushed too far</h2><p class="lead" data-v="sci">Name the receptor and the signs follow. Tap a toxidrome.</p><p class="lead" data-v="pt">Drugs work like keys in locks. Too much of one key turns the same lock over and over.</p><div data-figure="rec"></div></div>
+  <div class="card chap" id="learn-ap" data-pill="Acetaminophen"><p class="label">1 · Acetaminophen</p><h2>Glutathione runs out</h2><p class="lead" data-v="sci">The parent drug is not the poison. Its metabolite is.</p><p class="lead" data-v="pt">In a normal dose, the liver cleans up a small harmful by-product. In an overdose it runs out of cleaner.</p><div data-figure="ap"></div></div>
+  <div class="card chap" id="learn-sa" data-pill="Salicylate"><p class="label">2 · Salicylate</p><h2>A normal pH can be two emergencies</h2><p class="lead" data-v="sci">Respiratory alkalosis and metabolic acidosis run together.</p><p class="lead" data-v="pt">Too much aspirin makes the body acidic and also makes you breathe fast. The fast breathing is protecting you.</p><div data-figure="sa"></div></div>
+  <div class="card chap" id="learn-al" data-pill="Toxic alcohols"><p class="label">3 · Toxic alcohols</p><h2>One gap falls while the other rises</h2><p class="lead" data-v="sci">Slide through time. The curves show the pattern, not measured values.</p><p class="lead" data-v="pt">The liquid itself does little at first. The harm comes hours later, when the body turns it into acid.</p><div id="alcsl"></div></div>
+  <div class="card chap" id="learn-qrs" data-pill="Wide QRS"><p class="label">4 · Sodium channels</p><h2>Why bicarbonate is the antidote</h2><p class="lead" data-v="sci">Slide the QRS width.</p><p class="lead" data-v="pt">Some medicines slow the electrical signal in the heart. The heart tracing shows it before you feel it.</p><div id="qrssl"></div></div>
+  <div class="card chap" id="learn-cl" data-pill="Clonus or rigid"><p class="label">5 · Hot and stiff</p><h2>Clonus or lead-pipe rigidity</h2><p class="lead" data-v="sci">The ankle separates two hot, confused patients.</p><p class="lead" data-v="pt">Two reactions to medicines can cause fever and stiffness. How the muscles behave tells us which one it is.</p><div data-figure="cl"></div></div>
+  <div class="card chap" id="narrow" data-pill="Workup"><p class="label">6 · Workup that narrows</p><h2>Unknown overdose: what each result removes</h2><p class="lead"><b>Send first:</b> glucose, ECG, acetaminophen and salicylate levels, chemistry with anion gap, blood gas with co-oximetry, lactate. <b>Then, by result:</b> osmolality and ethanol if the anion gap is high or the patient looks drunk; CK if hot or rigid; toxic alcohol levels, digoxin, lithium or iron if the story fits. A urine drug screen rarely changes the first hour.</p><p class="lead">Tap a result.</p><div class="states" id="nw-results" role="group" aria-label="Results"></div><div id="nw-causes"></div><p class="line1" id="nw-next"></p></div>
+  <div class="card chap" id="trials" data-pill="Evidence"><p class="label">7 · Evidence</p><h2>What the evidence can and cannot say</h2><p class="lead">Almost no antidote here has been tested in a large randomized trial. Most advice rests on case series and expert consensus.</p><div id="trialbox"></div></div>
+  <div class="rowb"><button class="btn ghost" id="go-prac" type="button">Practice cases</button></div>
+</section>
+
+<section class="view" id="v-practice"><div id="practice"></div></section>
+
+<div class="fscrim" id="fscrim" hidden></div>
+<div class="fsheet" id="fsheet" role="dialog" aria-modal="true" aria-labelledby="fsheet-t" hidden>
+  <div class="fsheethead"><h2 id="fsheet-t"></h2><button class="fxbtn" id="fsheet-x" type="button">Close</button></div>
+  <div id="fsheet-b"></div>
+</div>
+
+<footer>
+  <p><strong>For education only. Not a substitute for clinical judgment.</strong> For adults in hospital. Call the poison center or a toxicologist for every serious poisoning. Adjust to your institution's protocols and drug supply. The seven toxidromes are ranked by a simple count of signs for and against; it is not a validated score. "Expert practice" marks advice with no named guideline behind it.</p>
+  <p>Privacy: everything runs in your browser. Nothing you enter is sent anywhere or stored, and there are no analytics. Do not enter names, record numbers, or dates of birth.</p>
+  <p class="mono">Last reviewed: 2026-12-22</p>
+  <p><strong>Sources:</strong> American Heart Association 2025 Guidelines, Part 10: Special Circumstances (antidote dose table; hyperthermia) and 2023 focused update on poisoning (Lavonas) · Dart RC et al., Management of acetaminophen poisoning in the US and Canada, JAMA Netw Open 2023;6:e2327739 · Acetadote label · EXTRIP workgroup: salicylate (Juurlink, Ann Emerg Med 2015;66:165), methanol (Roberts, Crit Care Med 2015;43:461), ethylene glycol (Ghannoum, Crit Care 2023;27:56), lithium (Decker, CJASN 2015) · Proudfoot AT et al., Position paper on urine alkalinization, 2004 · American College of Medical Toxicology, salicylate guidance, 2015 · Fomepizole label; American Academy of Clinical Toxicology criteria as reproduced in a review (PMC4806829) · Isopropanol toxicity, CMAJ 2026;198:E175 · Bruccoleri RE et al., J Med Toxicol 2016 (bicarbonate and QRS) · St-Onge M et al., Crit Care Med 2017;45:e306 (calcium-channel blockers) · Labels: DigiFab, Cyanokit, flumazenil, physostigmine, pralidoxime (Protopam), Ryanodex · Dunkley EJC et al., Hunter criteria, QJM 2003;96:635 · Ables AZ, Serotonin syndrome, Am Fam Physician 2010;81:1139 · Gurrera RJ et al., NMS criteria, 2011; NMS case report with treatment table (PMC6366389) · Malignant Hyperthermia Association of the United States recommendations · Wilderness Medical Society heat illness guideline, 2024 · Toxidrome signs: MSD Manual, Common Toxic Syndromes; UCSF Hospital Handbook · Bateman DN et al., SNAP, Lancet 2014;383:697.</p>
+</footer>
+</main>
+
+<script id="engine">
+/* ---------- engine: pure data and functions, shared by every tab ---------- */
+const T = ['anti', 'symp', 'chol', 'opi', 'sed', 'ser', 'wd'];
+const TOX = {
+  anti: {n: 'Anticholinergic', s: 'antihistamines, tricyclics, scopolamine'},
+  symp: {n: 'Sympathomimetic', s: 'cocaine, amphetamines, cathinones'},
+  chol: {n: 'Cholinergic', s: 'organophosphates, carbamates'},
+  opi: {n: 'Opioid', s: 'fentanyl, methadone, oxycodone'},
+  sed: {n: 'Sedative-hypnotic', s: 'benzodiazepines, alcohol, barbiturates'},
+  ser: {n: 'Serotonin toxicity', s: 'SSRI, MAOI, linezolid, tramadol'},
+  wd: {n: 'Withdrawal', s: 'alcohol, sedatives, opioids'}
+};
+const tg = t => ` <span class="tier">${t}</span>`;
+const L = (href, x) => `<a href="${href}">${x}</a>`;
+const PC = 'US Poison Help 1-800-222-1222';
+
+/* Findings. w = weight per toxidrome; r = one-line reason; spec = toxidromes this finding is specific for. */
+const F = {
+  wide: {n: 'Wide pupils', w: {anti: 1, symp: 1, ser: 1, wd: 1, chol: -1, opi: -3}, r: {anti: 'Wide pupils: the muscarinic block stops the iris closing.', symp: 'Wide pupils: adrenergic drive opens the iris.', ser: 'Wide pupils are common in serotonin toxicity.', wd: 'Wide pupils fit withdrawal, opioid withdrawal above all.', chol: 'Wide pupils are unusual, but nicotinic effects can cause them.', opi: 'Wide pupils argue against a pure opioid effect.'}},
+  small: {n: 'Small pupils', w: {chol: 2, opi: 2, anti: -3, symp: -2, ser: -1, wd: -2}, r: {chol: 'Small pupils: muscarinic excess.', opi: 'Small pupils: classic opioid sign.', sed: 'Small pupils can occur, but are less constant than with opioids.', anti: 'Small pupils argue strongly against an anticholinergic.', symp: 'Small pupils argue against a stimulant.', ser: 'Serotonin toxicity usually widens the pupils.', wd: 'Withdrawal usually widens the pupils.'}},
+  dry: {n: 'Hot, dry skin', w: {anti: 3, symp: -3, chol: -3, ser: -2, wd: -2}, spec: ['anti'], r: {anti: 'Dry skin while hot or fast: sweat glands are blocked. This is the best single separator.', symp: 'A stimulant makes the skin wet, not dry.', chol: 'Cholinergic excess makes the skin wet.', ser: 'Serotonin toxicity usually causes sweating.', wd: 'Withdrawal usually causes sweating.'}},
+  sweaty: {n: 'Sweaty skin', w: {anti: -3, symp: 1, chol: 1, ser: 1, wd: 1}, r: {anti: 'Sweating argues strongly against an anticholinergic.', symp: 'Sweating fits adrenergic drive.', chol: 'Sweating fits cholinergic excess.', ser: 'Sweating is one of the Hunter features.', wd: 'Sweating fits withdrawal.'}},
+  fast: {n: 'Fast pulse', w: {anti: 1, symp: 1, ser: 1, wd: 1, opi: -1}, r: {anti: 'Fast pulse: vagal block.', symp: 'Fast pulse: adrenergic drive.', ser: 'Fast pulse fits.', wd: 'Fast pulse fits.', chol: 'Pulse can be fast when nicotinic effects or low oxygen dominate.', opi: 'A fast pulse is not an opioid effect; look for low oxygen or a second drug.'}},
+  slow: {n: 'Slow pulse', w: {chol: 1, opi: 1, sed: 1, anti: -2, symp: -2, ser: -1, wd: -2}, r: {chol: 'Slow pulse: muscarinic effect on the heart.', opi: 'A slow pulse can go with opioid sedation.', sed: 'A slow pulse can go with deep sedation.', anti: 'A slow pulse argues against an anticholinergic.', symp: 'A slow pulse argues against a stimulant.', ser: 'A slow pulse is unusual.', wd: 'A slow pulse argues against withdrawal.'}},
+  slowbr: {n: 'Slow breathing', w: {opi: 3, sed: 1, anti: -1, symp: -2, ser: -1, wd: -2}, spec: ['opi'], r: {opi: 'Slow breathing is the sign that defines opioid poisoning, and the one that kills.', sed: 'Slow breathing suggests a co-ingestant, a barbiturate or an injected sedative.', chol: 'Weak respiratory muscles can slow breathing.', anti: 'Slow breathing is not an anticholinergic effect.', symp: 'Slow breathing argues against a stimulant.', ser: 'Slow breathing is not expected.', wd: 'Slow breathing argues against withdrawal.'}},
+  hot: {n: 'Hot', w: {anti: 1, symp: 1, ser: 1, wd: 1, opi: -1, sed: -1}, r: {anti: 'Hot: cannot sweat, and agitation makes heat.', symp: 'Hot: muscle activity and drive.', ser: 'Hot: muscle activity from clonus and rigidity.', wd: 'Mild fever fits severe withdrawal.', opi: 'Heat is not an opioid effect: look for aspiration or infection.', sed: 'Heat is not a sedative effect: look for aspiration or infection.'}},
+  hibp: {n: 'High pressure', w: {symp: 1, ser: 1, wd: 1, opi: -1, sed: -1}, r: {symp: 'High pressure: adrenergic drive.', ser: 'High pressure fits.', wd: 'High pressure fits.', opi: 'Opioids lower the pressure, if anything.', sed: 'Sedatives lower the pressure, if anything.'}},
+  lobp: {n: 'Low pressure', w: {opi: 1, sed: 1}, r: {opi: 'Low pressure can go with opioids.', sed: 'Low pressure can go with sedatives.'}},
+  quiet: {n: 'Quiet bowel', w: {anti: 2, opi: 1, ser: -2, chol: -2}, r: {anti: 'Quiet bowel: muscarinic block.', opi: 'Quiet bowel: opioid effect on the gut.', ser: 'Serotonin toxicity usually makes the bowel overactive.', chol: 'Cholinergic excess makes the bowel overactive.'}},
+  active: {n: 'Overactive bowel', w: {anti: -2, chol: 1, ser: 2, wd: 1}, r: {anti: 'An active bowel argues against an anticholinergic.', chol: 'Overactive bowel: muscarinic excess.', ser: 'Overactive bowel or diarrhea fits serotonin toxicity.', wd: 'Gut upset fits opioid withdrawal.'}},
+  wet: {n: 'Wet mouth, eyes or chest', w: {chol: 3, anti: -3}, spec: ['chol'], r: {chol: 'Saliva, tears and wet airways are the cholinergic signature. Airway secretions are what kills.', anti: 'Secretions argue strongly against an anticholinergic.'}},
+  drym: {n: 'Dry mouth', w: {anti: 1, chol: -2}, r: {anti: 'Dry mouth fits.', chol: 'A dry mouth argues against cholinergic excess.'}},
+  agit: {n: 'Agitated or delirious', w: {anti: 1, symp: 1, ser: 1, wd: 1, opi: -2, sed: -2}, r: {anti: 'Delirium, often mumbling and picking, fits.', symp: 'Agitation fits a stimulant.', ser: 'Agitation is one of the Hunter features.', wd: 'Agitation or hallucination fits alcohol or sedative withdrawal.', opi: 'Agitation argues against opioid effect.', sed: 'Agitation argues against sedative effect.'}},
+  sleepy: {n: 'Sedated', w: {opi: 1, sed: 2, symp: -1, wd: -1}, r: {opi: 'Sedation fits.', sed: 'Sedation is the main sedative sign.', symp: 'Sedation argues against a stimulant, except as the crash afterwards.', wd: 'Sedation argues against withdrawal.'}},
+  brisk: {n: 'Brisk reflexes', w: {ser: 1, wd: 1, opi: -1, sed: -1}, r: {ser: 'Brisk reflexes fit; test for clonus.', wd: 'Brisk reflexes can occur in withdrawal.', opi: 'Opioids dull reflexes.', sed: 'Sedatives dull reflexes.'}},
+  clonus: {n: 'Clonus', w: {ser: 3, anti: -1}, spec: ['ser'], r: {ser: 'Clonus is the most useful sign of serotonin toxicity.', anti: 'Clonus is not an anticholinergic sign.'}},
+  rigid: {n: 'Rigid', w: {ser: 1}, r: {ser: 'Rigidity marks severe serotonin toxicity and can hide clonus.'}},
+  fasc: {n: 'Fasciculation or weakness', w: {chol: 3}, spec: ['chol'], r: {chol: 'Fasciculation and weakness are nicotinic effects: the breathing muscles can fail.'}},
+  tremor: {n: 'Tremor', w: {ser: 1, wd: 1, symp: 1}, r: {ser: 'Tremor with brisk reflexes meets a Hunter rule if a serotonergic drug was taken.', wd: 'Tremor fits alcohol or sedative withdrawal.', symp: 'Tremor can occur with stimulants.'}},
+  seiz: {n: 'Seizure', w: {anti: 1, symp: 1, chol: 1, wd: 1}, r: {anti: 'Seizure can occur, above all with tricyclics or diphenhydramine: check the QRS.', symp: 'Seizure can occur with stimulants.', chol: 'Seizure can occur with organophosphates.', wd: 'Seizure fits alcohol or sedative withdrawal.'}},
+  reten: {n: 'Urinary retention', w: {anti: 2, chol: -2}, r: {anti: 'Retention: muscarinic block of the bladder.', chol: 'Cholinergic excess empties the bladder.'}},
+  gi: {n: 'Vomiting or diarrhea', w: {chol: 1, ser: 1, wd: 1}, r: {chol: 'Vomiting and diarrhea fit.', ser: 'Diarrhea fits.', wd: 'Gut upset fits opioid withdrawal.'}},
+  pilo: {n: 'Gooseflesh, yawning', w: {wd: 3}, spec: ['wd'], r: {wd: 'Gooseflesh and yawning point to opioid withdrawal.'}},
+  hOpi: {n: 'Opioid possible', story: 1, w: {opi: 2}, spec: ['opi'], r: {opi: 'An opioid was possible from the story.'}},
+  hSed: {n: 'Sedative or alcohol taken', story: 1, w: {sed: 2}, spec: ['sed'], r: {sed: 'A sedative was taken, from the story.'}},
+  hStim: {n: 'Stimulant used', story: 1, w: {symp: 2}, spec: ['symp'], r: {symp: 'A stimulant was used, from the story.'}},
+  hSer: {n: 'Serotonergic drug', story: 1, w: {ser: 2}, r: {ser: 'A serotonergic drug was taken: apply the Hunter rules.'}},
+  hAnti: {n: 'Antihistamine or tricyclic', story: 1, w: {anti: 2}, spec: ['anti'], r: {anti: 'An anticholinergic drug was taken, from the story.'}},
+  hPest: {n: 'Pesticide exposure', story: 1, w: {chol: 2}, spec: ['chol'], r: {chol: 'Pesticide exposure, from the story.'}},
+  hStopA: {n: 'Stopped alcohol or sedative', story: 1, w: {wd: 3}, spec: ['wd'], r: {wd: 'Alcohol or a sedative was stopped: this withdrawal can kill.'}},
+  hStopO: {n: 'Stopped opioid', story: 1, w: {wd: 3}, spec: ['wd'], r: {wd: 'An opioid was stopped. Opioid withdrawal is miserable, but the mind stays clear; confusion needs another cause.'}},
+  hDop: {n: 'Antipsychotic or metoclopramide', story: 1, w: {}, r: {}}
+};
+const SIGNS = ['tremor', 'seiz', 'reten', 'gi', 'pilo'];
+const STORY = Object.keys(F).filter(k => F[k].story);
+/* thresholds: conventions, not guideline cut-offs */
+const CUT = {fast: 100, slow: 60, hot: 38, rr: 12, hi: 140, lo: 90, glu: 70, qrs: 100, qrs2: 160, qtc: 500, cool: 40};
+
+function findings(i) {
+  const f = [];
+  if (i.hr != null) { if (i.hr > CUT.fast) f.push('fast'); if (i.hr < CUT.slow) f.push('slow'); }
+  if (i.rr != null && i.rr < CUT.rr) f.push('slowbr');
+  if (i.temp != null && i.temp > CUT.hot) f.push('hot');
+  if (i.sbp != null) { if (i.sbp > CUT.hi) f.push('hibp'); if (i.sbp < CUT.lo) f.push('lobp'); }
+  ['pup', 'skin', 'mouth', 'bowel', 'mind', 'refl', 'tone'].forEach(k => { if (i[k] && F[i[k]]) f.push(i[k]); });
+  (i.signs || []).forEach(k => f.push(k));
+  (i.story || []).forEach(k => f.push(k));
+  return f;
+}
+function score(i) {
+  const f = findings(i), s = {}, why = {}, spec = {}, st = {};
+  T.forEach(t => { s[t] = 0; why[t] = []; spec[t] = false; });
+  f.forEach(k => {
+    T.forEach(t => {
+      const w = F[k].w[t] || 0; s[t] += w;
+      if (F[k].r[t]) why[t].push({k, w, t: F[k].r[t]});
+    });
+    (F[k].spec || []).forEach(t => spec[t] = true);
+  });
+  T.forEach(t => {
+    st[t] = !f.length ? 'open' : s[t] >= 3 && spec[t] ? 'likely' : s[t] >= 1 ? 'possible' : s[t] < 0 ? 'less' : 'open';
+    why[t].sort((a, b) => Math.abs(b.w) - Math.abs(a.w));
+  });
+  const rank = {likely: 3, possible: 2, open: 1, less: 0};
+  const order = T.slice().sort((a, b) => rank[st[b]] - rank[st[a]] || s[b] - s[a]);
+  return {f, s, st, why, order, likely: order.filter(t => st[t] === 'likely')};
+}
+
+/* First three actions by toxidrome. Doses sit in the poison cards and the linked tools. */
+const ACT = {
+  anti: [`Calm with a benzodiazepine and cool if hot. Agitation makes the heat.${tg('Expert practice')}`, `ECG now: tricyclics and diphenhydramine also widen the QRS. ${L('#p-na', 'Wide QRS card')}.${tg('Expert practice')}`, `Empty the bladder. Physostigmine only with toxicology and a normal QRS: ${L('#h-other', 'hot anticholinergic card')}.${tg('Expert practice')}`],
+  symp: [`Benzodiazepine for agitation. It treats the pulse, the pressure and the heat together.${tg('Expert practice; sedation, AHA')}`, `Take a core temperature and cool early: ${L('#h-cool', 'cooling card')}.${tg('AHA 2025')}`, `ECG, troponin if chest pain, CK, sodium. Pressure still dangerous after sedation: ${L('/htn-emergency/', 'hypertensive emergency')}.${tg('Expert practice')}`],
+  chol: [`Protective equipment, remove clothing, wash the skin.${tg('AHA')}`, `Atropine, doubled every 5 minutes until the chest is dry: ${L('#p-op', 'organophosphate card')}.${tg('AHA 2025')}`, `Pralidoxime for an organophosphate; intubate early, without succinylcholine.${tg('AHA 2025 doses; AHA 2023')}`],
+  opi: [`Ventilate with a bag and mask first.${tg('AHA')}`, `Naloxone, titrated to breathing and not to waking: ${L('/rrt/#opioid', 'code cards')}.${tg('AHA 2025')}`, `Watch for the opioid to outlast the naloxone; look for a patch and for co-ingested acetaminophen.${tg('Expert practice')}`],
+  sed: [`Protect the airway and support breathing: this is the treatment.${tg('Expert practice')}`, `Naloxone first if an opioid is possible: mixed overdoses are common.${tg('AHA')}`, `Flumazenil is rarely right: ${L('#p-bzd', 'benzodiazepine card')}.${tg('Label')}`],
+  ser: [`Stop every serotonergic drug, including linezolid, tramadol, fentanyl and methylene blue.${tg('Expert practice')}`, `Apply the Hunter rules: ${L('#h-hunter', 'Hyperthermia tab')}.${tg('Hunter 2003')}`, `Benzodiazepine, cool, then consider cyproheptadine: ${L('#h-ser', 'serotonin card')}.${tg('Review level')}`],
+  wd: [`Alcohol or sedative: treat now, it can kill. ${L('/alcohol-withdrawal/', 'Alcohol withdrawal tool')}.${tg('See linked tool')}`, `Check glucose, and give thiamine if alcohol is likely.${tg('Expert practice')}`, `Opioid withdrawal with confusion or high fever is not opioid withdrawal alone: keep looking.${tg('Expert practice')}`]
+};
+/* what would separate the ones still tied */
+function nextSign(sc, i) {
+  const top = sc.order.filter(t => sc.st[t] === 'possible').slice(0, 4), has = t => top.includes(t);
+  if (sc.likely.length || !top.length) return '';
+  if (has('anti') && (has('symp') || has('ser') || has('wd')) && !i.skin) return 'Feel the armpit. Dry points to an anticholinergic; wet points to a stimulant, serotonin toxicity or withdrawal.';
+  if ((has('ser') && (has('symp') || has('wd'))) && !i.refl) return 'Flick the foot up and hold it. Clonus points to serotonin toxicity; none points to a stimulant or withdrawal.';
+  if ((has('symp') && has('wd'))) return 'Ask what was taken and what was stopped. A stimulant and withdrawal look alike at the bedside.';
+  if (has('opi') && has('sed') && i.rr == null) return 'Count the breaths for a full minute. Slow breathing points to an opioid.';
+  return 'Ask about every drug in the house and what was recently stopped; examine pupils, skin, bowel and ankles.';
+}
+
+/* ---------- acetaminophen ---------- */
+const LINE4 = 150, HIGH4 = 300;
+const lineAt = (h, l4) => (l4 || LINE4) * Math.pow(2, -(h - 4) / 4); // 4-hour half-life: 150 at 4 h, 37.5 at 12 h
+function apap(a) {
+  // a: mode 'one' | 'unk' | 'rep', h, lvl, big (over 10 g or 200 mg/kg), huge (30 g or more), er, slow (opioid/anticholinergic with effects), alt (abnormal AST/ALT), sick (acidosis or altered)
+  const o = {nac: null, head: '', why: '', notes: []};
+  const set = (nac, head, why) => { o.nac = nac; o.head = head; o.why = why; };
+  if (a.lvl != null && a.lvl >= 900 && a.sick) o.dial = true;
+  const ill = 'Acidosis or confusion with possible acetaminophen poisoning is treated whatever the level or the hour. Acetaminophen alone rarely does this early, so look for a second poison too.';
+  if (a.sick) set('yes', 'Start acetylcysteine and call toxicology now', ill);
+  else if (a.mode === 'one' && a.alt) set('yes', 'Start acetylcysteine', 'Liver enzymes are already abnormal, so injury may have begun whatever the level shows.');
+  else if (a.mode === 'unk') set('yes', 'Start acetylcysteine now', 'The time is unknown, so the nomogram cannot be used. Treat first, then sort it out.');
+  else if (a.mode === 'rep') {
+    if ((a.lvl != null && a.lvl >= 20) || a.alt) set('yes', 'Start acetylcysteine', 'Repeated doses over more than 24 hours: a level of 20 or more, or abnormal liver enzymes, is enough. The nomogram does not apply.');
+    else if (a.lvl == null) set('wait', 'Send a level and liver enzymes now', 'After repeated doses, the level and the enzymes decide together. The nomogram does not apply.');
+    else set('no', 'No acetylcysteine if AST and ALT are normal', 'The level is under 20. Abnormal enzymes would change this.');
+  } else {
+    if (a.h == null) set('wait', 'Enter the hours since the overdose', 'The nomogram needs the time of a single ingestion.');
+    else if (a.h > 24) set('yes', 'Past 24 hours: start acetylcysteine and call the poison center', 'The nomogram ends at 24 hours. The level may be gone while the liver is being injured.');
+    else if (a.h < 4) {
+      if (a.big || a.huge) set('maybe', 'Send the level at 4 hours; treat first if the result will come after 8 hours', 'A level before 4 hours cannot be plotted because the drug is still being absorbed. This dose is large enough to treat without a level if the result would be late.');
+      else set('wait', 'Send the level at 4 hours', 'A level before 4 hours cannot be plotted because the drug is still being absorbed.');
+    } else if (a.lvl == null) {
+      if ((a.big || a.huge) && a.h >= 8) set('yes', 'Start acetylcysteine now, then read the level', 'Eight hours have passed, and protection falls after that. Do not wait for the result.');
+      else if (a.big || a.huge) set('maybe', 'Send a level now; start acetylcysteine if the result will come after 8 hours', 'Acetylcysteine protects best when it starts within 8 hours.');
+      else set('wait', 'Send a level now', `At ${a.h} hours the level can be plotted.` + (a.h >= 8 ? ' If a toxic dose is possible, start acetylcysteine while you wait.' : ''));
+    } else {
+      const ln = lineAt(a.h);
+      o.line = ln;
+      if (a.lvl >= ln) set('yes', 'Start acetylcysteine: on or above the line', `The level is ${a.lvl}; the treatment line at ${a.h} hours is ${Math.round(ln * 10) / 10}.`);
+      else if (a.lvl > 10 && (a.er || a.slow)) set('maybe', 'Below the line, but repeat the level in 4 to 6 hours', a.er ? 'Extended-release tablets can peak late and cross the line after the first level.' : 'An opioid or anticholinergic slows the gut, so the level can still rise.');
+      else set('no', 'Below the line: acetylcysteine not needed for this level', `The level is ${a.lvl}; the treatment line at ${a.h} hours is ${Math.round(ln * 10) / 10}. Recheck the story: if the time is in doubt, treat.`);
+    }
+  }
+  if (a.mode === 'one' && a.lvl != null && a.h != null && a.h >= 4 && a.h <= 24 && a.lvl >= lineAt(a.h, HIGH4)) o.high = true;
+  if (a.huge) o.high = true;
+  if (o.high && o.nac !== 'yes' && a.huge && a.mode === 'one' && a.h != null && a.h >= 4 && a.lvl != null) o.notes.push('30 g or more was taken: discuss with the poison center even though this level is under the line.');
+  return o;
+}
+function nac(wt) {
+  if (!(wt > 0)) return null;
+  const w = Math.min(wt, 100), r = x => Math.round(x * w);
+  return {cap: wt >= 100, three: [r(150), r(50), r(100)], two: wt >= 41 ? [r(200), r(100)] : null, small: wt < 41};
+}
+
+/* ---------- salicylate (mg/dL) ---------- */
+function sali(a) {
+  // a: lvl, kid (impaired kidneys), ams, oxy, fail, ph (7.20 or less), late (chronic or late), nobic (cannot be given bicarbonate)
+  const rec = [], sug = [], o = {};
+  if (a.ams) rec.push('altered mental state');
+  if (a.oxy) rec.push('new need for oxygen');
+  if (a.fail) rec.push('getting worse on treatment');
+  if (a.lvl != null) {
+    const hi = a.kid ? 90 : 100, lo = a.kid ? 80 : 90;
+    if (a.lvl > hi) rec.push(`level over ${hi} mg/dL${a.kid ? ' with impaired kidneys' : ''}`);
+    else if (a.lvl > lo) sug.push(`level over ${lo} mg/dL${a.kid ? ' with impaired kidneys' : ''}`);
+  }
+  if (a.ph) sug.push('pH 7.20 or less');
+  if (a.nobic) sug.push('bicarbonate cannot be given');
+  if (a.late && a.lvl != null && a.lvl >= 40) o.talk = true;
+  return {rec, sug, talk: !!o.talk, st: rec.length ? 'rec' : sug.length ? 'sug' : o.talk ? 'talk' : 'none'};
+}
+
+/* ---------- toxic alcohols ---------- */
+function alc(a) {
+  // a: na k cl bic bun glu etoh osm ph, tox 'eg'|'me'|null, fom bool, flags: coma vision aki crys ; lvl mg/dL
+  const o = {};
+  if (a.na != null && a.cl != null && a.bic != null) { o.ag = a.na - a.cl - a.bic; o.agk = o.ag + (a.k != null ? a.k : 4); o.kGuess = a.k == null; }
+  if (a.na != null && a.bun != null && a.glu != null) {
+    o.calc = 2 * a.na + a.bun / 2.8 + a.glu / 18 + (a.etoh || 0) / 4.6;
+    if (a.osm != null) { o.gap = a.osm - o.calc; o.noEtoh = a.etoh == null; }
+  }
+  o.sup = [];
+  if (a.ph != null && a.ph < 7.3) o.sup.push('pH under 7.3');
+  if (a.bic != null && a.bic < 20) o.sup.push('bicarbonate under 20');
+  if (o.gap != null && o.gap > 10) o.sup.push('osmol gap over 10' + (o.noEtoh ? ' (ethanol not entered)' : ''));
+  if (a.crys) o.sup.push('oxalate crystals in urine');
+  const rec = [], sug = [];
+  if (a.tox !== 'iso') {
+    if (a.coma) rec.push('coma or seizure');
+    if (a.vision && a.tox !== 'eg') rec.push('new vision loss (methanol)');
+    if (a.aki) rec.push(a.tox === 'me' ? 'impaired kidneys' : 'acute kidney injury');
+    if (a.ph != null && a.ph <= 7.15 && a.tox !== 'eg') rec.push('pH 7.15 or less (methanol)');
+    if (o.agk != null) {
+      if (a.tox !== 'eg' && o.agk > 24) rec.push('anion gap over 24 (methanol)');
+      if (a.tox !== 'me' && o.agk > 27) rec.push('anion gap over 27 (ethylene glycol)');
+      else if (a.tox === 'eg' && o.agk >= 23) sug.push('anion gap 23 to 27 (ethylene glycol)');
+    }
+    if (a.lvl != null) {
+      if (a.tox === 'me' && a.lvl > (a.fom ? 70 : 50)) rec.push(a.fom ? 'methanol over 70 mg/dL on fomepizole' : 'methanol over 50 mg/dL with no antidote');
+      if (a.tox === 'eg' && a.fom && a.lvl > 310) sug.push('ethylene glycol over 310 mg/dL on fomepizole');
+      if (a.tox === 'eg' && !a.fom && a.lvl > 62) rec.push('ethylene glycol over 62 mg/dL with no antidote');
+    }
+    if (a.tox === 'eg' && o.gap != null) { if (a.fom && o.gap > 50 && !o.noEtoh) sug.push('osmol gap over 50 on fomepizole'); if (!a.fom && o.gap > 10 && !o.noEtoh) rec.push('osmol gap over 10 with no antidote'); }
+  }
+  o.rec = rec; o.sug = sug;
+  o.any = o.ag != null || o.gap != null || rec.length || sug.length || o.sup.length || a.lvl != null;
+  return o;
+}
+const fome = wt => wt > 0 ? {load: Math.round(15 * wt), next: Math.round(10 * wt), later: Math.round(15 * wt)} : null;
+const fabVials = (lvl, wt) => lvl > 0 && wt > 0 ? Math.ceil(lvl * wt / 100) : null;
+
+/* ---------- Hunter rules ---------- */
+const HUN = {drug: 'Serotonergic drug taken', spont: 'Spontaneous clonus', ind: 'Inducible clonus', ocu: 'Ocular clonus', agi: 'Agitation', swe: 'Sweating', tre: 'Tremor', hyp: 'Hyperreflexia', ton: 'Hypertonia', tem: 'Temperature over 38 °C'};
+function hunter(h) {
+  const has = k => h.includes(k), r = [];
+  if (has('spont')) r.push('spontaneous clonus');
+  if (has('ind') && (has('agi') || has('swe'))) r.push('inducible clonus with ' + (has('agi') ? 'agitation' : 'sweating'));
+  if (has('ocu') && (has('agi') || has('swe'))) r.push('ocular clonus with ' + (has('agi') ? 'agitation' : 'sweating'));
+  if (has('tre') && has('hyp')) r.push('tremor with hyperreflexia');
+  if (has('ton') && has('tem') && (has('ocu') || has('ind'))) r.push('hypertonia, over 38 °C, and clonus');
+  return {met: r, drug: has('drug'), yes: has('drug') && r.length > 0};
+}
+</script>
+
+<script id="figs">
+/* ---------- figures: site SVG, states switchable, same data as the cards ---------- */
+function svgWrap(inner, h, label) { return `<svg class="fig" viewBox="0 0 350 ${h}" role="img" aria-label="${label || 'diagram'}">${inner}</svg>`; }
+const txt = (x, y, s, o = {}) => `<text x="${x}" y="${y}" style="font-family:var(--mono);font-size:var(--fs-xs)" fill="${o.c || 'var(--ink)'}" text-anchor="${o.a || 'middle'}" font-weight="${o.b ? 700 : 400}">${s}</text>`;
+const boxr = (x, y, w, h, on, bad) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${on ? (bad ? 'var(--badbg)' : 'var(--warnbg)') : 'var(--fill)'}" stroke="${on ? (bad ? 'var(--bad)' : 'var(--warn)') : 'var(--line)'}" stroke-width="1.5"/>`;
+const arr = (x1, y1, x2, y2, c, w) => { const a = Math.atan2(y2 - y1, x2 - x1), p = d => `${x2 - 8 * Math.cos(a + d)},${y2 - 8 * Math.sin(a + d)}`; return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c || 'var(--muted)'}" stroke-width="${w || 1.5}"/><path d="M${p(.45)} L${x2},${y2} L${p(-.45)}" fill="none" stroke="${c || 'var(--muted)'}" stroke-width="${w || 1.5}"/>`; };
+
+/* Receptor map: which receptor each toxidrome pushes, and what that does */
+const REC = [['M', 'Muscarinic', 'glands, gut, iris'], ['N', 'Nicotinic', 'muscle, ganglia'], ['A', 'Adrenergic', 'heart, vessels'], ['O', 'Opioid mu', 'breathing, iris'], ['G', 'GABA-A', 'the brain brake'], ['S', 'Serotonin', 'cord, gut, brain']];
+const RECS = {
+  anti: {n: 'Anticholinergic', m: {M: -1}, line: 'Muscarinic receptors are blocked: glands dry up, the bowel and bladder stop, the iris opens, and the brain becomes delirious.'},
+  chol: {n: 'Cholinergic', m: {M: 1, N: 1}, line: 'Acetylcholine is not broken down: muscarinic excess makes everything wet, and nicotinic excess tires and then paralyzes muscle.'},
+  symp: {n: 'Sympathomimetic', m: {A: 1}, line: 'Adrenergic receptors are flooded: fast, high, hot, wide-eyed and sweating. Sweat glands still work, which is the difference from an anticholinergic.'},
+  opi: {n: 'Opioid', m: {O: 1}, line: 'Opioids act on mu receptors in the brainstem and blunt its response to carbon dioxide, so breathing slows.'},
+  sed: {n: 'Sedative', m: {G: 1}, line: 'The GABA-A brake is pressed harder: sleep and low tone. Breathing is often kept unless something else was taken.'},
+  ser: {n: 'Serotonin', m: {S: 1}, line: 'Too much serotonin at the cord and brainstem: clonus, brisk reflexes (legs more than arms), an active bowel, sweating.'},
+  wd: {n: 'Withdrawal', m: {G: -1, A: 1}, line: 'Alcohol or sedative withdrawal: the GABA-A brake is suddenly weak, and adrenergic drive runs unopposed.'}
+};
+function figRec(k) {
+  const m = RECS[k].m;
+  return svgWrap(REC.map(([id, n, w], j) => {
+    const x = 8 + (j % 2) * 171, y = 8 + Math.floor(j / 2) * 62, v = m[id] || 0;
+    return boxr(x, y, 163, 54, v !== 0) + txt(x + 10, y + 22, n, {a: 'start', b: 1}) + txt(x + 10, y + 42, w, {a: 'start', c: 'var(--muted)'}) +
+      (v > 0 ? arr(x + 146, y + 30, x + 146, y + 9, 'var(--warn)', 2.5) : v < 0 ? arr(x + 146, y + 9, x + 146, y + 30, 'var(--warn)', 2.5) : '');
+  }).join(''), 196, 'Six receptor boxes; arrows mark the ones this toxidrome pushes up or down');
+}
+
+/* Acetaminophen and glutathione */
+const APS = {
+  ther: {n: 'Usual dose', line: 'Most of the drug is joined to sulfate or glucuronide and leaves in the urine. The little NAPQI that forms is mopped up by glutathione.'},
+  over: {n: 'Overdose', line: 'The safe routes are full, more NAPQI forms, and glutathione runs out. NAPQI then binds liver cell proteins and the cells die.'},
+  nac: {n: 'With acetylcysteine', line: 'Acetylcysteine rebuilds glutathione, so NAPQI is mopped up again. This is why it protects best when it starts within 8 hours.'}
+};
+function figAp(k) {
+  const ov = k === 'over', na = k === 'nac', hv = k !== 'ther';
+  return svgWrap(
+    boxr(100, 6, 150, 30, 0) + txt(175, 26, 'Acetaminophen', {b: 1}) +
+    arr(140, 36, 82, 66, 'var(--ok)', hv ? 2 : 4) + arr(212, 36, 262, 66, hv ? 'var(--bad)' : 'var(--muted)', hv ? 4 : 1.5) +
+    boxr(8, 68, 150, 44, 0) + txt(83, 86, 'Sulfate and') + txt(83, 103, hv ? 'glucuronide: full' : 'glucuronide') +
+    boxr(210, 68, 110, 44, hv, 1) + txt(265, 95, 'NAPQI', {b: 1}) +
+    arr(235, 112, 170, 146, ov ? 'var(--line)' : 'var(--ok)', ov ? 1.5 : 3) + arr(285, 112, 285, 146, ov ? 'var(--bad)' : 'var(--line)', ov ? 4 : 1.5) +
+    boxr(40, 148, 170, 44, ov) + txt(125, 166, 'Glutathione', {b: 1}) + txt(125, 184, ov ? 'used up' : na ? 'rebuilt by NAC' : 'enough') +
+    boxr(228, 148, 114, 44, ov, 1) + txt(285, 166, 'Liver cells', {b: 1}) + txt(285, 184, ov ? 'die' : 'safe'), 200, 'Acetaminophen pathway');
+}
+
+/* Salicylate: two processes at once */
+const SAS = {
+  early: {n: 'Early', ph: 'high', co: -2, bi: -1, line: 'Salicylate drives the breathing center directly. CO₂ falls first: a respiratory alkalosis.'},
+  mix: {n: 'Mixed', ph: 'normal', co: -2, bi: -2, line: 'Acids build up while the fast breathing goes on. The pH can look normal while both processes are severe. Check the anion gap.'},
+  tire: {n: 'Tired, sedated or intubated', ph: 'low', co: 0, bi: -2, line: 'Breathing slows and CO₂ rises. The pH falls, salicylate becomes uncharged, and it moves into the brain. This is how patients die after sedation or intubation.'}
+};
+function figSa(k) {
+  const s = SAS[k], bad = k === 'tire';
+  const col = (x, n, v) => { const h = 70 + v * 24; return `<rect x="${x}" y="${100 - h}" width="54" height="${h}" fill="${v ? 'var(--accent)' : 'var(--bad)'}"/>` + txt(x + 27, 118, n) + txt(x + 27, 136, v <= -2 ? 'very low' : v < 0 ? 'low' : 'back up', {c: 'var(--muted)'}); };
+  return svgWrap(`<line x1="10" y1="30" x2="170" y2="30" stroke="var(--muted)" stroke-dasharray="4 4"/>` + txt(10, 20, 'usual level', {a: 'start', c: 'var(--muted)'}) +
+    `<line x1="10" y1="100" x2="170" y2="100" stroke="var(--line)" stroke-width="1.5"/>` + col(22, 'PCO₂', s.co) + col(104, 'HCO₃', s.bi) +
+    boxr(192, 26, 150, 40, bad, 1) + txt(267, 51, 'pH ' + s.ph, {b: 1}) + arr(267, 68, 267, 90, bad ? 'var(--bad)' : 'var(--muted)', bad ? 4 : 1.5) +
+    boxr(192, 92, 150, 44, bad, 1) + txt(267, 110, 'Salicylate in', {}) + txt(267, 127, bad ? 'the brain: rising' : 'the brain: less'), 146, 'Salicylate: carbon dioxide, bicarbonate, pH and brain entry');
+}
+
+/* Clonus against rigidity */
+const CLS = {
+  clo: {n: 'Clonus', line: 'Stretch the ankle and hold it: the foot beats on its own. Reflexes are brisk, legs more than arms. Points to serotonin toxicity.'},
+  lead: {n: 'Lead-pipe rigidity', line: 'Constant resistance through the whole movement, with slow movement. With a dopamine blocker on board, points to neuroleptic malignant syndrome.'},
+  none: {n: 'Normal tone', line: 'Tone and reflexes are close to normal in an anticholinergic patient: the clues are dry skin, a full bladder and a quiet bowel.'}
+};
+function figCl(k) {
+  let d = 'M20,90';
+  if (k === 'clo') { d += ' L70,90'; for (let j = 0; j < 9; j++) d += ` L${78 + j * 28},42 L${92 + j * 28},112`; }
+  else if (k === 'lead') d += ' L70,90 L84,46 L320,46';
+  else d += ' L70,90 L88,56 L112,90 L330,90';
+  return svgWrap(txt(20, 22, 'Resistance felt at the ankle', {a: 'start', b: 1}) + `<line x1="70" y1="30" x2="70" y2="124" stroke="var(--muted)" stroke-dasharray="4 4"/>` + txt(76, 138, 'foot flexed and held', {a: 'start', c: 'var(--muted)'}) + `<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round"/>`, 146, 'Resistance trace at the ankle');
+}
+const FIGS = {
+  rec: {t: 'Receptor map', states: RECS, draw: figRec, def: 'anti'},
+  ap: {t: 'Acetaminophen and glutathione', states: APS, draw: figAp, def: 'over'},
+  sa: {t: 'Salicylate: two processes at once', states: SAS, draw: figSa, def: 'mix'},
+  cl: {t: 'Clonus or rigidity', states: CLS, draw: figCl, def: 'clo'}
+};
+function mountFig(el, name, state) {
+  const F0 = FIGS[name]; let cur = F0.states[state] ? state : F0.def;
+  const draw = () => {
+    el.innerHTML = `<div class="states" role="group" aria-label="States">${Object.keys(F0.states).map(k => `<button class="sbtn" type="button" data-s="${k}" aria-pressed="${k === cur}">${F0.states[k].n}</button>`).join('')}</div>${F0.draw(cur)}<p class="line1">${F0.states[cur].line}</p>`;
+    el.querySelectorAll('.sbtn').forEach(b => b.onclick = () => { cur = b.dataset.s; draw(); });
+  };
+  draw();
+}
+
+/* Nomogram plot: log scale, lines from the engine */
+function figNomo(h, lvl) {
+  const X = t => 40 + (t - 4) / 20 * 290, Y = v => 20 + (Math.log(600) - Math.log(Math.max(3, Math.min(600, v)))) / (Math.log(600) - Math.log(3)) * 190;
+  const ln = (l4, c, w) => `<line x1="${X(4)}" y1="${Y(l4)}" x2="${X(24)}" y2="${Y(lineAt(24, l4))}" stroke="${c}" stroke-width="${w}"/>`;
+  const grid = [5, 10, 50, 100, 500].map(v => `<line x1="40" y1="${Y(v)}" x2="330" y2="${Y(v)}" stroke="var(--line)"/>` + txt(34, Y(v) + 4, v, {a: 'end', c: 'var(--muted)'})).join('') +
+    [4, 8, 12, 16, 20, 24].map(t => `<line x1="${X(t)}" y1="20" x2="${X(t)}" y2="210" stroke="var(--line)"/>` + txt(X(t), 226, t, {c: 'var(--muted)'})).join('');
+  const ok = h != null && lvl != null && h >= 4 && h <= 24, on = ok && lvl >= lineAt(h);
+  return svgWrap(grid + ln(HIGH4, 'var(--bad)', 2) + ln(LINE4, 'var(--warn)', 2.5) + txt(X(11.6), Y(lineAt(11, HIGH4)) - 6, 'high-risk line', {a: 'start', c: 'var(--bad)'}) + txt(X(4.4), Y(lineAt(9)) + 30, 'treatment line', {a: 'start', c: 'var(--warn)'}) +
+    (ok ? `<circle cx="${X(h)}" cy="${Y(lvl)}" r="7" fill="${on ? 'var(--bad)' : 'var(--ok)'}" stroke="var(--card)" stroke-width="2"/>` : '') + txt(185, 244, 'hours since a single overdose'), 250, 'Acetaminophen nomogram, level in mcg/mL against hours');
+}
+
+/* Body hero: draws what the selects hold */
+function figBody(i) {
+  const pr = i.pup === 'wide' ? 5.2 : i.pup === 'small' ? 1.5 : 3, ink = 'var(--ink)', a = 'var(--accent)', w = 'var(--warn)';
+  const eye = x => `<circle cx="${x}" cy="42" r="7.5" fill="var(--card)" stroke="${ink}" stroke-width="1.5"/><circle cx="${x}" cy="42" r="${pr}" fill="${i.pup ? w : ink}"/>`;
+  const drop = (x, y) => `<path d="M${x},${y} q5,8 0,11 q-5,-3 0,-11" fill="${a}"/>`;
+  let s = `<circle cx="60" cy="46" r="29" fill="${i.skin === 'dry' ? 'var(--badbg)' : 'var(--fill)'}" stroke="${i.skin === 'dry' ? 'var(--bad)' : ink}" stroke-width="1.5"/>` +
+    `<path d="M50,75 v10 q-30,2 -34,20 l-6,70 h14 l6,-46 v62 h60 v-62 l6,46 h14 l-6,-70 q-4,-18 -34,-20 v-10 z" fill="${i.skin === 'dry' ? 'var(--badbg)' : 'var(--fill)'}" stroke="${i.skin === 'dry' ? 'var(--bad)' : ink}" stroke-width="1.5" stroke-linejoin="round"/>` +
+    `<path d="M32,192 l4,84 h16 l6,-78 h4 l6,78 h16 l4,-84" fill="var(--fill)" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/>` + eye(48) + eye(72);
+  s += i.mouth === 'wet' ? `<path d="M52,62 q8,5 16,0" fill="none" stroke="${ink}" stroke-width="1.5"/>` + drop(56, 65) + drop(65, 66) : `<path d="M52,62 h16" stroke="${i.mouth === 'drym' ? w : ink}" stroke-width="${i.mouth === 'drym' ? 3 : 1.5}" stroke-dasharray="${i.mouth === 'drym' ? '4 3' : 'none'}"/>`;
+  if (i.skin === 'sweaty') s += drop(28, 22) + drop(92, 22) + drop(36, 100) + drop(84, 100) + drop(60, 8);
+  s += i.bowel === 'active' ? `<path d="M40,150 q6,-12 12,0 t12,0 t12,0 M40,168 q6,-12 12,0 t12,0 t12,0" fill="none" stroke="${w}" stroke-width="2.5"/>` : i.bowel === 'quiet' ? `<path d="M40,150 h38 M40,166 h38" stroke="${w}" stroke-width="2.5"/>` : `<path d="M40,152 q9,-7 19,0 t19,0" fill="none" stroke="var(--muted)" stroke-width="1.5"/>`;
+  if (i.tone === 'rigid') s += `<path d="M20,112 l-4,48 M100,112 l4,48" stroke="var(--bad)" stroke-width="4"/>`;
+  if (i.tone === 'fasc') s += `<path d="M18,120 l5,5 l-5,5 l5,5 l-5,5 M102,120 l-5,5 l5,5 l-5,5 l5,5" fill="none" stroke="var(--bad)" stroke-width="2"/>`;
+  if (i.refl === 'clonus') s += `<path d="M22,262 l-6,6 l6,6 l-6,6 M98,262 l6,6 l-6,6 l6,6" fill="none" stroke="var(--bad)" stroke-width="2.5"/>`;
+  if (i.refl === 'brisk') s += `<path d="M28,226 q-10,8 0,16 M92,226 q10,8 0,16" fill="none" stroke="${w}" stroke-width="2.5"/>`;
+  if (i.mind === 'agit') s += `<path d="M26,14 l-8,-8 M94,14 l8,-8 M38,8 l-4,-8 M82,8 l4,-8" stroke="${w}" stroke-width="2.5"/>`;
+  if (i.mind === 'sleepy') s += `<path d="M40,36 h16 M64,36 h16" stroke="${ink}" stroke-width="3"/>`;
+  return `<svg viewBox="0 -4 120 288" role="img" aria-label="Figure showing the signs entered">${s}</svg>`;
+}
+
+/* Sliders */
+const dpHtml = rows => rows.map(([a, b]) => `<div><p class="label">${a}</p><p>${b}</p></div>`).join('');
+function mountQrs(el) {
+  el.innerHTML = `<div class="sl"><label for="qrsr">QRS after the overdose <b id="qrsv"></b></label><input id="qrsr" type="range" min="80" max="200" step="5" value="125"></div><div id="qrsf"></div><div class="zs"><i></i><i></i><i></i></div><p class="zt" id="qrsz"></p><div class="dp" id="qrsdp"></div>`;
+  const r = el.querySelector('#qrsr'), up = () => {
+    const v = +r.value, z = v <= CUT.qrs ? 0 : v <= CUT.qrs2 ? 1 : 2, w = (v - 80) / 120 * 46 + 16;
+    el.querySelector('#qrsv').textContent = v + ' ms';
+    el.querySelector('#qrsf').innerHTML = svgWrap([0, 1, 2].map(j => { const x = 12 + j * 114; return `<path d="M${x},70 h14 q6,-10 12,0 h8 l3,5 l${w / 2},-56 l${w / 2},70 l5,-19 h6 q10,-20 20,0 h${Math.max(2, 46 - w)}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round"/>`; }).join(''), 100, 'Tracing with the QRS width set by the slider');
+    el.querySelectorAll('.zs i').forEach((x, j) => x.classList.toggle('on', j === z));
+    el.querySelector('#qrsz').textContent = ['Zone: 100 ms or less', 'Zone: over 100 ms, seizure risk', 'Zone: over 160 ms, arrhythmia risk'][z];
+    el.querySelector('#qrsdp').innerHTML = dpHtml([
+      ['What is happening', ['Sodium channels are opening normally, or not enough drug is bound to show.', 'Blocked sodium channels slow the upstroke, so the QRS widens and pressure can fall.', 'Conduction is very slow. The risk of ventricular arrhythmia is high.'][z]],
+      ['Why the rule', 'In tricyclic overdose, seizures were seen once the QRS passed 100 ms, and ventricular arrhythmias once it passed 160 ms.'],
+      ['At the bedside', ['Repeat the ECG: the QRS can widen quickly in the first hours.', 'Bicarbonate bolus now, repeat while the QRS stays wide, and watch the potassium.', 'Bicarbonate now, prepare for arrest, and call toxicology about the next step.'][z]]
+    ]);
+  };
+  r.oninput = up; up();
+}
+function mountAlc(el) {
+  el.innerHTML = `<div class="sl"><label for="alcr">Time since drinking <b id="alcv"></b></label><input id="alcr" type="range" min="0" max="10" step="1" value="2"></div><div id="alcf"></div><div class="zs"><i></i><i></i><i></i></div><p class="zt" id="alcz"></p><div class="dp" id="alcdp"></div>`;
+  const r = el.querySelector('#alcr'), up = () => {
+    const v = +r.value, z = v <= 3 ? 0 : v <= 6 ? 1 : 2, X = t => 20 + t * 31;
+    const o = t => 128 - 92 / (1 + Math.exp((t - 4.8) * 1.1)), g = t => 128 - 92 / (1 + Math.exp(-(t - 5.2) * 1.1));
+    const p = f => Array.from({length: 41}, (_, j) => (j ? 'L' : 'M') + X(j / 4) + ',' + f(j / 4).toFixed(1)).join(' ');
+    el.querySelector('#alcv').textContent = ['early', 'middle', 'late'][z];
+    el.querySelector('#alcf').innerHTML = svgWrap(`<line x1="20" y1="130" x2="332" y2="130" stroke="var(--line)" stroke-width="1.5"/><path d="${p(o)}" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="${p(g)}" fill="none" stroke="var(--bad)" stroke-width="2.5"/>` +
+      `<line x1="${X(v)}" y1="26" x2="${X(v)}" y2="130" stroke="var(--ink)" stroke-dasharray="4 4"/>` + txt(20, 18, 'osmol gap (parent alcohol)', {a: 'start', c: 'var(--accent)'}) + txt(332, 148, 'anion gap (acid)', {a: 'end', c: 'var(--bad)'}) + txt(20, 148, 'early', {a: 'start', c: 'var(--muted)'}), 154, 'Osmol gap falls as the anion gap rises');
+    el.querySelectorAll('.zs i').forEach((x, j) => x.classList.toggle('on', j === z));
+    el.querySelector('#alcz').textContent = ['Zone: high osmol gap, normal anion gap', 'Zone: both gaps raised', 'Zone: osmol gap can be normal, anion gap high'][z];
+    el.querySelector('#alcdp').innerHTML = dpHtml([
+      ['What is happening', ['The parent alcohol is in the blood. It has not yet been turned into acid.', 'Alcohol dehydrogenase is turning the alcohol into acid.', 'The alcohol is gone. What is left is acid: formate from methanol, glycolate from ethylene glycol.'][z]],
+      ['Why the rule', 'Fomepizole blocks alcohol dehydrogenase. It stops new acid; it does not remove acid already made.'],
+      ['At the bedside', ['A patient can look only drunk. Treat on suspicion.', 'Fomepizole now, and check the dialysis triggers.', 'A normal osmol gap does not exclude poisoning. Dialysis matters most here.'][z]]
+    ]) + '';
+  };
+  r.oninput = up; up();
+}
+</script>
+
+<script id="ui">
+const $ = id => document.getElementById(id);
+const numv = id => { const v = $(id).value.trim().replace(',', '.'); return v === '' || isNaN(+v) ? null : +v; };
+const fmt = x => x.toLocaleString('en-US');
+const ICON = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 10l2.5-3 2 2 3-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+const chip = (fig, st, label) => `<button class="fchip" type="button" data-fig="${fig}" data-st="${st}">${ICON}${label}</button>`;
+const guard = (t, bad, word) => `<div class="guard${bad ? ' bad' : ''}"${word ? ` data-word="${word}"` : ''}>${t}</div>`;
+const dose = (n, rows, note) => `<div class="dose"><h3>${n}</h3>${rows.map(r => `<div class="row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}${note ? `<p class="n">${note}</p>` : ''}</div>`;
+const more = h => `<details class="more"><summary>More</summary>${h}</details>`;
+const PCL = `<p class="muted">Call the poison center: <a href="tel:18002221222">1-800-222-1222</a> (US).</p>`;
+const range = (id, lo, hi, name) => { const v = numv(id); return v != null && (v < lo || v > hi) ? `${name} ${v} looks wrong: check the number and the unit.` : ''; };
+
+/* ---------- Sort ---------- */
+document.querySelector('[data-multi="signs"]').innerHTML = SIGNS.map(k => `<button type="button" data-v="${k}" aria-pressed="false">${F[k].n}</button>`).join('');
+document.querySelector('[data-multi="story"]').innerHTML = STORY.map(k => `<button type="button" data-v="${k}" aria-pressed="false">${F[k].n}</button>`).join('');
+const IN = {signs: [], story: []}, SEL = ['pup', 'mouth', 'skin', 'bowel', 'mind', 'tone', 'refl'], NUM = ['hr', 'sbp', 'rr', 'temp', 'qrs', 'qtc', 'sglu'];
+function readIn() { const i = {signs: IN.signs, story: IN.story}; SEL.forEach(k => i[k] = $(k).value || null); NUM.forEach(k => i[k] = numv(k)); return i; }
+document.querySelectorAll('[data-multi]').forEach(g => g.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const a = IN[g.dataset.multi], ix = a.indexOf(b.dataset.v);
+  if (ix >= 0) a.splice(ix, 1); else a.push(b.dataset.v);
+  b.setAttribute('aria-pressed', String(ix < 0)); render();
+}));
+SEL.forEach(k => $(k).addEventListener('change', render));
+NUM.forEach(k => $(k).addEventListener('input', render));
+$('reset').onclick = () => {
+  IN.signs.length = 0; IN.story.length = 0;
+  SEL.forEach(k => $(k).value = ''); NUM.forEach(k => $(k).value = '');
+  document.querySelectorAll('#inputs button[aria-pressed]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  render();
+};
+function guardsFor(i, sc) {
+  const has = k => sc.f.includes(k), g = [];
+  const bad = [range('hr', 20, 250, 'Heart rate'), range('sbp', 30, 280, 'Systolic'), range('rr', 0, 70, 'Breaths'), range('temp', 25, 44, 'Temperature in °C'), range('qrs', 40, 300, 'QRS'), range('qtc', 250, 800, 'QTc'), range('sglu', 5, 1500, 'Glucose')].filter(Boolean);
+  if (bad.length) g.push(guard(bad.join(' '), 0, 'Check'));
+  if (has('slowbr')) g.push(`<div class="alarm" id="al-breath"><p class="label">Breathing first</p><p><b>Ventilate with a bag and mask now.</b> Then naloxone if an opioid is possible: ${L('/rrt/#opioid', 'code cards')}.</p></div>`);
+  if (i.sglu != null && i.sglu < CUT.glu) g.push(`<div class="alarm" id="al-glu"><p class="label">Low glucose</p><p><b>Give glucose now</b>: ${L('/rrt/#hypogly', 'code cards')}. Then ask about insulin and sulfonylureas: ${L('#p-su', 'card')}.</p></div>`);
+  if (i.qrs != null && i.qrs > CUT.qrs) g.push(`<div class="alarm" id="al-qrs"><p class="label">Wide QRS: ${i.qrs} ms</p><p><b>Think sodium-channel block. Bicarbonate bolus now</b>: ${L('#p-na', 'dose card')}.</p><p class="why"><b>Why:</b> ${i.qrs > CUT.qrs2 ? 'over 160 ms after a tricyclic, the risk of ventricular arrhythmia is high.' : 'over 100 ms after a tricyclic, the risk of seizure rises.'} Compare with an old ECG: a known bundle branch block also widens it.</p></div>`);
+  if (i.temp != null && i.temp > CUT.cool) g.push(`<div class="alarm" id="al-hot"><p class="label">Over 40 °C</p><p><b>Cool now, then name it</b>: ${L('#h-cool', 'cooling card')}.</p></div>`);
+  if (has('hDop') && has('rigid')) g.push(`<div class="alarm" id="al-nms"><p class="label">Dopamine blocker and rigid</p><p><b>Think neuroleptic malignant syndrome.</b> Stop the drug, send CK: ${L('#h-nms', 'NMS card')}.</p></div>`);
+  else if (has('hot') && (has('rigid') || has('clonus'))) g.push(guard(`Hot with clonus or rigidity: compare the ${L('#h-compare', 'hyperthermia syndromes')}.`, 0, 'Look'));
+  if (has('wet')) g.push(guard(`Wet airways can drown the patient. Suction, early atropine if cholinergic: ${L('#p-op', 'card')}. Protect the staff.`, 1, 'Airway'));
+  if (i.qtc != null && i.qtc >= CUT.qtc) g.push(guard(`QTc ${i.qtc} ms: torsades risk. Magnesium, potassium and the drug list are in the ${L('/qtc/', 'QT tool')}.`, 0, 'QTc'));
+  return g;
+}
+function render() {
+  const i = readIn(), sc = score(i);
+  SEL.forEach(k => $(k).classList.toggle('set', !!$(k).value));
+  $('hfig').innerHTML = figBody(i);
+  const g = guardsFor(i, sc);
+  $('guards').innerHTML = g.length ? `<div style="margin:0 0 14px;display:grid;gap:10px">${g.join('')}</div>` : '';
+  const lbl = {likely: 'Fits', possible: 'Possible', less: 'Fits poorly', open: 'Not sorted'};
+  $('differential').innerHTML = sc.order.map(t => {
+    const st = sc.st[t], r = sc.why[t].filter(x => st === 'less' ? x.w < 0 : st === 'open' ? true : x.w > 0)[0];
+    return `<div class="dx ${st === 'likely' ? 'lik' : st === 'less' ? 'less' : ''}" id="dx-${t}"><div class="top"><b>${TOX[t].n}</b><span class="st">${lbl[st]}</span></div><small>${r ? r.t : sc.f.length ? 'Nothing entered bears on this one.' : TOX[t].s}</small></div>`;
+  }).join('');
+  $('dxlabel').textContent = !sc.f.length ? 'The seven toxidromes (enter signs to sort)' : sc.likely.length > 1 ? 'More than one fits: think of a mixed overdose' : 'The seven toxidromes, best fit first';
+  const nx = nextSign(sc, i);
+  $('answer').innerHTML = sc.likely.slice(0, 2).map(t => {
+    const pos = sc.why[t].filter(x => x.w > 0), neg = sc.why[t].filter(x => x.w < 0);
+    return `<div class="card answer" id="ans-${t}"><p class="label">Best fit</p><p class="big">${TOX[t].n}</p><ol class="acts">${ACT[t].map(a => `<li>${a}</li>`).join('')}</ol><p class="why"><b>Why:</b> ${pos.slice(0, 2).map(x => x.t).join(' ')}</p><div class="fchips">${chip('rec', t, 'Receptor map')}</div>` +
+      more(`<p><b>For:</b> ${pos.map(x => x.t).join(' ')}</p><p><b>Against:</b> ${neg.length ? neg.map(x => x.t).join(' ') : 'nothing entered.'}</p><p>Signs: MSD Manual and UCSF Hospital Handbook tables${tg('Reference tables')}. The ranking counts signs; it is not a validated score.</p>`) + '</div>';
+  }).join('') || (nx ? `<div class="card" id="next-sign"><p class="label">Next sign to check</p><p>${nx}${tg('Expert practice')}</p></div>` : '');
+}
+
+/* ---------- Poisons ---------- */
+const POI = [['p-apap', 'Acetaminophen', 'nomogram, acetylcysteine'], ['p-sal', 'Salicylate', 'alkalinize, dialyze'], ['p-alc', 'Toxic alcohols', 'gaps, fomepizole'], ['p-na', 'Wide QRS', 'tricyclics, bicarbonate'], ['p-bb', 'Beta or calcium blocker', 'insulin, calcium'], ['p-dig', 'Digoxin', 'Fab vials'], ['p-opi', 'Opioid', 'naloxone'], ['p-bzd', 'Benzodiazepine', 'why not flumazenil'], ['p-op', 'Organophosphate', 'atropine, pralidoxime'], ['p-li', 'Lithium', 'when to dialyze'], ['p-co', 'CO and cyanide', 'fire, smoke'], ['p-su', 'Sulfonylurea, insulin', 'long watch'], ['p-dial', 'What dialysis removes', 'one table']];
+$('pgal').innerHTML = POI.map(p => `<button class="tile" type="button" data-p="${p[0]}" aria-pressed="false"><b>${p[1]}</b><small>${p[2]}</small></button>`).join('');
+const card = (id, h, body, why, mr) => `<div class="card pz" id="${id}" hidden><h2>${h}</h2>${body}<p class="why"><b>Why:</b> ${why}</p>${mr ? more(mr) : ''}${PCL}</div>`;
+const perkg = (wt, lo, hi, unit) => wt ? `${fmt(Math.round(lo * wt))}${hi ? ' to ' + fmt(Math.round(hi * wt)) : ''} ${unit}` : null;
+function cards(wt) {
+  const A = tg('AHA 2025 dose table');
+  return card('p-na', 'Wide QRS: sodium-channel blockers', guard('No flumazenil, no physostigmine, and no procainamide, flecainide or amiodarone.', 1, 'Avoid') +
+      dose('Sodium bicarbonate', [['Bolus', '50 to 150 mEq IV'], ['Repeat', 'while the QRS stays wide'], ['Infusion', (wt ? perkg(wt, 1, 3, 'mL/h') : '1 to 3 mL/kg/h') + ' of a 150 mEq/L solution'], ['Aim for', 'pH 7.45 to 7.55, then stop pushing']], `Watch potassium, sodium and calcium. Do not add hard hyperventilation: the two together can overshoot.${A}${tg('Bruccoleri 2016')}`) +
+      `<ul class="plain"><li>Tricyclics, diphenhydramine, cocaine, flecainide. Bupropion can also widen the QRS, but bicarbonate often does not help: call toxicology.</li><li>Seizure: benzodiazepine.${tg('Expert practice')}</li><li>Low pressure after bicarbonate: norepinephrine, ${L('/pressors/#agents', 'pressors tool')}.${tg('Expert practice')}</li></ul><div class="fchips">${L('#learn-qrs', 'Slide the QRS and see the risk')}</div>`,
+      'extra sodium overcomes the blocked channel, and a higher pH loosens the drug from it.', `<p>In tricyclic overdose, seizures appeared with a QRS over 100 ms and ventricular arrhythmias over 160 ms.${tg('Bruccoleri 2016')} A terminal R wave of 3 mm or more in aVR also points to it.${tg('Liebelt 1995')} QTc and drug list: ${L('/qtc/', 'QT tool')}.</p>`) +
+    card('p-bb', 'Beta-blocker or calcium-channel blocker', guard('Call toxicology and the ICU early. These patients can look well and then collapse.', 0, 'Early') +
+      dose('Calcium', [['Chloride 10%', '2 g (20 mL) IV'], ['or gluconate 10%', '6 g (60 mL) IV']], `Chloride through a central line if you can. Keep ionized calcium under 1.5 to 2 times the upper limit of normal.${A}`) +
+      dose('High-dose insulin', [['Bolus', wt ? perkg(wt, 1, 0, 'units') + ' regular IV' : '1 unit/kg regular IV'], ['Infusion', wt ? perkg(wt, 1, 10, 'units/h') : '1 to 10 units/kg/h']], `Give with dextrose. Check glucose and potassium often. Expect an ICU protocol.${A}`) +
+      dose('Glucagon', [['Bolus', '2 to 10 mg IV'], ['Infusion', '1 to 15 mg/h']], `Causes vomiting: protect the airway. Best supported for beta-blockers.${A}`) +
+      `<ul class="plain"><li>Start a vasopressor alongside: ${L('/pressors/#agents', 'pressors tool')}.${tg('AHA; calcium-blocker consensus 2017')}</li><li>Insulin takes time to work. In calcium-blocker poisoning, do not wait for pressors to fail.${tg('Expert practice')}</li><li>Still in shock: ask about ECMO.${tg('AHA')}</li></ul>`,
+      'the poisoned heart cannot burn its usual fuel. Insulin lets it use glucose, and calcium pushes through the channels still open.', `<p>High glucose with a slow pulse and low pressure suggests a calcium-channel blocker rather than a beta-blocker.${tg('Expert practice')}</p><p>Lipid emulsion is not routine for either drug: a toxicology decision.${tg('AHA')}</p>`) +
+    card('p-dig', 'Digoxin', `<div class="nums two"><label>Digoxin level<input id="dl" type="number" inputmode="decimal" step="0.1" min="0" max="50" placeholder="ng/mL"></label><p class="muted">Steady state, 6 hours or more after a dose.</p></div>` +
+      `<div id="dout"></div>` + `<ul class="plain"><li>Give Fab for life-threatening arrhythmia, high potassium after an acute overdose, or shock.${tg('Label; expert practice')}</li><li>Potassium falls after Fab: recheck it often.${tg('Label')}</li><li>After Fab the total digoxin level is misleading: treat the patient, not the level.${tg('Label')}</li></ul>`,
+      'Fab binds digoxin and pulls it off the sodium-potassium pump. In an acute overdose, high potassium shows how many pumps are poisoned.', `<p>The DigiFab label starts higher when the amount is unknown: 20 vials for acute and 6 for chronic poisoning in adults.${tg('Label')} AHA gives 10 to 20 vials for a critically ill patient with an unknown dose.${A}</p><p>For tablets, multiply the amount swallowed by 0.8 first.${tg('Label')}</p>`) +
+    card('p-opi', 'Opioid', guard('Ventilate first. Naloxone second.', 1, 'Order') +
+      dose('Naloxone', [['IV, IO or IM', '0.2 to 2 mg'], ['Nasal', '2 to 4 mg'], ['Repeat', 'every 2 to 3 minutes'], ['Infusion', 'two-thirds of the waking dose each hour']], `Use the low end, or less, if the patient takes opioids every day. Aim for breathing, not waking.${A}`) +
+      `<p>Steps and small starting doses: ${L('/rrt/#opioid', 'code cards')}. Tolerance and conversions: ${L('/opioids/', 'opioid tool')}.</p>`,
+      'naloxone wears off before many opioids do, so breathing can slow again after a good response.', `<p>No response to a full dose: look for another cause, such as a sedative, low glucose, or brain injury from low oxygen.${tg('Expert practice')}</p>`) +
+    card('p-bzd', 'Benzodiazepine', guard('Flumazenil can cause seizures that benzodiazepines then cannot stop.', 1, 'Trap') +
+      `<ul class="plain"><li>Support the airway and wait. Death from an oral benzodiazepine alone is rare.${tg('Expert practice')}</li><li>Do not give flumazenil for an unknown or mixed overdose, with a tricyclic, with a seizure history, with daily benzodiazepine use, or when the drug is treating seizures or raised brain pressure.${tg('Label; expert practice')}</li></ul>` +
+      dose('Flumazenil, if toxicology agrees', [['Dose', '0.2 mg IV, repeat to 1 mg in total']], `Fits best for sedation given in hospital to someone who never takes benzodiazepines. It wears off first: watch for sedation to return.${A}`),
+      'most patients need only time and an open airway, so the antidote can do more harm than the poison.') +
+    card('p-op', 'Organophosphate or carbamate', guard('Gloves, gown and eye protection. Remove clothing, wash the skin.', 1, 'Staff') +
+      dose('Atropine', [['First', '1 to 2 mg IV'], ['Then', 'double it every 5 minutes'], ['Stop when', 'chest is dry, no wheeze, pulse up'], ['Infusion', '10 to 20% of the total loading dose each hour, up to 2 mg/h']], `Pupils and a fast pulse are not the target. The pralidoxime label starts atropine at 2 to 4 mg.${A}`) +
+      dose('Pralidoxime (organophosphate)', [['First', '2 g IV over 15 to 30 minutes'], ['Then', '1 g/h']], `Never without atropine. Reduce the dose in kidney failure. Not for a known carbamate.${A}${tg('Label')}`) +
+      `<ul class="plain"><li>Seizure or agitation: benzodiazepine.${tg('AHA 2023')}</li><li>Intubate early. No succinylcholine or mivacurium: they last far too long here.${tg('AHA 2023')}</li></ul>`,
+      'atropine dries the lungs but does nothing for weak muscles. Pralidoxime frees the enzyme before the bond sets.') +
+    card('p-li', 'Lithium', `<ul class="plain"><li><b>Dialysis recommended:</b> level over 4.0 mEq/L with impaired kidneys, or drowsiness, seizure or a life-threatening arrhythmia at any level.${tg('EXTRIP 2015')}</li><li><b>Dialysis suggested:</b> level over 5.0, confusion, or more than 36 hours expected to get under 1.0.${tg('EXTRIP 2015')}</li><li>Saline to restore volume; watch the sodium, because these patients can have nephrogenic diabetes insipidus.${tg('Expert practice')}</li><li>Stop NSAIDs, thiazides, ACE inhibitors.${tg('Expert practice')}</li></ul>`,
+      'lithium leaves the brain slowly. In chronic poisoning the brain is already loaded, so a modest level can be severe.', `<p>Impaired kidneys here means an eGFR under 45, KDIGO stage 2 or 3 injury, or a creatinine of 2 mg/dL or more.${tg('EXTRIP 2015')} Levels rebound after dialysis: repeat them for 12 hours. Charcoal does not bind lithium.${tg('Expert practice')}</p>`) +
+    card('p-co', 'Carbon monoxide and cyanide', guard('A pulse oximeter reads falsely normal in carbon monoxide poisoning. Send co-oximetry.', 1, 'Trap') +
+      `<ul class="plain"><li><b>Carbon monoxide:</b> 100% oxygen by tight mask or tube at once. Ask toxicology about hyperbaric oxygen if there was loss of consciousness, a neurologic or cardiac sign, or pregnancy.${tg('Expert practice')}</li><li><b>Cyanide:</b> think of it after an enclosed fire with coma, shock or a very high lactate. Draw bloods first, then treat without waiting.${tg('Expert practice')}</li></ul>` +
+      dose('Hydroxocobalamin (cyanide)', [['Dose', '5 g IV over 15 minutes'], ['Repeat', 'one more 5 g if needed, 10 g in all']], `Turns skin and urine red and upsets color-based lab tests. Can raise the pressure, and can set off the blood-leak alarm on a dialysis machine.${tg('Cyanokit label')}`),
+      'both poisons stop cells using oxygen, so the blood gas oxygen looks fine while tissues starve.') +
+    card('p-su', 'Sulfonylurea or insulin', `<ul class="plain"><li>Treat the low glucose now: ${L('/rrt/#hypogly', 'code cards')}.</li><li>Feed when awake. Glucose alone can trigger more insulin release after a sulfonylurea.${tg('Expert practice')}</li><li>Octreotide stops that release. This tool shows no dose because none could be checked against a primary source: get it from the poison center.${tg('Not verified')}</li><li>Admit and check glucose hourly at first. Lows can come late and return, longer still with kidney disease.${tg('Expert practice')}</li></ul>`,
+      'a sulfonylurea holds the insulin channel shut for many hours, so one normal glucose proves nothing.') +
+    card('p-dial', 'What dialysis removes', `<div class="tblwrap"><table><tr><th>Poison</th><th>Main triggers</th></tr><tr><td>Salicylate</td><td>Confusion, new oxygen need, or level over 100 mg/dL (90 with impaired kidneys)</td></tr><tr><td>Methanol</td><td>Vision loss, coma, pH 7.15 or less, anion gap over 24</td></tr><tr><td>Ethylene glycol</td><td>Coma, seizure, kidney injury, anion gap over 27</td></tr><tr><td>Lithium</td><td>Drowsiness, seizure, or over 4.0 mEq/L with impaired kidneys</td></tr><tr><td>Acetaminophen</td><td>Rarely: 900 mcg/mL or more with acidosis or confusion</td></tr></table></div><p>Not removed: digoxin, tricyclics, benzodiazepines, most opioids, most calcium-channel blockers.${tg('Expert practice')}</p><p>Starting dialysis: ${L('/dialysis/#indications', 'dialysis tool')}.</p>`,
+      'dialysis clears small drugs that stay in the blood. Drugs that hide in tissue or cling to protein stay behind.', `<p>Triggers from the EXTRIP workgroup; acetaminophen from the 2023 US and Canada consensus. Quality of evidence was very low for nearly all of them.</p>`);
+}
+$('pcards').innerHTML = cards(null);
+let curP = 'p-apap';
+function showP(id) {
+  curP = id;
+  document.querySelectorAll('.pz').forEach(c => c.hidden = c.id !== id);
+  document.querySelectorAll('#pgal .tile').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === id)));
+  $('wtcard').hidden = !['p-apap', 'p-alc', 'p-na', 'p-bb', 'p-dig'].includes(id);
+}
+$('pgal').onclick = e => { const b = e.target.closest('.tile'); if (b) { showP(b.dataset.p); $(b.dataset.p).scrollIntoView({behavior: 'smooth'}); } };
+const S = {amode: 'one', tox: 'unk'}, FL = {af: [], sf: [], tf: []};
+document.querySelectorAll('[data-s]').forEach(g => { if (g.classList.contains('seg')) g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[g.dataset.s] = b.dataset.v; g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); drawP(); }); });
+document.querySelectorAll('[data-f]').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const a = FL[g.dataset.f], ix = a.indexOf(b.dataset.v); if (ix >= 0) a.splice(ix, 1); else a.push(b.dataset.v); b.setAttribute('aria-pressed', String(ix < 0)); drawP(); }));
+
+function nacHtml(wt) {
+  const d = nac(wt), small = d && d.small;
+  const r = (a, n) => a ? `${fmt(a)} mg (${n})` : n;
+  return dose('Three-bag, any weight', [['First', r(d && d.three[0], '150 mg/kg') + ' over 1 hour'], ['Second', r(d && d.three[1], '50 mg/kg') + ' over 4 hours'], ['Third', r(d && d.three[2], '100 mg/kg') + ' over 16 hours']], d && d.cap ? 'Doses stop rising at 100 kg.' : small ? '40 kg or less: use the smaller bag volumes in the label.' : 'Doses stop rising at 100 kg.') +
+    (small ? '' : dose('Two-bag, 41 kg or more', [['First', r(d && d.two && d.two[0], '200 mg/kg') + ' over 4 hours'], ['Second', r(d && d.two && d.two[1], '100 mg/kg') + ' over 16 hours']], 'Pick one regimen. The three-bag may be preferred after a very large overdose or with early severe liver injury.'));
+}
+function drawApap(wt) {
+  const f = k => FL.af.includes(k), h = numv('ah'), lvl = numv('al');
+  const o = apap({mode: S.amode, h, lvl, big: f('big'), huge: f('huge'), er: f('er'), slow: f('slow'), alt: f('alt'), sick: f('sick')});
+  $('ah').closest('label').hidden = S.amode !== 'one';
+  $('nomo').hidden = S.amode !== 'one';
+  $('nomo').innerHTML = S.amode === 'one' ? figNomo(h, lvl) : '';
+  const give = o.nac === 'yes' || o.nac === 'maybe';
+  const chk = [range('al', 0, 2000, 'Level'), range('ah', 0, 96, 'Hours')].filter(Boolean).join(' ');
+  $('aout').innerHTML = `<div class="res">${chk ? guard(chk, 0, 'Check') : ''}<p class="big">${o.head}</p><p class="why"><b>Why:</b> ${o.why}</p>` +
+    (o.high ? guard('High-risk overdose (30 g or more, or on or above the 300 line). Call toxicology now: a higher acetylcysteine dose, later charcoal and dialysis are their decisions.', 1, 'High risk') : '') +
+    (o.dial ? guard('Level 900 mcg/mL or more with acidosis or confusion: consider dialysis with toxicology and nephrology. During dialysis run IV acetylcysteine at 12.5 mg/kg/h or more.', 1, 'Dialysis') : '') +
+    o.notes.map(n => guard(n, 0, 'Note')).join('') +
+    (give ? `<p class="label" id="apap-nac">Acetylcysteine IV</p>${nacHtml(wt)}` + guard('Never stop on the clock alone. Stop only when <b>all</b> are true: level under 10 mcg/mL, INR under 2, AST and ALT normal or clearly falling (25 to 50% below the peak), and the patient is well.', 0, 'Stop rule') : '') +
+    `<div class="fchips">${chip('ap', 'over', 'Why the liver fails')}</div>` +
+    more(`<p>Treating at exactly 20 in repeated dosing, everyone past 24 hours, and at any level with acidosis or confusion, is this page's cautious choice.${tg("Expert practice")}</p><p>Treatment line: 150 mcg/mL at 4 hours, for one overdose within 24 hours and a level drawn at 4 to 24 hours.${tg('US and Canada consensus 2023')} Between points this tool falls by half every 4 hours, which gives 37.5 at 12 hours, as the label does. Late in the window the line drops under 10, close to what a lab can measure.</p><p>Repeated doses: the consensus treats over 20 mcg/mL or with abnormal AST or ALT.${tg('Consensus 2023')} Regimens: Acetadote label.${tg('Label')} Stop rule: consensus 2023.</p><p>Flushing and itching during the first bag are common: slow or pause, give an antihistamine, restart.${tg('Expert practice')} INR up, confusion or acidosis: ${L('/alf/', 'acute liver failure tool')}.</p>`) + PCL + '</div>';
+}
+function drawSal() {
+  const f = k => FL.sf.includes(k), lvl = numv('sl');
+  const o = sali({lvl, ams: f('ams'), oxy: f('oxy'), fail: f('fail'), ph: f('ph'), kid: f('kid'), late: f('late'), nobic: f('nobic')});
+  const head = o.st === 'rec' ? 'Dialysis is recommended: call nephrology now' : o.st === 'sug' ? 'Dialysis is suggested: call nephrology' : f('kid') || f('nobic') ? 'If poisoned, call nephrology early: alkalinizing is not safe or will not work well' : o.st === 'talk' ? 'Chronic or late poisoning: discuss dialysis with toxicology' : lvl != null || FL.sf.length ? 'No dialysis trigger entered: alkalinize if poisoned, and repeat the level' : 'Enter the level and what you see';
+  const chk = range('sl', 0, 200, 'Level');
+  $('sout').innerHTML = `<div class="res">${chk ? guard(chk + ' A value in mg/L is 10 times higher.', 0, 'Check') : ''}<p class="big">${head}</p>${o.rec.concat(o.sug).length ? `<p class="why"><b>Why:</b> ${o.rec.concat(o.sug).join('; ')}.</p>`  : o.talk ? `<p class="why"><b>Why:</b> levels from about 40 mg/dL can be severe when poisoning is chronic or late. Brain or lung signs decide it: tap them above if present.</p>` : `<p class="why"><b>Why:</b> the patient matters more than the level. Confusion or a new oxygen need is enough at any level.</p>`}` +
+    guard('<b>Do not intubate for fast breathing alone.</b> The fast breathing is holding the pH up. If the airway fails: bicarbonate bolus first, keep pH 7.45 to 7.50, match the patient\'s own high minute ventilation, check a gas right after, and have dialysis on the way.', 1, 'Tube danger') +
+    (f('kid') || f('nobic') ? guard('Impaired kidneys, or bicarbonate not safe: the alkalinizing doses are hidden for this patient. Dialysis is the way to clear salicylate here. A bicarbonate bolus for low pH or before a tube is still a toxicology decision.', 1, 'No routine drip') : '') +
+    (f('kid') || f('nobic') ? '' : `<p class="label" id="sal-alk">Alkalinize: choose one</p>` +
+    dose('Infusion', [['Mix', '150 mEq bicarbonate and 30 to 40 mEq KCl in 1 L D5W'], ['Rate', 'enough to make urine output 2 to 3 mL/kg/h'], ['Urine pH', '7.5 to 8.0']], `${tg('ACMT 2015')}`) +
+    dose('Load, then boluses', [['Load', '225 mmol (225 mL of 8.4%) over 1 hour'], ['Then', 'boluses to keep urine pH 7.5 to 8.5'], ['Ceiling', 'arterial pH 7.50']], `${tg('Position paper 2004')}`)) +
+    `<ul class="plain"><li>Fluids first: symptomatic adults are often 4 to 6 L short.${tg('ACMT 2015')}</li><li>Correct potassium, or the urine will not turn alkaline. Leave out the KCl if potassium is high or there is no urine.${tg('ACMT 2015; expert practice')}</li><li>Give dextrose if confused, even with a normal glucose.${tg('ACMT 2015')}</li><li>Repeat the level and gas every 2 hours until clearly falling: tablets clump and absorb late.${tg('Expert practice')}</li><li>Kidney failure, or wet lungs or brain: skip alkalinization and dialyze.${tg('Position paper 2004; ACMT 2015')}</li></ul><div class="fchips">${chip('sa', 'mix', 'Why the pH misleads')}</div>` +
+    more(`<p>EXTRIP recommends dialysis for altered mental state, new oxygen need, or failing treatment at any level; over 100 mg/dL, or over 90 with impaired kidneys. It suggests dialysis over 90, or over 80 with impaired kidneys, and at pH 7.20 or less. Intermittent hemodialysis is preferred.${tg('EXTRIP 2015, 1D and 2D')}</p><p>Chronic or late poisoning is worse at the same level: consider dialysis from about 40 mg/dL with brain or lung signs.${tg('ACMT 2015')}</p>`) + PCL + '</div>';
+}
+function drawAlc(wt) {
+  const f = k => FL.tf.includes(k), tox = S.tox === 'unk' ? null : S.tox, one = n => Math.round(n * 10) / 10;
+  $('lvlwrap').hidden = !tox;
+  const a = {na: numv('na'), k: numv('k'), cl: numv('cl'), bic: numv('bic'), bun: numv('bun'), glu: numv('glu'), etoh: numv('etoh'), osm: numv('osm'), ph: numv('ph'), lvl: tox ? numv('tl') : null, tox, fom: !f('nofom'), coma: f('coma'), vision: f('vision'), aki: f('aki'), crys: f('crys')};
+  const o = alc(a), d = fome(wt);
+  const st = o.rec.length ? 'Fomepizole now, and dialysis is recommended' : o.sug.length ? 'Fomepizole now, and dialysis is suggested' : o.noEtoh ? 'Fomepizole on suspicion; enter the ethanol level to judge the osmol gap' : 'Fomepizole on suspicion; no dialysis trigger entered';
+  const chk = [range('na', 95, 190, 'Sodium'), range('k', 1, 10, 'Potassium'), range('cl', 60, 150, 'Chloride'), range('bic', 1, 55, 'Bicarbonate'), range('bun', 1, 300, 'BUN'), range('glu', 10, 3000, 'Glucose'), range('osm', 200, 600, 'Osmolality'), range('ph', 6.5, 7.9, 'pH')].filter(Boolean).join(' ');
+  $('tout').innerHTML = `<div class="res">${chk ? guard(chk, 0, 'Check') : ''}<p class="big">${f('nofom') ? st.replace('Fomepizole now, and d', 'D').replace('Fomepizole on suspicion; no', 'No').replace('Fomepizole on suspicion; enter', 'Enter') : st}</p>` +
+    (o.ag != null || o.gap != null ? `<p class="derived">${o.ag != null ? `Anion gap ${one(o.ag)}; with potassium ${one(o.agk)}${o.kGuess ? ' (potassium taken as 4)' : ''}` : ''}${o.gap != null ? `${o.ag != null ? ' · ' : ''}osmol gap ${one(o.gap)} (calculated ${one(o.calc)})${a.etoh == null ? ', ethanol not entered' : ''}` : ''}</p>` : '') +
+    `<p class="why"><b>Why:</b> ${o.rec.concat(o.sug).length ? 'dialysis for ' + o.rec.concat(o.sug).join('; ') + '.' : o.sup.length ? 'supporting signs: ' + o.sup.join('; ') + '.' : 'the acid is made over hours. Blocking the enzyme early prevents blindness and kidney failure.'}</p>` +
+    (o.noEtoh ? guard('Ethanol is not entered. Ethanol raises the osmol gap by itself, so this gap may be too high. Treat on suspicion while you wait.', 0, 'Ethanol') : '') +
+    (f('nofom') ? guard('No fomepizole: ask the poison center about ethanol, and dialyze at the lower thresholds used here.', 1, 'No antidote') : '') +
+    dose('Fomepizole IV, each over 30 minutes', [['Load', d ? fmt(d.load) + ' mg (15 mg/kg)' : '15 mg/kg'], ['Then, every 12 h', (d ? fmt(d.next) + ' mg (10 mg/kg)' : '10 mg/kg') + ' for 4 doses'], ['After that, every 12 h', d ? fmt(d.later) + ' mg (15 mg/kg)' : '15 mg/kg'], ['During dialysis', 'every 4 hours']], `Stop when the level is undetectable or under 20 mg/dL, <b>and</b> the pH is normal and the patient is well.${tg('FDA label')}`) +
+    `<ul class="plain"><li>pH under 7.3: bicarbonate.${tg('Review level')}</li><li>Methanol: folinic acid. Ethylene glycol: pyridoxine and thiamine. Benefit unproven.${tg('Review level')}</li><li>Isopropanol gives an osmol gap and ketones without acidosis, and needs no fomepizole. Early methanol looks the same: withhold only once methanol and ethylene glycol are excluded.${tg('CMAJ 2026')}</li></ul><div class="fchips">${L('#learn-al', 'Why the gaps cross')}</div>` +
+    more(`<p><b>Supporting signs</b> (AACT): pH under 7.3, bicarbonate under 20, osmol gap over 10, oxalate crystals in urine. Two support methanol and three support ethylene glycol. They are support, not a gate: the label says start on suspicion.${tg('AACT, from a review; FDA label')}</p><p><b>Dialysis, methanol:</b> coma, seizure, new vision loss, pH 7.15 or less, acidosis that persists, anion gap over 24, impaired kidneys, or level over 70 mg/dL on fomepizole (over 50 with no antidote).${tg('EXTRIP 2015')} Stop under 20 mg/dL and improving.</p><p><b>Dialysis, ethylene glycol:</b> coma, seizure, kidney injury, or anion gap over 27 recommended; gap 23 to 27, or level over 310 mg/dL or osmol gap over 50 on fomepizole, suggested. With no antidote: over 62 mg/dL or osmol gap over 10. Stop at an anion gap under 18.${tg('EXTRIP 2023')}</p><p>These anion gaps count potassium, so they run about 4 higher than the usual one. The older label threshold is 50 mg/dL for either alcohol; EXTRIP leads here.</p><p>At dialysis start, give the next dose if 6 hours or more have passed. At the end: nothing if the last dose was under 1 hour ago, half at 1 to 3 hours, a full dose after 3 hours.${tg('FDA label')}</p><p>Calculated osmolality = 2 × sodium + BUN/2.8 + glucose/18 + ethanol/4.6. Full gas reading: ${L('/acid-base/#gas', 'acid-base tool')}.</p>`) + PCL + '</div>';
+}
+function drawDig(wt) {
+  const v = fabVials(numv('dl'), wt);
+  $('dout').innerHTML = dose('Digoxin immune Fab, 40 mg vials', [['Chronic, level known', v ? `${v} vial${v > 1 ? 's' : ''}` : 'level × kg ÷ 100, rounded up'], ['Acute, amount known', '1 vial for each 0.5 mg absorbed'], ['Unknown and critically ill', '10 to 20 vials']], (v ? '' : 'Enter the level and the weight above for a vial count. ') + tg('AHA 2025 dose table'));
+}
+function drawP() { const wt = numv('wt'), ok = wt != null && wt >= 20 && wt <= 300 ? wt : null; $('wtnote').textContent = wt != null && !ok ? 'That weight looks wrong: check that it is in kg.' : ok ? 'Doses below use this weight.' : 'Adults. Doses below fill in when a weight is entered.'; drawApap(ok); drawSal(); drawAlc(ok); drawDig(ok); }
+['ah', 'al', 'sl', 'na', 'k', 'cl', 'bic', 'bun', 'glu', 'osm', 'etoh', 'ph', 'tl'].forEach(k => $(k).addEventListener('input', drawP));
+$('wt').addEventListener('input', () => { const w = numv('wt'), dl = $('dl').value; $('pcards').innerHTML = cards(w >= 20 && w <= 300 ? w : null); $('dl').value = dl; showP(curP); drawP(); });
+$('pcards').addEventListener('input', e => { if (e.target.id === 'dl') drawP(); });
+
+/* ---------- Hyperthermia ---------- */
+let HU = [];
+function drawHun() {
+  $('hun').innerHTML = Object.keys(HUN).map(k => `<button type="button" data-h="${k}" aria-pressed="${HU.includes(k)}">${HUN[k]}</button>`).join('');
+  const o = hunter(HU);
+  $('hunout').innerHTML = !HU.length ? '' : o.yes ? `<p class="big">Meets the Hunter rules</p><p class="why"><b>Why:</b> ${o.met.join('; ')}, after a serotonergic drug.</p>` : o.met.length ? `<p class="big">Signs fit, but no serotonergic drug entered</p><p class="why"><b>Why:</b> the rules apply only after one. Check for linezolid, tramadol, fentanyl, methylene blue, St John's wort and MDMA.</p>` : `<p class="big">Rules not met by what is entered</p><p class="why"><b>Why:</b> ${HU.includes('ton') ? 'rigidity can hide clonus, so severe serotonin toxicity is still possible.' : 'no qualifying pair is entered. Check the ankles and the eyes for clonus.'}</p>`;
+}
+$('hun').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.h; HU = HU.includes(k) ? HU.filter(x => x !== k) : HU.concat(k); drawHun(); };
+const CMP = [['Serotonin toxicity', 'Hours', 'Clonus', 'Sweaty', 'A new or raised serotonergic drug. Clonus, brisk reflexes in the legs, and an active bowel separate it.'], ['NMS', 'Days', 'Lead-pipe', 'Sweaty', 'A dopamine blocker started or raised, or a Parkinson drug stopped. Rigid and slow, with a high CK.'], ['Malignant hyperthermia', 'Minutes to hours', 'Rigid', 'Mottled, sweaty', 'A volatile anesthetic or succinylcholine. Rising end-tidal CO₂ often comes before the fever.'], ['Anticholinergic', 'Hours', 'Normal', 'Dry', 'Dry skin, full bladder, quiet bowel, mumbling delirium.'], ['Stimulant', 'Hours', 'Tremor', 'Sweaty', 'The story, high pressure, and no clonus. MDMA can do both.'], ['Heat stroke', 'Hours to days', 'Usually limp', 'Dry or sweaty', 'Heat or exertion, with no drug that explains it. Many drugs make it more likely.']];
+$('cmp').innerHTML = `<div class="prow h"><span style="text-align:left">Cause</span><span>Onset</span><span>Muscle</span><span>Skin</span></div>` + CMP.map((c, j) => `<button type="button" class="prow" data-j="${j}" aria-expanded="false"><b>${c[0]}</b><span>${c[1]}</span><span>${c[2]}</span><span>${c[3]}</span></button>`).join('');
+$('cmp').onclick = e => { const b = e.target.closest('.prow[data-j]'); if (!b) return; $('cmp').querySelectorAll('[data-j]').forEach(x => x.setAttribute('aria-expanded', String(x === b))); $('cmpout').innerHTML = `<b>${CMP[b.dataset.j][0]}:</b> ${CMP[b.dataset.j][4]}`; };
+const hc = (id, h, b, w, m) => `<div class="card" id="${id}"><h2>${h}</h2>${b}<p class="why"><b>Why:</b> ${w}</p>${m ? more(m) : ''}</div>`;
+$('hcards').innerHTML =
+  hc('h-ser', 'Serotonin toxicity', `<ol class="acts"><li>Stop every serotonergic drug.${tg('Review level')}</li><li>Benzodiazepine for agitation and tremor; cool.${tg('Review level')}</li><li>Rigid with a temperature of 38.5 °C or more, or a rising CO₂: severe. Sedate, paralyze with a non-depolarizing drug, intubate.${tg('Hunter 2003; expert practice')}</li></ol>` + dose('Cyproheptadine, by mouth or tube', [['First', '12 mg'], ['If signs continue', '2 mg every 2 hours'], ['Once stable', '8 mg every 6 hours']], `Benefit is unproven. It is itself anticholinergic: avoid it if that toxidrome is possible.${tg('Am Fam Physician 2010')}`), 'the heat comes from muscle. Calm or paralyze the muscle and the temperature falls.', `<p>Most mild cases settle in 24 to 72 hours once the drug stops.${tg('Review level')} Avoid bromocriptine and dantrolene here.${tg('Expert practice')}</p>`) +
+  hc('h-nms', 'Neuroleptic malignant syndrome', `<ol class="acts"><li>Stop the dopamine blocker. If a Parkinson drug was stopped, restart it.${tg('Case-level evidence')}</li><li>ICU, cool, fluids, CK, kidneys, clot prevention.${tg('Expert practice')}</li><li>Benzodiazepine for agitation.${tg('Case-level evidence')}</li></ol>` + dose('If severe, with a specialist', [['Dantrolene IV', '1 to 2.5 mg/kg, up to 10 mg/kg a day'], ['Bromocriptine by tube', '2.5 mg every 6 to 8 hours, up to 40 mg a day']], `Neither is proven better than supportive care. Rule out serotonin toxicity before bromocriptine.${tg('Case-level evidence')}`), 'blocked dopamine receptors cause rigidity, and rigidity makes heat and breaks down muscle.', `<p>Supports it: a dopamine blocker in the past 72 hours, rigidity, over 38 °C twice, CK at least 4 times normal, confusion, unstable pulse and pressure.${tg('Gurrera 2011 consensus')} A depot injection can act for weeks.${tg('Review level')}</p>`) +
+  hc('h-mh', 'Malignant hyperthermia', `<ol class="acts"><li>Stop the volatile anesthetic and succinylcholine. 100% oxygen, high ventilation.${tg('MHAUS')}</li><li>Dantrolene now.</li><li>Treat high potassium: ${L('/hyperkalemia/', 'potassium tool')}. Stop cooling at 38 °C.${tg('MHAUS')}</li></ol>` + dose('Dantrolene IV', [['First', '2.5 mg/kg'], ['Repeat', 'until rigidity, CO₂ and heat settle']], `The Ryanodex label gives at least 1 mg/kg and up to 10 mg/kg in total. MHAUS accepts more if needed, but then question the diagnosis.${tg('MHAUS; label')}`) + guard('No verapamil or diltiazem with dantrolene: collapse with high potassium is reported.', 1, 'Avoid'), 'a faulty calcium channel in muscle stays open. Dantrolene closes it.', `<p>US hotline for malignant hyperthermia: MHAUS, 1-800-644-9737.</p>`) +
+  hc('h-stroke', 'Heat stroke', `<ol class="acts"><li>Over 40 °C with confusion, seizure or coma: cold-water immersion at once.${tg('WMS 2024, strong')}</li><li>Do not wait for a perfect temperature reading.${tg('WMS 2024, strong')}</li><li>No antipyretics and no dantrolene.${tg('WMS 2024, weak; AHA 2025, no benefit')}</li></ol><p>The WMS target is no lower than 39 °C; AHA stops at 38.6 °C. Both avoid overshoot.</p>`, 'here the body is overwhelmed by heat with the thermostat set normally, so drugs that lower the thermostat cannot help.') +
+  hc('h-other', 'Hot from an anticholinergic or a stimulant', `<ol class="acts"><li>Benzodiazepine, then cool.${tg('Expert practice')}</li><li>ECG: treat a QRS over 100 ms first: ${L('#p-na', 'wide QRS card')}.</li><li>Stimulant: check sodium, CK and troponin; avoid physical restraint, which makes more heat.${tg('Expert practice')}</li></ol>` + dose('Physostigmine, only with toxicology', [['Dose', '2 mg IV, no faster than 1 mg a minute']], `For severe anticholinergic delirium with a normal QRS. ECG running and atropine at the bedside.${tg('Label; expert practice')}`) + guard('Not with a wide QRS, a possible tricyclic, asthma, heart disease, diabetes, gangrene, or a blocked bowel or bladder.', 1, 'Never'), 'an anticholinergic patient cannot sweat, and a stimulant patient cannot stop moving.');
+drawHun();
+
+/* ---------- sheet, tabs, links ---------- */
+let lastFocus = null;
+function openSheet(title, after) { lastFocus = document.activeElement; $('fsheet-t').textContent = title; $('fsheet-b').innerHTML = ''; $('fscrim').hidden = false; $('fsheet').hidden = false; after($('fsheet-b')); $('fsheet-x').focus(); }
+function closeSheet() { $('fscrim').hidden = true; $('fsheet').hidden = true; if (lastFocus) lastFocus.focus(); }
+$('fsheet-x').onclick = closeSheet; $('fscrim').onclick = closeSheet;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('fsheet').hidden) closeSheet(); });
+document.addEventListener('click', e => { const c = e.target.closest('.fchip'); if (c) openSheet(FIGS[c.dataset.fig].t, el => mountFig(el, c.dataset.fig, c.dataset.st)); });
+function showTab(v) {
+  document.querySelectorAll('section.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === v)));
+}
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => { showTab(b.dataset.v); window.scrollTo(0, 0); });
+$('go-prac').onclick = () => { showTab('practice'); window.scrollTo(0, 0); };
+function goTo(h) {
+  const el = h && $(h); if (!el) return;
+  const sec = el.closest('section.view'); if (sec) showTab(sec.id.slice(2));
+  const p = el.closest('.pz'); if (p) showP(p.id);
+  setTimeout(() => el.scrollIntoView(), 0);
+}
+const hashTab = () => goTo(location.hash.slice(1));
+window.addEventListener('hashchange', hashTab);
+document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; if (a.getAttribute('href') === location.hash) hashTab(); });
+
+/* ---------- Learn ---------- */
+document.querySelectorAll('[data-figure]').forEach(el => mountFig(el, el.dataset.figure));
+mountAlc($('alcsl')); mountQrs($('qrssl'));
+$('lpills').innerHTML = [...document.querySelectorAll('#v-learn .chap')].map(c => `<button class="lpill" type="button" data-to="${c.id}">${c.dataset.pill}</button>`).join('');
+$('lpills').onclick = e => { const b = e.target.closest('.lpill'); if (b) $(b.dataset.to).scrollIntoView({behavior: 'smooth'}); };
+const CAUSES = {apap: 'Acetaminophen', sal: 'Salicylate', alc: 'Methanol or ethylene glycol', na: 'Tricyclic or other sodium-channel blocker', su: 'Insulin or sulfonylurea', co: 'Carbon monoxide or cyanide', op: 'Opioid', ser: 'Serotonin toxicity or NMS'};
+const RES = {
+  apN: {n: 'Acetaminophen undetectable at 4 h or later', out: ['apap'], why: {apap: 'A single overdose is excluded if the time is certain. Repeated dosing days ago is not: check AST and ALT.'}},
+  saN: {n: 'Salicylate undetectable, repeated', out: ['sal'], why: {sal: 'Two undetectable levels some hours apart exclude it.'}},
+  ag: {n: 'High anion gap, high osmol gap', fav: ['alc'], less: ['op', 'na'], why: {alc: 'Both gaps up: start fomepizole now.', op: 'Does not explain an anion gap by itself.', na: 'Does not explain an osmol gap.'}},
+  agn: {n: 'High anion gap, normal osmol gap', fav: ['sal'], why: {sal: 'Fits, above all with a low CO₂. Late methanol or ethylene glycol also looks like this.'}},
+  qrs: {n: 'QRS over 100 ms, new', fav: ['na'], why: {na: 'Give bicarbonate before any level is back.'}},
+  qrn: {n: 'QRS normal 6 hours after the overdose', less: ['na'], why: {na: 'Serious tricyclic poisoning usually shows within 6 hours.'}},
+  glu: {n: 'Glucose under 70', fav: ['su'], why: {su: 'Treat, then look for the drug. Salicylate and liver failure also lower glucose.'}},
+  lac: {n: 'Lactate very high after a fire', fav: ['co'], why: {co: 'Cyanide with smoke: hydroxocobalamin and 100% oxygen.'}},
+  nal: {n: 'Breathing improves with naloxone', fav: ['op'], why: {op: 'An opioid is on board. Something else may be too.'}},
+  ck: {n: 'Clonus or rigidity, CK rising', fav: ['ser'], why: {ser: 'Go to the Hyperthermia tab.'}}
+};
+let nwSel = [];
+function drawNarrow() {
+  $('nw-results').innerHTML = Object.keys(RES).map(k => `<button class="sbtn" type="button" data-r="${k}" aria-pressed="${nwSel.includes(k)}">${RES[k].n}</button>`).join('');
+  const st = {}, why = {}, rk = {fav: 1, less: 2, out: 3};
+  nwSel.forEach(k => ['fav', 'less', 'out'].forEach(x => (RES[k][x] || []).forEach(c => { if (!st[c] || rk[x] > rk[st[c]]) { st[c] = x; why[c] = RES[k].why[c]; } })));
+  $('nw-causes').innerHTML = Object.keys(CAUSES).map(c => `<div class="cause ${st[c] || ''}"><span>${CAUSES[c]}</span><small>${why[c] || ''}</small></div>`).join('');
+  $('nw-next').textContent = nwSel.length ? `Still in play: ${Object.keys(CAUSES).filter(c => st[c] !== 'out' && st[c] !== 'less').map(c => CAUSES[c]).join(', ')}.` : 'No result tapped yet: every cause is in play.';
+}
+$('nw-results').onclick = e => { const b = e.target.closest('.sbtn'); if (!b) return; const k = b.dataset.r; nwSel = nwSel.includes(k) ? nwSel.filter(x => x !== k) : nwSel.concat(k); drawNarrow(); };
+drawNarrow();
+$('trialbox').innerHTML = [
+  {n: 'SNAP, 2014', q: 'Does a shorter acetylcysteine regimen with a slower start cause fewer reactions?', d: 'Randomized, 222 patients with acetaminophen overdose in three UK hospitals. Compared a 12-hour regimen with the standard 20.25-hour one.', r: 'Vomiting or need for an antiemetic at 2 hours: 39 of 108 against 71 of 109. Severe anaphylactoid reactions: 5 against 31.', c: 'Showed that a slower first bag is better tolerated. It was too small to prove equal liver protection.', cite: 'Bateman DN et al. Lancet 2014;383:697.', doi: '10.1016/S0140-6736(13)62062-0'},
+  {n: 'Hunter criteria, 2003', q: 'Which signs identify serotonin toxicity?', d: 'Diagnostic study of 2,222 overdoses of serotonergic drugs in one toxicology service.', r: 'Sensitivity 84% against 75% for the older Sternbach criteria; specificity 97% against 96%.', c: 'Made clonus the key sign. Not tested in patients whose toxicity came from ordinary doses.', cite: 'Dunkley EJC et al. QJM 2003;96:635.', doi: '10.1093/qjmed/hcg109'}
+].map(t => `<div class="trial"><p><b>${t.n}</b></p><p><span class="k">Question</span>${t.q}</p><p><span class="k">Design</span>${t.d}</p><p><span class="k">Result</span>${t.r}</p><p><span class="k">What it changed</span>${t.c}</p><p class="muted">${t.cite} <a href="https://doi.org/${t.doi}">doi:${t.doi}</a></p></div>`).join('');
+document.addEventListener('DOMContentLoaded', () => {
+  const DEEP = JSON.parse($('deeper-data').textContent);
+  document.querySelectorAll('#v-learn .chap').forEach(c => {
+    const d = DEEP[c.id]; if (!d) return;
+    c.insertAdjacentHTML('beforeend', `<details class="deeper"><summary>Go deeper: mechanism and rationale</summary><div class="dpx"><div><span class="dl">Mechanism</span><p>${d.m}</p></div><div><span class="dl">Why it matters</span><p>${d.w}</p></div><div><span class="dl">Common trap</span><p>${d.t}</p></div></div></details>`);
+    if (window.btVoiceDeep) btVoiceDeep(c.lastElementChild, c.id);
+  });
+});
+
+/* ---------- Practice: answers come from the engine ---------- */
+const TOPT = T.map(t => [t, TOX[t].n]);
+const CASES = [
+  {s: 'Found drowsy. Pulse 58, breaths 6, pupils small, bowel quiet.', i: {hr: 58, rr: 6, pup: 'small', bowel: 'quiet', mind: 'sleepy'}},
+  {s: 'Confused, picking at the bedclothes. Pulse 124, 38.4 °C. Wide pupils, hot dry skin, no bowel sounds, bladder full.', i: {hr: 124, temp: 38.4, pup: 'wide', skin: 'dry', bowel: 'quiet', mind: 'agit', signs: ['reten']}},
+  {s: 'Farm worker, vomiting and wheezing. Pulse 50, small pupils, sweating, drooling, thigh muscles twitching.', i: {hr: 50, pup: 'small', skin: 'sweaty', mouth: 'wet', tone: 'fasc', signs: ['gi']}},
+  {s: 'On sertraline, given linezolid yesterday. Agitated, sweating, pulse 122, 38.6 °C. The foot beats when you flex it.', i: {hr: 122, temp: 38.6, skin: 'sweaty', mind: 'agit', refl: 'clonus', story: ['hSer']}},
+  {s: 'Day 3 in hospital for a fracture. Shaking, sweating, seeing insects. Pulse 126, BP 172/98. No clonus. Family says he drinks daily and stopped on admission.', i: {hr: 126, sbp: 172, skin: 'sweaty', mind: 'agit', signs: ['tremor'], story: ['hStopA']}},
+  {q: 'What now?', s: 'One overdose of acetaminophen 8 hours ago, time certain. Level 90 mcg/mL. AST normal.', o: [['yes', 'Start acetylcysteine'], ['no', 'No treatment'], ['wait', 'Repeat the level tomorrow']], f: () => { const r = apap({mode: 'one', h: 8, lvl: 90}); return {a: r.nac, w: r.why, act: 'Load over at least 1 hour, and call the poison center.'}; }},
+  {q: 'Dialysis?', s: 'Salicylate 62 mg/dL. Newly confused, breathing 36 a minute, pH 7.42.', o: [['rec', 'Yes: call nephrology now'], ['none', 'No: the level is under 100 and the pH is normal']], f: () => { const r = sali({lvl: 62, ams: true}); return {a: r.st, w: 'Triggered by ' + r.rec.join(', ') + '. A normal pH here is two disorders cancelling out.', act: 'Bicarbonate and dextrose while dialysis is arranged. Do not sedate.'}; }},
+  {q: 'What now?', s: 'Looks drunk, blurred vision. pH 7.12, sodium 140, potassium 4, chloride 100, bicarbonate 8, BUN 14, glucose 90, ethanol 0, measured osmolality 325.', o: [['rec', 'Fomepizole now and call for dialysis'], ['wait', 'Wait for a methanol level'], ['none', 'Fluids and observe']], f: () => { const r = alc({na: 140, k: 4, cl: 100, bic: 8, bun: 14, glu: 90, etoh: 0, osm: 325, ph: 7.12, vision: true, fom: true}); return {a: r.rec.length ? 'rec' : 'none', w: `Osmol gap ${Math.round(r.gap)}, anion gap ${r.ag}. Dialysis for ${r.rec.join('; ')}.`, act: 'Fomepizole 15 mg/kg over 30 minutes, then nephrology.'}; }}
+];
+let ci = 0;
+const strip = h => h.replace(/ <span class="tier">.*?<\/span>/g, '');
+function drawCase() {
+  const c = CASES[ci]; let ans;
+  if (c.f) ans = c.f(); else { const sc = score(c.i), t = sc.order[0]; ans = {a: t, w: sc.why[t].filter(x => x.w > 0).slice(0, 3).map(x => x.t).join(' '), act: 'First action: ' + strip(ACT[t][0])}; }
+  const opts = c.o || TOPT;
+  $('practice').innerHTML = `<div class="card"><p class="label">Case ${ci + 1} of ${CASES.length}</p><p class="pagemsg">${c.s}</p><p><b>${c.q || 'Which toxidrome?'}</b></p><div class="opts">${opts.map(([k, n]) => `<button class="opt" type="button" data-k="${k}">${n}</button>`).join('')}</div><div id="cfb"></div></div>`;
+  $('practice').querySelector('.opts').onclick = e => {
+    const b = e.target.closest('.opt'); if (!b) return;
+    $('practice').querySelectorAll('.opt').forEach(o => { o.disabled = true; if (o.dataset.k === ans.a) o.classList.add('right'); });
+    const ok = b.dataset.k === ans.a; if (!ok) b.classList.add('wrong');
+    $('cfb').innerHTML = `<p class="verdict ${ok ? 'ok' : 'no'}">${ok ? 'Right' : 'Not quite'}: ${opts.find(o => o[0] === ans.a)[1]}</p><p style="margin:10px 0">${ans.w}</p><p style="margin:0 0 12px">${ans.act}</p><div class="rowb"><button class="btn" type="button" id="nextc">${ci < CASES.length - 1 ? 'Next case' : 'Start again'}</button></div>`;
+    $('nextc').onclick = () => { ci = (ci + 1) % CASES.length; drawCase(); $('practice').scrollIntoView(); };
+  };
+}
+drawCase(); showP(curP); drawP(); render(); hashTab();
+</script>
+
+<script id="deeper-data" type="application/json">
+{
+"learn-rec":{"m":"Most toxidromes are one receptor system pushed too far in one direction. Anticholinergic and cholinergic are opposites at the same muscarinic receptor. Sedatives and sedative withdrawal are opposites at GABA-A.","w":"Naming the system tells you the antidote or the class to use before any drug level is back.","t":"Expecting the full textbook picture. Mixed overdoses blur or cancel signs, and one missing sign excludes nothing."},
+"learn-ap":{"m":"CYP2E1 turns a small share of acetaminophen into NAPQI. Glutathione neutralizes it. When glutathione is depleted, NAPQI binds liver proteins and injures mitochondria.","w":"Acetylcysteine restores glutathione. Started within 8 hours of a single overdose, serious liver injury is uncommon.","t":"Being reassured because the patient feels well on day 1. Early symptoms are mild or absent."},
+"learn-sa":{"m":"Salicylate stimulates the breathing center and uncouples mitochondria. The first lowers CO₂; the second makes acid and heat. In an acidic blood, more of the drug is uncharged and crosses into the brain.","w":"Alkaline blood keeps salicylate out of the brain, and alkaline urine traps it so it is excreted.","t":"Sedating a restless, fast-breathing patient. If breathing slows, the pH falls and the brain level rises."},
+"learn-al":{"m":"Alcohol dehydrogenase turns methanol into formaldehyde and then formate, which injures the optic nerve. It turns ethylene glycol into glycolate and then oxalate, which forms crystals in the kidney.","w":"The parent alcohol raises the osmol gap. The acids raise the anion gap. So the time since drinking decides which gap you see.","t":"Using a normal osmol gap to rule it out. Late in the course the alcohol is gone and only the acid is left."},
+"learn-qrs":{"m":"Tricyclics block the fast sodium channel that starts each heartbeat, mostly while it is open or inactivated, so a fast rate makes the block worse.","w":"Sodium bicarbonate raises both sodium and pH. Each helps free the channel.","t":"Waiting for a tricyclic level. The ECG predicts trouble better, and the level comes back too late."},
+"learn-cl":{"m":"Excess serotonin at the spinal cord removes the brake on the stretch reflex, which gives clonus. Dopamine block in the basal ganglia raises tone in all muscles at once, which gives lead-pipe rigidity and slow movement.","w":"The two need different drugs, and bromocriptine can make serotonin toxicity worse.","t":"Calling every hot, stiff patient NMS. Ask how fast it came on, and test the ankle."},
+"narrow":{"m":"Most poisons give a pattern in cheap, fast tests: glucose, ECG, gas, anion gap. Few hospitals can measure the poison itself in time.","w":"A result that fits a treatable poison is a reason to treat before proof.","t":"Trusting the urine drug screen. It misses many opioids and sedatives, and a positive result may reflect use days ago."},
+"trials":{"m":"Severe poisoning is rare, varied and urgent, so large randomized trials are hard to run.","w":"Recommendations can be strong while the evidence is weak, because the harm of waiting is clear.","t":"Reading a strong recommendation as strong evidence."}
+}
+</script>
+</body>
+</html>

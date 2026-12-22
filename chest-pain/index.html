@@ -144,7 +144,7 @@ footer p{margin:0 0 8px}
   <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
 </div>
 
-<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool">
+<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool" data-example="58-year-old man with high blood pressure and cholesterol, 4 hours of chest pressure that has settled, normal ECG." data-ex-set='{"#ecgseg [data-v=normal]": true, "#onsetseg [data-v=ge3]": true, "#sexseg [data-v=m]": true, "#histseg [data-v=\"1\"]": true, "#rfseg [data-v=\"1\"]": true}'>
   <div id="inputs">
   <div class="card" id="ecg">
     <p class="label">ECG · within 10 minutes</p>
@@ -154,7 +154,7 @@ footer p{margin:0 0 8px}
   </div>
   <div class="card" id="trop">
     <p class="label">High-sensitivity troponin · ng/L</p>
-    <div class="field"><label for="assay">Assay (ask your lab which one it runs)</label><select id="assay"></select></div>
+    <div class="field"><label for="assay">Assay (ask your lab which one it runs)</label><select id="assay" data-ex="roche"></select></div>
     <p class="qn">Symptom onset to first draw</p>
     <div class="states wrapit" id="onsetseg" role="group" aria-label="Onset to first draw"></div>
     <p class="qn">Sex (sets the 99th percentile)</p>
@@ -162,8 +162,8 @@ footer p{margin:0 0 8px}
     <p class="qn">Second draw</p>
     <div class="states wrapit" id="pathseg" role="group" aria-label="Second draw"></div>
     <div class="grid">
-      <div class="field"><label for="t0">First value (0 h)</label><input id="t0" inputmode="decimal" autocomplete="off" placeholder="e.g. 8 or <6"></div>
-      <div class="field"><label for="t1" id="t1lab">Second value (1 h)</label><input id="t1" inputmode="decimal" autocomplete="off" placeholder="blank if not back"></div>
+      <div class="field"><label for="t0">First value (0 h)</label><input id="t0" data-ex="8" inputmode="decimal" autocomplete="off" placeholder="e.g. 8 or <6"></div>
+      <div class="field"><label for="t1" id="t1lab">Second value (1 h)</label><input id="t1" data-ex="9" inputmode="decimal" autocomplete="off" placeholder="blank if not back"></div>
     </div>
     <p class="note" id="trnote" style="margin:10px 0 0"></p>
   </div>
@@ -172,13 +172,13 @@ footer p{margin:0 0 8px}
     <p class="sub">ECG and troponin are scored from above.</p>
     <p class="qn">History</p>
     <div class="states wrapit" id="histseg" role="group" aria-label="History"></div>
-    <div class="grid"><div class="field"><label for="age">Age</label><input id="age" inputmode="numeric" autocomplete="off"></div><div></div></div>
+    <div class="grid"><div class="field"><label for="age">Age</label><input id="age" data-ex="58" inputmode="numeric" autocomplete="off"></div><div></div></div>
     <p class="qn">Risk factors: high blood pressure, high cholesterol, diabetes, obesity (BMI over 30), smoking, family history</p>
     <div class="states wrapit" id="rfseg" role="group" aria-label="Risk factors"></div>
     <div class="checks" id="hxticks"></div>
   </div>
   </div>
-  <div id="out"></div>
+  <div id="out" data-ex-out></div>
 </div>
 
 <div class="panel" id="p-cut" role="tabpanel" aria-labelledby="t-cut">
@@ -427,7 +427,7 @@ function read(){
   Object.keys(st.t).forEach(function(k){ if (st.t[k]) i[k] = true; });
   return i;
 }
-function seg(host, list, cur){ host.innerHTML = list.map(function(c){ return '<button class="sbtn" data-v="' + c[0] + '" aria-pressed="' + (String(c[0]) === String(cur)) + '">' + esc(c[1]) + '</button>'; }).join(''); }
+function seg(host, list, cur){ var key = list.map(function(c){ return c[0] + '|' + c[1]; }).join('~'); if (host.getAttribute('data-key') === key){ [].forEach.call(host.children, function(b, n){ b.setAttribute('aria-pressed', String(String(list[n][0]) === String(cur))); }); return; } host.setAttribute('data-key', key); host.innerHTML = list.map(function(c){ return '<button class="sbtn" data-v="' + c[0] + '" aria-pressed="' + (String(c[0]) === String(cur)) + '">' + esc(c[1]) + '</button>'; }).join(''); }
 function ticks(host, list){ host.innerHTML = list.map(function(t){ return '<label class="chk"><input type="checkbox" data-k="' + t[0] + '"' + (st.t[t[0]] ? ' checked' : '') + '><span>' + esc(t[1]) + '</span></label>'; }).join(''); }
 $('assay').innerHTML = Object.keys(ASSAYS).map(function(k){ return '<option value="' + k + '">' + esc(ASSAYS[k].n) + '</option>'; }).join('');
 function drawInputs(){
@@ -446,7 +446,7 @@ function drawInputs(){
   ticks($('hxticks'), HX);
 }
 function bindSeg(id, key, num, toggle){ $(id).addEventListener('click', function(e){ var b = e.target.closest('[data-v]'); if (!b) return; var v = b.getAttribute('data-v'); if (num) v = +v; st[key] = toggle && st[key] === v ? null : v; drawInputs(); render(); }); }
-bindSeg('ecgseg', 'ecg'); bindSeg('onsetseg', 'onset'); bindSeg('sexseg', 'sex', false, true); bindSeg('pathseg', 'path'); bindSeg('histseg', 'hist', true, true); bindSeg('rfseg', 'rf', true, true);
+bindSeg('ecgseg', 'ecg', false, true); bindSeg('onsetseg', 'onset', false, true); bindSeg('sexseg', 'sex', false, true); bindSeg('pathseg', 'path'); bindSeg('histseg', 'hist', true, true); bindSeg('rfseg', 'rf', true, true);
 ['flagticks','hxticks'].forEach(function(id){ $(id).addEventListener('change', function(e){ var k = e.target.getAttribute('data-k'); if (k){ st.t[k] = e.target.checked; drawInputs(); render(); } }); });
 ['t0','t1','age'].forEach(function(k){ $(k).addEventListener('input', render); });
 $('assay').addEventListener('change', function(){ drawInputs(); render(); drawCuts(); });
@@ -725,16 +725,21 @@ function caseZone(c){ var o = plan(c.i); return o.kind === 'low' ? 'out' : o.kin
 $('practice').addEventListener('click', function(e){
   var b = e.target.closest('[data-z]'); if (b){ var n = +b.parentNode.getAttribute('data-case'), c = CASES[n], z = caseZone(c), o = plan(c.i);
     var box = $('ans' + n); box.innerHTML = '<p><b>' + (b.getAttribute('data-z') === z ? 'Right: ' : 'The tool says: ') + ZN[z] + '.</b> ' + esc(c.p) + '</p><p class="sub"><b>' + esc(o.head) + '.</b> ' + (o.why ? esc(o.why) : '') + '</p><div class="row"><button class="btn ghost" data-load="' + n + '">Open in the tool</button></div>'; box.hidden = false; return; }
-  var l = e.target.closest('[data-load]'); if (l){ var c2 = CASES[+l.getAttribute('data-load')].i; st = {ecg: c2.ecg, onset: c2.onset, sex: c2.sex, path: c2.path, hist: c2.hist, rf: c2.rf, t: {}}; $('assay').value = c2.assay; $('t0').value = c2.t0; $('t1').value = c2.t1; $('age').value = c2.age; drawInputs(); render(); drawCuts(); show('t-tool'); window.scrollTo(0, 0); }
+  var l = e.target.closest('[data-load]'); if (l){ if (window.btExample) window.btExample.leave(); var c2 = CASES[+l.getAttribute('data-load')].i; st = {ecg: c2.ecg, onset: c2.onset, sex: c2.sex, path: c2.path, hist: c2.hist, rf: c2.rf, t: {}}; $('assay').value = c2.assay; $('t0').value = c2.t0; $('t1').value = c2.t1; $('age').value = c2.age; drawInputs(); render(); drawCuts(); show('t-tool'); window.scrollTo(0, 0); }
 });
 window.__cases = CASES; window.__caseZone = caseZone;
 drawInputs(); render(); fromHash();
 })();
 </script>
+<script id="voice-data">
+/* Two voices for Go deeper (theme.js "Explain for" switch). NUANCE: extra science row; PT_DEEP: say it simply, picture it, check they got it. Text only: no dose or threshold beyond the tool's own cards. */
+var NUANCE = {"learn-kin":"Troponin T and I are the cardiac isoforms of the troponin complex that couples calcium to actin-myosin cross-bridging; cardiac troponin T can also rise in chronic skeletal muscle disease, a known source of false-positive cardiac readings that troponin I largely avoids. 'High-sensitivity' is an IFCC definition: adequate precision at the 99th percentile and measurable troponin in at least half of healthy people.","learn-delta":"For high-sensitivity assays, absolute changes in troponin discriminated acute infarction better than relative (percent) changes (Reichlin, Circulation 2011, APACE cohort). The tool follows the Fifth Universal Definition (2026), which names supply-demand infarction 'secondary MI'; chronic injury from kidney disease or heart failure, by contrast, shows a raised but stable value with no meaningful change.","learn-early":"In the High-STEACS derivation of the single low-troponin rule-out (Shah, Lancet 2015), the negative predictive value was lower in patients tested within 2 hours of pain onset, which is why single-sample rule-out is restricted by time from onset (3 hours or more in the pathway this tool uses). The opposite edge also exists: a very late presenter may be on the plateau of the troponin curve, so a small change does not exclude infarction.","learn-heart":"HEART was derived by Six (Neth Heart J 2008) and validated by Backus (Int J Cardiol 2013); the HEART Pathway trial (Mahler, Circ Cardiovasc Qual Outcomes 2015) paired it with serial troponin and reduced objective testing without missed events. The Bayesian point is that in a low pre-test probability population, further stress testing can produce more false positives than true positives."};
+var PT_DEEP = {"learn-kin":["Troponin is a protein inside your heart muscle. When heart muscle is hurt, some of it leaks into your blood, where we can measure it. A high number tells us the heart has been strained or injured, but not always that you had a heart attack.","Troponin is like smoke from a building: it tells you something is burning, but not whether it is a kitchen fire or the whole house.","\"Does a high troponin always mean a heart attack?\""],"learn-delta":["Some people always have a little troponin in their blood because of long-term problems like kidney or heart disease. That is why we check it twice: a number that is climbing or falling points to something new happening now. A number that stays the same is more likely an old, steady problem.","It is like checking a river level twice: a river that is rising fast is a flood, while a river that is always high is just how that river is.","\"Why do we need a second blood test even though the first one is back?\""],"learn-early":["If you come in very soon after your chest pain started, the troponin may not have had time to show up in your blood yet. That is why a normal first test does not always mean you are safe. A second test after a short wait gives us the answer.","It is like the smell from a kitchen: it takes a while to reach the next room, even when something is already burning.","\"Why does it matter exactly what time your pain started?\""],"learn-heart":["Doctors use a simple score that adds up your story, your heart tracing, your age, your risk factors and your blood tests. A low score with normal blood tests means your risk of a serious heart problem in the coming weeks is low. Then you can usually go home safely without more testing right now.","It is like a weather forecast that combines several clues into one chance of rain.","\"What symptoms would make you come back to the hospital right away after going home?\""]};
+</script>
 <script id="deeper-data">
 /* Go deeper: mechanism, rationale and the common trap for each Learn chapter. Text only; no doses or thresholds beyond the tool's own. */
 (function(){ var D = {"learn-kin": [["Mechanism", "Troponin is part of the contractile machinery of heart muscle. A small free pool leaks out soon after a cell membrane is damaged; the larger bound pool is released over days as the cell dies. High-sensitivity assays can measure the trace amounts present in healthy people."], ["Why it matters", "This explains the time course: detectable within a few hours, rising for a day or so, and raised for days afterwards. The 99th percentile is the upper limit in a healthy population, not a threshold for infarction."], ["Common trap", "A raised troponin means heart muscle injury, not necessarily an infarct. An infarct needs a rise or fall together with evidence of ischemia."]], "learn-delta": [["Mechanism", "Chronic conditions (kidney disease, heart failure, a thick ventricle) cause steady low-level injury, so troponin sits above the limit and stays put. An acute event makes it move."], ["Why it matters", "The change between two samples is therefore what separates acute from chronic injury, and it is why the algorithm reads the value and the change together."], ["Common trap", "A mismatch between supply and demand (fast rate, low pressure, anemia) also produces a rising troponin. That calls for treating the cause first; angiography is not the default."]], "learn-early": [["Mechanism", "After an artery closes, troponin needs time to leak out of the damaged cells and reach the blood. In the first hours it can be undetectable despite a real infarct."], ["Why it matters", "A single very low value rules out an infarct only when enough time has passed since the pain began. Before that, a second sample is the test."], ["Common trap", "The time of onset is often uncertain or the pain came in waves. When in doubt, treat the patient as an early presenter."]], "learn-heart": [["Mechanism", "The score combines what was known before testing (the history, age and risk factors) with what the tests show (the ECG and troponin)."], ["Why it matters", "A low score together with negative serial troponin identifies patients at low risk of a major cardiac event over the next weeks, who can leave without further testing."], ["Common trap", "The history item is subjective and scores vary between clinicians. A low score never overrides ischemic ECG changes or a rising troponin."]]};
-  function add(){ Object.keys(D).forEach(function(id){ var c = document.getElementById(id); if (!c || c.querySelector(":scope > .deeper")) return; var host = c.matches(".card,.lsec,section,.chap") ? c : null; if (!host){ var n = c.nextElementSibling; while (n && !n.matches(".card")) n = n.nextElementSibling; host = n; } if (!host || host.querySelector(":scope > .deeper")) return; var d = document.createElement("details"); d.className = "deeper"; d.innerHTML = "<summary>Go deeper: mechanism and rationale</summary><div class=\"dpx\">" + D[id].map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>"; var last = host.querySelector(":scope > .row"); if (last) host.insertBefore(d, last); else host.appendChild(d); }); }
+  function add(){ Object.keys(D).forEach(function(id){ var c = document.getElementById(id); if (!c || c.querySelector(":scope > .deeper")) return; var host = c.matches(".card,.lsec,section,.chap") ? c : null; if (!host){ var n = c.nextElementSibling; while (n && !n.matches(".card")) n = n.nextElementSibling; host = n; } if (!host || host.querySelector(":scope > .deeper")) return; var d = document.createElement("details"); d.className = "deeper"; var rows = D[id].concat(window.NUANCE && NUANCE[id] ? [["The nuance", NUANCE[id]]] : []), P = window.PT_DEEP && PT_DEEP[id]; d.innerHTML = "<summary>" + (P ? "<span data-v=\"sci\">Go deeper: mechanism and rationale</span><span data-v=\"pt\">Explain it to a patient</span>" : "Go deeper: mechanism and rationale") + "</summary><div class=\"dpx\"" + (P ? " data-v=\"sci\"" : "") + ">" + rows.map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>" + (P ? "<div class=\"dpx\" data-v=\"pt\">" + [["Say it simply", P[0]], ["Picture it", P[1]], ["Check they got it", P[2]]].map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>" : ""); var last = host.querySelector(":scope > .row"); if (last) host.insertBefore(d, last); else host.appendChild(d); }); }
   add(); document.addEventListener("click", function(){ setTimeout(add, 0); }); document.addEventListener("input", function(){ setTimeout(add, 0); });
 })();
 </script>

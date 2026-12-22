@@ -164,7 +164,7 @@ footer p{margin:0 0 8px}
   <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
 </div>
 
-<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool">
+<div class="panel on" id="p-tool" role="tabpanel" aria-labelledby="t-tool" data-example="29-year-old woman 3 days after taking about 40 tablets of acetaminophen, now jaundiced and disoriented, no known liver disease." data-ex-set='{"#ticks-l [data-t=fluids]": true, "#livseg [data-v=none]": true, "#heseg [data-v=\"2\"]": true, "#causeseg [data-v=apap]": true}'>
   <div id="inputs">
   <div data-lab-import class="card" id="sort">
     <p class="label">The patient</p>
@@ -174,23 +174,23 @@ footer p{margin:0 0 8px}
     <div class="hegrid" id="heseg" role="group" aria-label="Encephalopathy grade"></div>
     <p class="hint" id="hedesc"></p>
     <div class="grid" style="margin-top:10px">
-      <div class="field"><label for="inr">INR</label><input id="inr" data-lab="inr" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="days">Days from jaundice to confusion</label><input id="days" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="age">Age (years)</label><input id="age" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="wt">Weight (kg)</label><input id="wt" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="inr">INR</label><input id="inr" data-ex="3.8" data-lab="inr" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="days">Days from jaundice to confusion</label><input id="days" data-ex="1" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="age">Age (years)</label><input id="age" data-ex="29" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="wt">Weight (kg)</label><input id="wt" data-ex="62" inputmode="decimal" autocomplete="off"></div>
     </div>
   </div>
   <div class="card" id="labs">
     <p class="label">Labs</p>
     <div class="grid">
-      <div class="field"><label for="bili">Bilirubin (mg/dL)</label><input id="bili" data-lab="bili" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="cr">Creatinine (mg/dL)</label><input id="cr" data-lab="cr" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="ph">Arterial pH</label><input id="ph" data-lab="ph_a" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="hco3">Bicarbonate (mmol/L)</label><input id="hco3" data-lab="hco3" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="lac">Lactate (mmol/L)</label><input id="lac" data-lab="lac" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="nh3">Arterial ammonia (µmol/L)</label><input id="nh3" data-lab="nh3" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="glu">Glucose (mg/dL)</label><input id="glu" data-lab="glu" inputmode="decimal" autocomplete="off"></div>
-      <div class="field"><label for="na">Sodium (mmol/L)</label><input id="na" data-lab="na" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="bili">Bilirubin (mg/dL)</label><input id="bili" data-ex="3.4" data-lab="bili" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="cr">Creatinine (mg/dL)</label><input id="cr" data-ex="1.6" data-lab="cr" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="ph">Arterial pH</label><input id="ph" data-ex="7.34" data-lab="ph_a" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="hco3">Bicarbonate (mmol/L)</label><input id="hco3" data-ex="17" data-lab="hco3" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="lac">Lactate (mmol/L)</label><input id="lac" data-ex="2.9" data-lab="lac" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="nh3">Arterial ammonia (µmol/L)</label><input id="nh3" data-ex="110" data-lab="nh3" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="glu">Glucose (mg/dL)</label><input id="glu" data-ex="68" data-lab="glu" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="na">Sodium (mmol/L)</label><input id="na" data-ex="137" data-lab="na" inputmode="decimal" autocomplete="off"></div>
     </div>
     <div class="checks" id="ticks-l"></div>
   </div>
@@ -204,7 +204,7 @@ footer p{margin:0 0 8px}
     <div class="checks" id="ticks-n"></div>
   </div>
   </div>
-  <div id="out"></div>
+  <div id="out" data-ex-out></div>
 </div>
 
 <div class="panel" id="p-causes" role="tabpanel" aria-labelledby="t-causes">
@@ -702,7 +702,7 @@ function cardHTML(c){
   if (more || (c.tiers && c.tiers.length)) h += '<details><summary>More</summary>' + more + (c.tiers || []).map(function(t){ return '<span class="tier">' + esc(t) + '</span>'; }).join('') + '</details>';
   return h + '</div>';
 }
-function seg(host, list, sel){ $(host).innerHTML = list.map(function(x){ return '<button class="sbtn" type="button" data-v="' + x[0] + '" aria-pressed="' + (String(x[0]) === String(sel)) + '">' + esc(x[1]) + '</button>'; }).join(''); }
+function seg(host, list, sel){ var h = $(host), b = h.children; if (b.length === list.length && list.every(function(x, n){ return b[n].getAttribute('data-v') === String(x[0]); })){ list.forEach(function(x, n){ b[n].setAttribute('aria-pressed', String(String(x[0]) === String(sel))); }); return; } h.innerHTML = list.map(function(x){ return '<button class="sbtn" type="button" data-v="' + x[0] + '" aria-pressed="' + (String(x[0]) === String(sel)) + '">' + esc(x[1]) + '</button>'; }).join(''); }
 function ticks(host, list, store){ $(host).innerHTML = list.map(function(t){ return '<label class="chk"><input type="checkbox" data-t="' + t[0] + '"' + (store[t[0]] ? ' checked' : '') + '>' + esc(t[1]) + '</label>'; }).join(''); }
 
 var st = {liv: null, he: null, cause: null, t: {}};
@@ -793,10 +793,15 @@ $('practice').addEventListener('click', function(e){
   var bt = e.target.closest && e.target.closest('button'); if (!bt) return;
   var a = bt.getAttribute('data-ans'), l = bt.getAttribute('data-load');
   if (a != null){ var c = CASES[a], box = $('ans' + a); box.innerHTML = '<p>' + esc(c.p) + '</p>' + build(caseInput(c)).replace(/ id="[^"]*"/g, ''); box.hidden = false; bt.hidden = true; }
-  if (l != null){ var c2 = CASES[l]; st = {liv: has(c2.i.liv) ? c2.i.liv : null, he: has(c2.i.he) ? c2.i.he : null, cause: c2.i.cause || null, t: {}}; TICKS_L.concat(TICKS_N).forEach(function(t){ if (c2.i[t[0]]) st.t[t[0]] = true; }); NUMS.forEach(function(k){ $(k).value = c2.i[k] != null ? c2.i[k] : ''; }); drawInputs(); render(); show('t-tool'); window.scrollTo(0, 0); }
+  if (l != null){ if (window.btExample) window.btExample.leave(); var c2 = CASES[l]; st = {liv: has(c2.i.liv) ? c2.i.liv : null, he: has(c2.i.he) ? c2.i.he : null, cause: c2.i.cause || null, t: {}}; TICKS_L.concat(TICKS_N).forEach(function(t){ if (c2.i[t[0]]) st.t[t[0]] = true; }); NUMS.forEach(function(k){ $(k).value = c2.i[k] != null ? c2.i[k] : ''; }); drawInputs(); render(); show('t-tool'); window.scrollTo(0, 0); }
 });
 drawInputs(); render(); fromHash();
 })();
+</script>
+<script id="voice-data">
+/* Two voices for Go deeper (theme.js "Explain for" switch). NUANCE: extra science row; PT_DEEP: say it simply, picture it, check they got it. Text only: no dose or threshold beyond the tool's own cards. */
+var NUANCE = {"learn-tempo":"The tempo classes come from O'Grady's 1993 Lancet scheme (hyperacute, acute, subacute), built on the interval from jaundice to encephalopathy. Subacute failure is often from idiosyncratic drug injury or an indeterminate cause, and the shrunken, nodular-looking liver of massive collapse can be mistaken for cirrhosis on imaging.","learn-apap":"NAPQI is made mainly by CYP2E1 (with CYP1A2 and CYP3A4), which is concentrated in zone 3 around the central vein, the zone also lowest in oxygen. For liver failure not caused by acetaminophen, the trial of acetylcysteine (Lee, Gastroenterology 2009) improved transplant-free survival only in early coma grades and did not change overall survival.","learn-brain":"Beyond its osmotic effect, glutamine is thought to act as a 'Trojan horse' (Albrecht and Norenberg, Hepatology 2006): carried into astrocyte mitochondria, it releases ammonia there and causes oxidative stress and mitochondrial swelling. Patients with ALF who herniated had higher arterial ammonia than those who did not (Clemmesen, Hepatology 1999), and later cohorts found a persistently high level more ominous than a single value, which is why the trend is followed.","learn-inr":"The concept is 'rebalanced hemostasis' (Lisman and Tripodi): factor VIII and von Willebrand factor, made largely outside the liver, rise while protein C and antithrombin fall, and thrombin generation tests are often normal in ALF despite a high INR. The INR moves fast because factor VII has the shortest half-life of the clotting factors, which is also why it tracks recovery within days.","learn-kcc":"The King's College criteria were derived by O'Grady (Gastroenterology 1989); Bernal (Lancet 2002) added lactate to the acetaminophen arm. Meta-analysis (McPhail, J Hepatol 2010) confirms they are specific but not sensitive, so a patient who does not meet them can still die without transplant."};
+var PT_DEEP = {"learn-tempo":["How fast your liver failed matters. When it fails very quickly, the brain has more risk of swelling, but the liver also has a better chance of healing on its own. When it fails more slowly over weeks, there may be less swelling, but there is less healthy liver left to grow back.","It is like a sudden flood compared with a slow leak: the flood is more dangerous right away, but the slow leak may have done more lasting damage.","\"Why does the team keep asking when your yellow color or confusion first started?\""],"learn-apap":["When you take too much acetaminophen (Tylenol), your liver turns some of it into a harmful substance. Normally your liver has a protector that cleans it up, but too much medicine uses the protector up. The antidote, acetylcysteine, refills that protector.","Your liver has a bucket of cleanup supplies; too much Tylenol empties the bucket, and the antidote refills it.","\"Why is it important to check all your medicines, including cold and flu products, for hidden acetaminophen?\""],"learn-brain":["When your liver fails, a waste product called ammonia builds up and reaches the brain. Brain cells soak up water as they try to deal with it, and the brain can swell inside the hard skull. Treatments aim to lower the ammonia and keep fluid from moving into the brain.","It is like a sponge in a closed box: as the sponge swells, there is nowhere for it to go.","\"What changes in thinking or sleepiness should your family tell the nurse about right away?\""],"learn-inr":["The INR is a blood test of how fast your blood clots. In liver failure it is high, but your body has also lost some natural blood thinners, so your bleeding risk is not as high as the number suggests. We usually leave the number alone because it is one of our best signs of whether the liver is healing.","It is like a seesaw that has lost weight on both ends: it still balances, even though each side is lighter.","\"Why might the team decide not to give you plasma just because your INR is high?\""],"learn-kcc":["Doctors use a set of test results and signs to estimate whether your liver is likely to recover on its own. If you meet these signs, a liver transplant is likely to be needed. If you do not meet them, it does not mean you are out of danger, so the team keeps checking.","It is like a smoke alarm that rarely goes off by mistake but can stay quiet during a real fire.","\"Why might the team call a transplant center even before these signs are met?\""]};
 </script>
 <script id="deeper-data">
 /* Go deeper: mechanism, rationale and the common trap for each Learn chapter. Text only; no doses or thresholds beyond the tool's own. */
@@ -807,7 +812,7 @@ drawInputs(); render(); fromHash();
   "learn-inr": [["Mechanism", "The liver makes most clotting factors and also the natural anticoagulants protein C and antithrombin. In failure both fall, so the balance is reset rather than lost."], ["Why it matters", "The INR does not reflect bleeding risk here (ACG), and it is the marker that tracks recovery or the need for transplant."], ["Common trap", "Giving plasma before a routine line or to make the number look better. It adds volume, can injure the lungs, and hides the trend."]],
   "learn-kcc": [["Mechanism", "The criteria combine markers of failing liver function (INR, bilirubin, acidosis, lactate) with markers of the course (tempo, cause, age)."], ["Why it matters", "When they are met, death without transplant is likely, which is why they guide listing. When they are not met, the patient is not safe."], ["Common trap", "Waiting for the criteria before calling a transplant center. Transfer is triggered earlier, by encephalopathy."]]
 };
-  function add(){ Object.keys(D).forEach(function(id){ var c = document.getElementById(id); if (!c || c.querySelector(":scope > .deeper")) return; var d = document.createElement("details"); d.className = "deeper"; d.innerHTML = "<summary>Go deeper: mechanism and rationale</summary><div class=\"dpx\">" + D[id].map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>"; c.appendChild(d); }); }
+  function add(){ Object.keys(D).forEach(function(id){ var c = document.getElementById(id); if (!c || c.querySelector(":scope > .deeper")) return; var d = document.createElement("details"); d.className = "deeper"; var rows = D[id].concat(window.NUANCE && NUANCE[id] ? [["The nuance", NUANCE[id]]] : []), P = window.PT_DEEP && PT_DEEP[id]; d.innerHTML = "<summary>" + (P ? "<span data-v=\"sci\">Go deeper: mechanism and rationale</span><span data-v=\"pt\">Explain it to a patient</span>" : "Go deeper: mechanism and rationale") + "</summary><div class=\"dpx\"" + (P ? " data-v=\"sci\"" : "") + ">" + rows.map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>" + (P ? "<div class=\"dpx\" data-v=\"pt\">" + [["Say it simply", P[0]], ["Picture it", P[1]], ["Check they got it", P[2]]].map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>" : ""); c.appendChild(d); }); }
   add();
 })();
 </script>

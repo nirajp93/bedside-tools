@@ -140,7 +140,7 @@ footer p{margin:0 0 8px}
   <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
 </div>
 
-<div class="panel on" id="p-plan" role="tabpanel" aria-labelledby="t-plan">
+<div class="panel on" id="p-plan" role="tabpanel" aria-labelledby="t-plan" data-example="34-year-old, 80 kg, intubated after a fall with a severe head injury; ICP monitor reading above 22 for 10 minutes, pupils equal." data-ex-set='{"#cseg [data-c=tbi]": true, "#tseg [data-t=sus]": true}'>
   <div>
     <div class="card" id="signs">
       <p class="label">Herniation signs now? Tap any</p>
@@ -159,19 +159,19 @@ footer p{margin:0 0 8px}
       <p class="sub" style="margin:0 0 6px">Cause</p>
       <div class="seg" id="cseg" style="margin-top:0"></div>
       <div class="fields">
-        <div class="field"><label for="f-icp">ICP, mm Hg</label><span class="uw"><input id="f-icp" class="num" data-k="icp" type="number" inputmode="decimal" placeholder="if monitored"><span class="u" aria-hidden="true">mm Hg</span></span></div>
-        <div class="field"><label for="f-map">MAP, mm Hg</label><span class="uw"><input id="f-map" class="num" data-k="map" type="number" inputmode="decimal"><span class="u" aria-hidden="true">mm Hg</span></span></div>
-        <div class="field"><label for="f-paco2">PaCO2, mm Hg</label><span class="uw"><input id="f-paco2" data-lab="pco2_a" class="num" data-k="paco2" type="number" inputmode="decimal"><span class="u" aria-hidden="true">mm Hg</span></span></div>
-        <div class="field"><label for="f-temp">Temperature, °C</label><span class="uw"><input id="f-temp" class="num" data-k="temp" type="number" inputmode="decimal" step="0.1"><span class="u" aria-hidden="true">°C</span></span></div>
-        <div class="field"><label for="f-na">Sodium, mmol/L</label><span class="uw"><input id="f-na" data-lab="na" class="num" data-k="na" type="number" inputmode="decimal"><span class="u" aria-hidden="true">mmol/L</span></span></div>
-        <div class="field"><label for="f-wt">Weight, kg</label><span class="uw"><input id="f-wt" class="num" data-k="wt" type="number" inputmode="decimal"><span class="u" aria-hidden="true">kg</span></span></div>
+        <div class="field"><label for="f-icp">ICP, mm Hg</label><span class="uw"><input id="f-icp" data-ex="26" class="num" data-k="icp" type="number" inputmode="decimal" placeholder="if monitored"><span class="u" aria-hidden="true">mm Hg</span></span></div>
+        <div class="field"><label for="f-map">MAP, mm Hg</label><span class="uw"><input id="f-map" data-ex="85" class="num" data-k="map" type="number" inputmode="decimal"><span class="u" aria-hidden="true">mm Hg</span></span></div>
+        <div class="field"><label for="f-paco2">PaCO2, mm Hg</label><span class="uw"><input id="f-paco2" data-ex="38" data-lab="pco2_a" class="num" data-k="paco2" type="number" inputmode="decimal"><span class="u" aria-hidden="true">mm Hg</span></span></div>
+        <div class="field"><label for="f-temp">Temperature, °C</label><span class="uw"><input id="f-temp" data-ex="37.8" class="num" data-k="temp" type="number" inputmode="decimal" step="0.1"><span class="u" aria-hidden="true">°C</span></span></div>
+        <div class="field"><label for="f-na">Sodium, mmol/L</label><span class="uw"><input id="f-na" data-ex="139" data-lab="na" class="num" data-k="na" type="number" inputmode="decimal"><span class="u" aria-hidden="true">mmol/L</span></span></div>
+        <div class="field"><label for="f-wt">Weight, kg</label><span class="uw"><input id="f-wt" data-ex="80" class="num" data-k="wt" type="number" inputmode="decimal"><span class="u" aria-hidden="true">kg</span></span></div>
       </div>
       <div class="seg" id="tseg"></div>
       <div id="chk-p"></div>
     </div>
   </div>
   <div>
-    <div id="plan-out"></div>
+    <div id="plan-out" data-ex-out></div>
     <div class="card" id="cpp"></div>
     <div class="card" id="avoid">
       <p class="label">Avoid at every tier</p>
@@ -573,13 +573,15 @@ function drawCT(){
 $('ctseg').addEventListener('click', function(e){ var b = e.target.closest('[data-ct]'); if (b){ var k = b.getAttribute('data-ct'); ctOn[k] = !ctOn[k]; drawCT(); } });
 
 /* ---------- Render ---------- */
+/* Choice buttons keep their elements between draws; only the pressed state changes. */
+function setSeg(id, html){ var h = $(id), t = document.createElement('div'); t.innerHTML = html; var a = h.children, b = t.children; if (a.length && a.length === b.length){ for (var n = 0; n < a.length; n++){ a[n].setAttribute('aria-pressed', b[n].getAttribute('aria-pressed')); a[n].className = b[n].className; } } else h.innerHTML = html; }
 function drawInputs(){
-  $('hseg').innerHTML = SIGNS.map(function(s){ return '<button class="sbtn w" data-s="' + s[0] + '" aria-pressed="' + (!!st[s[0]]) + '">' + esc(s[1]) + '</button>'; }).join('');
-  $('gseg').innerHTML = '<button class="sbtn" data-s="' + GCS[0] + '" aria-pressed="' + (!!st[GCS[0]]) + '">' + esc(GCS[1]) + '</button>';
-  $('cseg').innerHTML = CAUSES.map(function(c){ return '<button class="sbtn" data-c="' + c[0] + '" aria-pressed="' + (st.cause === c[0]) + '">' + esc(c[1]) + '</button>'; }).join('');
-  $('tseg').innerHTML = TICKS.map(function(t){ return '<button class="sbtn" data-t="' + t[0] + '" aria-pressed="' + (!!st[t[0]]) + '">' + esc(t[1]) + '</button>'; }).join('');
-  $('oseg').innerHTML = OTICKS.map(function(t){ return '<button class="sbtn" data-t="' + t[0] + '" aria-pressed="' + (!!st[t[0]]) + '">' + esc(t[1]) + '</button>'; }).join('');
-  $('mseg').innerHTML = [[20,'20% bag (0.2 g/mL)'],[25,'25% vial (0.25 g/mL)']].map(function(m){ return '<button class="sbtn" data-m="' + m[0] + '" aria-pressed="' + (st.mconc === m[0]) + '">' + m[1] + '</button>'; }).join('');
+  setSeg('hseg', SIGNS.map(function(s){ return '<button class="sbtn w" data-s="' + s[0] + '" aria-pressed="' + (!!st[s[0]]) + '">' + esc(s[1]) + '</button>'; }).join(''));
+  setSeg('gseg', '<button class="sbtn" data-s="' + GCS[0] + '" aria-pressed="' + (!!st[GCS[0]]) + '">' + esc(GCS[1]) + '</button>');
+  setSeg('cseg', CAUSES.map(function(c){ return '<button class="sbtn" data-c="' + c[0] + '" aria-pressed="' + (st.cause === c[0]) + '">' + esc(c[1]) + '</button>'; }).join(''));
+  setSeg('tseg', TICKS.map(function(t){ return '<button class="sbtn" data-t="' + t[0] + '" aria-pressed="' + (!!st[t[0]]) + '">' + esc(t[1]) + '</button>'; }).join(''));
+  setSeg('oseg', OTICKS.map(function(t){ return '<button class="sbtn" data-t="' + t[0] + '" aria-pressed="' + (!!st[t[0]]) + '">' + esc(t[1]) + '</button>'; }).join(''));
+  setSeg('mseg', [[20,'20% bag (0.2 g/mL)'],[25,'25% vial (0.25 g/mL)']].map(function(m){ return '<button class="sbtn" data-m="' + m[0] + '" aria-pressed="' + (st.mconc === m[0]) + '">' + m[1] + '</button>'; }).join(''));
 }
 function render(){
   var i = inputs(), o = plan(i);
@@ -724,7 +726,7 @@ $('practice').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b) return;
   var a = b.getAttribute('data-ans'), l = b.getAttribute('data-load');
   if (a != null){ var box = $('ans' + a); box.innerHTML = '<p>' + esc(POINT[a]) + '</p>' + caseHtml(CASES[a]); box.hidden = false; b.hidden = true; }
-  if (l != null){ st = {rung:null, cause:'unk', mconc:20, central:false}; var i = CASES[l].i; Object.keys(i).forEach(function(k){ st[k] = i[k]; }); render(); show('t-plan'); window.scrollTo(0, 0); }
+  if (l != null){ if (window.btExample) window.btExample.leave(); st = {rung:null, cause:'unk', mconc:20, central:false}; var i = CASES[l].i; Object.keys(i).forEach(function(k){ st[k] = i[k]; }); render(); show('t-plan'); window.scrollTo(0, 0); }
 });
 
 /* ---------- Tabs, pills ---------- */
@@ -745,6 +747,11 @@ drawCauseCards(); drawCT(); render(); drawMK(); fromHash();
 window.__icp = {plan: plan, osmo: osmo, osmGap: osmGap};
 })();
 </script>
+<script id="voice-data">
+/* Two voices for Go deeper (theme.js "Explain for" switch). NUANCE: extra science row; PT_DEEP: say it simply, picture it, check they got it. Text only: no dose or threshold beyond the tool's own cards. */
+var NUANCE = {"learn-mk":"The doctrine is named for Monro (1783) and Kellie (1824), and Marmarou later quantified compliance as the pressure-volume index, the volume that raises ICP tenfold. On the ICP waveform, a second peak (P2, tidal wave) that rises above the first (P1, percussion wave) is a bedside sign of falling compliance.","learn-cpp":"Czosnyka's pressure reactivity index (PRx, 1997) is a moving correlation between slow waves of arterial pressure and ICP; a positive value means vessels are passively following pressure, that is, autoregulation is lost. Plotting PRx against CPP gives an individual optimal CPP (CPPopt, Steiner 2002), whose bedside use was shown feasible in the COGiTATE trial (Tas, J Neurotrauma 2021) but is not yet standard.","learn-co2":"In Muizelaar's randomised trial (J Neurosurg 1991), prophylactic hyperventilation after severe head injury worsened outcome at 3 and 6 months in patients with better motor scores. The effect on vessel tone fades because CSF bicarbonate adjusts over hours (Raichle, Arch Neurol 1970), and stopping abruptly can cause rebound vasodilation.","learn-osmo":"How well a solute stays out of the brain is described by its reflection coefficient at the blood-brain barrier, which is higher for sodium chloride than for mannitol. Mannitol's early effect partly comes from lowering blood viscosity, which lets intact arterioles constrict and reduces cerebral blood volume (Muizelaar's viscosity autoregulation, J Neurosurg 1983).","learn-hern":"Weakness on the same side as the mass is Kernohan's notch phenomenon (Kernohan and Woltman, 1929), a false localising sign. Downward brainstem shift can tear perforating branches of the basilar artery and cause Duret haemorrhages, and the combination of hypertension, bradycardia and irregular breathing is known as Cushing's triad, after the pressor reflex Harvey Cushing described in 1901.","learn-ladder":"BEST:TRIP (Chesnut, NEJM 2012) found that care guided by an ICP monitor was not superior to care guided by imaging and clinical examination; it was run in Bolivia and Ecuador and tested monitoring as a strategy, not the value of any threshold. The SIBICC tiers (2019) were built by expert consensus partly to make monitor-guided care more consistent."};
+var PT_DEEP = {"learn-mk":["The skull is a closed box holding the brain, blood and the fluid around the brain. At first the body can make room for swelling by moving some fluid and blood out, but once that room is used up, even a small extra amount makes the pressure jump. Coughing, straining or holding the breath can add that extra amount.","It is like a suitcase: you can squeeze in a few more things at first, but once it is full, one more shirt makes the zip strain.","\"Why can coughing or straining be risky right now?\""],"learn-cpp":["The brain needs a steady flow of blood. That flow depends on the difference between your blood pressure and the pressure inside the skull, so we watch both numbers together and adjust medicines to keep that difference in a safe range.","It is like watering a garden uphill: the hose needs enough push to overcome the slope.","\"Why do we watch both the blood pressure and the pressure in the head?\""],"learn-co2":["The amount of carbon dioxide in the blood changes the size of the brain's blood vessels. Breathing faster for a short time can shrink them and lower the pressure in the head quickly, but it also cuts blood flow, so it is used only briefly as a bridge.","It is like turning down the tap to stop a sink overflowing: it helps right away, but you cannot leave the water off forever.","\"Why is fast breathing only used for a short time?\""],"learn-osmo":["We can give a strong salt solution or a sugar-like medicine called mannitol through a vein. Because they stay in the blood, they draw extra water out of the swollen brain and lower the pressure.","It is like a sponge placed next to a wet cloth: the dry sponge pulls the water across.","\"How does the salt solution help the swelling in the brain?\""],"learn-hern":["When pressure builds, part of the brain can be pushed out of its normal place and squeeze vital areas that control waking, breathing and heart rate. Changes in the pupils, breathing or alertness are emergency signs, and we act within minutes.","It is like toothpaste squeezed in a tube: pressure from one side pushes it out through the only opening.","\"What changes in your family member would you tell the nurse about right away?\""],"learn-ladder":["We treat pressure in the head step by step, starting with the safest measures such as head position, comfort and treating fever, and only moving to stronger treatments if they are needed. At each step we also check whether surgery could help.","It is like a ladder: you climb one rung at a time and only go higher if you need to reach further.","\"Why do we start with the simplest treatments first?\""]};
+</script>
 <script id="deeper-data">
 /* Go deeper: mechanism, rationale and the common trap for each Learn chapter. Text only; no doses or thresholds beyond the tool's own. */
 (function(){ var D = {
@@ -755,7 +762,7 @@ window.__icp = {plan: plan, osmo: osmo, osmGap: osmGap};
 "learn-hern": [["Mechanism", "Rigid folds of dura, the falx and the tentorium, divide the skull. A mass or swelling pushes brain past their free edges, compressing the nerves, vessels and brainstem that lie there."], ["Why it matters", "The sign tells you where the shift is: a third nerve palsy points to the temporal lobe at the tentorium, irregular breathing with a slow pulse to the medulla. Each is a call for treatment within minutes."], ["Common trap", "Calling a dilated pupil in a drowsy patient a drug effect without imaging, or reading weakness on the same side as a mass as a contradiction rather than compression of the opposite peduncle against the tentorium."]],
 "learn-ladder": [["Mechanism", "Each tier removes volume or lowers demand with treatments of rising risk: comfort and physiology first, then drugs and drainage, then ventilator and blood pressure manipulation, then coma, cooling or surgery."], ["Why it matters", "Escalating in steps limits harm, and each step up is a prompt to look again for a surgical lesion and for transfer before the patient is too unstable to move."], ["Common trap", "Climbing without fixing tier 0: fever, CO2, a low sodium or an obstructed neck vein can undo every higher tier."]]
 };
-  function add(){ Object.keys(D).forEach(function(id){ var host = document.getElementById(id); if (!host || host.querySelector(":scope > .deeper")) return; var d = document.createElement("details"); d.className = "deeper"; d.innerHTML = "<summary>Go deeper: mechanism and rationale</summary><div class=\"dpx\">" + D[id].map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>"; host.appendChild(d); }); }
+  function add(){ Object.keys(D).forEach(function(id){ var host = document.getElementById(id); if (!host || host.querySelector(":scope > .deeper")) return; var d = document.createElement("details"); d.className = "deeper"; var rows = D[id].concat(window.NUANCE && NUANCE[id] ? [["The nuance", NUANCE[id]]] : []), P = window.PT_DEEP && PT_DEEP[id]; d.innerHTML = "<summary>" + (P ? "<span data-v=\"sci\">Go deeper: mechanism and rationale</span><span data-v=\"pt\">Explain it to a patient</span>" : "Go deeper: mechanism and rationale") + "</summary><div class=\"dpx\"" + (P ? " data-v=\"sci\"" : "") + ">" + rows.map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>" + (P ? "<div class=\"dpx\" data-v=\"pt\">" + [["Say it simply", P[0]], ["Picture it", P[1]], ["Check they got it", P[2]]].map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>" : ""); host.appendChild(d); }); }
   add();
 })();
 </script>
