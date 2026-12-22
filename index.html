@@ -63,9 +63,10 @@
   .sec h2 .n{font-family:var(--sans);font-size:14px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted);white-space:nowrap}
   .big{margin:8px 0 0;padding-bottom:6px;border-bottom:2px solid var(--ink);font-size:21px;font-weight:700;letter-spacing:-.01em}
 
-  /* Entries: a ruled table, name and purpose side by side. */
+  /* Entries: a ruled list. On phones the purpose sits under the name at full width (two lines at most);
+     from 800px the two sit side by side. */
   .rows{border-top:1px solid var(--ink)}
-  .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 14px;align-items:baseline;min-height:48px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .row{display:grid;grid-template-columns:minmax(0,1fr);gap:2px 14px;align-items:baseline;min-height:48px;padding:10px 0;border-bottom:1px solid var(--line)}
   .row .name{font-size:16px;font-weight:700;line-height:1.3}
   .row .desc{font-size:14px;line-height:1.4;color:var(--muted)}
   .rows.stk .row{grid-template-columns:minmax(0,1fr)}
@@ -95,8 +96,11 @@
   /* The index: a button at the bottom edge, in reach of either thumb, opens every specialty in a sheet.
      The same list sits on the page above the specialties. */
   .ixbtn{position:fixed;z-index:5;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));height:52px;padding:0 18px 0 16px;display:none;align-items:center;gap:10px;border:0;border-radius:var(--r-ctl);background:var(--ink);color:var(--card);font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18)}
-  body.idx .ixbtn{display:flex}
+  /* Shown once the specialty list is on screen; above it the page's own list is the way in, and the
+     button would sit over the rotation's rows. */
+  body.idx.ixon .ixbtn{display:flex}
   body.idx{padding-bottom:84px}
+  html:has(body.idx.ixon){scroll-padding-bottom:84px}
   .ixbtn .ab{font-family:var(--mono);font-size:12px;letter-spacing:.08em;opacity:.8}
   .ixbtn .ab:empty{display:none}
   .specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
@@ -268,8 +272,8 @@
   /* Which tools each rotation shows first. The first live tool in a list is the rotation's pick in the banner. */
   const SHIFTS = {
     wards:  { label:'Wards',  tools:['electrolytes','alcohol-withdrawal','hf','dka','calcium','thyroid','cirrhosis','insulin','aki','hyperkalemia','hyponatremia','steroids','opioids','chest-pain','syncope','afib','rhythm','qtc','vte-treatment','vte-ppx','anticoag-periop','hit','onc-emergencies','transfusion','anemia','gi-bleed','pancreatitis','abx-empiric','abx-spectrum','blood-cultures','exam-cardiac','exam-neuro','exam-pulm','exam-abdomen','exam-msk','ici-toxicities','body-fluids','derm'] },
-    nights: { label:'Nights', tools:['cross-cover','rrt','body-fluids','post-arrest','icp','htn-emergency','shock','alcohol-withdrawal','oxygen-niv','obstructive','electrolytes','hyperkalemia','opioids','acid-base','aki','dialysis','calcium','dka','insulin','chest-pain','syncope','hf','ekg-cath','afib','rhythm','qtc','hyponatremia','reversal','hit','cirrhosis','alf','gi-bleed','pancreatitis','onc-emergencies','pe-highrisk','rv-tamponade'] },
-    icu:    { label:'ICU',    tools:['icu-rounds','shock','airway','icp','obstructive','nutrition','procedures','pe-highrisk','rv-tamponade','hemoptysis','pressors','htn-emergency','sepsis','blood-cultures','fluids','vent','ards','liberation','goals-of-care','oxygen-niv','sedation','alcohol-withdrawal','hf','rhc-hemodynamics','dka','acid-base','electrolytes','aki','dialysis','hyperkalemia','hyponatremia','rrt','post-arrest','ekg-cath','rhythm','qtc','abx-empiric','reversal','hit','transfusion','anemia','gi-bleed','pancreatitis','cirrhosis','alf','vte-ppx'] },
+    nights: { label:'Nights', tools:['cross-cover','rrt','body-fluids','post-arrest','icp','htn-emergency','shock','toxidromes','alcohol-withdrawal','oxygen-niv','obstructive','electrolytes','hyperkalemia','opioids','acid-base','aki','dialysis','calcium','dka','insulin','chest-pain','syncope','hf','ekg-cath','afib','rhythm','qtc','hyponatremia','reversal','hit','cirrhosis','alf','gi-bleed','pancreatitis','onc-emergencies','pe-highrisk','rv-tamponade'] },
+    icu:    { label:'ICU',    tools:['icu-rounds','shock','airway','icp','obstructive','nutrition','procedures','pe-highrisk','rv-tamponade','hemoptysis','pressors','htn-emergency','sepsis','blood-cultures','fluids','vent','ards','liberation','goals-of-care','oxygen-niv','sedation','toxidromes','alcohol-withdrawal','hf','rhc-hemodynamics','dka','acid-base','electrolytes','aki','dialysis','hyperkalemia','hyponatremia','rrt','post-arrest','ekg-cath','rhythm','qtc','abx-empiric','reversal','hit','transfusion','anemia','gi-bleed','pancreatitis','cirrhosis','alf','vte-ppx'] },
     clinic: { label:'Clinic', tools:['diabetes','thyroid','hypertension','hf','birth-control','preop','afib','calcium','cardio-onc','anticoag-periop','vte-treatment','exam-cardiac','exam-pulm','exam-abdomen','exam-msk','ici-toxicities','derm'] }
   };
 
@@ -395,8 +399,11 @@
     }).join('')}</div>`;
   }
   let current = '';
+  const allHead = () => document.getElementById('all');
   function track(){
     if (!document.body.classList.contains('idx')) return;
+    const h = allHead();
+    document.body.classList.toggle('ixon', !!h && h.getBoundingClientRect().top < innerHeight);
     let id = '';
     main.querySelectorAll('.spec').forEach(el => { if (el.getBoundingClientRect().top <= innerHeight * .25) id = el.id; });
     if (id === current) return;
@@ -406,7 +413,7 @@
   }
   let ticking = false;
   addEventListener('scroll', () => { if (!ticking){ ticking = true; requestAnimationFrame(() => { ticking = false; track(); }); } }, { passive: true });
-  function indexOn(on){ document.body.classList.toggle('idx', on); current = '?'; track(); if (!on) ixAb.textContent = ''; }
+  function indexOn(on){ document.body.classList.toggle('idx', on); current = '?'; track(); if (!on){ ixAb.textContent = ''; document.body.classList.remove('ixon'); } }
   function jump(id){
     const el = document.getElementById(id);
     if (!el) return;
