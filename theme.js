@@ -35,6 +35,8 @@
    It also loads /labs.js on pages with a [data-lab-import] block: the shared "Import labs" paste sheet (see labs.js).
    It also sets the type scale (--fs-xs 12 to --fs-num 30) and corner radii (--r-xs to --r-pill), and, for tools marked
    <html data-ds="2">, the shared warning box (.guard, .guard.bad, data-word) and trial card (.trial) styles.
+   It also runs the Example state: a tool marks its input area with data-example and each example value with
+   data-ex / data-ex-tap, and theme.js opens the page on that case and clears it on the reader's first change.
    It also carries the handbook look for every page (squarer corners, selected choices and tabs in ink);
    there is no other look. */
 (function () {
@@ -580,8 +582,243 @@
     window.addEventListener('load', remember);
   }
 
+  /* ---- Example state (docs/design.md, "Example state"): a tool opens on a worked example ----
+     A tool marks its input area with data-example="<one-line case>" and, inside it, each example value:
+       <input data-ex="6.8">, <input type="checkbox" data-ex>, <select data-ex="value">, <button data-ex-tap> (a choice
+       in a [role=group] of aria-pressed buttons), and data-ex-out on the answer area (the case is named above it).
+       Controls the tool builds in script are named on the area: data-ex-set='{"#c-tremor": "4", "[data-k=cancer]": true}'.
+     theme.js fills the example once the tool has run, tags the area "Example", and on the reader's first change
+     inside the area (typing, a tick, a choice) clears every example value first, putting each choice group back
+     to the choice it opened on, so example and real values never mix. Import labs and a tool's own case loader
+     call window.btExample.leave() first. "Show example" brings it back. Tools write no code for any of this. */
+  var EXS = { on: false, zone: null, groups: [], selects: [] };
+  function exFire(el, t) { el.dispatchEvent(new Event(t, { bubbles: true })); }
+  function exTag() {
+    var z = EXS.zone; if (!z) return;
+    var tag = document.getElementById('bt-ex-tag');
+    if (!tag) {
+      tag = document.createElement('span'); tag.id = 'bt-ex-tag'; tag.className = 'bt-ex';
+      var again = document.createElement('button'); again.type = 'button'; again.id = 'bt-ex-again'; again.className = 'bt-ex-again'; again.textContent = 'Show example';
+      again.addEventListener('click', function () { exLeave(); exFill(); });
+      var lab = z.querySelector('.label');
+      if (!lab) { lab = document.createElement('p'); lab.className = 'label'; z.insertBefore(lab, z.firstChild); }
+      lab.classList.add('bt-ex-host'); lab.appendChild(tag); lab.appendChild(again);
+      // The case, said once, right above the answer it produced.
+      var out = z.querySelector('[data-ex-out]');
+      if (out) { var cap = document.createElement('p'); cap.id = 'bt-ex-cap'; cap.className = 'bt-ex-cap'; out.insertAdjacentElement('beforebegin', cap); }
+    }
+    tag.textContent = EXS.on ? 'Example' : 'Your values';
+    // The label row is 44 px tall either way (.bt-ex-host), so nothing below moves when the example ends.
+    document.getElementById('bt-ex-again').hidden = EXS.on;
+    var cap2 = document.getElementById('bt-ex-cap');
+    if (cap2) {
+      cap2.innerHTML = '';
+      if (EXS.on) { var t = document.createElement('span'); t.className = 'bt-ex'; t.style.marginLeft = '0'; t.textContent = 'Example'; cap2.appendChild(t); cap2.appendChild(document.createTextNode(' ' + (z.getAttribute('data-example') || ''))); }
+      cap2.hidden = !EXS.on;
+    }
+    root.classList.toggle('bt-ex-on', EXS.on);
+  }
+  // Every example value as [element, value]; value true = tick the box or tap the choice.
+  function exItems() {
+    var z = EXS.zone, out = [];
+    [].forEach.call(z.querySelectorAll('[data-ex]'), function (el) { out.push([el, el.type === 'checkbox' || el.type === 'radio' ? true : el.getAttribute('data-ex')]); });
+    [].forEach.call(z.querySelectorAll('[data-ex-tap]'), function (el) { out.push([el, true]); });
+    // Elements a tool builds in script are named on the area instead: data-ex-set='{"selector": "value" or true}'.
+    try {
+      var set = JSON.parse(z.getAttribute('data-ex-set') || '{}');
+      Object.keys(set).forEach(function (sel) { var el = z.querySelector(sel); if (el) out.push([el, set[sel]]); });
+    } catch (e) {}
+    return out;
+  }
+  function exTap(el) { return el.tagName === 'BUTTON'; }
+  function exKey(b) { return b.getAttribute('data-v') || b.getAttribute('data-k') || b.textContent.trim(); }
+  function exFill() {
+    var z = EXS.zone; if (!z) return;
+    // Marked controls first, then the ones named in data-ex-set, looked up afresh because the values just
+    // entered may have made the tool build them.
+    var n = [].slice.call(z.querySelectorAll('[data-ex], [data-ex-tap]')).length;
+    exItems().slice(0, n).forEach(put);
+    // One at a time, each looked up just before it is set: a tap can make the tool redraw the controls after it.
+    var set = {}; try { set = JSON.parse(z.getAttribute('data-ex-set') || '{}'); } catch (e) {}
+    Object.keys(set).forEach(function (sel) { var el = z.querySelector(sel); if (el) put([el, set[sel]]); });
+    EXS.on = true; exTag();
+  }
+  function put(it) {
+      var el = it[0], v = it[1];
+      if (exTap(el)) {
+        // Remember what the group opened on by its value, not its button: some tools redraw their buttons.
+        var g = el.closest('[role="group"], .seg') || el.parentNode;
+        var gr = EXS.groups.filter(function (x) { return x[0] === g; })[0];
+        if (!gr) { var d0 = g.querySelector('[aria-pressed="true"]'); gr = [g, d0 ? exKey(d0) : null, []]; EXS.groups.push(gr); }
+        if (el.getAttribute('aria-pressed') !== 'true') { gr[2].push(exKey(el)); el.click(); }
+      } else if (el.type === 'checkbox' || el.type === 'radio') { if (!el.checked) el.click(); }
+      else {
+        if (el.tagName === 'SELECT' && !EXS.selects.some(function (x) { return x[0] === el; })) EXS.selects.push([el, el.value]);
+        el.value = v; exFire(el, 'input'); exFire(el, 'change');
+      }
+  }
+  function exLeave(keep) {
+    if (!EXS.on) return;
+    EXS.on = false;
+    // In reverse, so controls the tool built from earlier values are cleared before those values are.
+    exItems().reverse().forEach(function (it) {
+      var el = it[0];
+      if (exTap(el)) return; // choice groups go back to where they opened, below
+      if (el === keep && (el.type === 'checkbox' || el.type === 'radio')) return;
+      if (el.type === 'checkbox' || el.type === 'radio') { if (el.checked) el.click(); }
+      else if (el.tagName === 'SELECT') { var d = EXS.selects.filter(function (x) { return x[0] === el; })[0]; el.value = d ? d[1] : ''; exFire(el, 'change'); }
+      else { el.value = ''; exFire(el, 'input'); exFire(el, 'change'); }
+    });
+    // Each group: tap off every choice the example tapped (several, in a row that takes more than one), then
+    // put back the one it opened on. Buttons are found by value each time, because tools redraw them.
+    EXS.groups.forEach(function (g) {
+      var mineK = keep && g[0].contains(keep) ? exKey(keep) : null;
+      var find = function (k) { return [].filter.call(g[0].querySelectorAll('button'), function (b) { return exKey(b) === k; })[0]; };
+      g[2].slice().reverse().forEach(function (k) {
+        if (k === g[1] || k === mineK) return;
+        var b = find(k); if (b && b.getAttribute('aria-pressed') === 'true') b.click();
+      });
+      g[2] = [];
+      if (mineK !== null || g[1] === null) return;
+      var now = g[0].querySelector('[aria-pressed="true"]');
+      if (now && exKey(now) === g[1]) return;
+      var back = find(g[1]); if (back) back.click();
+    });
+    exTag();
+  }
+  function exStart() {
+    var z = document.querySelector('[data-example]');
+    if (!z || EXS.zone) return;
+    EXS.zone = z;
+    exFill();
+    // The reader's own first change inside the area ends the example; it is cleared before that change applies.
+    var mine = function (e) {
+      if (!EXS.on || !e.isTrusted || !z.contains(e.target)) return;
+      var t = e.target.closest ? e.target.closest('input, select, textarea, button') : null;
+      if (!t || !z.contains(t) || t.closest('[data-ex-out]') || t.id === 'bt-ex-again' || t.classList.contains('bt-lab-btn')) return;
+      if (t.tagName === 'BUTTON' && !t.hasAttribute('aria-pressed') && !t.closest('[role="group"]') && !t.hasAttribute('data-ex-leave') && !/^(clear|reset|start over)$/i.test(t.textContent.trim())) return;
+      if (e.type === 'beforeinput' && t.tagName === 'INPUT' && t.type !== 'checkbox' && exItems().some(function (it) { return it[0] === t; })) { exLeave(t); return; }
+      exLeave(t);
+      // Clearing can make the tool redraw the very control the reader tapped. Then the tap would land on a
+      // detached copy and be lost: cancel it and tap the new one instead.
+      if (e.type === 'click' && !t.isConnected) {
+        var k = t.id ? '#' + (window.CSS && CSS.escape ? CSS.escape(t.id) : t.id) : t.getAttribute('data-k') ? '[data-k="' + t.getAttribute('data-k') + '"]' : t.getAttribute('data-v') ? '[data-v="' + t.getAttribute('data-v') + '"]' : null;
+        var nu = k ? z.querySelector(t.tagName.toLowerCase() + k) : null;
+        if (!nu && t.tagName === 'BUTTON') nu = [].filter.call(z.querySelectorAll('button'), function (b) { return b.textContent.trim() === t.textContent.trim(); })[0];
+        e.preventDefault(); e.stopPropagation();
+        if (nu) setTimeout(function () { nu.click(); }, 0);
+      }
+    };
+    ['beforeinput', 'click', 'change'].forEach(function (ty) { document.addEventListener(ty, mine, true); });
+  }
+  window.btExample = { leave: function () { exLeave(); }, active: function () { return EXS.on; } };
+  document.addEventListener('DOMContentLoaded', function () { setTimeout(exStart, 0); });
+  if (document.readyState !== 'loading') setTimeout(exStart, 0);
+  (function () {
+    var st = document.createElement('style');
+    st.textContent = '.bt-ex{display:inline-block;font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px dashed var(--muted);border-radius:var(--r-pill);padding:0 8px;margin-left:8px;vertical-align:1px;font-weight:500}' +
+      '.bt-ex-host{display:flex;flex-wrap:wrap;align-items:center;min-height:44px;margin-top:-12px;margin-bottom:-4px}.bt-ex-again[hidden]{display:none}' +
+      '.bt-ex-again{margin-left:6px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--accent);font:inherit;font-family:var(--sans);font-size:var(--fs-sm);letter-spacing:0;text-transform:none;cursor:pointer}' +
+      '.bt-ex-cap{margin:4px 0 10px;color:var(--muted);font-size:var(--fs-sm);line-height:1.5}.bt-ex-cap .bt-ex{margin-right:6px}' +
+      '';
+    document.head.appendChild(st);
+  })();
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
   if (sysDark.addEventListener) sysDark.addEventListener('change', paint);
   // Another tab changed the theme: follow it.
   window.addEventListener('storage', function (e) { if (e.key === KEY) { apply(saved()); paint(); } });
+})();
+
+/* ---- Explain for: Science / Patient (site-wide voice, owner's rule 2026-12-13) ----
+   Any page can carry two versions of an explanation: data-v="sci" (the mechanism and evidence, for the
+   clinician learning it) and data-v="pt" (plain words to say to a patient). Only one shows at a time, chosen
+   by one switch that is remembered across every tool on this device, like light/dark.
+   A tool marks where the switch goes with an empty <div data-voice-switch></div> (as many as it likes; they
+   stay in step). Pages with no data-v="sci"/"pt" content get no switch. JS-drawn content reads window.BT_VOICE() and
+   listens for the 'bt-voice' event on document to redraw. */
+(function () {
+  var KEY = 'bt-voice', root = document.documentElement;
+  function saved() { try { return localStorage.getItem(KEY) === 'pt' ? 'pt' : 'sci'; } catch (e) { return 'sci'; } }
+  function apply(v) { root.setAttribute('data-voice', v); }
+  apply(saved()); // before first paint
+  var st = document.createElement('style');
+  st.textContent =
+    'html[data-voice="pt"] [data-v="sci"],html:not([data-voice="pt"]) [data-v="pt"]{display:none!important}' +
+    '.bt-voice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}' +
+    '.bt-voice .bt-vl{font-family:var(--mono);font-size:var(--fs-xs,12px);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}' +
+    '.bt-voice .bt-vg{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--line);border-radius:var(--r-ctl,6px)}' +
+    '.bt-voice button{min-height:44px;min-width:96px;padding:0 14px;border:0;border-radius:4px;background:transparent;font:inherit;font-size:var(--fs-ui,14px);font-weight:500;color:var(--muted);cursor:pointer}' +
+    '.bt-voice button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:600}' +
+    '.bt-voice .bt-vh{flex-basis:100%;font-size:var(--fs-sm,13px);color:var(--muted);margin:0}';
+  document.head.appendChild(st);
+  var NAMES = { sci: 'Science', pt: 'Patient' };
+  var HINT = { sci: 'Mechanism, nuance and evidence, for you.', pt: 'Plain words and analogies to say to a patient.' };
+  function paint() {
+    var v = root.getAttribute('data-voice');
+    var b = document.querySelectorAll('[data-voice-set]');
+    for (var i = 0; i < b.length; i++) b[i].setAttribute('aria-pressed', String(b[i].getAttribute('data-voice-set') === v));
+    var h = document.querySelectorAll('.bt-voice .bt-vh');
+    for (var j = 0; j < h.length; j++) h[j].textContent = HINT[v];
+  }
+  function set(v, quiet) {
+    try { if (v === 'sci') localStorage.removeItem(KEY); else localStorage.setItem(KEY, v); } catch (e) {}
+    apply(v); paint();
+    if (!quiet) { try { document.dispatchEvent(new CustomEvent('bt-voice', { detail: v })); } catch (e) {} }
+  }
+  window.BT_VOICE = function () { return root.getAttribute('data-voice') === 'pt' ? 'pt' : 'sci'; };
+  // Tools with their own Go deeper renderer call btVoiceDeep(details, chapterId) after drawing it. It reads the
+  // tool's NUANCE and PT_DEEP (written by scripts/apply-voice.mjs), adds "The nuance" to the science rows and an
+  // "Explain it to a patient" version beside them. Works on .dpx rows and on <dl> rows.
+  window.btVoiceDeep = function (det, id) {
+    if (!det || det.getAttribute('data-vd')) return det;
+    det.setAttribute('data-vd', '1');
+    var N = window.NUANCE && window.NUANCE[id], P = window.PT_DEEP && window.PT_DEEP[id];
+    var body = det.querySelector('.dpx, dl'); if (!body) return det;
+    var dl = body.tagName === 'DL';
+    function e(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+    function row(k, t) { return dl ? '<dt>' + k + '</dt><dd>' + e(t) + '</dd>' : '<div><span class="dl">' + k + '</span><p>' + e(t) + '</p></div>'; }
+    if (N) body.insertAdjacentHTML('beforeend', row('The nuance', N));
+    if (!P) return det;
+    var sum = det.querySelector('summary');
+    if (sum) sum.innerHTML = '<span data-v="sci">' + sum.innerHTML + '</span><span data-v="pt">Explain it to a patient</span>';
+    body.setAttribute('data-v', 'sci');
+    var tag = dl ? 'dl' : 'div';
+    body.insertAdjacentHTML('afterend', '<' + tag + ' class="' + body.className + '" data-v="pt">' +
+      row('Say it simply', P[0]) + row('Picture it', P[1]) + row('Check they got it', P[2]) + '</' + tag + '>');
+    return det;
+  };
+  function build() {
+    // A tool that marks two-voice content but places no switch gets one at the top of each tab panel holding
+    // such content (or, with no tabs, just before the first card that holds it).
+    var marked = document.querySelectorAll('[data-v="sci"],[data-v="pt"]'); // tools also use data-v for their own values
+    for (var m = 0; m < marked.length; m++) {
+      var el = marked[m], panel = el.closest('[role="tabpanel"]');
+      var spot = panel || el.closest('.card') || el.parentNode;
+      if (!spot || (panel && panel.querySelector('[data-voice-switch]')) || (!panel && document.querySelector('[data-voice-switch]'))) continue;
+      var nh = document.createElement('div');
+      nh.setAttribute('data-voice-switch', '');
+      if (panel) panel.insertBefore(nh, panel.firstChild); else spot.parentNode.insertBefore(nh, spot);
+    }
+    var hosts = document.querySelectorAll('[data-voice-switch]');
+    for (var i = 0; i < hosts.length; i++) {
+      var h = hosts[i];
+      if (h.firstChild) continue;
+      h.className += ' bt-voice';
+      h.innerHTML = '<span class="bt-vl" id="bt-vl' + i + '">Explain for</span><span class="bt-vg" role="group" aria-labelledby="bt-vl' + i + '">' +
+        ['sci', 'pt'].map(function (k) { return '<button type="button" data-voice-set="' + k + '">' + NAMES[k] + '</button>'; }).join('') +
+        '</span><p class="bt-vh"></p>';
+    }
+    paint();
+  }
+  function ready() {
+    build();
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-voice-set]') : null;
+      if (t) set(t.getAttribute('data-voice-set'));
+      else setTimeout(build, 30); // a tool may draw its Learn chapters on demand; give them a switch too
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
+  window.addEventListener('storage', function (e) { if (e.key === KEY) { apply(saved()); paint(); try { document.dispatchEvent(new CustomEvent('bt-voice', { detail: saved() })); } catch (x) {} } });
 })();
