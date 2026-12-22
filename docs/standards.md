@@ -41,6 +41,17 @@ the Latin subset (≥ ≤ → Δ β, subscripts) fall back to the system font; t
 
 `theme.js` adds the manifest and icons and registers `/sw.js`; the home page saves every `live: true` tool.
 A tool adds nothing for this and must work with no connection after one load. **[checked: offline pass]**
+When a newer copy of an open page arrives after the reader has started using it, `theme.js` shows an
+"This page has been updated · Reload" bar instead of waiting silently for the next visit.
+
+## Number entry
+
+`theme.js` makes typed numbers safe on every page; a tool reads `box.value` as usual and adds no code of its own.
+A decimal comma in a decimal or numeric box reads as a point ("6,5" is 6.5); a comma before exactly three digits
+("1,200") is a thousands separator. A `data-lab` box holding a typed value outside that lab's plausible range (the
+range in `labs.js`) reads as blank, so the tool shows its "enter a value" state, and the box says "Check this
+value" with the range. So every box that takes a lab value should carry its `data-lab` key, even on a tool with no
+Import labs button. Never parse a value with `parseInt` on a decimal field. **[checked: page check]**
 
 ## Design
 
@@ -83,6 +94,9 @@ A tool adds nothing for this and must work with no connection after one load. **
 Everything runs in the browser. Nothing entered is sent or stored beyond the page session; no analytics.
 Never ask for a name, record number or date of birth. A future "save for later" list is phone-only, stores the
 topic name and date on the device only, has no accounts or sync, and requires updating the privacy wording.
+`theme.js` sets a Content-Security-Policy on every page (self only; inline script and style allowed; images and
+media also from `data:` and `blob:`), so the browser itself refuses any request to another site. A tool that seems
+to need an outside source needs a change to the rule here first, never a change to the policy in one tool.
 
 ## Lab import
 
