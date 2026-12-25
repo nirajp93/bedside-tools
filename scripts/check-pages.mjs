@@ -137,6 +137,22 @@ async function phoneChecks(page, tag, slug) {
     const counts = {}; for (const s of small) counts[s] = (counts[s] || 0) + 1;
     add('warn', tag, `${small.length} control(s) under 44 px tall: ` + Object.entries(counts).slice(0, 5).map(([k, n]) => n > 1 ? `${k} ×${n}` : k).join('; '));
   }
+  // The number-entry check above changes the example. Start each regression with a clean page.
+  for (const name of ['shared', slug]) {
+    if (!/^[a-z0-9-]+$/.test(name) || !existsSync(join(ROOT, 'scripts', 'probes', name + '.mjs'))) continue;
+    const probe = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    probe.setDefaultTimeout(5000);
+    probe.on('pageerror', e => add('error', tag, e.message));
+    try {
+      const { default: verify } = await import('./probes/' + name + '.mjs');
+      await probe.goto(BASE + '/' + slug + '/');
+      await verify(probe, slug);
+    } catch (e) {
+      add('error', tag, name + ' regression: ' + e.message.slice(0, 500));
+    } finally {
+      await probe.close();
+    }
+  }
 }
 
 for (const [w, h, name] of WIDTHS) for (const scheme of SCHEMES) await visit('/', 'home', w, h, scheme);
