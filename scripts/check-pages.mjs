@@ -156,6 +156,14 @@ async function phoneChecks(page, tag, slug) {
 }
 
 for (const [w, h, name] of WIDTHS) for (const scheme of SCHEMES) await visit('/', 'home', w, h, scheme);
+{ // Pairing must remain invisible to ordinary visitors and reject foreign targets.
+  const page = await browser.newPage({ viewport: {width:390,height:844}, serviceWorkers:'block' });
+  try {
+    const {default: verify} = await import('./probes/private-link.mjs');
+    await verify(page, BASE);
+  } catch (e) { add('error', 'private-link', e.message.slice(0, 220)); }
+  finally { await page.close(); }
+}
 { // the shared light/dark control, from theme.js, appears on every page
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   const page = await ctx.newPage();

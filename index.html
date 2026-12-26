@@ -26,6 +26,9 @@
   header .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
   .brand{display:inline-flex;align-items:center;min-height:44px;font-family:var(--serif);font-size:24px;font-weight:700;letter-spacing:-.015em}
   .navlink{min-height:44px;display:inline-flex;align-items:center;font-size:14px;color:var(--muted);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+  #navPrivate[hidden]{display:none}
+  #navPrivate{margin-right:14px;font-weight:700;color:var(--accent)}
+  @media(max-width:359px){header .top:has(#navPrivate:not([hidden])){gap:6px;flex-wrap:wrap}header:has(#navPrivate:not([hidden])) .brand{font-size:21px}#navPrivate{margin-right:10px}}
   .navlink:hover{color:var(--ink);text-decoration-color:currentColor}
 
   .searchbar{margin-top:14px}
@@ -162,7 +165,7 @@
 <header>
   <div class="wrap top">
     <a class="brand" href="#home">bedside.tools</a>
-    <nav aria-label="Primary"><a class="navlink" id="navAll" href="#all">All tools</a></nav>
+    <nav aria-label="Primary"><a class="navlink" id="navPrivate" href="/my-tools.html" hidden>My tools</a><a class="navlink" id="navAll" href="#all">All tools</a></nav>
   </div>
   <div class="wrap searchbar">
     <label class="search">
@@ -289,6 +292,13 @@
     get(k){ try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
   };
+  // A shortcut appears only after the private origin confirms a connection.
+  function refreshPrivateLink(){
+    document.getElementById('navPrivate').hidden = !store.get('bt-private-host');
+  }
+  refreshPrivateLink();
+  window.addEventListener('pageshow', refreshPrivateLink);
+  window.addEventListener('storage', refreshPrivateLink);
   // First visit: Nights between 7 pm and 7 am, Wards otherwise. A choice is remembered.
   const hour = new Date().getHours();
   let shift = SHIFTS[store.get('bt-shift')] ? store.get('bt-shift') : (hour >= 19 || hour < 7 ? 'nights' : 'wards');
