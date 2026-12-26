@@ -188,8 +188,8 @@
     '.bt-lab-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--accent);border-radius:10px;background:var(--card);color:var(--accent);font:inherit;font-weight:600;cursor:pointer}' +
     '.bt-lab-btn.solid{background:var(--accent);color:var(--accent-ink)}' +
     '.bt-lab-done{font-size:13px;color:var(--muted);margin:0}' +
-    '.bt-lab-scrim{position:fixed;inset:0;background:var(--scrim);z-index:30}' +
-    '.bt-lab-sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;max-width:560px;margin:0 auto;max-height:88vh;overflow-y:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:8px 16px calc(20px + env(safe-area-inset-bottom,0px));font-family:var(--sans);box-sizing:border-box}' +
+    '.bt-lab-sheet::backdrop{background:var(--scrim)}' +
+    '.bt-lab-sheet{position:fixed;inset:auto 0 0;width:100%;max-width:560px;margin:0 auto;max-height:88vh;overflow-y:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:8px 16px calc(20px + env(safe-area-inset-bottom,0px));font-family:var(--sans);box-sizing:border-box}' +
     '.bt-lab-sheet *{box-sizing:border-box}' +
     '.bt-lab-head{display:flex;justify-content:space-between;align-items:center;gap:8px}' +
     '.bt-lab-head h2{font-size:18px;margin:0}' +
@@ -210,7 +210,7 @@
   document.head.appendChild(st);
 
   var ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/></svg>';
-  var sheet = null, scrim = null, opener = null, scope = null, result = null;
+  var sheet = null, opener = null, scope = null, result = null;
 
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -220,17 +220,29 @@
   function close() {
     if (!sheet) return;
     sheet.querySelector('textarea').value = '';
-    sheet.remove(); scrim.remove(); sheet = scrim = null; result = null;
-    document.removeEventListener('keydown', onKey);
-    if (opener) opener.focus();
+    sheet.close();
+    sheet.remove();
+    sheet = scope = result = null;
+    if (opener && opener.isConnected) opener.focus();
+    opener = null;
   }
-  function onKey(e) { if (e.key === 'Escape') close(); }
+  function wrapTab(e) {
+    if (e.key !== 'Tab') return;
+    var controls = Array.from(sheet.querySelectorAll('button,textarea,input')).filter(function (el) {
+      return !el.disabled && el.getClientRects().length;
+    });
+    var first = controls[0], last = controls[controls.length - 1];
+    if (e.shiftKey ? document.activeElement === first : document.activeElement === last) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    }
+  }
 
   function open(btn, sc) {
+    if (sheet) return;
     opener = btn; scope = sc;
-    scrim = el('div', 'bt-lab-scrim');
-    sheet = el('div', 'bt-lab-sheet');
-    sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'bt-lab-t');
+    sheet = el('dialog', 'bt-lab-sheet');
+    sheet.setAttribute('aria-labelledby', 'bt-lab-t');
     sheet.innerHTML =
       '<div class="bt-lab-head"><h2 id="bt-lab-t">Import labs</h2><button type="button" class="bt-lab-x">Close</button></div>' +
       '<textarea id="bt-lab-ta" aria-label="Pasted results" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>' +
@@ -238,21 +250,27 @@
       '<div class="bt-lab-acts">' + (navigator.clipboard && navigator.clipboard.readText ? '<button type="button" class="bt-lab-btn" data-act="clip">Paste</button>' : '') +
       '<button type="button" class="bt-lab-btn solid" data-act="read">Read values</button></div>' +
       '<div class="bt-lab-out" hidden><div class="bt-lab-list"></div><p class="bt-lab-note bt-lab-ign"></p><div class="bt-lab-acts"><button type="button" class="bt-lab-btn solid" data-act="fill"></button></div></div>';
-    document.body.appendChild(scrim); document.body.appendChild(sheet);
-    scrim.addEventListener('click', close);
+    document.body.appendChild(sheet);
+    sheet.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
+    sheet.addEventListener('keydown', wrapTab);
     sheet.querySelector('.bt-lab-x').addEventListener('click', close);
-    document.addEventListener('keydown', onKey);
     var ta = sheet.querySelector('textarea'), err = sheet.querySelector('.bt-lab-err');
     ta.addEventListener('input', function () { err.hidden = true; });
     sheet.addEventListener('click', function (e) {
+      if (e.target === sheet) {
+        var box = sheet.getBoundingClientRect();
+        if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) close();
+        return;
+      }
       var b = e.target.closest('[data-act]');
       if (!b) return;
       var act = b.getAttribute('data-act');
       if (act === 'clip') {
-        navigator.clipboard.readText().then(function (t) { ta.value = t; read(); }).catch(function () { ta.focus(); });
+        navigator.clipboard.readText().then(function (t) { if (ta.isConnected) { ta.value = t; read(); } }).catch(function () { if (ta.isConnected) ta.focus(); });
       } else if (act === 'read') read();
       else if (act === 'fill') fill();
     });
+    sheet.showModal();
     ta.focus();
   }
 

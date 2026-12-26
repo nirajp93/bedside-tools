@@ -27,7 +27,7 @@ const WIDTHS = [[390, 844, 'phone'], [1100, 900, 'desktop']];
 const SCHEMES = ['light', 'dark'];
 const SKIP = new Set(['.git', '.github', 'docs', 'scripts', 'fonts', 'icons', 'media', 'node_modules', 'screenshots']);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml',
+  '.webmanifest': 'application/manifest+json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.mp4': 'video/mp4', '.txt': 'text/plain' };
 
 const only = process.argv.slice(2);
@@ -137,9 +137,33 @@ async function phoneChecks(page, tag, slug) {
     const counts = {}; for (const s of small) counts[s] = (counts[s] || 0) + 1;
     add('warn', tag, `${small.length} control(s) under 44 px tall: ` + Object.entries(counts).slice(0, 5).map(([k, n]) => n > 1 ? `${k} ×${n}` : k).join('; '));
   }
+  // The number-entry check above changes the example. Start each regression with a clean page.
+  for (const name of ['shared', slug]) {
+    if (!/^[a-z0-9-]+$/.test(name) || !existsSync(join(ROOT, 'scripts', 'probes', name + '.mjs'))) continue;
+    const probe = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    probe.setDefaultTimeout(5000);
+    probe.on('pageerror', e => add('error', tag, e.message));
+    try {
+      const { default: verify } = await import('./probes/' + name + '.mjs');
+      await probe.goto(BASE + '/' + slug + '/');
+      await verify(probe, slug);
+    } catch (e) {
+      add('error', tag, name + ' regression: ' + e.message.slice(0, 500));
+    } finally {
+      await probe.close();
+    }
+  }
 }
 
 for (const [w, h, name] of WIDTHS) for (const scheme of SCHEMES) await visit('/', 'home', w, h, scheme);
+{ // Pairing must remain invisible to ordinary visitors and reject foreign targets.
+  const page = await browser.newPage({ viewport: {width:390,height:844}, serviceWorkers:'block' });
+  try {
+    const {default: verify} = await import('./probes/private-link.mjs');
+    await verify(page, BASE);
+  } catch (e) { add('error', 'private-link', e.message.slice(0, 220)); }
+  finally { await page.close(); }
+}
 { // the shared light/dark control, from theme.js, appears on every page
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   const page = await ctx.newPage();
@@ -183,7 +207,27 @@ for (const slug of slugs) for (const [w, h] of WIDTHS) for (const scheme of SCHE
   }
   const notSaved = live.filter(s => !saved.includes(`/${s}/`));
   if (notSaved.length) add('error', 'offline', `the home page did not save: ${notSaved.join(', ')}`);
+  // Exercise the explicit public download independently of any private host.
+  // Only run it in the full pass. Focused tool checks stay small.
+  if (!only.length) {
+    await page.goto(BASE + '/my-tools.html#prepare');
+    await page.waitForURL(BASE + '/');
+    const complete = await page.evaluate(async () => {
+      const root = document.createElement('div');
+      root.innerHTML = '<h1 id="title"></h1><p id="help"></p><progress id="progress"></progress><a id="connect" href="/"></a><button id="retry"></button>';
+      document.body.replaceChildren(root);
+      const {prepare} = await import('/rounds.js');
+      await prepare();
+      return document.getElementById('connect').hash === '#prepared';
+    });
+    if (!complete) add('error','offline','Optional public download failed');
+  }
   await ctx.setOffline(true);
+  const shortcutFiles = await page.evaluate(async () => {
+    const urls = ['/my-tools.html', '/my-tools.js', '/rounds.js'];
+    return Promise.all(urls.map(async u => (await fetch(u)).ok));
+  });
+  if (shortcutFiles.includes(false)) add('error','offline','Shortcut files unavailable');
   for (const slug of live.filter(s => !notSaved.includes(s))) {
     const errs = [];
     const onErr = e => errs.push(e.message.split('\n')[0]);
