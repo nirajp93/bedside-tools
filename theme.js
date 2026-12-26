@@ -166,6 +166,9 @@
     // Phones: a diagram in a card uses 12 px of the card's padding on each side, so its 12-unit labels
     // render near 12 px on a 390 px screen (docs/design.md, Type and shape).
     '@media (max-width:480px){html:root .card:not(.figcard) svg.fig,html:root .card:not(.figcard) .fig>svg{width:calc(100% + 24px);max-width:none;margin-left:-12px;margin-right:-12px}}' +
+    // Long checkboxes and wrapping choices must fit small phone screens.
+    '@media (max-width:374px){html:root .checks:has(>.chk){grid-template-columns:minmax(0,1fr)}' +
+      'html:root .states.wrapit>.sbtn,html:root .wf>.sbtn{max-width:100%;white-space:normal;overflow-wrap:anywhere;padding-block:6px}}' +
     'html:root .card{border-radius:var(--r-card)}' +
     'html:root .tabs{border-bottom-color:var(--ink)}' +
     'html:root .tabs .tab[aria-selected="true"],html:root .tabs [role="tab"][aria-selected="true"]{border-bottom-color:var(--ink);color:var(--ink);font-weight:700}' +
@@ -244,6 +247,7 @@
     // The tool's name appears in the bar once its heading has scrolled away; tapping it returns to the top.
     var top = bar.querySelector('.bt-top'), h1 = document.querySelector('h1');
     top.firstChild.textContent = h1 ? h1.textContent.trim() : document.title;
+    top.setAttribute('aria-label', top.firstChild.textContent + ', back to top');
     var showTop = function (on) { top.classList.toggle('on', on); top.tabIndex = on ? 0 : -1; };
     if (h1 && 'IntersectionObserver' in window) {
       new IntersectionObserver(function (en) { showTop(!en[0].isIntersecting && en[0].boundingClientRect.top < 60); }, { rootMargin: '-48px 0px 0px 0px' }).observe(h1);
