@@ -27,7 +27,7 @@ const WIDTHS = [[390, 844, 'phone'], [1100, 900, 'desktop']];
 const SCHEMES = ['light', 'dark'];
 const SKIP = new Set(['.git', '.github', 'docs', 'scripts', 'fonts', 'icons', 'media', 'node_modules', 'screenshots']);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml',
+  '.webmanifest': 'application/manifest+json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.mp4': 'video/mp4', '.txt': 'text/plain' };
 
 const only = process.argv.slice(2);
@@ -207,7 +207,27 @@ for (const slug of slugs) for (const [w, h] of WIDTHS) for (const scheme of SCHE
   }
   const notSaved = live.filter(s => !saved.includes(`/${s}/`));
   if (notSaved.length) add('error', 'offline', `the home page did not save: ${notSaved.join(', ')}`);
+  // Exercise the explicit public download independently of any private host.
+  // Only run it in the full pass. Focused tool checks stay small.
+  if (!only.length) {
+    await page.goto(BASE + '/my-tools.html#prepare');
+    await page.waitForURL(BASE + '/');
+    const complete = await page.evaluate(async () => {
+      const root = document.createElement('div');
+      root.innerHTML = '<h1 id="title"></h1><p id="help"></p><progress id="progress"></progress><a id="connect" href="/"></a><button id="retry"></button>';
+      document.body.replaceChildren(root);
+      const {prepare} = await import('/rounds.js');
+      await prepare();
+      return document.getElementById('connect').hash === '#prepared';
+    });
+    if (!complete) add('error','offline','Optional public download failed');
+  }
   await ctx.setOffline(true);
+  const shortcutFiles = await page.evaluate(async () => {
+    const urls = ['/my-tools.html', '/my-tools.js', '/rounds.js'];
+    return Promise.all(urls.map(async u => (await fetch(u)).ok));
+  });
+  if (shortcutFiles.includes(false)) add('error','offline','Shortcut files unavailable');
   for (const slug of live.filter(s => !notSaved.includes(s))) {
     const errs = [];
     const onErr = e => errs.push(e.message.split('\n')[0]);
