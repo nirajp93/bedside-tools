@@ -450,7 +450,7 @@ function cordAssess(i){
     o.steps.push({when: 'Now', name: 'Call the MSCC coordinator or oncology on call', small: 'Treat as an oncological emergency.', t: 'NICE 1.3.2'});
     o.steps.push({when: 'Now', name: 'Dexamethasone 16 mg by mouth (or the same dose IV), then 16 mg daily', small: 'As soon as possible, and daily while awaiting surgery or radiotherapy.' + (i.heme ? ' Blood cancer: further doses are decided with haematology.' : '') + ' Stop it if MRI rules out spinal metastases and cord compression.', t: 'NICE 1.8.1, 1.8.2' + (i.heme ? ', 1.8.5' : '')});
     o.steps.push({when: 'Within 24 h', name: 'MRI of the whole spine', small: 'As soon as possible and always within 24 hours. CT if MRI is contraindicated. A plain X-ray does not rule it out.', t: 'NICE 1.5.2, 1.5.7, 1.5.9'});
-    if (i.move) o.steps.push({when: 'Until stability is known', name: 'Consider lying flat (or with partial elevation)', small: 'For moderate to severe pain on moving; start at once if signs suggest spinal instability. Expert advice on stability within 24 hours.', t: 'NICE 1.4.2–1.4.4'});
+    if (i.move) o.steps.push({when: 'Until stability is known', name: 'Consider lying flat (or with partial elevation)', small: 'For moderate to severe pain on moving; start at once if signs suggest spinal instability. Expert advice on stability within 24 hours.', t: 'NICE 1.4.1–1.4.4'});
     o.steps.push({when: 'Same day', name: 'Plan with the spinal surgeon and oncologist', small: 'Surgery as soon as possible after neurological onset if suitable; otherwise radiotherapy as soon as possible and within 24 hours (NICE lists exceptions), usually 8 Gy in one fraction.', t: 'NICE 1.11.1, 1.11.3, 1.10.4, 1.10.5'});
     o.why = i.walk === 'no' ? 'Cannot walk now: in Patchell 2005, of patients unable to walk at entry, 10 of 16 walked again after surgery plus radiotherapy against 3 of 16 after radiotherapy alone, so ask spine surgery today whether surgery is suitable.' : 'Weakness, numbness, gait or sphincter change in a person with cancer is treated as cord compression until MRI says otherwise; treatment aims to keep the function they still have.';
     o.more = ['NICE does not use a time limit after complete paraplegia as the only reason to refuse surgery (1.11.5). Multiple-fraction radiotherapy is considered for people at high risk of side effects, such as a large field or previous radiotherapy (1.10.6).', 'NICE 2023 is an English guideline; it is used here because it is the most complete national pathway. Check your institution’s MSCC pathway and who to call.'];
@@ -491,7 +491,7 @@ function svcAssess(i){
     o.steps.push({when: 'Now', name: 'Interventional radiology for urgent endovascular treatment', small: i.c === 'dev' ? 'Grade 4 needs urgent endovascular treatment. Thrombus on a device: heparin infusion before the procedure.' : 'Grade 4 needs urgent endovascular stenting; tissue diagnosis follows once the patient is safe.', t: i.c === 'dev' ? 'Yu 2008; Trivedi 2022' : 'Yu 2008'});
     o.steps.push({when: 'Now', name: 'Head of bed up, oxygen, monitored bed', small: 'Supportive only.', t: 'expert practice'});
     if (i.c === 'lymph' || i.c === 'unk') o.steps.push({when: 'Steroid', name: 'Give one if the airway or brain needs it, even if lymphoma is possible', small: 'Biopsy as soon as it is safe, ideally before more steroid.', t: 'expert practice'});
-    o.steps.push({when: 'After a stent', name: 'Anticoagulation is often given for 1 to 3 months', small: 'Limited evidence; decide with interventional radiology.', t: 'Trivedi 2022'});
+    if (i.c !== 'dev') o.steps.push({when: 'After a stent', name: 'Anticoagulation is often given for 1 to 3 months', small: 'Limited evidence; decide with interventional radiology.', t: 'Trivedi 2022'});
     o.why = 'Confusion, stridor or hypotension means the obstruction threatens the brain, airway or circulation: open the vein first and diagnose after.';
   } else {
     if (i.c === 'dev'){
@@ -570,15 +570,20 @@ function cartPlan(i){
   o.head = parts.join(' · ');
   var top = Math.max(c.g || 0, n.g || 0);
   o.kind = top >= 3 ? 'bad' : top >= 1 || c.organ ? 'wn' : 'ok';
-  if (c.partial) o.sub = 'Blood pressure and oxygen not entered yet: the grade may be higher.';
+  var subs = [];
+  if (c.partial) subs.push('Blood pressure and oxygen not entered yet: the grade may be higher.');
+  if (c.needT) subs.push('Enter the highest temperature to grade CRS.');
+  if (c.needT && c.organ) o.guards.push('Low blood pressure or an oxygen need: grade CRS only with fever; look for sepsis, bleeding, a clot or the heart too.');
+  if (n.needIce) subs.push('Do the ICE score to grade ICANS.');
+  if (subs.length) o.sub = subs.join(' ');
   if (c.g === 0 && c.organ) o.guards.push('Hypotension or hypoxia without fever is not graded as CRS: look for sepsis, bleeding, a clot or the heart first.');
   if (top >= 1) o.steps.push({when: 'Now', name: 'Call the cell-therapy team', small: 'Grade, management and the corticosteroid dose follow the product label and the team’s protocol.', t: 'expert practice'});
   if (c.g >= 1){
     o.steps.push({when: 'Every CRS', name: 'Blood cultures and an infection search', small: 'Infection can look like CRS. If neutropenic, treat as neutropenic fever (part 1 of this tool). CRS rarely starts more than 14 days after infusion.', t: 'Lee 2019; expert practice'});
-    if (c.g === 1) o.steps.push({when: 'Grade 1', name: 'Supportive care: antipyretic, fluids, close review', small: 'Supportive care is the starting point; drugs for those who do not respond, including fever that persists.', t: 'ASCO 2021'});
+    if (c.g === 1) o.steps.push({when: 'Grade 1', name: 'Supportive care: antipyretic, fluids, close review', small: 'Supportive care is the starting point; drugs for those who do not respond.', t: 'ASCO 2021'});
     if (c.g >= 2){
       var d = tociDose(i.wt);
-      o.steps.push({when: 'Grade ' + c.g, name: c.g === 2 ? 'Tocilizumab: commonly started from grade 2, per the label and protocol' : 'Tocilizumab now', small: 'ASCO: tocilizumab for severe or prolonged CRS; many centres give it with any vasopressor need or a significant oxygen need (Lee 2019). ' + (d ? 'If given: ' + d.r + ' mg/kg IV over 60 min = ' + d.mg + ' mg' + (d.cap ? ' (capped at 800 mg)' : '') + '.' : 'Dose: 8 mg/kg IV over 60 min (12 mg/kg under 30 kg), maximum 800 mg per infusion; enter the weight to calculate.') + ' No improvement: up to 3 more doses, at least 8 hours apart. IV only.', t: 'ASCO 2021; Lee 2019; Actemra label'});
+      o.steps.push({when: 'Grade ' + c.g, name: c.g === 2 ? 'Tocilizumab: often started from grade 2; follow the protocol' : 'Tocilizumab now', small: 'ASCO: tocilizumab for severe or prolonged CRS; many centres give it with any vasopressor need or a significant oxygen need (Lee 2019). ' + (d ? 'If given: ' + d.r + ' mg/kg IV over 60 min = ' + d.mg + ' mg' + (d.cap ? ' (capped at 800 mg)' : '') + '.' : 'Dose: 8 mg/kg IV over 60 min (12 mg/kg under 30 kg), maximum 800 mg per infusion; enter the weight to calculate.') + ' No improvement: up to 3 more doses, at least 8 hours apart. IV only.', t: 'ASCO 2021; Lee 2019; Actemra label'});
     }
     if (c.g >= 3) o.steps.push({when: 'Grade ' + c.g, name: 'ICU review; corticosteroid with tocilizumab', small: 'Drug and dose per the product label and protocol.', t: 'ASCO 2021; expert practice'});
   }
@@ -674,7 +679,7 @@ function drawStatic(){
     'Reduce gradually after surgery or once radiotherapy starts, until stopped.' + tr('NICE 1.8.1') + ' Check glucose while on it.' + tr('expert practice')
   ]) + '<p class="note">In one small trial (37 patients), a 100 mg IV load was no better than 10 mg (Vecht 1989). See Learn, Evidence.</p>';
   $('cdefbox').innerHTML = li([
-    '<b>Lying flat:</b> consider for moderate to severe pain on moving, until expert advice on stability (within 24 hours); start without delay if signs suggest instability.' + tr('NICE 1.4.2–1.4.4; visual summary'),
+    '<b>Lying flat:</b> consider for moderate to severe pain on moving, until expert advice on stability (within 24 hours); start without delay if signs suggest instability.' + tr('NICE 1.4.1–1.4.4'),
     '<b>Plan together:</b> oncologist and spinal surgeon agree the plan before any invasive step.' + tr('NICE 1.11.1'),
     '<b>Surgery</b> as soon as possible after the onset of neurological symptoms, when suitable; stabilisation even with a severe deficit if mechanical pain is not controlled.' + tr('NICE 1.11.3, 1.11.8'),
     '<b>Radiotherapy</b> within 24 hours for those not having surgery (NICE lists exceptions); 8 Gy in a single fraction unless at high risk of side effects.' + tr('NICE 1.10.4–1.10.6'),
