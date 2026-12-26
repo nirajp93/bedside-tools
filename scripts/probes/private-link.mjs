@@ -13,7 +13,7 @@ export default async function verify(page, base){
   const link = page.locator('#navPrivate');
   assert.equal(await link.count(), 1);
   assert.equal(await link.isVisible(), false);
-  for (const suffix of ['', '#connect=wrong.example.ts.net', '#connect=wrong.example.ts.net@invalid.example', '#save=wrong.example.ts.net']){
+  for (const suffix of ['', '#prepare', '#connect=wrong.example.ts.net', '#connect=wrong.example.ts.net@invalid.example', '#save=wrong.example.ts.net']){
     await page.goto(base + '/my-tools.html' + suffix, { waitUntil:'commit' });
     await page.waitForURL(base + '/', {timeout:5000});
     assert.equal(await page.evaluate(() => localStorage.getItem('bt-private-host')), null);
