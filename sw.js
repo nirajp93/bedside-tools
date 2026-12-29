@@ -8,7 +8,7 @@
    - Fonts: the site's own three files in /fonts/, saved when this worker installs; /labs.js and /search.js likewise.
    Nothing a visitor types is ever saved here: only GET requests for the site's own files and its fonts. */
 var CACHE = 'bt-offline';
-var SHELL = ['/', '/theme.js', '/search.js', '/labs.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/fonts/atkinson-hyperlegible-next.woff2', '/fonts/atkinson-hyperlegible-mono.woff2', '/fonts/source-serif-4.woff2'];
+var SHELL = ['/', '/my-tools.html', '/my-tools.js', '/rounds.js', '/theme.js', '/search.js', '/labs.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/fonts/atkinson-hyperlegible-next.woff2', '/fonts/atkinson-hyperlegible-mono.woff2', '/fonts/source-serif-4.woff2'];
 var FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', function (e) {
@@ -78,6 +78,9 @@ self.addEventListener('fetch', function (e) {
     return;
   }
   if (url.origin !== self.location.origin) return;
+
+  // The optional download verifies each fresh response before writing it.
+  if (req.headers.get('X-BT-Prepare') === '1') return;
 
   var isPage = req.mode === 'navigate';
   var key = url.origin + url.pathname;
