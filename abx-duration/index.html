@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en" data-ds="2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antibiotic durations and IV to oral · bedside.tools</title>
+<meta name="description" content="Antibiotic stop dates for adults: how many days for each infection and when day 1 is, when to switch from IV to oral, which drugs are well absorbed, and lines and weekly labs for home IV antibiotics.">
+<script src="/theme.js"></script>
+<style>
+
+:root{--bg:#F6F8F8;--card:#FFFFFF;--ink:#13191B;--muted:#505A5D;--line:#DCE2E3;--accent:#00708A;--warn:#9A3B00;--warnbg:#FFF6EC}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:var(--fs-base);line-height:1.5}
+.mono{font-family:var(--mono)}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+a{color:var(--accent)}
+.back{font-size:var(--fs-ui);text-decoration:none;display:inline-block;min-height:44px;line-height:44px}
+h1{font-size:var(--fs-2xl);margin:4px 0 4px;letter-spacing:-.01em}
+.purpose{color:var(--muted);margin:0 0 20px}
+.tabs{display:flex;gap:6px;margin-bottom:16px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;min-width:0;min-height:44px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;border-radius:0;padding:0 4px;font:inherit;font-size:var(--fs-md);font-weight:500;color:var(--muted);cursor:pointer}
+.tab[aria-selected="true"]{border-bottom-color:var(--accent);color:var(--ink);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:16px;margin-bottom:14px}
+.label{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.field{display:flex;flex-direction:column;justify-content:flex-end}
+.field label{display:block;font-size:var(--fs-sm);color:var(--muted);margin-bottom:4px}
+.field input,.field select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:var(--r-ctl);padding:8px 10px;font:inherit;font-family:var(--mono);background:var(--card);color:var(--ink)}
+.field input:focus,.field select:focus,.tab:focus-visible,.chk:focus-within,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;border:1px solid var(--line);border-radius:var(--r-ctl);padding:6px 10px;font-size:var(--fs-ui);cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.card h2{font-size:var(--fs-lg);margin:0 0 2px}
+.head{font-family:var(--mono);font-size:var(--fs-lg);font-weight:600;margin:6px 0 4px;overflow-wrap:anywhere}
+.head.bad{color:var(--bad)}.head.okc{color:var(--ok)}.head.wn{color:var(--warn)}
+.sub{font-size:var(--fs-ui);color:var(--muted);margin:0}
+.q{font-size:var(--fs-ui);margin:12px 0 0;font-weight:600}
+.card ul{margin:6px 0 0;padding-left:20px}
+.card li{margin-bottom:4px}
+.tier{display:inline-block;font-family:var(--mono);font-size:var(--fs-xs);border:1px solid var(--line);border-radius:var(--r-pill);padding:2px 8px;color:var(--muted);margin:6px 6px 0 0}
+details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.whyline{margin:10px 0 0;font-size:var(--fs-ui);color:var(--muted)}
+.whyline b{color:var(--ink);font-weight:600}
+summary{cursor:pointer;color:var(--accent);font-weight:600;min-height:44px;line-height:44px}
+details p{margin:0 0 8px;font-size:var(--fs-md)}
+.empty{color:var(--muted)}
+.btn{min-height:44px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:var(--r-ctl);padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.note{font-size:var(--fs-ui);color:var(--muted)}
+.tl{position:relative;padding-left:26px;margin-top:6px}
+.tl:before{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.st{position:relative;padding:6px 0 10px}
+.st:before{content:"";position:absolute;left:-24px;top:11px;width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--muted)}
+.st.now:before{background:var(--accent);border-color:var(--accent)}
+.st .when{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.st b{display:block}
+.st small{color:var(--muted);font-size:var(--fs-sm);display:block}
+.st .tier{margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:var(--fs-ui)}
+th,td{text-align:left;padding:6px 6px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:500}
+td.mono{font-size:var(--fs-sm);white-space:nowrap}
+tr.sel td{font-weight:700}
+.tw{overflow-x:auto}
+.case h2{font-size:var(--fs-lg)}
+.ans{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+footer{margin-top:28px;font-size:var(--fs-sm);color:var(--muted)}
+footer p{margin:0 0 8px}
+.panel{display:none}.panel.on{display:block}
+.fig{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
+.states{display:flex;gap:6px;overflow-x:auto;margin:10px -16px;padding:2px 16px 6px;scrollbar-width:none}
+.states::-webkit-scrollbar{display:none}
+.states.wrapit{flex-wrap:wrap;overflow:visible;margin:10px 0 0;padding:0}
+.sbtn{flex:none;min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-ui);cursor:pointer;white-space:nowrap}
+.sbtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.line1{font-size:var(--fs-md);margin:10px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--fill);color:var(--ink);font:inherit;font-size:var(--fs-ui);cursor:pointer}
+.chip svg{flex:none;color:var(--accent)}
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:90vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:8px 16px 24px;max-width:560px;margin:0 auto}
+.sheethead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sheethead h2{font-size:var(--fs-lg);margin:0}
+.xbtn{min-height:44px;min-width:44px;border:0;background:transparent;color:var(--accent);font:inherit;font-weight:600;cursor:pointer}
+.pills{position:sticky;top:var(--bt-bar,0px);z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;margin:0 -16px 12px;padding:8px 16px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--card);color:var(--muted);font:inherit;font-size:var(--fs-ui);cursor:pointer;white-space:nowrap}
+.pill[aria-current="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.chap{scroll-margin-top:70px}
+.cause{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:var(--fs-md)}
+.cause small{color:var(--muted);font-size:var(--fs-sm);text-align:right;flex:0 1 58%}
+.cause.out span{color:var(--muted);text-decoration:line-through}
+.cause.out,.cause.less{opacity:.6}
+.cause.fav span{font-weight:700}
+.cause.fav span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:8px}
+.badge{display:inline-block;font-family:var(--mono);font-size:var(--fs-xs);border-radius:var(--r-pill);padding:2px 10px;margin:4px 6px 0 0;border:1px solid var(--line);color:var(--muted)}
+.badge.hi{border-color:var(--warn);color:var(--warn);background:var(--warnbg)}
+.badge.lo{border-color:var(--ok);color:var(--ok);background:var(--okbg)}
+.score{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.score b{font-family:var(--mono);font-size:var(--fs-md)}
+.score small{color:var(--muted);font-size:var(--fs-sm);text-align:right}
+.tap{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.qn{font-size:var(--fs-ui);color:var(--muted);margin:12px 0 0}
+.plate{margin:12px 0 4px}
+.plate img{display:block;width:100%;height:auto;border-radius:var(--r-ctl);border:1px solid var(--line)}
+.plate figcaption{font-size:var(--fs-xs);color:var(--muted);margin-top:4px}
+@media (min-width:900px){
+  .wrap{max-width:1040px}
+  .topic.on{display:grid;grid-template-columns:420px minmax(0,1fr);gap:20px;align-items:start}
+  .topic .refgrid{grid-column:1/-1}
+  .refgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+  .refgrid .card{margin-bottom:0}
+  #p-learn{max-width:720px;margin:0 auto}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.opts{display:grid;gap:6px;margin-top:8px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-ui);text-align:left;cursor:pointer}
+.opt[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.opt .pt{font-family:var(--mono);font-size:var(--fs-sm);color:var(--muted);flex:none}
+.opt[aria-pressed="true"] .pt{color:var(--accent)}
+.opts.auto .opt:not([aria-pressed="true"]){opacity:.55}
+.checks.one{grid-template-columns:1fr}
+.qn b{color:var(--ink)}
+.drug{padding:10px 0;border-top:1px solid var(--line)}
+.drug:first-child{border-top:0;padding-top:0}
+.drug p{margin:0 0 4px}
+.drug .dd{font-size:var(--fs-ui);font-weight:600}
+.drug.sel .dn b{color:var(--accent)}
+.drug.sel{border-left:3px solid var(--accent);padding-left:10px}
+.drug.bad .dd{text-decoration:line-through;color:var(--muted)}
+.refgrid .card ul{padding-left:18px}
+.refgrid .card li{font-size:var(--fs-ui)}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--accent)}
+@media (max-width:420px){.checks{grid-template-columns:1fr}}
+[hidden]{display:none!important}
+.dp{margin-top:10px;border:1px solid var(--line);border-radius:var(--r-ctl);padding:2px 12px;background:var(--card);text-align:left}
+.dp:empty{display:none}
+.dp>div{padding:10px 0;border-top:1px solid var(--line)}
+.dp>div:first-child{border-top:0}
+.dp .dl{display:block;font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;margin:0 0 3px}
+.dp p{font-size:var(--fs-md);line-height:1.45;color:var(--ink);margin:0 0 4px}
+.dp p:last-child{margin-bottom:0}
+.deeper{margin-top:14px;border-top:1px solid var(--line)}
+.deeper>summary{min-height:44px;display:flex;align-items:center;gap:8px;color:var(--accent);font-weight:600;font-size:var(--fs-md);cursor:pointer;list-style:none}
+.deeper>summary::-webkit-details-marker{display:none}
+.deeper>summary::before{content:"+";font-family:var(--mono);font-size:var(--fs-lg);line-height:1;width:14px;text-align:center}
+.deeper[open]>summary::before{content:"\2212"}
+.deeper>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.deeper .dpx{border:1px solid var(--line);border-radius:var(--r-ctl);padding:2px 12px;background:var(--card);text-align:left}
+.deeper .dpx>div{padding:10px 0;border-top:1px solid var(--line)}
+.deeper .dpx>div:first-child{border-top:0}
+.deeper .dl{display:block;font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;margin:0 0 3px}
+.deeper p{font-size:var(--fs-md);line-height:1.45;color:var(--ink);margin:0 0 4px}
+.deeper p:last-child{margin-bottom:0}
+/* cause-fix: ruled-out causes stay readable; the name greys, the reason does not fade */
+.cause.out,.cause.less,.cause.unl{opacity:1}
+.cause.less>span,.cause.unl>span{color:var(--muted)}
+
+.sec{font-size:var(--fs-ui);font-weight:600;margin:14px 0 0}
+.zs{display:flex;margin-top:10px;border:1px solid var(--line);border-radius:var(--r-ctl);overflow:hidden}
+.zs span{flex:1;text-align:center;font-family:var(--mono);font-size:var(--fs-xs);padding:8px 2px;color:var(--muted);background:var(--card);border-left:1px solid var(--line)}
+.zs span:first-child{border-left:0}
+.zs span.on{background:var(--ink);color:var(--card);font-weight:600}
+.big{font-family:var(--mono);font-size:var(--fs-num);font-weight:600;line-height:1.1;margin:4px 0 0}
+.ice{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.gtab td:first-child{font-family:var(--mono);white-space:nowrap}
+.figtap{cursor:pointer}
+@media (max-width:420px){.ice{grid-template-columns:1fr}}
+.days{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.days .field label{font-family:var(--mono);font-size:var(--fs-xs)}
+.days .field select{padding:8px 4px;font-size:var(--fs-base)}
+.grid.one{grid-template-columns:1fr}
+.chk small{display:block;color:var(--muted);font-size:var(--fs-sm)}
+.chk .badge{margin:0 0 0 6px;padding:0 6px}
+.tcard{margin-top:6px}
+.tcard>summary{line-height:1.4;padding:10px 0;font-size:var(--fs-md)}
+.read{font-family:var(--serif);font-size:var(--fs-base);line-height:1.6}
+h2.read{font-size:var(--fs-xl);line-height:1.3;margin:0 0 6px}
+.chap .deeper p{font-family:var(--serif)}
+.chap .tl small{font-family:var(--serif);font-size:var(--fs-md)}
+@media (min-width:900px){#p-prac{max-width:720px;margin:0 auto}#table{margin-top:0}}
+.dtab td.mono{white-space:normal}
+.dtab td:nth-child(2){min-width:84px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="/">← bedside.tools</a>
+<h1>Antibiotic durations</h1>
+<p class="purpose">Adults: the stop date for each infection, when IV can become oral, and what home IV needs each week.</p>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" id="t-stop" aria-selected="true" aria-controls="p-stop">Stop date</button>
+  <button class="tab" role="tab" id="t-oral" aria-selected="false" aria-controls="p-oral">IV to oral</button>
+  <button class="tab" role="tab" id="t-home" aria-selected="false" aria-controls="p-home">Home IV</button>
+  <button class="tab" role="tab" id="t-learn" aria-selected="false" aria-controls="p-learn">Learn</button>
+  <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
+</div>
+
+<!-- ===== Stop date ===== -->
+<div class="panel topic on" id="p-stop" role="tabpanel" aria-labelledby="t-stop" data-example="Woman in her 70s with E. coli in the blood from a urinary source. Today is day 5 of a drug the isolate is susceptible to. No fever, eating, no obstruction on imaging.">
+  <div id="stop-in">
+  <div class="card" id="course">
+    <p class="label">The course · tap a day to move today</p>
+    <div class="field"><label for="syn">Infection</label><select id="syn" data-ex="gnb"></select></div>
+    <div class="states wrapit" id="vars" role="group" aria-label="Which situation"></div>
+    <div id="ruler"></div>
+    <div class="field"><label for="day" id="daylab">Today is day</label><input type="range" id="day" min="1" max="21" step="1" value="1" data-ex="5"></div>
+    <div class="dp" id="coursedp"></div>
+  </div>
+  <div class="card" id="patient">
+    <p class="label">Your patient today</p>
+    <div class="checks one">
+      <label class="chk"><input type="checkbox" id="better" data-ex><span>Improving and stable<small>Fever gone, vital signs settled, eating</small></span></label>
+      <label class="chk"><input type="checkbox" id="src" data-ex><span>Source controlled, or nothing to drain or remove</span></label>
+      <label class="chk" id="blockwrap"><input type="checkbox" id="block"><span id="blocklab"></span></label>
+    </div>
+  </div>
+  </div>
+  <div id="stop-right"><div id="stop-out" data-ex-out aria-live="polite"></div></div>
+  <div class="refgrid" style="grid-template-columns:minmax(0,1fr)"><div class="card" id="table"><p class="label">Every duration on one page</p><div class="tw"><table class="dtab"><thead><tr><th>Infection</th><th>Days</th><th>Day 1</th></tr></thead><tbody id="dtable"></tbody></table></div></div></div>
+</div>
+
+<!-- ===== IV to oral ===== -->
+<div class="panel topic" id="p-oral" role="tabpanel" aria-labelledby="t-oral">
+  <div>
+  <div class="card" id="gates">
+    <p class="label">Ready for oral? Tick what is true today</p>
+    <p class="sub">Look within 48 hours of the first IV dose, then every day.</p>
+    <div class="checks one" id="gatelist"></div>
+  </div>
+  <div class="card" id="site">
+    <p class="label">Infection and drug</p>
+    <div class="grid one">
+      <div class="field"><label for="deep">Infection that needs extra thought</label><select id="deep"></select></div>
+      <div class="field"><label for="ivdrug">IV drug now</label><select id="ivdrug"></select></div>
+    </div>
+  </div>
+  </div>
+  <div id="oral-out" aria-live="polite"></div>
+</div>
+
+<!-- ===== Home IV ===== -->
+<div class="panel topic" id="p-home" role="tabpanel" aria-labelledby="t-home">
+  <div>
+  <div class="card" id="homein">
+    <p class="label">The plan for home IV</p>
+    <div class="grid one">
+      <div class="field"><label for="hdrug">Drug</label><select id="hdrug"></select></div>
+      <div class="field"><label for="hdays">IV days still to give</label><select id="hdays"><option value="">Select</option><option value="s">Fewer than 14 days</option><option value="l">14 days or more</option></select></div>
+    </div>
+    <div class="checks one">
+      <label class="chk"><input type="checkbox" id="hckd"><span>Advanced chronic kidney disease or dialysis<small>Veins may be needed for a fistula</small></span></label>
+      <label class="chk"><input type="checkbox" id="hnew"><span>The first dose of this drug would be given at home</span></label>
+      <label class="chk"><input type="checkbox" id="hpwid"><span>Injects drugs</span></label>
+    </div>
+  </div>
+  </div>
+  <div id="home-out" aria-live="polite"></div>
+</div>
+
+<!-- ===== Learn ===== -->
+<div class="panel" id="p-learn" role="tabpanel" aria-labelledby="t-learn">
+  <div class="pills" id="pills"></div>
+  <div class="card chap" id="learn-short" data-pill="Shorter"><p class="label">1 · Why shorter works</p><h2 class="read">Most of the killing is early</h2><p class="read">In a patient who is improving, with the source dealt with, extra days have mostly added side effects and not cures. Tap a trial.</p><div data-figure="bars"></div></div>
+  <div class="card chap" id="learn-day1" data-pill="Day 1"><p class="label">2 · Day 1</p><h2 class="read">The count does not always start with the first dose</h2><p class="read">Days on a drug the bug resists do not count. For some infections, neither do days before the blood clears or before the pus is out.</p><div data-figure="day1"></div></div>
+  <div class="card chap" id="learn-source" data-pill="Source"><p class="label">3 · Source control</p><h2 class="read">Four days works because the pus is gone</h2><p class="read">STOP-IT tested about four days after an adequate source-control procedure. It says nothing about an abscess that is still there.</p><div data-figure="source"></div></div>
+  <div class="card chap" id="learn-long" data-pill="Longer"><p class="label">4 · When shorter lost</p><h2 class="read">Hardware, prostate, and a few others</h2><p class="read">Three trials are the reason not to shorten everything. Tap one.</p><div data-figure="lost"></div></div>
+  <div class="card chap" id="learn-oral" data-pill="Oral"><p class="label">5 · By mouth</p><h2 class="read">For some drugs, the pill is the drip</h2><p class="read">When nearly all of a dose is absorbed, IV adds a line and nothing else. Tap a drug.</p><div data-figure="bio"></div></div>
+  <div class="card chap" id="learn-cation" data-pill="Metals"><p class="label">6 · What blocks a pill</p><h2 class="read">Calcium, iron and antacids hold the drug in the gut</h2><p class="read">Metal ions bind fluoroquinolones so they are not absorbed. The gap to leave depends on the drug.</p><div data-figure="cation"></div></div>
+  <div class="card chap" id="learn-line" data-pill="Lines"><p class="label">7 · Lines</p><h2 class="read">Pick the line for the days left and the kidneys</h2><p class="read">Every line is a route for clot and infection, so the best home IV plan is often a pill.</p><div data-figure="line"></div></div>
+  <div class="card chap" id="narrow" data-pill="Not better"><p class="label">8 · Not better by the stop day</p><h2 class="read">Look for a reason before adding days</h2><p class="read">First: examine, repeat cultures, read the susceptibilities, and image the site. Next, only if those are unrevealing: the rest. Tap each result you have.</p><div class="states wrapit" id="huntf" role="group" aria-label="Results"></div><div id="huntc"></div><p class="note">Order and exclusions are expert practice. One result makes a cause less likely; it does not rule it out alone.</p></div>
+  <div class="card chap" id="trials" data-pill="Evidence"><p class="label">9 · Evidence</p><h2 class="read">The trials behind it</h2><div id="trialbox"></div><div class="row"><button class="btn" id="go-prac">Try the practice cases</button></div></div>
+</div>
+
+<div class="panel" id="p-prac" role="tabpanel" aria-labelledby="t-prac"><div id="practice"></div></div>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t" hidden>
+  <div class="sheethead"><h2 id="sheet-t"></h2><button class="xbtn" id="sheet-x">Close</button></div>
+  <div id="sheet-b"></div>
+</div>
+
+<footer>
+  <p><strong>For education only. Not a substitute for clinical judgment.</strong> For adults. Out of scope: children, pregnancy, tuberculosis, fungal infection other than candidemia, neutropenic fever, and endocarditis durations. Evidence tiers name the guideline, the trial, the US label, an institutional protocol, or "expert practice" for choices made for this tool. The 2025 ATS pneumonia guideline is not endorsed by IDSA. Adjust drugs, home IV services and lab schedules to your institution.</p>
+  <p>Privacy: everything runs in your browser. Nothing you enter is sent anywhere or stored, and there are no analytics. Do not enter names, record numbers, or dates of birth.</p>
+  <p class="mono">Last reviewed: 2026-12-29</p>
+  <p><strong>Sources:</strong> ATS community-acquired pneumonia guideline 2025 · ATS/IDSA community-acquired pneumonia 2019 · IDSA/ATS hospital-acquired and ventilator-associated pneumonia 2016 · GOLD pocket guide (COPD exacerbation) · IDSA complicated urinary tract infection 2025 · IDSA uncomplicated cystitis 2010 · IDSA/ESCMID S. aureus bacteremia consensus statements 2026 · IDSA catheter-related infection 2009 · IDSA candidiasis 2016 · IDSA skin and soft tissue infection 2014 · Surgical Infection Society intra-abdominal infection 2024 · Tokyo Guidelines 2018 (cholangitis and cholecystitis) · UCSF/VA and University of Washington hepatology guidance (peritonitis duration) · IWGDF/IDSA diabetes-related foot infection 2023 · IDSA vertebral osteomyelitis 2015 · IDSA prosthetic joint infection 2013 · IDSA bacterial meningitis 2004 (read through the AAFP summary) · IDSA/SHEA C. difficile 2021 · UK national IV-to-oral switch criteria (Delphi, J Clin Med 2023;12:2086) · IDSA outpatient parenteral therapy 2018 · UK outpatient parenteral therapy recommendations 2026 (JAC Antimicrob Resist 2026;8:dlag044) · German outpatient parenteral therapy guideline 2025 (Infection 2025;53:2701) · Nebraska Medicine outpatient parenteral therapy lab protocol · US prescribing information for each oral drug and daptomycin · Trials: listed with links in Learn.</p>
+</footer>
+</div>
+
+<script id="engine">
+(function(){
+/* Engine: every duration, dose and branch the page shows comes from here. */
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+var FS = 'font-family:var(--sans)', FM = 'font-family:var(--mono)';
+
+/* Where the count starts. */
+var D1 = {
+  dose: ['first dose of a drug that works', 'Today is day (from the first dose of a drug that works)', 'Days on a drug the organism resists do not count.'],
+  clear: ['first negative blood culture', 'Today is day (from the first negative blood culture)', 'Days while the blood is still positive do not count.'],
+  source: ['drainage or removal of the source', 'Today is day (from drainage or removal of the source)', 'Days before the source was dealt with do not count.']
+};
+/* v: variants. lo/hi in days; open = "or more"; upto = "up to"; none = no fixed number. cmp = the longer arm a trial compared. x: what takes the patient out of the short course. */
+var SYN = [
+ {k:'cap', g:'Chest', n:'Community-acquired pneumonia', or:'std', x:['S. aureus, Pseudomonas or Legionella; empyema, abscess or necrosis; positive blood cultures; structural lung disease; pregnancy', 'The 3 to 4 day course was not meant for this patient. MRSA or Pseudomonas limited to the lung: 7 days. With S. aureus in the blood, use the S. aureus bacteremia row. The others: set the length by the cause, with infectious diseases or pulmonary.'], v:[
+  {k:'ns', n:'Not severe', lo:3, hi:4, cmp:8, bar:'ptc', why:'Once a patient with non-severe pneumonia is stable, 3 days of a beta-lactam did as well as 8.', more:['Fewer than 5 days, with a minimum of 3, for adults who reach clinical stability. This is newer than the 2019 guideline (minimum 5 days) and IDSA did not endorse the 2025 guideline; its objection was to the advice on antibiotics when a virus is found, not to the durations.'], t:['ATS 2025, conditional', 'PTC 2021 (RCT)']},
+  {k:'sev', n:'Severe', lo:5, open:1, why:'Severe pneumonia was left out of the 3-day trials, so 5 days is the floor.', t:['ATS 2025, strong']},
+  {k:'res', n:'MRSA or Pseudomonas', lo:7, hi:7, x:['Empyema, abscess, necrosis, or positive blood cultures', 'Seven days does not apply. S. aureus in the blood needs at least 14 days from the first negative culture; the others are set with infectious diseases.'], why:'The 2019 guideline gives these two 7 days, and the shorter-course trials did not cover them.', t:['ATS/IDSA 2019']}]},
+ {k:'hap', g:'Chest', n:'Hospital or ventilator pneumonia', or:'std', x:['Empyema, lung abscess, necrotizing pneumonia, or S. aureus in the blood', 'Seven days is for uncomplicated pneumonia. Drain what can be drained and set the length with infectious diseases. With S. aureus in the blood, use the S. aureus bacteremia row.'], v:[
+  {k:'any', n:'Most organisms', lo:7, hi:7, cmp:15, bar:'vap', why:'In ventilator pneumonia, 8 days had the same mortality as 15, with fewer antibiotic days.', more:['Procalcitonin together with clinical criteria can help decide to stop (weak recommendation).'], t:['IDSA/ATS 2016: VAP strong, HAP strong (very low quality)', 'Chastre 2003 (RCT)']},
+  {k:'nf', n:'Pseudomonas or another nonfermenter', lo:7, hi:7, cmp:15, bar:'vapnf', gd:['Watch', 'Recurrence was more common after the short course in these organisms: 40.6% after 8 days and 25.4% after 15. If fever or secretions return, culture again early.'], why:'The guideline keeps 7 days because mortality did not differ, even though recurrence did.', more:['iDIAPASON (Pseudomonas VAP, 8 or 15 days) did not show noninferiority: death or recurrence 35.2% and 25.5%. Some infectious diseases teams go longer.'], t:['IDSA/ATS 2016', 'Chastre 2003 (RCT)', 'iDIAPASON 2022 (RCT)']}]},
+ {k:'copd', g:'Chest', n:'COPD exacerbation', or:'std', v:[
+  {k:'a', n:'Antibiotic indicated', lo:5, hi:5, why:'Five days is enough when an antibiotic is needed; the harder question is whether it is needed.', more:['Who needs one is worked out in the severe asthma and COPD tool.'], link:['/obstructive/', 'Severe asthma and COPD'], t:['GOLD pocket guide']}]},
+ {k:'cyst', g:'Urine', n:'Cystitis (women, uncomplicated)', or:'oral', x:['Fever, flank pain, obstruction or a catheter', 'This is a complicated infection: use the complicated UTI row.'], v:[
+  {k:'ntf', n:'Nitrofurantoin', lo:5, hi:5, why:'The bladder clears quickly, and the length depends on the drug.', t:['IDSA 2010']},
+  {k:'tmp', n:'TMP-SMX', lo:3, hi:3, why:'Three days of TMP-SMX clears a susceptible bladder infection.', t:['IDSA 2010']},
+  {k:'fos', n:'Fosfomycin', lo:1, hi:1, why:'One 3 g dose stays in the urine for days.', t:['IDSA 2010']}]},
+ {k:'muti', g:'Urine', n:'UTI in a man, no fever', or:'oral', x:['Fever or a tender prostate', 'Use the complicated UTI row: a man with fever may have prostatitis.'], v:[
+  {k:'a', n:'Ciprofloxacin or TMP-SMX', lo:7, hi:7, cmp:14, bar:'men', why:'In men without fever, 7 days resolved symptoms as often as 14.', t:['Drekonja 2021 (RCT)']}]},
+ {k:'cuti', g:'Urine', n:'Pyelonephritis or complicated UTI', or:'std', x:['Undrained abscess, complete obstruction, septic shock, a catheter that stays in, or S. aureus in the blood', 'The short-course trials left these patients out. With S. aureus in the blood, use the S. aureus bacteremia row. Relieve the obstruction, drain or change the catheter first, then set the length with infectious diseases or urology.'], v:[
+  {k:'fq', n:'Fluoroquinolone', lo:5, hi:7, cmp:14, why:'In patients who improve on treatment, 5 to 7 days cured as often as 10 to 14.', t:['IDSA 2025, conditional (moderate)']},
+  {k:'oth', n:'Another drug', lo:7, hi:7, cmp:14, why:'Seven days is suggested for other drugs; the evidence is thinner than for fluoroquinolones.', more:['Oral beta-lactams reach lower levels than fluoroquinolones and may need higher doses.'], t:['IDSA 2025, conditional (very low)']},
+  {k:'bac', n:'With gram-negative bacteremia', lo:7, hi:7, cmp:14, bar:'balance', gd:['Pseudomonas', 'Seven days is unproven for Pseudomonas. Decide with infectious diseases.'], why:'A positive blood culture from a urinary source does not by itself mean 14 days.', t:['IDSA 2025, conditional (low)', 'BALANCE 2025 (RCT)']},
+  {k:'pro', n:'Man with fever, prostatitis possible', lo:10, hi:14, bar:'febmen', gd:['Do not shorten', 'In men with febrile UTI, 7 days of ofloxacin failed more often than 14: success 55.7% and 77.6%.'], why:'Many antibiotics enter the prostate poorly, so a man with fever may need longer.', more:['IDSA 2025 suggests 7 days for most complicated UTI and says men with suspected acute bacterial prostatitis may benefit from 10 to 14 days, while noting that evidence is lacking.'], t:['IDSA 2025 remark', 'Lafaurie 2023 (RCT)']}]},
+ {k:'gnb', g:'Blood', n:'Gram-negative bacteremia', or:'sp', x:['Prosthetic valve or vascular graft; endocarditis, bone or joint infection, or an undrained abscess', 'BALANCE left these patients out, so 7 days does not apply. The focus sets the length, with infectious diseases.'], v:[
+  {k:'a', n:'Source found and controlled', lo:7, hi:7, cmp:14, bar:'balance', gd:['Pseudomonas', 'Seven days is unproven for Pseudomonas. Decide with infectious diseases.'], why:'Death by 90 days was 14.5% with 7 days and 16.1% with 14, in 3,608 patients.', more:['For Pseudomonas the BALANCE subgroup was inconclusive: deaths 29.7% with 7 days and 20.5% with 14, with a wide interval.', 'A second trial in patients stable for 48 hours found the same (45.8% and 48.3% for its combined outcome).'], t:['BALANCE 2025 (RCT)', 'Yahav 2019 (RCT)']},
+  {k:'imm', n:'Neutrophils under 0.5 or transplant drugs', lo:7, hi:14, own:1, bar:'balance', why:'BALANCE left out severe immunosuppression, so the choice between 7 and 14 days is a judgment made with infectious diseases.', more:['Among 1,037 BALANCE patients with other forms of immune compromise, deaths were 20.1% with 7 days and 23.7% with 14 (post hoc analysis).'], t:['Expert practice', 'BALANCE post hoc 2026']}]},
+ {k:'sab', g:'Blood', n:'S. aureus bacteremia', d1:'clear', or:'sp', x:['Culture positive at 48 hours or later, a cardiac device, a recent vascular graft, or a clot at a catheter site', 'Look again for a focus and for source control, and consider more than 14 days with infectious diseases.'], v:[
+  {k:'low', n:'No deep focus after the workup', lo:14, hi:14, own:1, bar:'sabato', gd:['Never 7 days', 'S. aureus was left out of the 7-day bacteremia trials. Every patient needs repeat cultures and an echo, and infectious diseases should be involved. With an increased-risk feature a normal transthoracic echo is not enough: get a transesophageal echo.', 1], why:'S. aureus seeds valves, bone and joints, so 14 days is the shortest course and only when no deep focus is found.', more:['14 days is for low risk, or for increased risk once symptoms have resolved and a tailored workup is negative. If a focus is removed after the blood clears, the removal date may become day 1.'], link:['/blood-cultures/', 'Positive blood cultures'], t:['IDSA/ESCMID 2026, consensus']},
+  {k:'deep', n:'Deep focus found', none:1, h:'Longer than 14 days: the focus sets it', why:'Bone, valve, joint and undrained abscess each need their own longer course.', link:['/blood-cultures/', 'Positive blood cultures'], t:['IDSA/ESCMID 2026, consensus']}]},
+ {k:'cons', g:'Blood', n:'Coagulase-negative staph line infection', d1:'clear', or:'sp', x:['S. lugdunensis, a prosthetic valve or device, or the line is staying in', 'S. lugdunensis is managed like S. aureus. With a device, or if the line stays, set the length with infectious diseases.'], v:[
+  {k:'a', n:'Line removed', lo:5, hi:7, why:'With the line out, most of the infection has left with it.', link:['/blood-cultures/', 'Positive blood cultures'], t:['IDSA 2009']}]},
+ {k:'cand', g:'Blood', n:'Candidemia', d1:'clear', or:'sp', x:['Eye, valve, bone or other deep focus, or neutrophils not recovered', 'The course is longer and is set by the focus, with infectious diseases.'], v:[
+  {k:'a', n:'No deep focus', lo:14, hi:14, own:1, why:'Candida seeds the eye and valves, so 14 days starts only once the blood is clear.', more:['It also needs symptoms gone, a dilated eye exam, and neutrophils recovered.'], link:['/blood-cultures/', 'Positive blood cultures'], t:['IDSA 2016']}]},
+ {k:'cell', g:'Skin, bone and joint', n:'Cellulitis', or:'std', x:['Necrotizing infection, undrained abscess, a diabetic foot, or S. aureus in the blood', 'Surgery comes first for necrotizing infection and abscess. For a diabetic foot use its own row. With S. aureus in the blood, use the S. aureus bacteremia row.'], v:[
+  {k:'a', n:'Improving', lo:5, hi:5, cmp:10, bar:'cell', why:'Five days worked as well as 10 when the skin was improving by day 5.', more:['Redness can take longer than 5 days to fade; judge warmth, tenderness and spread. Extend if it has not improved.', 'In patients admitted with severe cellulitis (DANCE), 6 and 12 days cured similar numbers, but relapse by day 90 was 24% and 6%. The trial was too small to settle it.'], t:['IDSA 2014', 'Hepburn 2004 (RCT)', 'DANCE 2020 (RCT, inconclusive)']}]},
+ {k:'dfs', g:'Skin, bone and joint', n:'Diabetic foot, soft tissue', or:'std', x:['Bone involved, or S. aureus in the blood', 'For bone, use the diabetic foot bone row. With S. aureus in the blood, use the S. aureus bacteremia row.'], v:[
+  {k:'mild', n:'Mild', lo:7, hi:14, why:'Stop when the infection has settled, not when the ulcer has closed.', t:['IWGDF/IDSA 2023']},
+  {k:'mod', n:'Moderate or severe', lo:14, hi:28, why:'Deep, extensive or poorly perfused tissue clears slowly.', more:['The recommendation text gives 1 to 2 weeks, up to 3 to 4 if extensive, slow to settle, or with severe artery disease; the guideline table lists 2 to 4 weeks for moderate or severe, and about 10 days after debridement. Reassess at 4 weeks if not better.'], t:['IWGDF/IDSA 2023']}]},
+ {k:'dfo', g:'Skin, bone and joint', n:'Diabetic foot, bone', or:'sp', x:['S. aureus in the blood', 'Use the S. aureus bacteremia row; the bone is then a deep focus.'], v:[
+  {k:'no', n:'Bone not removed', lo:42, hi:42, own:1, why:'Infected bone left in place needs 6 weeks.', t:['IWGDF/IDSA 2023, conditional']},
+  {k:'mar', n:'Removed, margin positive', lo:21, hi:21, upto:1, own:1, d1:'source', why:'Most of the infected bone is gone, so up to 3 weeks is enough for what remains.', t:['IWGDF/IDSA 2023, conditional']},
+  {k:'all', n:'All infected bone and tissue removed', lo:2, hi:5, d1:'source', why:'With nothing infected left, antibiotics only cover the surgery.', more:['If soft tissue is still infected after the bone is removed, treat that for 1 to 2 weeks.'], t:['IWGDF/IDSA 2023, Table 5']}]},
+ {k:'vo', g:'Skin, bone and joint', n:'Vertebral osteomyelitis', or:'sp', x:['MRSA, undrained abscess, or end-stage kidney disease', 'Relapse was more common in these groups (retrospective). Set the length with infectious diseases; at least 8 weeks was linked to fewer relapses.'], v:[
+  {k:'a', n:'Most bacteria', lo:42, hi:42, own:1, cmp:84, bar:'spine', why:'Six weeks cured as many patients as 12.', more:['Brucella needs 3 months.'], t:['IDSA 2015, strong (low)', 'Bernard 2015 (RCT)']}]},
+ {k:'sa', g:'Skin, bone and joint', n:'Septic arthritis, own joint', d1:'source', or:'sp', x:['Not drained yet, bone involved, gonococcus, or S. aureus in the blood', 'Drain the joint first. With S. aureus in the blood, use the S. aureus bacteremia row. Bone involvement and gonococcus have their own courses; set them with infectious diseases.'], v:[
+  {k:'hand', n:'Hand or wrist', lo:14, hi:14, own:1, cmp:28, bar:'joint', why:'After surgical drainage, 2 weeks cured as many as 4; most of those joints were in the hand or wrist.', t:['Gjika 2019 (RCT)']},
+  {k:'big', n:'Large joint or S. aureus', lo:21, hi:28, own:1, why:'Few large joints were in the 2-week trial, so 3 to 4 weeks remains usual, with infectious diseases.', t:['Expert practice']}]},
+ {k:'pji', g:'Skin, bone and joint', n:'Prosthetic joint infection', d1:'source', or:'sp', v:[
+  {k:'a', n:'After surgery', lo:84, hi:84, own:1, bar:'pji', gd:['Do not shorten', 'Six weeks was not shown to be noninferior: persistent infection 18.1%, against 9.4% with 12 weeks. A knee kept in place with staphylococci: 6 months in the IDSA guideline.', 1], why:'Biofilm on metal survives short courses. Twelve weeks is the trial arm that did better; the operation sets the final plan, with infectious diseases and orthopedics.', more:['IDSA 2013, staphylococci with the implant kept: 2 to 6 weeks IV plus rifampin, then rifampin with an oral partner to 3 months (hip) or 6 months (knee). One-stage exchange: 3 months for staphylococci. Two-stage exchange or removal: 4 to 6 weeks. Amputation with all infection removed: 24 to 48 hours.'], t:['DATIPO 2021 (RCT)', 'IDSA 2013']}]},
+ {k:'iai', g:'Abdomen', n:'Intra-abdominal infection', d1:'source', or:'std', x:['Source not controlled, a new collection, or S. aureus in the blood', 'Four days counts only after adequate source control. Image, drain, and restart the count from the drainage. With S. aureus in the blood, use the S. aureus bacteremia row.'], v:[
+  {k:'a', n:'Source controlled', lo:4, hi:4, cmp:8, bar:'stopit', why:'After adequate drainage or repair, about 4 days did as well as about 8.', t:['SIS 2024 1-A', 'STOP-IT 2015 (RCT)']},
+  {k:'icu', n:'Critically ill', lo:4, hi:8, cmp:15, own:'surgery', why:'In ICU patients after surgery, 8 days did as well as 15 for survival, so 8 is the ceiling. Day 4 is a point to decide with surgery.', more:['More patients in the 8-day arm of DURAPOP needed another drainage, so keep a low threshold to image.'], t:['SIS 2024 2-B', 'DURAPOP 2018 (RCT)']},
+  {k:'np', n:'Not perforated, removed', lo:1, hi:1, why:'If the infected appendix or gallbladder came out whole, 24 hours is enough.', more:['Gallbladder necrosis, gas in the wall or perforation: Tokyo 2018 advises 4 to 7 days.'], t:['SIS 2024 1-A', 'Tokyo 2018']}]},
+ {k:'chol', g:'Abdomen', n:'Cholangitis', d1:'source', or:'std', x:['Stones or obstruction still there, or S. aureus in the blood', 'Continue until the obstruction is relieved: drainage is the treatment that ends the course. With S. aureus in the blood, use the S. aureus bacteremia row.'], v:[
+  {k:'a', n:'Drained', lo:4, hi:7, why:'Once bile flows, the bacteria have nowhere to hold on.', t:['Tokyo 2018']},
+  {k:'gpc', n:'Enterococcus or strep in the blood', lo:14, open:1, own:1, why:'These organisms can settle on heart valves, so the Tokyo guideline advises at least 2 weeks.', more:['This is expert opinion and is debated.'], t:['Tokyo 2018, expert opinion']}]},
+ {k:'sbp', g:'Abdomen', n:'Spontaneous bacterial peritonitis', or:'std', x:['More than one organism, a perforation or abscess, or S. aureus in the blood', 'More than one organism, perforation or abscess points to secondary peritonitis: image, and use the intra-abdominal row. With S. aureus in the blood, use the S. aureus bacteremia row.'], v:[
+  {k:'a', n:'Improving', lo:5, hi:7, why:'Five to 7 days is usual once the ascitic neutrophil count is falling.', link:['/cirrhosis/', 'Cirrhosis'], t:['UCSF/VA and University of Washington guidance']}]},
+ {k:'cdi', g:'Abdomen', n:'C. difficile, first episode', or:'oral', x:['Shock, ileus or megacolon', 'This is fulminant disease. It needs a different regimen and an urgent surgical opinion, not a 10-day plan.'], v:[
+  {k:'a', n:'First episode', lo:10, hi:10, why:'Ten days was the course in the trials of fidaxomicin and oral vancomycin.', t:['IDSA/SHEA 2021']}]},
+ {k:'men', g:'Brain and heart', n:'Bacterial meningitis', or:'iv', v:[
+  {k:'nm', n:'N. meningitidis or H. influenzae', lo:7, hi:7, own:1, why:'The guideline gives these two the shortest course.', t:['IDSA 2004']},
+  {k:'sp', n:'S. pneumoniae', lo:10, hi:14, own:1, why:'The guideline gives pneumococcus longer than meningococcus.', t:['IDSA 2004']},
+  {k:'gbs', n:'S. agalactiae', lo:14, hi:21, own:1, why:'Group B strep needs longer than pneumococcus.', t:['IDSA 2004']},
+  {k:'gnr', n:'Gram-negative rods', lo:21, hi:21, own:1, why:'The guideline gives gram-negative rods 3 weeks.', t:['IDSA 2004']},
+  {k:'lis', n:'Listeria', lo:21, open:1, own:1, why:'Listeria lives inside cells, where antibiotics reach it poorly.', t:['IDSA 2004']}]},
+ {k:'ie', g:'Brain and heart', n:'Endocarditis', d1:'clear', or:'sp', v:[
+  {k:'a', n:'Any', none:1, h:'Weeks, set with infectious diseases and cardiology', why:'The organism, native or prosthetic valve, the side and surgery each change the number, so this tool does not give one.', t:['Left out on purpose']}]}
+];
+function syn(k){ return SYN.filter(function(s){ return s.k === k; })[0]; }
+function vr(s, k){ return s.v.filter(function(x){ return x.k === k; })[0] || s.v[0]; }
+function dw(n){ return n >= 21 && n % 7 === 0 ? (n / 7) + ' weeks' : n === 14 ? '14 days' : n + (n === 1 ? ' day' : ' days'); }
+function span(v){
+  if (v.none) return 'Set by the focus';
+  if (v.open) return dw(v.lo) + ' or more';
+  if (v.upto) return 'Up to ' + dw(v.hi);
+  if (v.lo === v.hi) return dw(v.lo);
+  return v.lo >= 21 ? (v.lo / 7) + ' to ' + (v.hi / 7) + ' weeks' : v.lo + ' to ' + v.hi + ' days';
+}
+/* i: {syn, v, day, better, src, block} */
+function warn(o, i){
+  if (!i.better && i.day >= 3) o.guards.push(['Not better by day 3', 'Recheck the source, the susceptibilities and the diagnosis now. Do not wait for the stop day.']);
+  if (!i.src) o.guards.push(['Source', 'Drain it or take it out. The planned length assumes the source is controlled.']);
+}
+function who(v){ return v.own === 'surgery' ? 'surgery' : 'infectious diseases'; }
+function plan(i){
+  var s = syn(i.syn); if (!s) return null;
+  var v = vr(s, i.v), d1 = v.d1 || s.d1 || 'dose', o = {s: s, v: v, d1: d1, guards: [], state: '', cfg: span(v), more: (v.more || []).slice(), tiers: v.t.slice(), why: v.why};
+  var x = v.x || s.x, blocked = i.block && x;
+  if (blocked){ o.state = 'block'; o.head = 'The usual course does not apply'; o.cfg = 'Does not apply'; o.sub = x[1]; o.cls = ' wn'; o.why = 'The evidence for the usual course left this group out.'; warn(o, i); return o; }
+  if (v.none){ o.state = 'none'; o.head = v.h; o.sub = s.k === 'sab' ? 'Count from the first negative blood culture. Endocarditis, spine, joint and undrained abscess each have their own course.' : 'Count from the first negative blood culture. See Learn and IV to oral for when part of the course can be tablets.'; o.cls = ' wn'; warn(o, i); return o; }
+  var ready = i.better && i.src, hi = v.open ? v.lo : v.hi, left;
+  o.hi = hi;
+  if (i.day < v.lo){
+    left = v.lo - i.day; o.state = 'on'; o.head = span(v) + ': ' + left + ' more ' + (left === 1 ? 'day' : 'days') + ' after today';
+    o.sub = (v.open || v.hi > v.lo) ? 'Earliest stop is day ' + v.lo + (v.open ? '.' : '; latest is day ' + hi + '.') : v.upto ? 'Day ' + hi + ' is the latest stop.' : 'Day ' + v.lo + ' is the last day.';
+    o.at = v.lo;
+    warn(o, i);
+  } else if (!ready){
+    o.state = 'hold'; o.cls = ' wn'; o.head = 'Not ready to stop: find out why';
+    o.sub = (i.better ? 'The source is not controlled.' : 'Still not improving on day ' + i.day + '.') + ' Look for a cause before you add days: an undrained focus, the wrong drug, or the wrong diagnosis.';
+    o.why = 'The usual lengths assume a patient who is improving with the source controlled.';
+  } else if (i.day < hi || v.open){
+    o.state = 'can'; o.cls = ' okc'; o.head = 'Can stop today'; o.sub = v.open ? 'The minimum of ' + v.lo + ' days is done and the patient is stable.' : 'Day ' + i.day + ' is inside the ' + span(v) + ' window and the patient is improving.';
+    if (v.own){ o.head = 'Minimum reached'; o.sub = 'Decide the last day with ' + who(v) + '.'; o.cls = ''; }
+  } else if (i.day === hi){ o.state = 'last'; o.cls = ' okc'; o.head = v.own ? 'Usual course done' : 'Today is the last day'; o.sub = v.own ? 'Confirm the stop with ' + who(v) + ' before the last dose.' : span(v) + ' done, improving, source controlled.'; }
+  else { o.state = 'past'; o.cls = ' wn'; o.head = v.own ? 'Past the usual course: check the plan' : 'Past the usual course: stop, or write down why not'; o.sub = 'Today is day ' + i.day + '; the usual course is ' + span(v).toLowerCase() + ' in a patient who is improving.' + (v.own ? ' Some of these infections need longer; confirm with ' + who(v) + '.' : ''); }
+  if (v.gd) o.guards.push(v.gd);
+  return o;
+}
+
+/* ===== IV to oral ===== */
+var GATES = [
+  ['sx', 'Symptoms improving'],
+  ['temp', 'Temperature 36 to 38 °C for the past 24 hours'],
+  ['ews', 'Vital signs improving', 'Early warning score falling'],
+  ['wbc', 'WBC and CRP heading the right way', 'Steroids and other illness can keep them up'],
+  ['gut', 'Gut working', 'No vomiting for 24 hours, no malabsorption or ileus'],
+  ['sw', 'Swallows safely, or has a feeding tube'],
+  ['drug', 'A suitable oral drug exists', 'Susceptible, reaches the site, no allergy or interaction'],
+  ['adh', 'Will be able to take it']
+];
+var DEEP = [
+  ['none', 'None of these'],
+  ['gnb', 'Gram-negative bacteremia', 'ok', 'Oral is reasonable once stable, source controlled', 'Matched cohort of 1,478: 30-day death 13.1% after an oral switch by day 5, and 13.4% staying IV. IDSA 2025 supports the switch for a urinary source.', ['Tamma 2019 (cohort)', 'IDSA 2025, conditional']],
+  ['imm', 'Bacteremia with neutrophils under 0.5 or transplant drugs', 'id', 'Agree the drug and the day with infectious diseases', 'The large trial of bacteremia length left this group out, and absorption and drug interactions need checking.', ['Expert practice']],
+  ['gpo', 'Candida, line staph, or enterococcus or strep in the blood', 'id', 'Agree the drug and the day with infectious diseases', 'For Candida: fluconazole only if the isolate is susceptible, the patient is stable and repeat cultures are negative, usually after 5 to 7 days. For the others, trial evidence is thin.', ['IDSA 2016 (Candida)', 'UK IVOS criteria, consensus']],
+  ['sab', 'S. aureus bacteremia', 'id', 'Only with infectious diseases, and only in low-risk patients', 'SABATO switched low-risk patients after 5 to 7 days of IV: complications 13% oral, 12% IV. Only 213 of 5,063 patients screened were enrolled.', ['SABATO 2024 (RCT)']],
+  ['ie', 'Endocarditis', 'id', 'Only with infectious diseases and cardiology', 'POET moved stable patients with left-sided disease to oral after at least 10 days of IV: poor outcomes 9.0% oral, 12.1% IV. The oral regimens used two drugs.', ['POET 2019 (RCT)']],
+  ['bone', 'Bone or joint infection', 'id', 'Oral works, with an infectious diseases plan', 'OVIVA: failure within 1 year was 13.2% when the first 6 weeks were oral and 14.6% when they were IV, with fewer line complications.', ['OVIVA 2019 (RCT)']],
+  ['men', 'Meningitis', 'no', 'Stay IV for the whole course', 'Oral drugs do not reliably reach the levels needed in spinal fluid.', ['IDSA 2004']],
+  ['abs', 'Undrained abscess or empyema', 'id', 'Drain first, then look again', 'An undrained collection is a source-control problem before it is a route problem.', ['UK IVOS criteria, consensus']],
+  ['nec', 'Severe or necrotizing soft tissue infection', 'id', 'Not until surgery is finished and the patient is stable', 'Needs surgery and high tissue levels first.', ['UK IVOS criteria, consensus']]
+];
+var IVD = [
+  ['levo', 'Levofloxacin', 'Same dose by mouth', 'About 99% is absorbed, and the label calls oral and IV interchangeable.', 'fq', 'levo', ['Levofloxacin label']],
+  ['moxi', 'Moxifloxacin', 'Same dose by mouth', 'About 90% is absorbed and no dose change is needed. Not for urinary infection.', 'fq', 'moxi', ['Moxifloxacin label']],
+  ['cipro', 'Ciprofloxacin', '400 mg IV every 12 hours becomes 500 mg by mouth every 12 hours', '400 mg IV every 8 hours becomes 750 mg by mouth every 12 hours. About 70% is absorbed, so the oral dose is larger.', 'fq', 'cipro', ['Ciprofloxacin label']],
+  ['line', 'Linezolid', 'Same dose by mouth', 'About 100% is absorbed.', 'lzd', 'line', ['Linezolid label']],
+  ['metro', 'Metronidazole', 'Same drug by mouth', 'Well absorbed; blood levels are similar by either route.', 'mtz', '', ['Metronidazole label']],
+  ['fluc', 'Fluconazole', 'Same daily dose by mouth', 'More than 90% is absorbed.', 'flu', 'fluc', ['Fluconazole label']],
+  ['tmp', 'TMP-SMX', 'Same drug by mouth', 'Rapidly absorbed. Set the oral dose with pharmacy for the infection being treated.', 'tmp', '', ['TMP-SMX label', 'Expert practice']],
+  ['clin', 'Clindamycin', 'Same drug by mouth', 'About 90% is absorbed, though oral capsules are given in smaller doses than IV.', 'cln', 'clin', ['Clindamycin label', 'Expert practice']],
+  ['doxy', 'Doxycycline', 'Same drug by mouth', 'Virtually completely absorbed.', 'dox', '', ['Doxycycline label']],
+  ['ctx', 'Ceftriaxone or cefazolin', 'No oral form: change drug', 'Choose by the susceptibility report and the site. Cefuroxime (52% with food) and cefpodoxime (about 50%) are only half absorbed. Cephalexin is well absorbed, but its levels are still limited by the dose. For bacteremia or a deep site, look first at a well-absorbed drug.', 'bl', 'cefu', ['US labels', 'Expert practice']],
+  ['broad', 'Piperacillin-tazobactam, cefepime or a carbapenem', 'No oral form: change drug', 'Ask first whether the culture still needs this breadth. For Pseudomonas, the usual oral choices are ciprofloxacin or levofloxacin, if susceptible.', 'bl', 'cipro', ['Expert practice']],
+  ['vanc', 'Vancomycin or daptomycin', 'Change drug', 'Oral vancomycin is not absorbed and treats only C. difficile. For susceptible MRSA the usual oral choices are linezolid, TMP-SMX, doxycycline or clindamycin, by site.', '', 'line', ['Expert practice']],
+  ['echi', 'Echinocandin', 'Fluconazole, if the isolate is susceptible', 'Wait until the patient is stable and repeat cultures are negative.', 'flu', 'fluc', ['IDSA 2016', 'Fluconazole label']]
+];
+var CAUT = {
+  fq: ['Fluoroquinolone boxed warning: tendon rupture, nerve damage, confusion, and worsening myasthenia gravis. Avoid with a long QT or an aortic aneurysm, and watch for low glucose. Ciprofloxacin must not be given with tizanidine.', 'Keep apart from antacids, iron, zinc and calcium: see the spacing card.'],
+  lzd: ['Not with an MAOI (or within 2 weeks of one). Check for serotonergic drugs. CBC every week, above all beyond 2 weeks; nerve damage mainly beyond 28 days. Also low glucose, low sodium and lactic acidosis.'],
+  mtz: ['Raises the INR with warfarin. No alcohol during treatment and for 3 days after. Not within 2 weeks of disulfiram.'],
+  flu: ['Prolongs the QT and raises levels of many drugs cleared by CYP3A4 and CYP2C9, warfarin included.'],
+  tmp: ['Raises potassium and creatinine. Avoid with an ACE inhibitor if you can; if not, check potassium closely. Raises the INR with warfarin. Avoid with methotrexate; caution in pregnancy and with sulfonylureas or phenytoin.'],
+  cln: ['Boxed warning for C. difficile.'],
+  dox: ['Take upright with a full glass of water (it can ulcerate the esophagus). Antacids, iron and bismuth block it.'],
+  bl: ['Oral step-down doses by infection and kidney function are in the empiric antibiotics tool.']
+};
+var CAT = {levo: ['Levofloxacin', 2, 2], cipro: ['Ciprofloxacin', 2, 6], moxi: ['Moxifloxacin', 4, 8]};
+function oral(i){
+  var miss = GATES.filter(function(g){ return !i.g[g[0]]; }), d = DEEP.filter(function(x){ return x[0] === i.deep; })[0] || DEEP[0], o = {d: d, miss: miss, guards: []};
+  if (d[2] === 'no'){ o.state = 'iv'; o.head = 'Stay IV'; o.cls = ' bad'; o.sub = d[3] + '.'; o.why = d[4]; o.tiers = d[5]; return o; }
+  if (miss.length === GATES.length){ o.state = 'start'; o.head = 'Tick what is true today'; o.sub = 'All eight together mean IV is no longer adding anything.'; o.why = 'Oral therapy avoids line infection and clot, and lets patients leave sooner.'; o.tiers = ['UK IVOS criteria, consensus']; }
+  else if (miss.length){ o.state = 'wait'; o.head = 'Not yet: ' + miss.length + ' still open'; o.cls = ' wn'; o.list = miss.map(function(g){ return esc(g[1]); }); o.sub = 'Look again tomorrow. IV is worth keeping only for a reason you can name.'; o.why = 'Each open item is a reason the drug might not work by mouth, or the patient might not be ready.'; o.tiers = ['UK IVOS criteria, consensus']; }
+  else if (d[2] === 'id'){ o.state = 'id'; o.head = 'Ready in general, but this infection needs a plan'; o.cls = ' wn'; o.sub = d[3] + '.'; o.why = d[4]; o.tiers = d[5]; }
+  else { o.state = 'go'; o.head = 'Switch to oral today'; o.cls = ' okc'; o.sub = 'Count IV and oral days together: the stop day does not move.'; if (d[0] === 'gnb') o.guards.push(['Only if', 'The source is controlled and the isolate is susceptible to the oral drug.']); o.why = d[0] === 'none' ? 'All eight criteria are met, so IV adds a line and no benefit.' : d[4]; o.tiers = d[0] === 'none' ? ['UK IVOS criteria, consensus'] : d[5]; }
+  if (o.state !== 'go' && o.state !== 'id' && d[0] !== 'none') o.guards.push(['This infection', d[3] + '. ' + d[4]]);
+  return o;
+}
+
+/* ===== Home IV ===== */
+var HD = [
+  ['vanc', 'Vancomycin', ['CBC', 'BMP', 'Vancomycin level'], 'Weekly at least; more often if the kidneys or the dose are changing', 'Kidney injury is the main risk.'],
+  ['dapto', 'Daptomycin', ['CBC', 'BMP', 'CK'], 'Baseline, then weekly; CK and kidney function more often with kidney impairment, and CK more often with a statin', 'Stop for CK over 1,000 with muscle symptoms or over 2,000 without. New cough or fever: think eosinophilic pneumonia. Never for pneumonia.'],
+  ['ctx', 'Ceftriaxone', ['CBC', 'CMP'], 'Weekly', 'Some US programs space these labs to every 2 weeks.'],
+  ['cefaz', 'Cefazolin', ['CBC', 'BMP'], 'Weekly', 'Some US programs space these labs to every 2 weeks.'],
+  ['ceph', 'Cefepime, ceftazidime or another cephalosporin', ['CBC', 'BMP'], 'Weekly', 'Confusion on cefepime: check the kidneys and think of neurotoxicity.'],
+  ['naf', 'Nafcillin or oxacillin', ['CBC', 'CMP'], 'Weekly', 'Watch liver enzymes, potassium and creatinine.'],
+  ['pen', 'Penicillin, ampicillin or piperacillin-tazobactam', ['CBC', 'BMP'], 'Weekly', 'Low neutrophils appear with long courses.'],
+  ['carb', 'Ertapenem or meropenem', ['CBC', 'BMP'], 'Weekly', 'Lowers valproate levels.'],
+  ['ag', 'Gentamicin, tobramycin or amikacin', ['CBC', 'BMP', 'Trough level'], 'CBC weekly; BMP and trough weekly at least', 'Audiogram at the start and during a long course. Ask about hearing and balance at every contact.'],
+  ['echi', 'Caspofungin or micafungin', ['CBC', 'CMP'], 'Weekly', 'Liver enzymes are the main check.']
+];
+function home(i){
+  var acc, h = HD.filter(function(x){ return x[0] === i.drug; })[0];
+  if (i.ckd) acc = {k: 'tun', head: 'Tunneled central catheter, not a PICC', sub: 'Ask nephrology before any arm line.', why: 'A PICC can scar the arm veins that a dialysis fistula would need.', tiers: ['IDSA 2018', 'Dialysis dosing: expert practice']};
+  else if (i.days === 's') acc = {k: 'mid', head: 'A midline can do it', sub: 'For fewer than 14 days, a midline may replace a central line.', why: 'A midline stops short of the central veins and avoids some central-line risks.', tiers: ['IDSA 2018']};
+  else if (i.days === 'l') acc = {k: 'picc', head: 'PICC or another central line', sub: 'Usual choice for 14 days or more.', why: 'Midlines were not recommended beyond 14 days, so longer courses usually use a central line.', tiers: ['Expert practice', 'IDSA 2018 (midline under 14 days)']};
+  else acc = {k: '', head: 'Choose the days left', sub: 'The line depends on how long IV will run and on the kidneys.', why: 'The shortest safe line for the days left carries the least risk.', tiers: ['IDSA 2018']};
+  acc.more = i.drug === 'vanc' ? ['Vancomycin alone does not require a central line.'] : [];
+  if (i.drug === 'naf') acc.guards = [['Nafcillin', 'It irritates veins, and IDSA makes no recommendation for or against a midline. Many programs use a central line. Ask pharmacy.']];
+  if (i.ckd) acc.guards = (acc.guards || []).concat([['On hemodialysis', 'First ask whether the doses can be given at dialysis, with no new line.']]);
+  return {acc: acc, h: h};
+}
+/* ===== Rendering helpers ===== */
+var ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 15l3-4 3 3 2-2 2 3"/></svg>';
+function li(list){ return '<ul>' + list.map(function(l){ return '<li>' + l + '</li>'; }).join('') + '</ul>'; }
+function tiers(t){ return (t || []).map(function(x){ return '<span class="tier">' + esc(x) + '</span>'; }).join(''); }
+function guards(g){ return (g || []).map(function(x){ return '<div class="guard' + (x[2] ? ' bad' : '') + '" data-word="' + esc(x[0]) + '">' + esc(x[1]) + '</div>'; }).join(''); }
+function chip(fig, state, label){ return '<button class="chip" data-fig="' + fig + '" data-state="' + (state || '') + '">' + ICON + esc(label || FIGS[fig].t) + '</button>'; }
+function card(id, label, cls, o){
+  var h = '<div class="card" id="' + id + '"><p class="label">' + esc(label) + '</p><p class="head' + (cls || '') + '">' + esc(o.head) + '</p>' + (o.date ? '<p class="big">' + esc(o.date[0]) + '</p><p class="sub">' + esc(o.date[1]) + '</p>' : '') + (o.sub ? '<p class="sub">' + esc(o.sub) + '</p>' : '') + (o.list ? li(o.list) : '') + guards(o.guards);
+  if (o.why) h += '<p class="whyline"><b>Why:</b> ' + esc(o.why) + '</p>';
+  if (o.chips && o.chips.length) h += '<div class="chips">' + o.chips.map(function(c){ return chip(c[0], c[1], c[2]); }).join('') + '</div>';
+  if (o.html) h += o.html;
+  if ((o.more && o.more.length) || (o.tiers && o.tiers.length)) h += '<details><summary>More</summary>' + (o.more || []).map(function(p){ return '<p>' + esc(p) + '</p>'; }).join('') + tiers(o.tiers) + '</details>';
+  return h + '</div>';
+}
+function dpHtml(rows){ return rows.map(function(r){ return '<div><span class="dl">' + esc(r[0]) + '</span><p>' + esc(r[1]) + '</p></div>'; }).join(''); }
+
+/* ===== SVG helpers ===== */
+function svgOpen(vb, label){ return '<svg viewBox="' + vb + '" role="img" aria-label="' + esc(label) + '" class="fig">'; }
+function fsVar(px){ return px <= 12.5 ? 'var(--fs-xs)' : px <= 13.5 ? 'var(--fs-sm)' : px <= 14.5 ? 'var(--fs-ui)' : 'var(--fs-md)'; }
+function tx(x, y, t, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'middle') + '" style="' + (o.sans ? FS : FM) + ';font-size:' + fsVar(o.s || 12) + ';font-weight:' + (o.w || 400) + ';fill:' + (o.c || 'var(--ink)') + '">' + esc(t) + '</text>'; }
+function rect(x, y, w, h, st, r){ var c = {on: ['var(--accent-bg)', 'var(--accent)'], ok: ['var(--okbg)', 'var(--ok)'], hot: ['var(--warnbg)', 'var(--warn)'], bad: ['var(--badbg)', 'var(--bad)']}[st] || ['var(--fill)', 'var(--line)']; return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (r == null ? 5 : r) + '" fill="' + c[0] + '" stroke="' + c[1] + '"' + (st ? ' stroke-width="2"' : '') + '/>'; }
+function line(x1, y1, x2, y2, c, w, dash){ return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:' + c + '" stroke-width="' + (w || 2) + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>'; }
+
+/* ===== Hero: the course ruler. Same plan() as the cards. ===== */
+function horizon(v){ var m = Math.max(v.hi || v.lo || 14, v.lo || 0, v.cmp || 0); return m <= 14 ? Math.max(10, m + 2) : m <= 28 ? m + 4 : m + 14; }
+function rulerSVG(i, tap){
+  var p = plan(i), s = svgOpen('0 0 360 150', 'Course ruler');
+  if (!p || p.v.none || p.state === 'block'){
+    s += rect(14, 46, 332, 30);
+    s += tx(180, 66, p ? 'No fixed stop day' : 'Pick an infection', {sans: 1, w: 600, s: 14}) + tx(180, 104, p ? 'The focus sets the length' : 'The ruler then shows its stop day', {sans: 1, c: 'var(--muted)'});
+    return s + '</svg>';
+  }
+  var v = p.v, H = Math.max(horizon(v), Math.min(i.day + 1, 120)), x0 = 14, W = 332, u = W / H;
+  function X(d){ return x0 + d * u; }
+  var hi = v.open ? H : v.hi, lo = v.lo - 1;
+  s += rect(x0, 46, W, 30, '', 4);
+  if (lo > 0) s += rect(x0, 46, X(lo) - x0, 30, 'on', 4);
+  s += rect(X(lo), 46, X(hi) - X(lo), 30, 'ok', 4);
+  var step = H <= 18 ? 1 : 7, k;
+  for (k = step; k < H; k += step) s += line(X(k), 46, X(k), 76, 'var(--line)', 1);
+  for (k = step === 1 ? 1 : 7; k <= H; k += (step === 1 ? (H > 12 ? 2 : 1) : (H > 60 ? 14 : 7))) s += tx(step === 1 ? X(k - .5) : X(k), 92, step === 1 ? k : 'wk ' + k / 7, {c: 'var(--muted)', s: 12});
+  /* today */
+  var tX = X(i.day - .5), ta = tX < 70 ? 'start' : tX > 290 ? 'end' : 'middle';
+  s += line(tX, 26, tX, 76, 'var(--ink)', 2) + '<circle cx="' + tX + '" cy="61" r="6" fill="var(--ink)"/>' + tx(ta === 'start' ? 14 : ta === 'end' ? 346 : tX, 18, 'Today, day ' + i.day, {a: ta, w: 600});
+  /* stop label */
+  var sX = X(v.open ? v.lo - .5 : v.hi - .5), sa = sX < 90 ? 'start' : sX > 270 ? 'end' : 'middle', lab = v.upto ? 'Stop by day ' + v.hi : v.open ? 'Day ' + v.lo + ' at least' : v.lo === v.hi ? 'Stop: day ' + v.hi : 'Stop: day ' + v.lo + ' to ' + v.hi;
+  s += '<path d="M' + sX + ' 98 l-6 9 h12 z" fill="var(--ok)"/>' + tx(sa === 'start' ? 14 : sa === 'end' ? 346 : sX, 122, lab, {a: sa, w: 600, c: 'var(--ok)'});
+  if (v.cmp){ var cX = X(v.cmp - .5); s += line(cX, 40, cX, 82, 'var(--muted)', 2, '3 3') + tx(346, 144, 'Dashed: day ' + v.cmp + ', the longer course tested', {a: 'end', c: 'var(--muted)', sans: 1}); }
+  if (tap) for (k = 1; k <= Math.floor(H); k++) s += '<rect class="figtap" data-day="' + k + '" x="' + X(k - 1) + '" y="24" width="' + u + '" height="56" fill="transparent"/>';
+  return s + '</svg>';
+}
+function courseRows(i){
+  var p = plan(i); if (!p) return [];
+  var d = D1[p.d1], r = [['When day 1 is', d[0].charAt(0).toUpperCase() + d[0].slice(1) + '. ' + d[2]]];
+  if (p.state === 'block' || p.v.none) return r;
+  r.push(['Where you are', i.day < p.v.lo ? 'Still in the part of the course that was needed in trials or guidelines.' : i.day <= p.hi || p.v.open ? 'At the point where improving patients can stop.' : 'Beyond the usual length. Extra days add side effects, C. difficile and resistance.']);
+  r.push(['At the bedside', i.day < 3 ? 'Check cultures and the drug, and write the planned stop day in the order now.' : i.day < p.v.lo ? 'Ask each day: better, source controlled, ready for oral?' : 'Examine, check the three boxes below, then stop or name the reason to go on.']);
+  return r;
+}
+
+/* ===== Figures ===== */
+var BAR = {
+  ptc: {n: 'Pneumonia', t: 'Cured at day 15 (PTC)', a: ['3 days', 77], b: ['8 days', 68], line: 'Stable after 3 days of a beta-lactam: stopping did as well as going on.'},
+  balance: {n: 'Bacteremia', t: 'Death by day 90 (BALANCE)', a: ['7 days', 14.5], b: ['14 days', 16.1], line: 'Seven days was noninferior in 3,608 patients. S. aureus was left out.'},
+  stopit: {n: 'Abdomen', t: 'Complications (STOP-IT)', a: ['About 4 days', 21.8], b: ['About 8 days', 22.3], line: 'Surgical infection, recurrence or death: the same, once the source was controlled.'},
+  men: {n: 'Men, no fever', t: 'Symptoms gone (Drekonja)', a: ['7 days', 93.1], b: ['14 days', 90.2], line: 'Men with UTI and no fever: 7 days was enough.'},
+  spine: {n: 'Spine', t: 'Cured at 1 year (Bernard)', a: ['6 weeks', 90.9], b: ['12 weeks', 90.9], line: 'Even in bone, half the time cured as many.'},
+  vap: {n: 'Ventilator', t: 'Death by day 28 (Chastre)', a: ['8 days', 18.8], b: ['15 days', 17.2], line: 'Mortality did not differ, and patients spent fewer days on antibiotics.'},
+  cell: {n: 'Cellulitis', t: 'Cured (Hepburn)', a: ['5 days', 98], b: ['10 days', 98], line: 'A small trial of 87 patients who were improving by day 5.'},
+  joint: {n: 'Joint', t: 'Cured (Gjika)', a: ['2 weeks', 99], b: ['4 weeks', 97], line: 'After drainage. Most of the joints were in the hand or wrist.'}
+};
+var LOST = {
+  pji: {n: 'Prosthetic joint', t: 'Still infected (DATIPO)', a: ['6 weeks', 18.1], b: ['12 weeks', 9.4], line: 'Six weeks was not shown to be noninferior, and more infections persisted.'},
+  febmen: {n: 'Men with fever', t: 'Treatment success (Lafaurie)', a: ['7 days', 55.7], b: ['14 days', 77.6], line: 'Seven days of ofloxacin was worse in men with febrile UTI.'},
+  vapnf: {n: 'Pseudomonas lung', t: 'Lung infection came back (Chastre)', a: ['8 days', 40.6], b: ['15 days', 25.4], line: 'In Pseudomonas and similar organisms recurrence was more common, though deaths were not.'}
+};
+function barSVG(d, bad){
+  var s = svgOpen('0 0 360 150', d.t + ': ' + d.a.join(' ') + '%, ' + d.b.join(' ') + '%');
+  s += tx(14, 20, d.t, {a: 'start', w: 600, sans: 1, s: 14});
+  [[d.a, bad ? 'var(--warn)' : 'var(--accent)'], [d.b, 'var(--muted)']].forEach(function(r, n){
+    var y = 40 + n * 48, w = r[0][1] * 1.7;
+    s += tx(14, y + 20, r[0][0], {a: 'start'}) + rect(116, y, 170, 30, '', 3) + '<rect x="116" y="' + y + '" width="' + w + '" height="30" rx="3" fill="' + r[1] + '"/>' + tx(346, y + 20, r[0][1] + '%', {a: 'end', w: 600, s: 14});
+  });
+  return s + tx(116, 142, '0%', {c: 'var(--muted)', a: 'start'}) + tx(286, 142, '100%', {c: 'var(--muted)', a: 'end'}) + '</svg>';
+}
+var DAY1 = {
+  dose: {n: 'Drug that works', line: 'Most infections. If the first drug did not cover the organism, the count starts when the right one does.', ev: ['First dose', 'Wrong drug', 'Right drug'], ex: 'Lungs, urine, skin, most bacteremia'},
+  clear: {n: 'Blood clears', line: 'S. aureus, coagulase-negative staph and Candida: the count starts on the first negative blood culture.', ev: ['First dose', 'Blood positive', 'First negative'], ex: 'S. aureus, line staph, Candida'},
+  source: {n: 'Source out', line: 'Abdomen, bile ducts and drained joints: the count starts with drainage or removal.', ev: ['First dose', 'Pus still there', 'Drained'], ex: 'Abdomen, bile ducts, joints'}
+};
+function day1SVG(k){
+  var d = DAY1[k], s = svgOpen('0 0 360 150', 'Day 1: ' + d.n);
+  s += rect(14, 44, 136, 34, 'hot') + tx(82, 65, d.ev[1], {sans: 1, w: 600}) + rect(150, 44, 196, 34, 'ok') + tx(248, 65, 'Days that count', {sans: 1, w: 600});
+  s += line(14, 30, 14, 88, 'var(--muted)') + tx(14, 22, d.ev[0], {a: 'start', c: 'var(--muted)'}) + line(150, 30, 150, 88, 'var(--ink)', 3) + tx(154, 22, d.ev[2], {a: 'start', w: 600}) + tx(154, 104, 'Day 1', {a: 'start', w: 700, s: 14}) + tx(14, 104, 'Do not count', {a: 'start', c: 'var(--muted)'});
+  return s + tx(180, 138, d.ex, {sans: 1, c: 'var(--muted)'}) + '</svg>';
+}
+function sourceSVG(k){
+  var dr = k === 'out', s = svgOpen('0 0 360 210', dr ? 'Drained abscess' : 'Undrained abscess');
+  s += '<circle cx="130" cy="96" r="78" fill="' + (dr ? 'var(--fill)' : 'var(--warnbg)') + '" style="stroke:' + (dr ? 'var(--line)' : 'var(--warn)') + '" stroke-width="2"/>';
+  s += '<ellipse cx="130" cy="96" rx="' + (dr ? 20 : 50) + '" ry="' + (dr ? 13 : 46) + '" fill="' + (dr ? 'var(--okbg)' : 'var(--badbg)') + '" style="stroke:' + (dr ? 'var(--ok)' : 'var(--bad)') + '" stroke-width="3"/>';
+  var pts = dr ? [[124, 94], [136, 98]] : [[106, 78], [126, 70], [150, 80], [110, 100], [134, 96], [158, 102], [118, 120], [142, 122]];
+  pts.forEach(function(p){ s += '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="6" ry="3.5" fill="' + (dr ? 'var(--ok)' : 'var(--bad)') + '"/>'; });
+  if (dr) s += '<path d="M138 98 C176 112 196 150 236 168" fill="none" style="stroke:var(--accent)" stroke-width="7" stroke-linecap="round"/>' + tx(242, 190, 'Drain', {a: 'start', w: 600}) ;
+  s += line(dr ? 152 : 182, 88, 230, 60, 'var(--muted)', 1) + tx(234, 58, dr ? 'Cavity shrinks' : 'Pus, no blood flow', {a: 'start', sans: 1, w: 600}) + tx(234, 76, dr ? 'blood reaches it' : 'drug cannot get in', {a: 'start', sans: 1, c: 'var(--muted)'});
+  s += tx(234, 112, dr ? 'Drug gets in' : 'No stop day', {a: 'start', w: 700, s: 12, c: dr ? 'var(--ok)' : 'var(--bad)'});
+  return s + '</svg>';
+}
+var BIO = {
+  line: ['Linezolid', 100, '~100%', 'Oral and IV give the same exposure: same dose.'],
+  levo: ['Levofloxacin', 99, '~99%', 'The label calls oral and IV interchangeable.'],
+  fluc: ['Fluconazole', 90, '>90%', 'Same daily dose either way.'],
+  moxi: ['Moxifloxacin', 90, '~90%', 'Same dose, but not for urinary infection.'],
+  clin: ['Clindamycin', 90, '~90%', 'Well absorbed; C. difficile is the price.'],
+  cipro: ['Ciprofloxacin', 70, '~70%', 'A larger oral dose makes up the difference.'],
+  cefu: ['Cefuroxime axetil', 52, '52% fed', 'Taken with food, about half is absorbed (37% fasting). Cefpodoxime is similar, about 50%.']
+};
+function bioSVG(k){
+  var ks = Object.keys(BIO), s = svgOpen('0 0 360 ' + (30 + ks.length * 30), 'Share of an oral dose that reaches the blood');
+  ks.forEach(function(q, n){ var y = 8 + n * 30, b = BIO[q], on = q === k;
+    s += tx(14, y + 15, b[0], {a: 'start', w: on ? 700 : 400}) + rect(150, y, 130, 20, '', 3) + '<rect x="150" y="' + y + '" width="' + b[1] * 1.3 + '" height="20" rx="3" fill="' + (on ? 'var(--accent)' : 'var(--muted)') + '"/>' + tx(346, y + 15, b[2], {a: 'end', w: on ? 700 : 400}); });
+  return s + tx(180, 22 + ks.length * 30, 'Share of an oral dose reaching the blood', {sans: 1, c: 'var(--muted)'}) + '</svg>';
+}
+function cationSVG(k){
+  var c = CAT[k], s = svgOpen('0 0 360 170', c[0] + ' and metal ions'), z = 150, u = 20;
+  s += tx(14, 20, 'No antacid, iron, zinc or calcium here', {a: 'start', sans: 1, w: 600});
+  s += line(14, 76, 346, 76, 'var(--line)', 3);
+  var L = z - c[2] * u * .8, R = z + c[1] * u * 1.6;
+  s += rect(L, 58, R - L, 36, 'hot', 4);
+  s += '<circle cx="' + z + '" cy="76" r="11" fill="var(--accent)"/>' + tx(z, 46, 'Pill', {w: 700});
+  s += tx(L + 2, 114, c[2] + ' h before', {a: L < 60 ? 'start' : 'middle', w: 600}) + tx(R, 114, c[1] + ' h after', {w: 600, a: 'middle'});
+  s += tx(180, 140, 'If the metal came first, wait ' + c[2] + ' h, then the pill.', {sans: 1, c: 'var(--muted)'}) + tx(180, 158, 'If the pill came first, wait ' + c[1] + ' h, then the metal.', {sans: 1, c: 'var(--muted)'});
+  return s + '</svg>';
+}
+var LINE = {mid: ['Midline', 'Ends in the upper arm. Fewer than 14 days.', [[70, 168], [104, 128], [132, 100]]], picc: ['PICC', 'Runs from the arm to the vein above the heart. Usual for 14 days or more.', [[70, 168], [104, 128], [150, 82], [186, 78], [200, 112]]], tun: ['Tunneled', 'Enters a neck vein, runs under the skin, and comes out on the chest, so it spares the arm veins. For advanced kidney disease.', [[246, 152], [234, 92], [214, 58], [201, 74], [201, 112]]]};
+function lineSVG(k){
+  var L = LINE[k], s = svgOpen('0 0 360 230', L[0] + ' position');
+  s += '<circle cx="200" cy="28" r="20" fill="var(--fill)" style="stroke:var(--line)" stroke-width="2"/><path d="M188 48 L188 62 Q140 66 128 84 L52 172 L74 190 L142 116 L142 218 L258 218 L258 116 Q262 70 212 62 L212 48 Z" fill="var(--fill)" style="stroke:var(--line)" stroke-width="2" stroke-linejoin="round"/>';
+  s += '<path d="M200 118 C182 108 172 130 186 146 L204 164 L222 146 C234 130 218 108 200 118 Z" fill="var(--badbg)" style="stroke:var(--bad)" stroke-width="2"/>' + tx(203, 142, 'Heart', {});
+  s += '<polyline points="' + L[2].map(function(p){ return p.join(','); }).join(' ') + '" fill="none" style="stroke:var(--accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>';
+  var a = L[2][0], b = L[2][L[2].length - 1];
+  s += '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="7" fill="var(--card)" style="stroke:var(--accent)" stroke-width="3"/><circle cx="' + b[0] + '" cy="' + b[1] + '" r="5" fill="var(--ink)"/>';
+  if (k === 'tun') s += tx(272, 156, 'Leaves skin', {a: 'start', w: 600}) + line(254, 152, 268, 152, 'var(--muted)', 1); else s += tx(14, 212, 'Enters here', {a: 'start', w: 600}) + line(66, 176, 48, 200, 'var(--muted)', 1);
+  s += tx(272, 96, 'Tip', {a: 'start', w: 600}) + line(b[0] + 5, b[1], 268, 92, 'var(--muted)', 1);
+  return s + '</svg>';
+}
+function mapF(o, f){ var r = {}; Object.keys(o).forEach(function(k){ r[k] = f(o[k], k); }); return r; }
+var FIGS = {
+  bars: {t: 'Short against long', states: Object.keys(BAR), data: BAR, svg: function(k){ return barSVG(BAR[k]); }},
+  lost: {t: 'When shorter lost', states: Object.keys(LOST), data: LOST, svg: function(k){ return barSVG(LOST[k], 1); }},
+  day1: {t: 'When day 1 is', states: ['dose', 'clear', 'source'], data: DAY1, svg: day1SVG},
+  source: {t: 'Why drainage comes first', states: ['in', 'out'], data: {in: {n: 'Not drained', line: 'No blood flow, low oxygen and dense bacteria: antibiotics alone often fail, whatever the number of days.'}, out: {n: 'Drained', line: 'With the pus gone, the drug can work. In the abdomen about 4 days is then enough; other sites keep their own day 1 and length.'}}, svg: sourceSVG},
+  bio: {t: 'How much is absorbed', states: Object.keys(BIO), data: mapF(BIO, function(b){ return {n: b[0], line: b[3]}; }), svg: bioSVG},
+  cation: {t: 'Spacing from metals', states: Object.keys(CAT), data: mapF(CAT, function(c){ return {n: c[0], line: c[0] + ': at least ' + c[1] + ' hours before, or ' + c[2] + ' hours after, antacids, iron, zinc or a multivitamin with minerals.'}; }), svg: cationSVG},
+  line: {t: 'Which line', states: Object.keys(LINE), data: mapF(LINE, function(l){ return {n: l[0], line: l[1]}; }), svg: lineSVG}
+};
+function mountFig(host, id, state){
+  var F = FIGS[id];
+  function draw(k){ host.innerHTML = '<div class="states" role="group" aria-label="' + esc(F.t) + '">' + F.states.map(function(x){ return '<button class="sbtn" data-k="' + x + '" aria-pressed="' + (x === k) + '">' + esc(F.data[x].n) + '</button>'; }).join('') + '</div>' + F.svg(k) + '<p class="line1">' + esc(F.data[k].line) + '</p>'; }
+  host.onclick = function(e){ var b = e.target.closest && e.target.closest('[data-k]'); if (b){ var l = host.querySelector('.states').scrollLeft; draw(b.getAttribute('data-k')); host.querySelector('.states').scrollLeft = l; } };
+  draw(state && F.data[state] ? state : F.states[0]);
+}
+var lastFocus = null;
+function openSheet(fig, state){ lastFocus = document.activeElement; $('sheet-t').textContent = FIGS[fig].t; mountFig($('sheet-b'), fig, state); $('scrim').hidden = false; $('sheet').hidden = false; $('sheet').scrollTop = 0; $('sheet-x').focus(); }
+function closeSheet(){ if ($('sheet').hidden) return; $('scrim').hidden = true; $('sheet').hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+$('sheet-x').addEventListener('click', closeSheet); $('scrim').addEventListener('click', closeSheet);
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeSheet(); });
+document.addEventListener('click', function(e){ var c = e.target.closest && e.target.closest('[data-fig]'); if (c) openSheet(c.getAttribute('data-fig'), c.getAttribute('data-state')); });
+
+/* ===== Stop date tab ===== */
+var groups = []; SYN.forEach(function(s){ if (groups.indexOf(s.g) < 0) groups.push(s.g); });
+$('syn').innerHTML = '<option value="">Select</option>' + groups.map(function(g){ return '<optgroup label="' + g + '">' + SYN.filter(function(s){ return s.g === g; }).map(function(s){ return '<option value="' + s.k + '">' + esc(s.n) + '</option>'; }).join('') + '</optgroup>'; }).join('');
+$('dtable').innerHTML = SYN.map(function(s){ return s.v.map(function(v, n){ return '<tr><td>' + (n ? '' : '<b>' + esc(s.n) + '</b><br>') + esc(v.n) + '</td><td class="mono">' + esc(span(v)) + '</td><td>' + {dose: 'Working drug', clear: 'Blood clears', source: 'Source out'}[v.d1 || s.d1 || 'dose'] + '</td></tr>'; }).join(''); }).join('');
+var VAR = {};
+function read(){ var k = $('syn').value; return {syn: k, v: VAR[k] || (k ? syn(k).v[0].k : ''), day: +$('day').value, better: $('better').checked, src: $('src').checked, block: $('block').checked}; }
+function dstr(n){ var d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'}); }
+var lastSyn = null;
+function render(){
+  var k = $('syn').value, s = syn(k);
+  if (k !== lastSyn){
+    lastSyn = k; $('block').checked = false;
+    var mx = s ? Math.max.apply(0, s.v.map(function(v){ return v.none ? 21 : horizon(v); })) : 21, cur = +$('day').value;
+    $('day').max = mx; $('day').value = Math.min(cur, mx);
+  }
+  if (!s) $('day').value = 1;
+  var i = read(), p = plan(i);
+  $('vars').hidden = !(s && s.v.length > 1);
+  if (s) $('vars').innerHTML = s.v.map(function(v){ return '<button class="sbtn" data-syn="' + s.k + '" data-v2="' + v.k + '" aria-pressed="' + (v.k === i.v) + '">' + esc(v.n) + '</button>'; }).join('');
+  var bx = p && (p.v.x || s.x); $('blockwrap').hidden = !bx; $('blocklab').textContent = bx ? 'Any of: ' + bx[0] : '';
+  $('daylab').textContent = (p ? D1[p.d1][1] : 'Today is day') + ': ' + i.day;
+  $('ruler').innerHTML = rulerSVG(i, true);
+  $('coursedp').innerHTML = dpHtml(courseRows(i));
+  if (!p){ $('stop-out').innerHTML = '<div class="card" id="answer"><p class="label">How long</p><p class="empty">Pick an infection to see its stop day.</p></div>'; return; }
+  p.tiers = p.tiers || [];
+  if (p.at) p.date = [dstr(p.at - i.day), 'Last day if today is day ' + i.day];
+  if (p.v.link) p.html = '<p class="sub"><a href="' + p.v.link[0] + '">' + esc(p.v.link[1]) + '</a> has the workup and drugs.</p>';
+  p.chips = [];
+  if (p.v.bar && p.state !== 'block'){ if (BAR[p.v.bar]) p.chips.push(['bars', p.v.bar, 'The trial']); else if (LOST[p.v.bar]) p.chips.push(['lost', p.v.bar, 'The trial']); }
+  if (p.d1 !== 'dose') p.chips.push(['day1', p.d1, 'When day 1 is']);
+  if (p.state === 'hold' || !i.src) p.chips.push(['source', 'in', 'Why drainage comes first']);
+  if (p.state === 'hold') p.list = ['<b>Examine</b> the site, the lines and the skin.', '<b>Repeat blood cultures</b> if there is fever.', '<b>Image</b> for a collection or obstruction.', '<b>Recheck</b> the susceptibilities, dose and absorption.', '<b>Think beyond infection:</b> clot, drug fever, C. difficile, gout.'];
+  var o = s.or, route = o === 'iv' ? {head: 'Stay IV', sub: 'Meningitis is treated IV for the whole course.', why: 'Oral drugs do not reliably reach the levels needed in spinal fluid.', tiers: ['IDSA 2004']}
+    : o === 'oral' ? {head: 'Oral from the start', sub: k === 'cdi' ? 'IV vancomycin does not reach the colon.' : 'No IV is needed if the patient can swallow and absorb.', why: k === 'cdi' ? 'These drugs work inside the gut, so they are given by mouth.' : 'The drugs used here reach the urine well by mouth.', tiers: ['Expert practice']}
+    : o === 'sp' ? {head: 'Oral is possible with a plan', sub: 'Infectious diseases should agree the drug and the day of the switch.', why: 'Deep and bloodstream infections were given oral therapy safely in trials, in selected stable patients.', tiers: ['UK IVOS criteria, consensus']}
+    : {head: 'Switch as soon as the patient is ready', sub: 'IV and oral days count toward the same total.', why: 'Once the patient is improving and absorbing, IV adds a line and no benefit.', tiers: ['UK IVOS criteria, consensus']};
+  if (p.state === 'block'){ route = k === 'cdi' ? {head: 'By mouth or tube, plus IV metronidazole', sub: 'Vancomycin 500 mg by mouth or tube four times a day, plus metronidazole 500 mg IV every 8 hours. Add rectal vancomycin if there is ileus.', why: 'IV vancomycin does not reach the colon, so the drug has to go in through the gut.', tiers: ['IDSA/SHEA (through the AAFP 2022 summary)', 'Surgical opinion: expert practice']} : {head: 'Decide after the reassessment', sub: 'The infection is more complicated than this row assumes, so the route waits for that.', why: 'IV is safer while the source, the organism or the diagnosis is open.', tiers: ['Expert practice']}; o = 'iv'; }
+  if (o !== 'iv' && o !== 'oral') route.html = '<div class="row"><button class="btn ghost" id="to-oral" data-ex-leave>Check IV to oral</button></div>';
+  $('stop-out').innerHTML = card('answer', 'How long', p.cls, p) + card('route', 'Route', '', route);
+}
+$('vars').addEventListener('click', function(e){ var b = e.target.closest('[data-v2]'); if (!b) return; VAR[b.getAttribute('data-syn')] = b.getAttribute('data-v2'); $('block').checked = false; $('syn').value = b.getAttribute('data-syn'); render(); });
+$('stop-in').addEventListener('input', render); $('stop-in').addEventListener('change', render);
+$('ruler').addEventListener('click', function(e){ var g = e.target.closest && e.target.closest('[data-day]'); if (!g) return; $('day').value = g.getAttribute('data-day'); $('day').dispatchEvent(new Event('change', {bubbles: true})); });
+$('stop-out').addEventListener('click', function(e){ if (e.target.id !== 'to-oral') return; var m = {gnb: VAR.gnb === 'imm' ? 'imm' : 'gnb', sab: 'sab', cons: 'gpo', cand: 'gpo', cuti: VAR.cuti === 'bac' ? 'gnb' : 'none', chol: VAR.chol === 'gpc' ? 'gpo' : 'none', vo: 'bone', dfo: 'bone', sa: 'bone', pji: 'bone', ie: 'ie'}[$('syn').value]; $('deep').value = m || 'none'; renderOral(); show('t-oral'); window.scrollTo(0, 0); });
+
+/* Moving the day explores the example; it does not clear it. */
+['change', 'click'].forEach(function(ty){ window.addEventListener(ty, function(e){ if (e.target === $('day') && window.btExample && window.btExample.active()) e.stopPropagation(); }, true); });
+
+/* ===== IV to oral tab ===== */
+$('gatelist').innerHTML = GATES.map(function(g){ return '<label class="chk"><input type="checkbox" id="g-' + g[0] + '"><span>' + esc(g[1]) + (g[2] ? '<small>' + esc(g[2]) + '</small>' : '') + '</span></label>'; }).join('');
+$('deep').innerHTML = DEEP.map(function(d){ return '<option value="' + d[0] + '">' + esc(d[1]) + '</option>'; }).join('');
+$('ivdrug').innerHTML = '<option value="">Select</option>' + IVD.map(function(d){ return '<option value="' + d[0] + '">' + esc(d[1]) + '</option>'; }).join('');
+function renderOral(){
+  var g = {}; GATES.forEach(function(x){ g[x[0]] = $('g-' + x[0]).checked; });
+  var o = oral({g: g, deep: $('deep').value}), d = IVD.filter(function(x){ return x[0] === $('ivdrug').value; })[0];
+  o.more = ['The UK criteria were agreed by expert consensus and have not been tested as a rule in a trial. "Special" infections are not a ban on oral therapy; they are a reason to plan it.'];
+  var h = card('switch', 'Switch?', o.cls, o);
+  if (d){
+    var x = {head: d[2], sub: d[3], guards: (CAUT[d[4]] || []).map(function(t, n){ return [n ? 'Spacing' : d[4] === 'bl' ? 'Doses' : 'Check', t]; }), tiers: d[6], chips: d[5] ? [['bio', d[5], 'How much is absorbed']] : []};
+    if (CAT[d[0]]) x.chips.push(['cation', d[0], 'Spacing from metals']);
+    if (d[4] === 'bl' || d[0] === 'vanc') x.html = '<p class="sub"><a href="/abx-empiric/#syndromes">Empiric antibiotics: oral step-down</a> · <a href="/abx-spectrum/">What each drug covers</a></p>';
+    if (o.state === 'iv') x.guards.unshift(['Not for this infection', 'Meningitis stays IV. This row applies to other infections.', 1]);
+    h += card('oral-drug', 'Which oral drug', '', x);
+  } else h += '<div class="card" id="oral-drug"><p class="label">Which oral drug</p><p class="empty">Pick the IV drug to see its oral partner.</p></div>';
+  h += '<div class="card" id="cations"><p class="label">Spacing from antacids, iron, zinc and calcium</p><table><thead><tr><th>Drug</th><th>Pill first</th><th>Metal first</th></tr></thead><tbody>' + Object.keys(CAT).map(function(k){ var c = CAT[k]; return '<tr' + (k === $('ivdrug').value ? ' class="sel"' : '') + '><td>' + c[0] + '</td><td class="mono">wait ' + c[1] + ' h</td><td class="mono">wait ' + c[2] + ' h</td></tr>'; }).join('') + '<tr><td>Doxycycline</td><td colspan="2">Keep antacids, iron and bismuth apart; the label gives no hours</td></tr></tbody></table><p class="whyline"><b>Why:</b> Metal ions bind these drugs in the gut, so much less is absorbed.</p>' + '<div class="chips">' + chip('cation', CAT[$('ivdrug').value] ? $('ivdrug').value : 'cipro', 'Spacing from metals') + '</div><details><summary>More</summary><p>Tube feeds and calcium-fortified drinks count too: ask pharmacy how to space them.</p>' + tiers(['US labels', 'Expert practice']) + '</details></div>';
+  $('oral-out').innerHTML = h;
+}
+$('p-oral').addEventListener('change', renderOral);
+
+/* ===== Home IV tab ===== */
+$('hdrug').innerHTML = '<option value="">Select</option>' + HD.map(function(d){ return '<option value="' + d[0] + '">' + esc(d[1]) + '</option>'; }).join('');
+function renderHome(){
+  var i = {drug: $('hdrug').value, days: $('hdays').value, ckd: $('hckd').checked}, r = home(i), h = '';
+  var first = {head: 'First ask: could this be a pill?', sub: 'If an oral drug works as well, it is preferred.', guards: [], why: 'Every line can clot or get infected, and a pill avoids both.', html: '<div class="row"><button class="btn ghost" id="h-oral">Check IV to oral</button></div>', tiers: ['UK 2026, German 2025 recommendations']};
+  if ($('hnew').checked) first.guards.push(['First dose', 'Give the first dose where anaphylaxis can be treated. At home only with no earlier allergy to that drug class, and with someone present who is trained and equipped.', 1]);
+  if ($('hpwid').checked) first.guards.push(['Injects drugs', 'Not an automatic no. Decide with infectious diseases and addiction medicine; look first at oral or long-acting drugs, or infusion at a clinic.']);
+  h += card('ask', 'Before the line', '', first);
+  r.acc.chips = r.acc.k ? [['line', r.acc.k, 'Which line']] : [];
+  h += card('access', 'Line', r.acc.k === 'tun' ? ' wn' : '', r.acc);
+  if (r.h) h += card('labs', 'Labs', '', {head: r.h[2].join(', '), sub: r.h[3] + '.', guards: [['Watch', r.h[4]]], why: 'Kidney, liver and blood-count changes often cause no symptoms until they are advanced.', more: ['The UK recommendations add liver tests and CRP to every weekly set. IDSA 2018 advises regular labs but found too little evidence to fix tests or timing.', 'Name one person who receives the results. Labs that nobody reads protect nobody.'], tiers: ['UK 2026 (weekly)', 'Nebraska Medicine protocol (which tests)'].concat(i.drug === 'dapto' ? ['Daptomycin label'] : i.drug === 'vanc' ? ['IDSA 2018 (levels)'] : []).concat(['Expert practice (who reads them)'])});
+  else h += '<div class="card" id="labs"><p class="label">Labs</p><p class="empty">Pick a drug to see its weekly labs.</p></div>';
+  h += card('redflags', 'Send home with', '', {head: 'A stop date, a phone number and red flags', list: ['<b>Stop date</b> and the date the line comes out.', '<b>Who reads the labs</b>, and the clinic visit.', '<b>Call for:</b> fever or chills (above all with a flush), arm swelling or pain, redness at the line, rash, new diarrhea, less urine, muscle pain.', '<b>A number that is answered 24 hours a day.</b>'], why: 'Line and drug problems often start between visits, so the patient needs to know what to call for.', tiers: ['UK 2026 (24-hour access)', 'Expert practice']});
+  $('home-out').innerHTML = h;
+}
+$('p-home').addEventListener('change', renderHome);
+$('home-out').addEventListener('click', function(e){ if (e.target.id === 'h-oral'){ show('t-oral'); window.scrollTo(0, 0); } });
+
+/* ===== Narrowing workup (expert practice) ===== */
+var CAUSES = [['abs', 'Undrained abscess or obstruction'], ['bug', 'Resistant organism or wrong drug'], ['abso', 'Drug not absorbed or underdosed'], ['line', 'Line or device infection'], ['ie', 'Endocarditis or another deep focus'], ['cdi', 'C. difficile'], ['dvt', 'Clot'], ['df', 'Drug fever'], ['dx', 'Not an infection']];
+var FIND = {
+  ct: {n: 'CT of the site: no collection', less: {abs: 'Less likely. Repeat if fever persists; obstruction may need other imaging.'}},
+  sus: {n: 'Isolate susceptible to the drug', less: {bug: 'The drug covers what grew.'}},
+  iv: {n: 'Doses given IV at full dose', less: {abso: 'Absorption is not the problem.'}},
+  bc: {n: 'Repeat blood cultures negative', less: {ie: 'Less likely, but prior antibiotics can hide it.', line: 'Less likely.'}},
+  nol: {n: 'No line or device', less: {line: 'Nothing to infect.'}},
+  nod: {n: 'No diarrhea, no ileus', less: {cdi: 'Unlikely without diarrhea or ileus.'}},
+  us: {n: 'Leg and arm ultrasound clear', less: {dvt: 'No clot in the limbs; lungs not yet checked.'}},
+  well: {n: 'Well, with a rash or eosinophils', fav: ['df']},
+  neg: {n: 'All cultures negative from the start', fav: ['dx']}
+};
+(function(){
+  var on = {};
+  function draw(){
+    $('huntf').innerHTML = Object.keys(FIND).map(function(k){ return '<button class="sbtn" style="white-space:normal;text-align:left" data-f="' + k + '" aria-pressed="' + !!on[k] + '">' + esc(FIND[k].n) + '</button>'; }).join('');
+    var less = {}, fav = {};
+    Object.keys(on).forEach(function(k){ if (!on[k]) return; Object.keys(FIND[k].less || {}).forEach(function(c){ less[c] = FIND[k].less[c]; }); (FIND[k].fav || []).forEach(function(c){ fav[c] = 1; }); });
+    $('huntc').innerHTML = CAUSES.map(function(c){ var l = less[c[0]]; return '<div class="cause' + (l ? ' less' : fav[c[0]] ? ' fav' : '') + '"><span>' + esc(c[1]) + '</span><small>' + (l ? esc(l) : fav[c[0]] ? 'Fits this finding.' : 'Still possible.') + '</small></div>'; }).join('');
+  }
+  $('huntf').addEventListener('click', function(e){ var b = e.target.closest('[data-f]'); if (!b) return; var k = b.getAttribute('data-f'); on[k] = !on[k]; draw(); });
+  draw();
+})();
+
+/* ===== Tabs ===== */
+var tabs = [['t-stop', 'p-stop'], ['t-oral', 'p-oral'], ['t-home', 'p-home'], ['t-learn', 'p-learn'], ['t-prac', 'p-prac']];
+function show(t){ tabs.forEach(function(p){ var on = p[0] === t; $(p[0]).setAttribute('aria-selected', String(on)); $(p[1]).classList.toggle('on', on); }); }
+tabs.forEach(function(p){ $(p[0]).addEventListener('click', function(){ show(p[0]); }); });
+function fromHash(){ var id = location.hash.slice(1); if (!id) return; var el = $(id); if (!el) return; var pan = el.closest('.panel'); if (pan) tabs.forEach(function(p){ if (p[1] === pan.id) show(p[0]); }); el.scrollIntoView(); }
+window.addEventListener('hashchange', fromHash);
+
+/* ===== Learn ===== */
+var TRIALS = [
+  {y: 2003, q: 'Ventilator pneumonia: 8 or 15 days?', d: 'Randomized, double-blind until day 8; 401 patients in 51 French ICUs with microbiologically proven ventilator pneumonia.', r: 'Death at 28 days 18.8% and 17.2%. Recurrent lung infection 28.9% and 26.0%; with nonfermenting gram-negative rods 40.6% and 25.4%.', c: 'Made about a week the standard, with a caution for Pseudomonas.', cite: 'Chastre J et al., JAMA 2003;290:2588', doi: '10.1001/jama.290.19.2588'},
+  {y: 2015, q: 'Spine infection: 6 or 12 weeks?', d: 'Open-label noninferiority trial; 359 adults with proven pyogenic vertebral osteomyelitis in France.', r: 'Cured at 1 year: 90.9% in both groups.', c: 'Six weeks became the default for most patients.', cite: 'Bernard L et al., Lancet 2015;385:875', doi: '10.1016/S0140-6736(14)61233-2'},
+  {y: 2015, q: 'Abdominal infection: 4 days after source control? (STOP-IT)', d: 'Randomized; 518 patients with complicated intra-abdominal infection and adequate source control; about 4 days, or until 2 days after fever, WBC and ileus resolved.', r: 'Surgical infection, recurrence or death: 21.8% and 22.3%.', c: 'Four days after source control, even if WBC is slow to fall.', cite: 'Sawyer RG et al., N Engl J Med 2015;372:1996', doi: '10.1056/NEJMoa1411162'},
+  {y: 2019, q: 'Bone and joint infection: oral or IV? (OVIVA)', d: 'Open-label noninferiority trial; 1,054 UK adults; oral or IV for the first 6 weeks.', r: 'Treatment failure at 1 year 13.2% oral, 14.6% IV. Line complications 1.0% and 9.4%.', c: 'Oral therapy became a standard option for bone and joint infection.', cite: 'Li HK et al., N Engl J Med 2019;380:425', doi: '10.1056/NEJMoa1710926'},
+  {y: 2019, q: 'Endocarditis: finish by mouth? (POET)', d: 'Randomized noninferiority trial; 400 stable adults with left-sided endocarditis, after at least 10 days of IV.', r: 'Death, unplanned surgery, embolism or relapse of bacteremia: 9.0% oral, 12.1% IV.', c: 'Opened oral step-down for selected patients, with expert teams.', cite: 'Iversen K et al., N Engl J Med 2019;380:415', doi: '10.1056/NEJMoa1808312'},
+  {y: 2021, q: 'Pneumonia: stop at 3 days if stable? (PTC)', d: 'Double-blind, placebo-controlled; 310 adults admitted to medical wards, stable after 3 days of a beta-lactam; stop or 5 more days.', r: 'Cured at day 15: 77% with 3 days, 68% with 8.', c: 'Supported the 2025 ATS minimum of 3 days.', cite: 'Dinh A et al., Lancet 2021;397:1195', doi: '10.1016/S0140-6736(21)00313-5'},
+  {y: 2021, q: 'Men with UTI and no fever: 7 or 14 days?', d: 'Double-blind, placebo-controlled; 272 men given ciprofloxacin or TMP-SMX at 2 US Veterans Affairs centers.', r: 'Symptoms resolved: 93.1% and 90.2%.', c: 'Seven days for men without fever.', cite: 'Drekonja DM et al., JAMA 2021;326:324', doi: '10.1001/jama.2021.9899'},
+  {y: 2021, q: 'Prosthetic joint infection: 6 or 12 weeks? (DATIPO)', d: 'Open-label noninferiority trial; 410 patients in France after surgery for prosthetic joint infection.', r: 'Persistent infection within 2 years: 18.1% and 9.4%. Noninferiority not shown.', c: 'Kept 12 weeks as the usual course.', cite: 'Bernard L et al., N Engl J Med 2021;384:1991', doi: '10.1056/NEJMoa2020198'},
+  {y: 2023, q: 'Men with febrile UTI: 7 or 14 days?', d: 'Double-blind, placebo-controlled noninferiority trial in France; 282 men enrolled, 240 randomized; ofloxacin.', r: 'Treatment success 55.7% and 77.6%.', c: 'Seven days was inferior, which sits uneasily with the 2025 IDSA advice of 7 days for most complicated UTI.', cite: 'Lafaurie M et al., Clin Infect Dis 2023;76:2154', doi: '10.1093/cid/ciad070'},
+  {y: 2024, q: 'Low-risk S. aureus: early oral switch? (SABATO)', d: 'Open-label noninferiority trial; 213 adults with low-risk S. aureus bacteremia after 5 to 7 days of IV.', r: 'S. aureus complications by day 90: 13% oral, 12% IV.', c: 'Oral completion is possible in carefully selected patients. The trial recruited slowly, so it is small.', cite: 'Kaasch AJ et al., Lancet Infect Dis 2024;24:523', doi: '10.1016/S1473-3099(23)00756-9'},
+  {y: 2025, q: 'Bacteremia: 7 or 14 days? (BALANCE)', d: 'Open-label noninferiority trial; 3,608 inpatients in 7 countries, more than half in ICU; S. aureus, severe immunosuppression and deep foci left out.', r: 'Death at 90 days 14.5% and 16.1% (difference −1.6 points, 95.7% CI −4.0 to 0.8).', c: 'Seven days for most uncomplicated bacteremia other than S. aureus.', cite: 'BALANCE Investigators, N Engl J Med 2025;392:1065', doi: '10.1056/NEJMoa2404991'}
+];
+(function(){
+  var chaps = [].slice.call(document.querySelectorAll('.chap'));
+  $('pills').innerHTML = chaps.map(function(c, n){ return '<button class="pill" data-go="' + c.id + '" aria-current="' + (n === 0) + '">' + (n + 1) + ' ' + esc(c.getAttribute('data-pill')) + '</button>'; }).join('');
+  $('pills').addEventListener('click', function(e){ var g = e.target.getAttribute('data-go'); if (g) $(g).scrollIntoView(); });
+  function mark(id){ [].forEach.call($('pills').children, function(b){ var on = b.getAttribute('data-go') === id; b.setAttribute('aria-current', String(on)); if (on) $('pills').scrollLeft = Math.max(0, b.offsetLeft - 60); }); }
+  if ('IntersectionObserver' in window){ var io = new IntersectionObserver(function(es){ es.forEach(function(en){ if (en.isIntersecting) mark(en.target.id); }); }, {rootMargin: '-30% 0px -60% 0px'}); chaps.forEach(function(c){ io.observe(c); }); }
+  $('trialbox').innerHTML = '<div class="tl">' + TRIALS.map(function(t){ return '<div class="st"><span class="when">' + t.y + '</span><b>' + esc(t.q) + '</b><small>' + esc(t.r) + '</small></div>'; }).join('') + '</div>' + TRIALS.map(function(t){ return '<details class="tcard"><summary>' + t.y + ' · ' + esc(t.q) + '</summary><div class="trial"><p><span class="k">Design</span>' + esc(t.d) + '</p><p><span class="k">Result</span>' + esc(t.r) + '</p><p><span class="k">What it changed</span>' + esc(t.c) + '</p><p class="mono" style="font-size:var(--fs-sm)"><a href="https://doi.org/' + t.doi + '" rel="noopener">' + esc(t.cite) + '</a></p></div></details>'; }).join('');
+  $('go-prac').addEventListener('click', function(){ show('t-prac'); window.scrollTo(0, 0); });
+})();
+document.querySelectorAll('[data-figure]').forEach(function(h){ mountFig(h, h.getAttribute('data-figure'), h.getAttribute('data-state')); });
+
+/* ===== Practice: cases run through the same engine ===== */
+var ALLG = {}; GATES.forEach(function(g){ ALLG[g[0]] = true; });
+function gx(k){ var o = {}; Object.keys(ALLG).forEach(function(q){ o[q] = q !== k; }); return o; }
+var CASES = [
+  {t: 'Pneumonia, better on day 3', s: 'Man in his 50s on the ward with non-severe pneumonia, day 3 of ceftriaxone and azithromycin. No fever for a day, on room air, eating. Cultures negative.', q: 'What now?', f: 'plan', i: {syn: 'cap', v: 'ns', day: 3, better: true, src: true}, a: [['can', 'He can stop today'], ['on', 'Finish 7 days'], ['hold', 'Repeat the chest X-ray first']]},
+  {t: 'Klebsiella in the blood', s: 'Woman in her 60s, Klebsiella bacteremia from pyelonephritis. First dose of a drug that works was 7 days ago (today is day 7). Well, no obstruction.', q: 'What now?', f: 'plan', i: {syn: 'gnb', v: 'a', day: 7, better: true, src: true}, a: [['last', 'Today is the last day'], ['on', 'Go on to day 14'], ['hold', 'Repeat CT']]},
+  {t: 'Still febrile after the washout', s: 'Man in his 40s, day 4 after surgery for perforated appendicitis. Temperature 38.6 °C, ileus, WBC rising.', q: 'What now?', f: 'plan', i: {syn: 'iai', v: 'a', day: 4, better: false, src: false}, a: [['last', 'Stop: 4 days are done'], ['hold', 'Look for a collection before adding days'], ['on', 'Add 3 more days and watch']]},
+  {t: 'S. aureus, quick to clear', s: 'Woman in her 50s with S. aureus from an infected IV site. Day 7 since the first negative culture. Well; echo normal; no deep focus.', q: 'What now?', f: 'plan', i: {syn: 'sab', v: 'low', day: 7, better: true, src: true}, a: [['last', 'Stop: 7 days, as in BALANCE'], ['on', 'Go on to 14 days'], ['block', 'Six weeks for everyone']]},
+  {t: 'Man with fever and a UTI', s: 'Man in his 60s with fever, dysuria and a tender prostate; E. coli susceptible to ciprofloxacin. Day 7, well.', q: 'What now?', f: 'plan', i: {syn: 'cuti', v: 'pro', day: 7, better: true, src: true}, a: [['on', 'Go on to at least day 10'], ['last', 'Stop today at 7 days'], ['hold', 'Change to IV']]},
+  {t: 'Ready for tablets?', s: 'Woman in her 70s, day 2 of IV levofloxacin for pneumonia. All vital signs settling, eating lunch, no vomiting, susceptible organism.', q: 'IV or oral?', f: 'oral', i: {g: ALLG, deep: 'none'}, a: [['go', 'Switch to oral today'], ['wait', 'Wait until 5 days of IV'], ['iv', 'Stay IV']]},
+  {t: 'Vomiting on day 2', s: 'Man in his 30s with pyelonephritis, no fever since yesterday, but he vomited breakfast this morning.', q: 'IV or oral?', f: 'oral', i: {g: gx('gut'), deep: 'none'}, a: [['go', 'Switch to oral today'], ['wait', 'Not yet, look again tomorrow'], ['iv', 'IV for the whole course']]},
+  {t: 'Six weeks of ertapenem, stage 5 kidney disease', s: 'Man in his 60s, not yet on dialysis, needs 5 more weeks of IV for spine infection; no oral option.', q: 'Which line?', f: 'home', i: {drug: 'carb', days: 'l', ckd: true}, a: [['picc', 'PICC'], ['mid', 'Midline'], ['tun', 'Tunneled central catheter']]}
+];
+function solve(c){ if (c.f === 'plan'){ var p = plan(c.i); return [p.state, p]; } if (c.f === 'oral'){ var o = oral(c.i); return [o.state, o]; } var h = home(c.i).acc; return [h.k, h]; }
+$('practice').innerHTML = CASES.map(function(c, n){
+  return '<div class="card case" id="' + (n ? 'case' + n : 'practice-cases') + '"><p class="label">Case ' + (n + 1) + '</p><h2>' + esc(c.t) + '</h2><p>' + esc(c.s) + '</p><p><b>' + esc(c.q) + '</b></p><div class="row" data-case="' + n + '">' + c.a.map(function(z){ return '<button class="btn ghost" data-z="' + z[0] + '">' + esc(z[1]) + '</button>'; }).join('') + '</div><div class="ans" id="ans' + n + '" aria-live="polite" hidden></div></div>';
+}).join('');
+$('practice').addEventListener('click', function(e){
+  var b = e.target.closest('[data-z]'); if (!b) return;
+  var n = +b.parentNode.getAttribute('data-case'), c = CASES[n], r = solve(c), o = r[1], label = c.a.filter(function(a){ return a[0] === r[0]; })[0][1];
+  $('ans' + n).innerHTML = '<p><b>' + (b.getAttribute('data-z') === r[0] ? 'Right: ' : 'The tool says: ') + esc(label) + '.</b></p><p class="sub"><b>' + esc(o.head) + '.</b> ' + esc(o.sub || '') + '</p>' + (o.why ? '<p class="sub">' + esc(o.why) + '</p>' : '');
+  $('ans' + n).hidden = false;
+});
+window.__t = {plan: plan, oral: oral, home: home, SYN: SYN, CASES: CASES, solve: solve, span: span};
+render(); renderOral(); renderHome(); fromHash();
+})();
+</script>
+<script id="voice-data">
+/* Two voices for Go deeper (theme.js "Explain for" switch). NUANCE: extra science row; PT_DEEP: say it simply, picture it, check they got it. Text only: no dose or threshold beyond the tool's own cards. */
+var NUANCE = {"learn-short":"Several trials (PTC, Hepburn, Yahav) randomized patients who were already improving, so they support stopping in responders and say little about slow ones; STOP-IT did not require it. Outcomes also differ: BALANCE used death, Chastre used death, recurrence and antibiotic-free days, and others used cure or a composite.","learn-day1":"Definitions vary between guidelines. IDSA 2025 counts urinary infection from the first day of effective therapy, IDSA 2009 counts line infection from the first negative culture, and the 2026 S. aureus statements also use clearance.","learn-source":"In STOP-IT most sources were in the colon, appendix or small bowel, and patients had source control judged adequate by the site and lead investigators. In DURAPOP the short arm needed more drainage procedures, so a short course still needs a low threshold to image again.","learn-long":"The febrile UTI trial used ofloxacin and found the difference mainly in clearing bacteria from urine, so it is argued how far it applies to other drugs or to men without prostate infection. IDSA 2025 still suggests 7 days for most men and leaves room for longer.","learn-oral":"Absorption is only the first question. Oral beta-lactams are limited by dose size and time above the MIC, so an oral cephalosporin may be enough in urine and too little in bone. Shock, ileus and short bowel lower absorption of any drug.","learn-cation":"Dairy alone matters most for ciprofloxacin, while the absorption of doxycycline is not markedly changed by milk or food. Tube feeds hold the same metals, and phosphate binders are easily missed in kidney disease.","learn-line":"The 14-day midline limit comes from IDSA 2018, and programs differ in how long they leave one in. In advanced kidney disease, a small-bore tunneled catheter in the jugular vein protects the arm and central veins.","narrow":"Redness in cellulitis and shadows on a chest film lag behind recovery and are not failure by themselves. Drug fever often appears after a week or more, and patients can look surprisingly well.","trials":"Margins differ: 4 points for death in BALANCE, and wider for many cure outcomes. A wide margin with a small sample can call a clinically important difference noninferior."};
+var PT_DEEP = {"learn-short":["You are getting better, and studies show that people like you did just as well with the shorter course. More days would mostly add side effects.","It's like putting out a campfire: once it is out and cold, pouring on more water only makes mud.","\"What would make you call us after you stop the antibiotic?\""],"learn-day1":["We count your treatment from the day it truly started working, not always from the first dose.","It's like timing a race from the starting gun, not from when you arrived at the track.","\"Which day are we calling day one, and why?\""],"learn-source":["Medicine travels in the blood, and a pocket of pus has almost no blood flow. Draining it lets the medicine work.","It's like a splinter: ointment helps, but it heals once the splinter is out.","\"Why did we drain it instead of only giving medicine?\""],"learn-long":["Some infections hide where medicine has a hard time reaching, such as on an artificial joint. Those need more time, even when you feel well.","It's like cleaning a pan with burnt-on food: a quick rinse is not enough, and it needs a long soak.","\"Why is it important to finish the whole course for this infection?\""],"learn-oral":["This pill gets into your blood about as well as the drip does. That means no IV line, and often you can go home sooner.","It's like two roads to the same town: the pill just takes the other road and arrives at nearly the same time.","\"What should you do if you vomit soon after taking the pill?\""],"learn-cation":["Antacids, iron and some vitamins can grab your antibiotic in the stomach so it never gets into your body. Take them hours apart.","It's like a magnet picking up pins: once they stick together, the pins can't go anywhere.","\"What time will you take your antibiotic, and what time will you take your iron or antacid?\""],"learn-line":["This line lets medicine go into a bigger vein so we don't have to keep sticking you. It needs care, because germs can travel along it.","It's like a front door you use every day: handy, as long as you keep it clean and locked.","\"What would you see or feel that means the line needs to be checked today?\""],"narrow":["The fever is still here, so we are looking for the reason and not just adding more antibiotic.","It's like a smoke alarm that keeps ringing: you look for the smoke before you change the battery.","\"What new symptoms have you noticed since we last talked?\""],"trials":["Doctors have compared shorter and longer treatment in thousands of people, side by side. For many infections the shorter one worked as well.","It's like testing two recipes on many guests: if everyone likes both, you pick the one that takes less time.","\"What questions do you have about why we chose this number of days?\""]};
+</script>
+<script id="deeper-data">
+/* Go deeper: mechanism, rationale and the common trap for each Learn chapter. */
+(function(){ var D = {
+"learn-short": [["Mechanism", "Antibiotics kill fastest while bacteria are many and dividing. As numbers fall, the immune system and drainage finish the work, while every further day goes on selecting resistant bacteria in the gut and on the skin."], ["Why it matters", "The benefit of treatment is front-loaded and the harm is not, so a patient who is well at the usual stop day gains little from more."], ["Common trap", "Rounding up to 10 or 14 days because it feels safer. Those numbers were often habit rather than the result of a trial."]],
+"learn-day1": [["Mechanism", "An antibiotic only counts from when it is acting on the organism that is present. A resistant organism, a bloodstream still being seeded, or a closed collection each delay that moment."], ["Why it matters", "The same calendar day can be day 7 or day 2, depending on when the right drug started, the blood cleared or the drain went in."], ["Common trap", "Copying the start date from the first order, when the first drug did not cover what grew."]],
+"learn-source": [["Mechanism", "Pus is acidic, low in oxygen and has no blood supply, so drug levels are low and bacteria divide slowly, which blunts most antibiotics."], ["Why it matters", "STOP-IT could test a short course because source control had already happened. Without it, no number of days is reliable."], ["Common trap", "Answering persistent fever with a broader antibiotic instead of a repeat scan."]],
+"learn-long": [["Mechanism", "Biofilm on metal, limited entry of many drugs into the prostate, and nonfermenting bacteria in a damaged lung all let organisms outlast a short course."], ["Why it matters", "Shorter is not a rule. It holds for the infections and patients that were tested."], ["Common trap", "Applying the 7-day bacteremia result to S. aureus, a prosthetic valve or an undrained focus, none of which were in the trial."]],
+"learn-oral": [["Mechanism", "The bacteria see the level at the site, not the route. A drug that is almost completely absorbed gives nearly the same level by mouth as by vein."], ["Why it matters", "Choosing a well-absorbed drug early makes the line, the pump and often the hospital stay unnecessary."], ["Common trap", "Stepping down bacteremia to a low-dose oral cephalosporin out of habit when the isolate was susceptible to a better-absorbed drug."]],
+"learn-cation": [["Mechanism", "Calcium, magnesium, aluminum, iron and zinc form complexes with fluoroquinolones and tetracyclines that the gut cannot absorb."], ["Why it matters", "A patient can take every tablet and still be undertreated, which looks like resistance or a wrong diagnosis."], ["Common trap", "Switching to oral ciprofloxacin while the medication list still holds an antacid, an iron tablet or a phosphate binder at the same hour."]],
+"learn-line": [["Mechanism", "A catheter injures the vein wall and carries skin bacteria inward. Clot in arm or chest veins can make a later dialysis fistula impossible."], ["Why it matters", "Line choice is part of the antibiotic plan, and in kidney disease it is a decision for the next ten years."], ["Common trap", "Ordering a PICC by default at discharge without asking about the kidneys or about an oral option."]],
+"narrow": [["Mechanism", "Fever after a week of the right drug usually means the drug cannot reach the bacteria, or that something other than the first infection is causing it."], ["Why it matters", "More days of the same drug fix neither problem, so the finding that explains the fever decides the next step."], ["Common trap", "Extending the course to cover uncertainty, then losing track of why the new stop date was chosen."]],
+"trials": [["Mechanism", "Most of these are noninferiority trials: they ask whether the shorter or oral plan is not worse by more than a set margin."], ["Why it matters", "A result only holds for the patients who were let in, so the exclusion list matters as much as the outcome."], ["Common trap", "Reading a trial that did not show noninferiority as proof of harm, or one that did as proof for patients who were left out."]]
+};
+  function add(){ Object.keys(D).forEach(function(id){ var c = document.getElementById(id); if (!c || c.querySelector(":scope > .deeper")) return; var d = document.createElement("details"); d.className = "deeper"; var rows = D[id].concat(window.NUANCE && NUANCE[id] ? [["The nuance", NUANCE[id]]] : []), P = window.PT_DEEP && PT_DEEP[id]; d.innerHTML = "<summary>" + (P ? "<span data-v=\"sci\">Go deeper: mechanism and rationale</span><span data-v=\"pt\">Explain it to a patient</span>" : "Go deeper: mechanism and rationale") + "</summary><div class=\"dpx\"" + (P ? " data-v=\"sci\"" : "") + ">" + rows.map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>" + (P ? "<div class=\"dpx\" data-v=\"pt\">" + [["Say it simply", P[0]], ["Picture it", P[1]], ["Check they got it", P[2]]].map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>" : ""); c.appendChild(d); }); }
+  add();
+})();
+</script>
+</body>
+</html>
