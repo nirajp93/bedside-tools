@@ -22,4 +22,59 @@ export default async function verify(page) {
     await page.locator('#t-est').click();
   }
   assert.deepEqual(failures, []);
+
+  // Lovenox US label §2.3, Table 1. At 40 years and 64.8 kg the
+  // Cockcroft-Gault value is 90 / creatinine for this adult male.
+  await page.fill('#wt','64.8');
+  for (const [scr, below] of [['3.04',true],['3.0001',true],['3',false],['2.99',false]]) {
+    await page.fill('#scr',scr);
+    await page.locator('#t-drugs').click();
+    const card = page.locator('#drug-enoxaparin');
+    const treatment = await card.locator('.ansl').innerText();
+    assert.match(treatment, below ? /1 mg\/kg daily/ : /1 mg\/kg every 12 h/);
+    if (below) assert.doesNotMatch(await card.locator('.val').innerText(), /CrCl 30 mL/);
+    await page.locator('#t-est').click();
+  }
+  async function checkApixaban(pattern, blocked) {
+    await page.locator('#t-drugs').click();
+    const card = page.locator('#drug-apixaban');
+    assert.match(await card.locator('.ansl').innerText(), pattern);
+    if (blocked) assert.doesNotMatch(await card.textContent(), /mg twice daily|no renal dose change/i);
+    await page.locator('#t-est').click();
+  }
+  await checkApixaban(/5 mg twice daily/,false);
+  await page.fill('#age','17');
+  await checkApixaban(/adult|age 18/i,true);
+  await page.fill('#age','40');
+  await page.check('#unst');
+  await checkApixaban(/changing/i,true);
+  await page.uncheck('#unst');
+  for (const [v, re] of [['crrt',/CRRT/],['pd',/peritoneal/i],['hd',/hemodialysis/i],['none',/5 mg twice daily/]]) {
+    await page.locator('#dialseg [data-v="'+v+'"]').click();
+    await checkApixaban(re, v==='crrt'||v==='pd');
+    if (v==='hd') {
+      await page.locator('#t-drugs').click();
+      assert.doesNotMatch(await page.locator('#drug-gabapentin .ansl').innerText(), /maintenance by CrCl/i);
+      await page.locator('#t-est').click();
+    }
+  }
+
+  // Exercise both open and closed inequalities without confounding them
+  // with the patient estimation equation. These test arithmetic only.
+  const edges = await page.evaluate(() => {
+    const cases = [];
+    for (const d of DRUGS.filter(d=>d.th)) {
+      for (const x of new Set(d.th.map(t=>t[0]))) {
+        for (const delta of [-0.4,-0.0001,0,0.0001,0.4]) {
+          const v = x + delta;
+          const expected = d.th.filter(([t,op])=>op==='>' ? v<=t : v<t).length;
+          const label = bandValue(d,v);
+          const displayed = typeof label==='number' ? bandOf(d,label)===expected : label===(delta<0?'<':'>')+x;
+          if (!displayed || bandOf(d,v)!==expected) cases.push([d.id,v,label]);
+        }
+      }
+    }
+    return cases;
+  });
+  assert.deepEqual(edges,[]);
 }

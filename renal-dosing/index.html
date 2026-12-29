@@ -290,19 +290,17 @@ var MEAS = {
 };
 // Band edges: [value, '>' or '>='] for each row but the last, top row first.
 function bandOf(drug, v){
-  // Keep other labels' existing policies separate from the continuous ranges in acyclovir Table 5.
-  var value = drug.continuous ? v : Math.round(v);
+  // Apply the table's own inequality before formatting the estimate.
   for (var n = 0; n < drug.th.length; n++){
     var t = drug.th[n];
     // Treat only floating-point noise at an exact boundary as equality.
-    var delta = value - t[0];
+    var delta = v - t[0];
     if (Math.abs(delta) <= 4 * Number.EPSILON * t[0]) delta = 0;
     if (t[1] === '>' ? delta > 0 : delta >= 0) return n;
   }
   return drug.th.length;
 }
 function bandValue(drug, v){
-  if (!drug.continuous) return r0(v);
   var shown = Number(v.toFixed(2));
   if (bandOf(drug, shown) !== bandOf(drug, v)) return (v > shown ? '>' : '<') + shown;
   return shown;
@@ -337,7 +335,7 @@ var DRUGS = [
  {id:'gabapentin', n:'Gabapentin', g:'neuro', m:'cg', th:[[60,'>='],[30,'>'],[15,'>'],[15,'>=']], cols:['CrCl','Total daily dose'],
   rows:[['60 or more','900 to 3600 mg/day in 3 doses'],['Above 30 to 59','400 to 1400 mg/day in 2 doses'],['Above 15 to 29 (30 placed here)','200 to 700 mg once daily'],['15','100 to 300 mg once daily'],['Below 15','Reduce in proportion to CrCl (7.5 mL/min gets half the dose for 15)']],
   extra:['The label leaves 30 and 59 to 60 unassigned; this tool puts 30 in the lower band.'],
-  hd:'Maintenance dose by the CrCl estimate above, plus a supplement after each 4 h of hemodialysis: 125 to 350 mg, matched to the maintenance dose.', pd:null,
+  hd:'Confirm the maintenance regimen with pharmacy using residual renal function. Match the supplemental dose after each 4 hours of hemodialysis to that regimen.', pd:null,
   why:'Gabapentin leaves the body unchanged in urine, so the dose falls in step with clearance; too much causes sedation and falls.', src:'Neurontin label 4/2025, section 2.3, Table 1'},
  {id:'pregabalin', n:'Pregabalin', g:'neuro', m:'cg', th:[[60,'>='],[30,'>='],[15,'>=']], cols:['CrCl','Total daily dose'],
   rows:[['60 or more','150 to 600 mg/day in 2 or 3 doses'],['30 to 59','75 to 300 mg/day in 2 or 3 doses'],['15 to 29','25 to 150 mg/day in 1 or 2 doses'],['Below 15','25 to 75 mg once daily']],
@@ -379,7 +377,7 @@ var DRUGS = [
   extra:['Keep fluid intake and urine output up to avoid crystals in the urine. Trimethoprim can raise serum potassium, and the drug can interfere with some creatinine assays.'],
   hd:'The label gives no dialysis dose; hemodialysis removes the drug only moderately.', pd:'The label gives no dose; peritoneal dialysis does not remove it.',
   why:'Both drugs are cleared by the kidney; the label halves the regimen at 15 to 30 and advises against use below 15.', src:'Bactrim injection label 2/2025, section 2'},
- {id:'acyclovir', n:'Acyclovir (IV)', g:'abx', m:'cg173', continuous:true, th:[[50,'>'],[25,'>'],[10,'>']], cols:['CrCl per 1.73 m²','Share of the dose','Interval'],
+ {id:'acyclovir', n:'Acyclovir (IV)', g:'abx', m:'cg173', th:[[50,'>'],[25,'>'],[10,'>']], cols:['CrCl per 1.73 m²','Share of the dose','Interval'],
   rows:[['Above 50','100%','q8h'],['Above 25 through 50','100%','q12h'],['Above 10 through 25','100%','q24h'],['10 or less','50%','q24h']],
   extra:['Dose obese patients on ideal body weight (mg/kg). The label gives the bands per 1.73 m² without a formula; this tool converts Cockcroft-Gault on actual weight × 1.73 ÷ BSA and compares the estimate with each cutoff before display rounding. The lower band includes the exact cutoff at 10, 25 and 50.'],
   hd:'Give an extra dose after each dialysis (a 6-hour session lowers levels by about 60%).', pd:'No supplement after the interval is adjusted.',
@@ -389,6 +387,13 @@ var GROUPS = [['anticoag','Anticoagulants'],['dm','Diabetes'],['neuro','Neurolog
 var OTHER = {cg: 'egfrNI', cgact: 'egfrNI', cg173: 'egfr', egfr: 'cgPick'};
 var ONAME = {egfrNI: 'eGFR for this body size', egfr: 'eGFR per 1.73 m²', cgPick: 'Cockcroft-Gault CrCl'};
 function r0(v){ return Math.round(v); }
+// Avoid displaying an integer across a dosing boundary in the summary.
+function renalValue(v){
+  var shown = Number(v.toFixed(2));
+  if (DRUGS.some(function(d){ return d.th && bandOf(d, shown) !== bandOf(d, v); }))
+    return (v > shown ? '>' : '<') + shown;
+  return shown;
+}
 function apix(e){
   var c = [['age 80 or more', e.age != null && e.age >= 80], ['weight 60 kg or less', e.wt != null && e.wt <= 60], ['creatinine 1.5 or more', e.scr != null && e.scr >= 1.5]];
   var n = c.filter(function(x){ return x[1]; }).length;
@@ -398,7 +403,15 @@ function apix(e){
 function drugOut(d, e){
   var o = {lines: [], row: null, why: d.why, val: null, guard: null};
   if (d.m === 'apix'){
-    if (e.age == null || e.wt == null || e.scr == null){ o.lines.push(['', 'Enter age, weight and creatinine.']); return o; }
+    // Do not extrapolate the intermittent hemodialysis data to PD or CRRT.
+    if (!e.ok || e.dial === 'crrt' || e.dial === 'pd' || e.unst){
+      o.blocked = true;
+      o.why = null;
+      if (!e.ok) o.lines.push(['Check inputs', 'Enter valid adult values on the Estimate tab.']);
+      if (e.dial === 'crrt' || e.dial === 'pd') o.lines.push([e.dial === 'crrt' ? 'CRRT' : 'Peritoneal dialysis', 'No dose calculated here. Check the local dialysis protocol with pharmacy.']);
+      if (e.unst) o.lines.push(['Creatinine changing', 'No dose calculated here. Review the indication and renal trend with pharmacy.']);
+      return o;
+    }
     var a = apix(e);
     o.val = 'Criteria met: ' + (a.c.filter(function(x){ return x[1]; }).map(function(x){ return x[0]; }).join(', ') || 'none');
     o.lines.push(['Atrial fibrillation', a.dose + (a.n >= 2 ? ' (two or more criteria)' : ' (fewer than two criteria)')]);
@@ -411,7 +424,6 @@ function drugOut(d, e){
   if (e.dial === 'hd' || e.dial === 'pd'){
     var t = e.dial === 'hd' ? d.hd : d.pd;
     o.lines.push([e.dial === 'hd' ? 'Hemodialysis' : 'Peritoneal dialysis', t || 'The label gives no dose for this kind of dialysis.']);
-    if (d.id === 'gabapentin' && e.ok && e.dial === 'hd'){ var v0 = MEAS.cg.v(e), k0 = bandOf(d, v0); o.lines.push(['Maintenance by CrCl ' + r0(v0), k0 === 4 ? 'reduce in proportion: about ' + r0(100 * v0 / 15) + ' to ' + r0(300 * v0 / 15) + ' mg once daily' : d.rows[k0][1]]); o.row = k0; }
     o.why = 'On dialysis the bands do not apply; the label' + (t ? '’s dialysis line is the dose.' : ' has no dialysis line here, so ask your pharmacist.');
     return o;
   }
@@ -420,7 +432,7 @@ function drugOut(d, e){
   o.val = M.n + ' ' + bandValue(d, v) + ' ' + M.u + ' · ' + M.d(e);
   o.row = k;
   for (var c = 1; c < d.cols.length; c++) o.lines.push([d.cols[c], d.rows[k][c]]);
-  if (d.id === 'gabapentin' && k === 4) o.lines[0][1] = 'Reduce in proportion: about ' + r0(100 * v / 15) + ' to ' + r0(300 * v / 15) + ' mg once daily at CrCl ' + r0(v);
+  if (d.id === 'gabapentin' && k === 4) o.lines[0][1] = 'Reduce in proportion: about ' + r0(100 * v / 15) + ' to ' + r0(300 * v / 15) + ' mg once daily at CrCl ' + bandValue(d, v);
   var ov = e[OTHER[d.m]], k2 = ov != null ? bandOf(d, OTHER[d.m] === 'cgPick' ? ov : (d.m === 'cg173' ? e.egfr : ov)) : k;
   if (k2 !== k) o.why = 'The label uses ' + M.n + (d.m === 'egfr' ? ' as labs report it' : '') + '; ' + ONAME[OTHER[d.m]] + ' (' + bandValue(d, ov) + ') would put this patient in the ' + d.rows[k2][0].toLowerCase() + ' band, so the choice of estimate changes the dose.';
   if (e.unst) o.guard = 'Creatinine is changing, so this band may be wrong: see the warning on the Estimate tab.';
@@ -437,7 +449,7 @@ function between(e){
 var ZONES = [[0,30,'below 30'],[30,60,'30 to 59'],[60,90,'60 to 89'],[90,1e9,'90 or more']];
 var ZNAME = ['severe', 'moderate', 'mild', 'normal'];
 var ZLONG = ['severe, or kidney failure not on dialysis', 'moderate', 'mild', 'normal'];
-function zoneOf(v){ for (var n = 0; n < ZONES.length; n++) if (r0(v) < ZONES[n][1]) return n; return 3; }
+function zoneOf(v){ for (var n = 0; n < ZONES.length; n++) if (v < ZONES[n][1]) return n; return 3; }
 var WHYW = {
   under: 'Underweight (BMI below 18.5): actual weight. Ideal weight would overstate clearance in a small patient (Winter 2012).',
   normal: 'Normal weight (BMI 18.5 to 24.9): ideal weight gave the least biased estimate (Winter 2012).',
@@ -515,7 +527,7 @@ function estCard(e){
     ['x', 'eGFR for this body size', e.egfrNI, 'mL/min']
   ];
   if (e.egfrcc != null){ rows.push(['x', 'eGFR creatinine–cystatin C', e.egfrcc, 'per 1.73 m²']); rows.push(['x', 'eGFR creatinine–cystatin C, this body', e.egfrccNI, 'mL/min']); }
-  h += '<h2>CrCl ' + r0(e.cgPick) + ' mL/min on ' + WNAME[e.pick] + '</h2><div class="tw"><table class="est"><tbody>' + rows.map(function(r){ return '<tr class="' + (r[0] === e.pick ? 'pick' : '') + '"><td>' + esc(r[1]) + '</td><td>' + r0(r[2]) + ' ' + esc(r[3]) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  h += '<h2>CrCl ' + renalValue(e.cgPick) + ' mL/min on ' + WNAME[e.pick] + '</h2><div class="tw"><table class="est"><tbody>' + rows.map(function(r){ return '<tr class="' + (r[0] === e.pick ? 'pick' : '') + '"><td>' + esc(r[1]) + '</td><td>' + esc(String(renalValue(r[2]))) + ' ' + esc(r[3]) + '</td></tr>'; }).join('') + '</tbody></table></div>';
   var gap = Math.abs(e.cgPick - e.egfrNI) / Math.max(e.cgPick, e.egfrNI);
   var why = gap > 0.2 ? 'Cockcroft-Gault and eGFR disagree by more than a fifth: Cockcroft-Gault falls faster with age and carries weight into the result; eGFR uses no weight.' : 'Cockcroft-Gault and eGFR agree within a fifth here, so most drugs land in the same band either way.';
   h += '<p class="whyline"><b>Why:</b> ' + esc(why) + '</p>';
@@ -542,8 +554,8 @@ function render(){
   var h = num(i.ht); $('ht-ft').textContent = h != null && h > 100 ? Math.floor(h / 2.54 / 12) + ' ft ' + r0(h / 2.54 - Math.floor(h / 2.54 / 12) * 12) + ' in' : '';
   $('ruler').innerHTML = ruler(E);
   if (E.ok){
-    $('h-num').textContent = r0(E.cgPick);
-    $('h-what').textContent = 'CrCl, Cockcroft-Gault on ' + WNAME[E.pick] + '. eGFR for this body: ' + r0(E.egfrNI) + ' mL/min.';
+    $('h-num').textContent = renalValue(E.cgPick);
+    $('h-what').textContent = 'CrCl, Cockcroft-Gault on ' + WNAME[E.pick] + '. eGFR for this body: ' + renalValue(E.egfrNI) + ' mL/min.';
     $('h-zone').textContent = 'Zone: ' + ZONES[zoneOf(E.cgPick)][2] + ' mL/min · ' + ZLONG[zoneOf(E.cgPick)] + ' (FDA study categories)';
   } else {
     $('h-num').textContent = '—'; $('h-what').textContent = E.bad.length ? 'Check: ' + E.bad.join('; ') + '.' : 'Enter ' + E.miss.join(', ') + '.'; $('h-zone').textContent = '';
@@ -577,6 +589,7 @@ function drugCard(d, e, idp){
   if (o.val) h += '<p class="val">' + esc(o.val) + '</p>';
   h += '<ul class="ansl">' + o.lines.map(function(l){ var bad = /avoid|contraindicated|not recommended|no dose recommendation/i.test(l[1]); return '<li class="' + (bad ? 'bad' : '') + '">' + (l[0] ? '<b>' + esc(l[0]) + ':</b> ' : '') + esc(l[1]) + '</li>'; }).join('') + '</ul>';
   if (o.guard) h += '<p class="whyline"><b>Check:</b> ' + esc(o.guard) + '</p>';
+  if (o.blocked) return h + '</div>';
   if (o.why) h += '<p class="whyline"><b>Why:</b> ' + esc(o.why) + '</p>';
   h += '<details class="more"><summary>More</summary>';
   if (d.rows){
@@ -590,7 +603,7 @@ function drugCard(d, e, idp){
   return h;
 }
 function drawDrugs(){
-  $('drug-sum').textContent = E.ok ? 'CrCl ' + r0(E.cgPick) + ' mL/min (Cockcroft-Gault, ' + WNAME[E.pick] + ') · eGFR ' + r0(E.egfr) + ' per 1.73 m², ' + r0(E.egfrNI) + ' mL/min for this body · ' + {none: 'not on dialysis', hd: 'on hemodialysis', pd: 'on peritoneal dialysis', crrt: 'on CRRT'}[E.dial] + (E.unst ? ' · creatinine changing' : '') : 'Enter the patient on the Estimate tab. The full label tables are under More on each card.';
+  $('drug-sum').textContent = E.ok ? 'CrCl ' + renalValue(E.cgPick) + ' mL/min (Cockcroft-Gault, ' + WNAME[E.pick] + ') · eGFR ' + renalValue(E.egfr) + ' per 1.73 m², ' + renalValue(E.egfrNI) + ' mL/min for this body · ' + {none: 'not on dialysis', hd: 'on hemodialysis', pd: 'on peritoneal dialysis', crrt: 'on CRRT'}[E.dial] + (E.unst ? ' · creatinine changing' : '') : 'Enter the patient on the Estimate tab. The full label tables are under More on each card.';
   $('druglist').innerHTML = GROUPS.map(function(g){ return '<h2 class="grp" id="drugs-' + g[0] + '">' + esc(g[1]) + '</h2>' + DRUGS.filter(function(d){ return d.g === g[0]; }).map(function(d){ return drugCard(d, E); }).join(''); }).join('');
 }
 
@@ -746,7 +759,7 @@ var CASES = [
   {t: 'Atrial fibrillation at 82', s: 'Woman, 82, 160 cm, 58 kg, creatinine 1.1, steady. New atrial fibrillation.', q: 'Rivaroxaban or apixaban: which dose of each?', i: {sex:'f', age:82, ht:160, wt:58, scr:1.1}, d: ['rivaroxaban','apixaban'], p: 'Rivaroxaban uses CrCl on actual weight; at or below 50 it is 15 mg. Apixaban counts criteria instead: age and weight make two, so 2.5 mg twice daily although creatinine is under 1.5.'},
   {t: 'Seizures, 130 kg', s: 'Man, 45, 180 cm, 130 kg, creatinine 1.3, steady. Starting levetiracetam.', q: 'Which band?', i: {sex:'m', age:45, ht:180, wt:130, scr:1.3}, d: ['levetiracetam'], p: 'The levetiracetam label scales Cockcroft-Gault to 1.73 m² of body surface. With actual weight that lands above 80; putting adjusted weight in as well would count his size twice and drop a band. The label does not name the weight, so this is a judgment call worth checking with pharmacy.'},
   {t: 'Metformin at 70', s: 'Woman, 70, 165 cm, 70 kg, creatinine 1.6, steady. Has taken metformin for years.', q: 'Continue, stop, or not start?', i: {sex:'f', age:70, ht:165, wt:70, scr:1.6}, d: ['metformin'], p: 'Metformin is written in eGFR as the lab reports it. Between 30 and 45 the label says do not start; for someone already on it, weigh benefit and risk.'},
-  {t: 'Neuropathic pain on hemodialysis', s: 'Man, 60, 175 cm, 80 kg, creatinine 7.5, on hemodialysis three times a week.', q: 'Gabapentin: what changes on dialysis days?', i: {sex:'m', age:60, ht:175, wt:80, scr:7.5, dial:'hd'}, d: ['gabapentin'], p: 'The maintenance dose follows the CrCl estimate, and a supplement goes in after each session because dialysis removes gabapentin.'},
+  {t: 'Neuropathic pain on hemodialysis', s: 'Man, 60, 175 cm, 80 kg, creatinine 7.5, on hemodialysis three times a week.', q: 'Gabapentin: what changes on dialysis days?', i: {sex:'m', age:60, ht:175, wt:80, scr:7.5, dial:'hd'}, d: ['gabapentin'], p: 'Dialysis removes gabapentin. Verify the maintenance regimen and post-dialysis supplement with pharmacy. A single serum creatinine on hemodialysis cannot establish residual clearance.'},
   {t: 'Sepsis with a rising creatinine', s: 'Man, 75, 175 cm, 72 kg, creatinine 1.4 today, up from 0.9 yesterday. Starting piperacillin-tazobactam.', q: 'What does the band tell you?', i: {sex:'m', age:75, ht:175, wt:72, scr:1.4, unst:true}, d: ['piptazo'], p: 'Creatinine is still rising, so every estimate overstates function. Note the band, but reassess as creatinine moves and decide the dose with your pharmacist.'},
   {t: 'Low creatinine at 88', s: 'Woman, 88, 152 cm, 45 kg, creatinine 0.6, steady. Atrial fibrillation; considering dabigatran.', q: 'Round creatinine up to 1.0 first?', i: {sex:'f', age:88, ht:152, wt:45, scr:0.6}, d: ['dabigatran'], p: 'Do not round up: rounding low creatinine did not improve accuracy (Winter 2012). Rounding to 1.0 here would push CrCl below 30 and halve the dose.'}
 ];
@@ -760,7 +773,7 @@ $('practice').addEventListener('click', function(e){
   if (a != null){
     var c = CASES[a], x = est({sex: c.i.sex, age: c.i.age, ht: c.i.ht, wt: c.i.wt, scr: c.i.scr, dial: c.i.dial || 'none', unst: c.i.unst});
     var box = $('ans' + a);
-    box.innerHTML = '<p>' + esc(c.p) + '</p>' + (x.ok ? '<p class="val">CrCl ' + r0(x.cgPick) + ' mL/min (' + WNAME[x.pick] + ') · eGFR ' + r0(x.egfr) + ' per 1.73 m²</p>' : '') + c.d.map(function(id){ return drugCard(DRUGS.filter(function(d){ return d.id === id; })[0], x, 'p' + a + '-'); }).join('');
+    box.innerHTML = '<p>' + esc(c.p) + '</p>' + (x.ok && x.dial === 'none' ? '<p class="val">CrCl ' + renalValue(x.cgPick) + ' mL/min (' + WNAME[x.pick] + ') · eGFR ' + renalValue(x.egfr) + ' per 1.73 m²</p>' : '') + c.d.map(function(id){ return drugCard(DRUGS.filter(function(d){ return d.id === id; })[0], x, 'p' + a + '-'); }).join('');
     box.hidden = false; e.target.hidden = true;
   }
   if (l != null){
