@@ -473,7 +473,9 @@ function plan(i){
   if (i.arrest) o.guards.push('After cardiac arrest, seizures and rhythmic patterns follow their own rules: /post-arrest/#neuro.');
   if (i.etoh) o.guards.push('Alcohol withdrawal: benzodiazepines are the treatment, often in repeated doses. Phenobarbital also treats withdrawal but needs an ICU setting: /alcohol-withdrawal/. Status is unusual in withdrawal alone, so look for a second cause.');
   if (on && lvl >= 2 && !given.length) o.guards.push('Tick which second-line drug was loaded, so this plan does not offer the same one again.');
-  if (on && i.noiv && lvl >= 1) o.guards.push('No IV: place an intraosseous line now. The second-line loads and infusions go IV or intraosseous, not IM; so do repeat doses of lorazepam or diazepam (expert practice).');
+  if (o.see === 'ncs' && i.noiv && lvl < 3){
+    o.guards.unshift('No IV access. Get emergency vascular access and urgent neurology support now. Follow the local emergency protocol for an available route while arranging EEG.');
+  } else if (on && i.noiv && lvl >= 1) o.guards.push('No IV: place an intraosseous line now. The second-line loads and infusions go IV or intraosseous, not IM; so do repeat doses of lorazepam or diazepam (expert practice).');
 
   if (o.see === 'base'){
     o.head = lvl >= 3 ? 'Keep the EEG on, hold the infusion, then wean slowly' : 'Stop here, load a maintenance drug, find the cause';
@@ -489,8 +491,9 @@ function plan(i){
     o.head = 'Get an EEG now: the seizure may still be going';
     add('Continuous EEG, connected within 1 hour. Call while you do the rest.', 'NCS 2012 · I, B');
     add('Check for other reasons: glucose, sodium, sedative on board, a bleed or stroke. Head CT if not done.', 'NCS 2012; expert practice');
-    if (lvl === 0) add('No drug given yet and subtle twitching or eye movement: give lorazepam ' + D.lzp(w) + ' IV now.', 'AES 2016 dose; use here expert practice');
-    if (lvl < 2) add('Load a second-line drug while you wait: ' + (one ? NAME[one.k].toLowerCase() + ' ' + D[one.k](w) + ' ' + RATE[one.k] : 'see the chooser below') + '.', 'NCS 2012');
+    if (lvl === 0 && !i.noiv) add('No drug given yet and subtle twitching or eye movement: give lorazepam ' + D.lzp(w) + ' IV now.', 'AES 2016 dose; use here expert practice');
+    if (lvl < 2 && i.noiv) add('Confirm the route with the emergency team immediately. Do not wait for the EEG to address ongoing seizures.', 'Expert practice');
+    else if (lvl < 2) add('Load a second-line drug while you wait: ' + (one ? NAME[one.k].toLowerCase() + ' ' + D[one.k](w) + ' ' + RATE[one.k] : 'see the chooser below') + '.', 'NCS 2012');
     else add('Second-line load is in: do not add an anesthetic for sleepiness alone. Let the EEG decide.', 'Expert practice');
     add('Protect the airway on examination, not on the drowsiness alone; many wake within the hour.', 'Expert practice');
     o.why = 'After convulsions were controlled, 48% of patients in one study still had seizures on EEG. Movement had stopped; the seizure had not.';

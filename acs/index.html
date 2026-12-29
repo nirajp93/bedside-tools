@@ -342,6 +342,7 @@ function aspirinCard(i){
   var k = {id: 'c-asa', label: 'Aspirin', head: i.bleed ? 'Weigh it against the bleeding' : 'Aspirin now, then low dose', list: [DOSE.asa]};
   if (i.bleed) k.guards = [{bad: true, t: 'Active bleeding: decide with the team whether and when to give antithrombotics.'}];
   k.links = i.bleed ? [['/reversal/', 'Reversal and bleeding']] : null;
+  if (i.bleed){ k.list = []; return k; }
   if (pick(i).drug === 'tica') k.list.push('With ticagrelor, keep aspirin at 100 mg a day or less: higher doses made ticagrelor less effective.');
   k.why = 'Aspirin blocks thromboxane production by platelets within minutes when chewed; low maintenance doses keep the benefit with less bleeding.';
   k.tiers = ['Aspirin load then low dose: 1, A', 'Doses: guideline Table 7', 'Ticagrelor with aspirin 100 mg or less: Brilinta label'];
@@ -353,8 +354,11 @@ function p2y12Card(i){
   if (i.type === 'nste' && (p.drug === 'pras' || p.alt === 'pras')) k.list.push('Prasugrel in NSTE-ACS: give it once the coronary anatomy is known (TRITON loaded after angiography).');
   if (p.upstream) k.list.push('If the cath moves to within 24 hours, routine pretreatment is not supported: load at the cath.');
   if (i.strat === 'pci' && !i.oac && !i.bleed) k.list.push('IV cangrelor may be reasonable at PCI if no P2Y12 inhibitor has been given (2b, B-R).');
-  if (i.strat === 'cabg') k.list.push('Stop before elective CABG: clopidogrel 5 days, prasugrel 7 days, ticagrelor 3 to 5 days. Urgent CABG: ideally at least 24 hours.');
+  if (i.strat === 'cabg' && !i.bleed) k.list.push('Stop before elective CABG: clopidogrel 5 days, prasugrel 7 days, ticagrelor 3 to 5 days. Urgent CABG: ideally at least 24 hours.');
   if (p.flag) k.guards = [{t: 'Clopidogrel: ' + p.flag + '. With an anticoagulant, discuss the choice with cardiology.'}];
+  if (i.omep && (p.drug === 'clop' || p.alt === 'clop')){
+    k.guards = (k.guards || []).concat([{bad: true, t: 'Avoid omeprazole or esomeprazole with clopidogrel. Either can reduce its antiplatelet effect. Review the combination with pharmacy.'}]);
+  }
   var out = [];
   ['tica', 'pras', 'clop'].forEach(function(d){ if (p.r.no[d].length) out.push(DRUGN[d] + ': ' + p.r.no[d].join('; ') + '.'); });
   if (out.length) k.more = ['Ruled out or avoided: ' + out.join(' ')];
@@ -410,7 +414,11 @@ function acCard(i){
 }
 function daptCard(i){
   var p = pick(i), pa = path(i, p), k = {id: 'c-dapt', label: 'How long', head: pa.n, list: []};
-  if (i.bleed) k.guards = [{bad: true, t: 'Active bleeding: this is the plan once bleeding is controlled and antiplatelets are restarted.'}];
+  if (i.bleed){
+    k.head = 'Active bleeding: reassess the timing with the team';
+    k.why = 'The usual timeline assumes it is safe to start antithrombotic therapy.';
+    return k;
+  }
   if (pa.k === 'oac'){ k.list.push('Triple therapy (aspirin, clopidogrel, anticoagulant) for 1 to 4 weeks, then stop aspirin (1, B-R); up to 30 days if stent thrombosis risk is high (text).'); k.list.push(pa.pci ? 'Then anticoagulant plus clopidogrel to at least 12 months after PCI; earlier stop if several bleeding risks (text). A DOAC is preferred over warfarin for most.' : 'Then anticoagulant plus clopidogrel; the guideline\'s 12 months is set after PCI, so decide the length with cardiology. A DOAC is preferred over warfarin for most.'); }
   else if (pa.k === 'hbr'){ k.list.push('DAPT for 1 month, then one antiplatelet, aspirin or the P2Y12 inhibitor (2b, B-R).'); if (p.drug === 'tica') k.list.push('Or, after 1 month or more of DAPT that went well, ticagrelor alone (1, A).'); }
   else if (pa.k === 'tica'){ if (i.ticok){ k.head = 'Ticagrelor alone is an option now'; k.list.push('Done well on DAPT with ticagrelor for 1 month or more after PCI: stop aspirin and continue ticagrelor alone (1, A).'); k.list.push('Or continue DAPT to 12 months (1, A).'); } else { k.list.push('Default: DAPT for at least 12 months (1, A).'); k.list.push('Option: after 1 month or more on DAPT, stop aspirin and continue ticagrelor alone (1, A).'); } k.list.push('Or switch ticagrelor to clopidogrel after 1 month to reduce bleeding (2b, B-R).'); }
@@ -612,8 +620,9 @@ function read(){ var i = {type: st.type, strat: st.strat}; NUMS.forEach(function
 function implausible(i){ var m = []; if (has(i.age) && (i.age < 18 || i.age > 110)) m.push('Age ' + i.age + ' is outside 18 to 110.'); if (has(i.wt) && (i.wt < 30 || i.wt > 300)) m.push('Weight ' + i.wt + ' kg is outside 30 to 300: pounds?'); if (has(i.crcl) && i.crcl > 250) m.push('Creatinine clearance ' + i.crcl + ' is over 250.'); return m; }
 function drawHero(i, o){
   var d = o.cards[3];
-  $('herofig').innerHTML = clockSvg(d.path.k);
-  var rows = [['Happening', FIGS.clock.data[d.path.k].line], ['Why', d.why], ['Bedside', o.cards[1].head + (o.cards[1].list[0] ? ': ' + o.cards[1].list[0] : '')]];
+  $('herofig').hidden = !d.path;
+  $('herofig').innerHTML = d.path ? clockSvg(d.path.k) : '';
+  var rows = !d.path ? [['Happening', d.head], ['Why', d.why], ['Bedside', o.cards[1].head]] : [['Happening', FIGS.clock.data[d.path.k].line], ['Why', d.why], ['Bedside', o.cards[1].head + (o.cards[1].list[0] ? ': ' + o.cards[1].list[0] : '')]];
   $('hrows').innerHTML = rows.map(function(r){ return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('');
   var tag = $('ex-tag'); tag.textContent = EX ? 'Example' : 'Your values'; tag.className = 'ex' + (EX ? '' : ' you'); $('ex-again').hidden = EX;
 }
@@ -668,7 +677,7 @@ document.addEventListener('click', function(e){
 var LQ = {
   'learn-clot': {q: 'Which drug blocks the ADP receptor on platelets?', o: ['Aspirin', 'Ticagrelor', 'Enoxaparin'], a: 1, why: FIGS.targets.data.p2y12.line, fig: 'targets'},
   'learn-time': {q: 'Why is a month of DAPT the usual minimum before stepping down?', o: ['Bleeding risk is highest in the first month', 'Ischemic events and stent thrombosis cluster early', 'Clopidogrel takes a month to work'], a: 1, why: FIGS.risk.data.isch.line, fig: 'risk'},
-  'learn-paths': {q: 'A patient with AF needs an anticoagulant after PCI. Which P2Y12 inhibitor is preferred?', o: ['Prasugrel', 'Ticagrelor', 'Clopidogrel'], a: 2, why: FIGS.clock.data.oac.line, fig: 'clock', st: function(i, o){ return o.cards[3].path.k; }},
+  'learn-paths': {q: 'A patient with AF needs an anticoagulant after PCI. Which P2Y12 inhibitor is preferred?', o: ['Prasugrel', 'Ticagrelor', 'Clopidogrel'], a: 2, why: FIGS.clock.data.oac.line, fig: 'clock', st: function(i, o){ return o.cards[3].path && o.cards[3].path.k; }},
   'learn-bb': {q: 'In which group is the case for a long-term beta-blocker after MI weakest?', o: ['LVEF under 40%', 'LVEF 40 to 49%', 'LVEF 50% or more'], a: 2, why: FIGS.bb.data.pres.line, fig: 'bb'}
 };
 var ANS = {}, SEEN = {}, LO = null;
@@ -681,7 +690,7 @@ var NODES = [
 var ALSO = [['trials', 'Trials'], ['p-dc', 'Discharge'], ['p-prac', 'Practice']];
 function nodeHTML(x){
   var badge = '<span></span>';
-  if (x.v === 'path' && LO) badge = '<span class="nv" style="background:var(--fill);color:var(--ink)">' + esc(FIGS.clock.data[LO.cards[3].path.k].n) + '</span>';
+  if (x.v === 'path' && LO && LO.cards[3].path) badge = '<span class="nv" style="background:var(--fill);color:var(--ink)">' + esc(FIGS.clock.data[LO.cards[3].path.k].n) + '</span>';
   return '<button class="node' + (SEEN[x.go] ? ' done' : '') + '" type="button" data-go="' + x.go + '"><span>' + esc(x.n) + (x.rx ? '<span class="rx">← ' + esc(x.rx) + '</span>' : '') + '</span>' + badge + '</button>';
 }
 function drawMap(){
@@ -692,7 +701,9 @@ function learnVals(i, o){
   LO = o;
   $('lm-you').hidden = false; $('lm-you').textContent = (EX ? 'Example: ' : 'From your values: ') + (i.type === 'stemi' ? 'STEMI' : 'NSTE-ACS') + ', ' + STRATN[i.strat] + ' · ' + o.cards[1].head;
   $('lm-ex').hidden = !EX;
-  Object.keys(LQ).forEach(function(id){ var Q = LQ[id]; mountFig($(id).querySelector('[data-figure]'), Q.fig, Q.st ? Q.st(i, o) : null); });
+  Object.keys(LQ).forEach(function(id){ var Q = LQ[id], host = $(id).querySelector('[data-figure]');
+    if (Q.fig === 'clock' && !o.cards[3].path){ host.textContent = o.cards[3].head; return; }
+    mountFig(host, Q.fig, Q.st ? Q.st(i, o) : null); });
   drawMap();
 }
 function drawQ(id){

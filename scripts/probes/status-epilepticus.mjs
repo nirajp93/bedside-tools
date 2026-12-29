@@ -17,4 +17,27 @@ export default async function verify(page) {
   assert.doesNotMatch(await plan.innerText(), /immunotherapy/i);
   await stage.nth(3).click();
   assert.equal((await plan.innerText()).match(/immunotherapy/gi)?.length, 1);
+
+  // Do not offer an immediate IV-only plan when access is unavailable.
+  await page.click('#t-prac');
+  await page.click('button[data-load="0"]');
+  const noIV = page.locator('#tseg [data-t="noiv"]');
+  assert.equal(await noIV.getAttribute('aria-pressed'),'true');
+  assert.match(await plan.innerText(), /midazolam.*IM now/i);
+  await page.click('#seeseg [data-see="ncs"]');
+  for (let level=0;level<3;level++) {
+    // No selected rung means no drug given. The first button means one given.
+    if (level) await stage.nth(level-1).click();
+    const output = await plan.innerText();
+    assert.match(output,/no IV access/i);
+    assert.match(output,/EEG now/i);
+    assert.doesNotMatch(output,/IV now|load a second-line drug while you wait|midazolam.*IM now/i);
+  }
+  await stage.nth(0).click();
+  await stage.nth(0).click();
+  assert.equal(await stage.nth(0).getAttribute('aria-pressed'),'false');
+  await noIV.press('Space');
+  assert.match(await plan.innerText(), /lorazepam.*IV now/i);
+  await noIV.press('Space');
+  assert.doesNotMatch(await plan.innerText(), /lorazepam.*IV now/i);
 }
