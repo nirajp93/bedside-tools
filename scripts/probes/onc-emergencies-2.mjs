@@ -1,7 +1,9 @@
+import checkWalking from './cord-walking.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
 export default async function verify(page) {
+  await checkWalking(page);
   const images = JSON.parse(readFileSync(new URL('../../offline-images.json', import.meta.url)));
   assert.ok(images.includes('/media/onc-emergencies-2/mscc-axial.webp'), 'Missing offline cord diagram');
   await page.locator('#t-brain').click();

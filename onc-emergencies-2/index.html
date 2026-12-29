@@ -211,6 +211,14 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent)}
       <button class="sbtn" data-v="aid" aria-pressed="false" data-ex-tap>Walks with help</button>
       <button class="sbtn" data-v="no" aria-pressed="false">Cannot walk</button>
     </div>
+    <div id="walk-change" hidden>
+      <p class="qn" id="walk-question"><b>Has walking changed from baseline?</b></p>
+      <div class="states wrapit" role="group" aria-labelledby="walk-question" data-g="change">
+        <button class="sbtn" data-v="new" aria-pressed="false">New or worse</button>
+        <button class="sbtn" data-v="stable" aria-pressed="false">Usual baseline</button>
+        <button class="sbtn" data-v="unsure" aria-pressed="false">Unsure</button>
+      </div>
+    </div>
   </div>
   <div class="card" id="cord-pain">
     <p class="label">Spinal pain that suggests metastases</p>
@@ -230,7 +238,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--accent)}
     </div>
   </div>
   </div>
-  <div id="cord-out" data-ex-out></div>
+  <div id="cord-out" data-ex-out aria-live="polite"></div>
   <div class="card" id="sins">
     <p class="label">Spinal stability: SINS</p>
     <p class="sub">Fill once imaging is back. Tap the level on the spine or below.</p>
@@ -443,14 +451,24 @@ var SBAND = {stable: '0–6 · stable', pot: '7–12 · potentially unstable', u
 
 function cordAssess(i){
   var nn = i.neuro.length, pn = i.pain.length, o = {steps: [], guards: [], more: [], tiers: [], chips: []};
+  // Walking status alone cannot distinguish an acute change from baseline disability.
+  var limited = i.walk === 'aid' || i.walk === 'no';
+  if (limited && i.change === 'new' && i.neuro.indexOf('n-gait') === -1) nn++;
+  if (limited && !nn && i.change !== 'stable'){
+    o.kind = 'clarify';
+    o.head = 'Assess now for possible cord compression';
+    o.sub = 'Check whether walking is new or worse. If uncertain, seek emergency assessment now.';
+    o.steps.push({when: 'Now', name: i.ca === 'known' ? 'Contact the MSCC coordinator or oncology on call now' : 'Get an emergency spinal assessment if cord compression is possible', small: 'Do not wait for a routine scan. Check for weakness, sensory change and bladder or bowel symptoms.', t: 'NICE box 1, 1.3.2'});
+    return o;
+  }
   if (!nn && !pn){ o.kind = 'empty'; o.head = 'Tick the symptoms the patient has'; return o; }
   if (nn && i.ca !== 'none'){
     o.kind = 'mscc'; o.head = 'Suspected spinal cord compression: an oncological emergency';
     o.sub = i.ca === 'known' ? 'Cancer plus ' + nn + ' cord or cauda equina symptom' + (nn > 1 ? 's' : '') + '.' : 'Cord or cauda equina symptoms; mark whether there is a cancer diagnosis.';
     o.steps.push({when: 'Now', name: 'Call the MSCC coordinator or oncology on call', small: 'Treat as an oncological emergency.', t: 'NICE 1.3.2'});
+    o.steps.push({when: 'Now', name: 'Immobilise immediately if neurological signs or symptoms suggest spinal instability', small: 'Include transfers.' + (i.move ? ' Consider immobilisation for moderate to severe pain on movement.' : '') + ' Seek expert advice on stability within 24 hours.', t: 'NICE 1.4.1–1.4.4'});
     o.steps.push({when: 'Now', name: 'Dexamethasone 16 mg by mouth (or the same dose IV), then 16 mg daily', small: 'As soon as possible, and daily while awaiting surgery or radiotherapy.' + (i.heme ? ' Blood cancer: further doses are decided with haematology.' : '') + ' Stop it if MRI rules out spinal metastases and cord compression.', t: 'NICE 1.8.1, 1.8.2' + (i.heme ? ', 1.8.5' : '')});
     o.steps.push({when: 'Within 24 h', name: 'MRI of the whole spine', small: 'As soon as possible and always within 24 hours. CT if MRI is contraindicated. A plain X-ray does not rule it out.', t: 'NICE 1.5.2, 1.5.7, 1.5.9'});
-    if (i.move) o.steps.push({when: 'Until stability is known', name: 'Consider lying flat (or with partial elevation)', small: 'For moderate to severe pain on moving; start at once if signs suggest spinal instability. Expert advice on stability within 24 hours.', t: 'NICE 1.4.1–1.4.4'});
     o.steps.push({when: 'Same day', name: 'Plan with the spinal surgeon and oncologist', small: 'Surgery as soon as possible after neurological onset if suitable; otherwise radiotherapy as soon as possible and within 24 hours (NICE lists exceptions), usually 8 Gy in one fraction.', t: 'NICE 1.11.1, 1.11.3, 1.10.4, 1.10.5'});
     o.why = i.walk === 'no' ? 'Cannot walk now: in Patchell 2005, of patients unable to walk at entry, 10 of 16 walked again after surgery plus radiotherapy against 3 of 16 after radiotherapy alone, so ask spine surgery today whether surgery is suitable.' : 'Weakness, numbness, gait or sphincter change in a person with cancer is treated as cord compression until MRI says otherwise; treatment aims to keep the function they still have.';
     o.more = ['NICE does not use a time limit after complete paraplegia as the only reason to refuse surgery (1.11.5). Multiple-fraction radiotherapy is considered for people at high risk of side effects, such as a large field or previous radiotherapy (1.10.6).', 'NICE 2023 is an English guideline; it is used here because it is the most complete national pathway. Check your institution’s MSCC pathway and who to call.'];
@@ -465,7 +483,7 @@ function cordAssess(i){
     o.why = 'The symptoms call for emergency imaging whatever the cause; cancer changes who you call and whether to give dexamethasone.';
     return o;
   }
-  o.kind = 'mets'; o.head = 'Suspected spinal metastases, no neurological symptoms';
+  o.kind = 'mets'; o.head = 'Suspected spinal metastases, no new neurological symptoms reported';
   o.sub = pn + ' pain feature' + (pn > 1 ? 's' : '') + ' ticked.';
   if (i.ca === 'none') o.steps.push({when: 'Now', name: 'Urgent referral for oncology assessment if cancer is suspected', small: '', t: 'NICE 1.3.5'});
   else o.steps.push({when: 'Within 24 h', name: 'Advice from the MSCC coordinator or oncology', small: i.ca === 'known' ? '' : 'For a person with cancer; mark the cancer row.', t: 'NICE 1.3.3'});
@@ -612,13 +630,16 @@ document.addEventListener('click', function(e){
   var b = e.target.closest && e.target.closest('[data-g] [data-v]'); if (!b) return;
   var g = b.closest('[data-g]'), on = b.getAttribute('aria-pressed') === 'true';
   [].forEach.call(g.querySelectorAll('[data-v]'), function(x){ x.setAttribute('aria-pressed', 'false'); });
+  if (g.getAttribute('data-g') === 'walk'){
+    document.querySelectorAll('[data-g="change"] button').forEach(function(x){ x.setAttribute('aria-pressed', 'false'); });
+  }
   if (!on) b.setAttribute('aria-pressed', 'true');
   render();
 });
 document.addEventListener('input', function(e){ if (e.target.closest('.topic')) render(); });
 document.addEventListener('change', function(e){ if (e.target.closest('.topic')) render(); });
 
-function readCord(){ return {ca: gv('ca'), walk: gv('walk'), neuro: ['n-weak','n-gait','n-sens','n-sph','n-rad','n-sig'].filter(ck), pain: ['p-sev','p-prog','p-mech','p-str','p-night','p-tend','p-claud'].filter(ck), move: ck('c-move'), heme: ck('c-heme')}; }
+function readCord(){ return {ca: gv('ca'), walk: gv('walk'), change: gv('change'), neuro: ['n-weak','n-gait','n-sens','n-sph','n-rad','n-sig'].filter(ck), pain: ['p-sev','p-prog','p-mech','p-str','p-night','p-tend','p-claud'].filter(ck), move: ck('c-move'), heme: ck('c-heme')}; }
 function readSins(){ var s = {}; SINSK.forEach(function(k){ s[k] = gv('s-' + k); }); return s; }
 function readSvc(){ return {g1: ck('s-plet') || ck('s-swell'), g2: ck('s-dys') || ck('s-eye'), g3: ck('s-ha') || ck('s-lar') || ck('s-psy'), g4: ck('s-conf') || ck('s-strid') || ck('s-hypo'), strid: ck('s-strid'), img: ck('s-img'), c: gv('svcc')}; }
 function readBrain(){ return {s: gv('bsx'), hern: ck('b-hern'), seiz: ck('b-seiz'), surg: ck('b-surg')}; }
@@ -635,8 +656,8 @@ function card(id, label, cls, o){
   if ((o.more && o.more.length) || (o.tiers && o.tiers.length)) h += '<details><summary>More</summary>' + paras(o.more) + tiers(o.tiers) + '</details>';
   return h + '</div>';
 }
-var CL = {mscc: ' bad', noca: ' bad', mets: ' wn', g4: ' bad', g3: ' bad', g2: ' wn', g1: ' wn', g0: '', icp: ' bad', high: ' bad', low: ' wn', none: ' okc', seiz: ' wn', bad: ' bad', wn: ' wn', ok: ' okc', empty: ''};
-var LB = {mscc: 'Emergency', noca: 'Emergency', mets: 'Urgent, not emergency', empty: 'Start', icp: 'Emergency', high: 'Treat now', low: 'Treat', none: 'Observe', seiz: 'Treat', bad: 'Severe', wn: 'Grade', ok: 'Not graded'};
+var CL = {clarify: ' bad', mscc: ' bad', noca: ' bad', mets: ' wn', g4: ' bad', g3: ' bad', g2: ' wn', g1: ' wn', g0: '', icp: ' bad', high: ' bad', low: ' wn', none: ' okc', seiz: ' wn', bad: ' bad', wn: ' wn', ok: ' okc', empty: ''};
+var LB = {clarify: 'Check walking now', mscc: 'Emergency', noca: 'Emergency', mets: 'Urgent, not emergency', empty: 'Start', icp: 'Emergency', high: 'Treat now', low: 'Treat', none: 'Observe', seiz: 'Treat', bad: 'Severe', wn: 'Grade', ok: 'Not graded'};
 
 function sinsHtml(s){
   var r = sinsScore(s);
@@ -653,7 +674,8 @@ function sinsHtml(s){
 }
 
 function render(){
-  var c = cordAssess(readCord());
+  var input = readCord(), c = cordAssess(input);
+  $('walk-change').hidden = input.walk !== 'aid' && input.walk !== 'no';
   $('cord-out').innerHTML = card('cord-answer', LB[c.kind], CL[c.kind], c);
   var s = readSins();
   $('sins-res').innerHTML = sinsHtml(s);
