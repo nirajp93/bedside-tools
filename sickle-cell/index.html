@@ -385,6 +385,9 @@ function assess(i) {
   return {drop, ss, fever, acs, severe, simpleAcs, hypoxSevere, hypoxRA, hyperhem, dhtr, anemia, aplastic, seq, prpLong, lead, p, h};
 }
 
+// ASH 2020, transfusion support, recommendation 4. A post-transfusion
+// fall is a warning sign. It does not establish the mechanism of anemia.
+const HEMOLYSIS_ACTION = 'Call hematology and the blood bank now. Avoid further transfusion unless there is life-threatening anemia with ongoing hemolysis.';
 /* the lead card for each branch: title, actions, why */
 const LEAD = {
   start: {t: 'Enter what is happening', a: [`Choose what is happening and enter the hemoglobin, temperature and SpO2; the plan appears here.`], why: ''},
@@ -402,11 +405,11 @@ const LEAD = {
     `If exchange is delayed and hemoglobin is under 9 g/dL, give a simple transfusion while waiting.` + tg('ASH 2020'),
     `IV cephalosporin plus oral macrolide, oxygen to SpO2 above 95%, incentive spirometry, ICU-level monitoring.` + tg('NHLBI, strong')],
     why: 'Severe ACS (falling hemoglobin, severe hypoxia or invasive support) needs the sickle fraction lowered quickly; exchange does that without raising viscosity.'},
-  hyperhem: {t: 'Hyperhemolysis: stop and call hematology', a: [
-    `Hold further transfusion unless life-threatening; call hematology and the blood bank now.` + tg('ASH 2020, conditional, very low'),
+  hyperhem: {t: 'Suspected hyperhemolysis after transfusion', a: [
+    HEMOLYSIS_ACTION + tg('ASH 2020, conditional, very low'),
     `Immunosuppression: IVIG and high-dose steroids first line, eculizumab second line, per hematology.` + tg('ASH 2020'),
     `Erythropoietin with or without IV iron; if blood is unavoidable, extended-matched cells.` + tg('ASH 2020')],
-    why: 'Hemoglobin below the pre-transfusion level after a transfusion means the patient\'s own red cells are being destroyed with the donor cells; more blood can deepen the anemia.'},
+    why: 'A fall below the pre-transfusion hemoglobin raises concern for hyperhemolysis. Check the hemoglobin trend, HbA fraction and hemolysis markers, and evaluate other causes.'},
   simple: {t: 'Acute chest syndrome: simple transfusion', a: [
     `Simple transfusion, <span class="dose">10 mL/kg red cells</span>, matched for C, E and K; keep the result at 10 g/dL or less.` + tg('NHLBI, weak, low; moderate, low'),
     `IV cephalosporin plus oral macrolide, oxygen to SpO2 above 95%, incentive spirometry.` + tg('NHLBI, strong'),
@@ -417,10 +420,10 @@ const LEAD = {
     `Repeat CBC and oxygen saturation often: transfuse if hemoglobin falls more than 1 g/dL below baseline (HbSS), exchange if it becomes severe.` + tg('NHLBI'),
     `Analgesia that allows deep breaths, without over-sedation.` + tg('Expert practice')],
     why: 'A new infiltrate with fever or chest symptoms is acute chest syndrome: antibiotics, oxygen and spirometry are given in every episode, and transfusion is added by the hemoglobin and the course.'},
-  aplastic: {t: 'Aplastic crisis: transfuse now', a: [
-    `Simple transfusion now, to a safe (not necessarily baseline) hemoglobin.` + tg('NHLBI, consensus'),
+  aplastic: {t: 'Possible aplastic crisis: assess urgently', a: [
+    `If this is an aplastic crisis, transfuse immediately to a safe hemoglobin. Check for a delayed hemolytic reaction after recent transfusion.` + tg('NHLBI, consensus'),
     `Droplet precautions; parvovirus B19 testing.` + tg('NHLBI, consensus')],
-    why: 'Low reticulocytes with a falling hemoglobin: the marrow has paused, often from parvovirus B19, so red cells that live only a short time are not being replaced.'},
+    why: 'Low reticulocytes suggest reduced red cell production. A delayed hemolytic reaction can also cause a low count.'},
   seq: {t: 'Possible splenic sequestration', a: [
     `IV fluids now if hypovolemic.` + tg('NHLBI, strong, low'),
     `Transfuse with a sickle cell expert, cautiously: pooled blood returns from the spleen, so avoid over-transfusion.` + tg('NHLBI, strong, low')],
@@ -601,12 +604,18 @@ const card = o => `<div class="card${o.cls ? ' ' + o.cls : ''}"${o.id ? ` id="${
 /* hero rows: computed from the engine thresholds */
 function heroRows(i, r) {
   const d = r.drop;
+  if (r.hyperhem) return {
+    zone: d == null ? null : d >= ANEMIA_DROP ? 2 : d > ACS_DROP ? 1 : 0,
+    rows: [['What is happening', 'Suspected hyperhemolysis after a recent transfusion.'],
+      ['Why the rule', 'Hemoglobin is reported below its pre-transfusion level. Check for a delayed hemolytic reaction, even with low reticulocytes.'],
+      ['At the bedside', HEMOLYSIS_ACTION]]
+  };
   if (i.hb == null) return {zone: null, rows: [['What is happening', 'Enter today\'s hemoglobin and the patient\'s usual value to place them on the scale.']]};
   if (d == null) return {zone: null, rows: [['What is happening', i.hb < ANEMIA_NOBASE ? `Hemoglobin ${i.hb} with no known baseline: under ${ANEMIA_NOBASE} g/dL, NHLBI treats it as acute anemia and asks why.` : `Hemoglobin ${i.hb}; without the usual value, a fall cannot be measured. Find the baseline in old results or the care plan.`], ['At the bedside', 'The baseline is the patient\'s own steady-state value, not the normal range: in HbSS it is often 6 to 8 g/dL.']]};
   const z = d >= ANEMIA_DROP ? 2 : d > ACS_DROP ? 1 : 0;
   const what = d <= 0 ? `At or above baseline (${i.base}).` : `${d} g/dL below the usual ${i.base}.`;
   const rule = z === 2 ? `A fall of ${ANEMIA_DROP} or more below baseline is acute anemia (NHLBI): look for sequestration, aplastic crisis, a hemolytic reaction, ACS and infection.` : z === 1 ? `More than ${ACS_DROP} below baseline is the NHLBI point for simple transfusion if this is acute chest syndrome in HbSS.` : `Within ${ACS_DROP} g/dL of baseline: hemoglobin alone is not a reason to transfuse.`;
-  let bed = z === 2 ? (i.retic === 'low' ? 'Low reticulocytes: the marrow has paused. Transfuse to a safe level.' : r.h('tx3') ? 'Transfused in the last 3 weeks: blood bank workup for a delayed hemolytic reaction before any more blood.' : 'Send reticulocytes, bilirubin, LDH and type and screen; ask about any transfusion in the last 3 weeks.') : z === 1 ? (r.acs ? (r.hyperhem ? 'Hyperhemolysis suspected: hold transfusion unless life-threatening; see the plan.' : r.severe ? 'Severe acute chest syndrome: exchange, not a simple top-up; see the plan.' : !r.ss ? 'With acute chest syndrome in HbSC, HbSβ+ or unknown genotype: decide on transfusion with a sickle cell expert.' : i.base >= ACS_BASE_HIGH ? 'With acute chest syndrome and a baseline of 9 or more: a simple transfusion may not be needed; weigh the ceiling.' : 'With acute chest syndrome in HbSS: transfuse 10 mL/kg matched red cells.') : 'Without acute chest syndrome: repeat the count and watch the trend.') : 'Treat the pain and watch the lungs; no transfusion for an uncomplicated crisis.';
+  let bed = z === 2 ? (r.h('tx3') ? 'Transfused in the last 3 weeks: blood bank workup for a delayed hemolytic reaction before any more blood.' : i.retic === 'low' ? 'Assess urgently for an aplastic crisis and other causes of acute anemia.' : 'Send reticulocytes, bilirubin, LDH and type and screen; ask about any transfusion in the last 3 weeks.') : z === 1 ? (r.acs ? (r.severe ? 'Severe acute chest syndrome: exchange, not a simple top-up; see the plan.' : !r.ss ? 'With acute chest syndrome in HbSC, HbSβ+ or unknown genotype: decide on transfusion with a sickle cell expert.' : i.base >= ACS_BASE_HIGH ? 'With acute chest syndrome and a baseline of 9 or more: a simple transfusion may not be needed; weigh the ceiling.' : 'With acute chest syndrome in HbSS: transfuse 10 mL/kg matched red cells.') : 'Without acute chest syndrome: repeat the count and watch the trend.') : 'Treat the pain and watch the lungs; no transfusion for an uncomplicated crisis.';
   if (i.hb >= HB_CEIL && r.ss) bed += ` Already at ${i.hb}: simple transfusion would pass the ${HB_CEIL} ceiling; ask about exchange.`;
   if (i.gt === 'sc' && i.base >= ACS_BASE_HIGH) bed += ' HbSC with a high baseline: little room for simple transfusion.';
   return {zone: z, rows: [['What is happening', what], ['Why the rule', rule], ['At the bedside', bed]]};
@@ -626,7 +635,7 @@ function render() {
   if (r.hypoxRA) g.push(`<div class="guard bad"><b>SpO2 ${i.spo2}% on room air.</b> Start oxygen now. If it stays under ${SPO2_SEVERE}% on oxygen with acute chest syndrome, that is the exchange trigger.${tg('NHLBI')}</div>`);
   else if (i.spo2 != null && i.spo2 < SPO2_O2 && i.o2 !== 'o2') g.push(`<div class="guard"><b>SpO2 ${i.spo2}% on room air:</b> give oxygen (target above ${SPO2_O2}% in acute chest syndrome).${tg('NHLBI')}</div>`);
   if (r.h('ab')) g.push(`<div class="guard bad"><b>Known red cell antibodies.</b> Tell the blood bank before any transfusion; finding compatible blood can take longer. With multiple antibodies or a past delayed hemolytic reaction or hyperhemolysis, the risks of transfusion before planned surgery may outweigh the benefit.${tg('ASH 2020')}</div>`);
-  if (r.hyperhem && r.lead !== 'hyperhem') g.push(`<div class="guard bad"><b>Hyperhemolysis suspected</b> (hemoglobin below the pre-transfusion level after a recent transfusion). More blood can deepen the anemia: avoid further transfusion unless the anemia is life-threatening; if unavoidable, decide with hematology and the blood bank and use extended-matched cells. IVIG and high-dose steroids first line.${tg('ASH 2020, conditional, very low')}</div>`);
+  if (r.hyperhem && r.lead !== 'hyperhem') g.push(`<div class="guard bad"><b>Hyperhemolysis suspected</b> (hemoglobin below the pre-transfusion level after a recent transfusion). ${HEMOLYSIS_ACTION} If transfusion is unavoidable, discuss extended matching. IVIG and high-dose steroids first line.${tg('ASH 2020, conditional, very low')}</div>`);
   if (r.dhtr && !r.hyperhem && r.lead !== 'hyperhem') g.push(`<div class="guard"><b>Transfused in the last 3 weeks.</b> New anemia, pain or jaundice: ask the blood bank to look for a delayed hemolytic reaction.${tg('NHLBI, strong, moderate')}</div>`);
   if (g.length) h += `<div style="display:grid;gap:10px;margin:0 0 14px">${g.join('')}</div>`;
   // lead
@@ -660,7 +669,7 @@ function render() {
   // transfusion safety whenever transfusion is on the table
   if (['stroke', 'msof', 'exchange', 'simple', 'aplastic', 'seq'].includes(r.lead) || r.h('surg')) h += card({id: 'blood', label: 'Before any transfusion', head: 'C, E and K matched; tell the blood bank the diagnosis', body: `<ul class="plain"><li>Red cells matched for Rh (C, E or C/c, E/e) and K.${tg('ASH 2020, strong, moderate')}</li><li>Extended red cell antigen profile once, in the record; ask about antibodies found at other hospitals.${tg('ASH 2020, conditional, very low; expert practice')}</li>${r.hyperhem ? `<li>Hyperhemolysis suspected: no routine transfusion; hematology and the blood bank decide.${tg('ASH 2020')}</li>` : r.ss ? `<li>Simple transfusion to 10 g/dL or less.${tg('NHLBI, moderate, low')}</li>` : `<li>HbSC or unknown genotype: hemoglobin limits with a sickle cell expert.${tg('NHLBI')}</li>`}</ul>`, why: 'Alloimmunization is common in sickle cell disease and makes the next transfusion dangerous; matching for C, E and K reduces it.', chips: chip('tx', r.lead === 'simple' ? 'simple' : 'exch', 'Simple or exchange')});
   // surgery
-  if (r.h('surg')) h += card({id: 'preop', label: 'Planned surgery', head: 'Transfuse before surgery to Hb above 9', body: `<p>General anesthesia over 1 h: simple transfusion if hemoglobin is under 9 g/dL, keeping it at 11 or less; exchange if already above 9–10 g/dL, or for neurosurgery or cardiac surgery.${tg('ASH 2020, conditional, very low')}</p><p class="muted">NHLBI 2014 said transfuse to 10 g/dL (strong, moderate); ASH 2020 is newer and is used here.</p>`, why: 'In the TAPS trial, no preoperative transfusion led to more complications (39% vs 15%), mostly acute chest syndrome.'});
+  if (r.h('surg') && !r.hyperhem) h += card({id: 'preop', label: 'Planned surgery', head: 'Transfuse before surgery to Hb above 9', body: `<p>General anesthesia over 1 h: simple transfusion if hemoglobin is under 9 g/dL, keeping it at 11 or less; exchange if already above 9–10 g/dL, or for neurosurgery or cardiac surgery.${tg('ASH 2020, conditional, very low')}</p><p class="muted">NHLBI 2014 said transfuse to 10 g/dL (strong, moderate); ASH 2020 is newer and is used here.</p>`, why: 'In the TAPS trial, no preoperative transfusion led to more complications (39% vs 15%), mostly acute chest syndrome.'});
   // priapism alongside
   if (r.prpLong && r.lead !== 'priapism') h += card({id: 'prp', label: 'Priapism', head: `${i.prh} h: hydration, analgesia, urology`, body: `<p>No transfusion.${tg('NHLBI')}</p>`, why: 'NHLBI\'s threshold for treating priapism is 4 hours.'});
   // always: hydroxyurea and the lungs
