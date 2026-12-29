@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en" data-ds="2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renal drug dosing · bedside.tools</title>
+<meta name="description" content="Which kidney number a drug label means, which body weight to use in Cockcroft-Gault, eGFR with and without body size, and the FDA label dose for common inpatient drugs.">
+<script src="/theme.js"></script>
+<style>
+:root{--bg:#F6F8F8;--card:#FFFFFF;--ink:#13191B;--muted:#505A5D;--line:#DCE2E3;--accent:#00708A;--warn:#9A3B00;--warnbg:#FFF6EC}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:var(--fs-base);line-height:1.5}
+.mono{font-family:var(--mono)}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+a{color:var(--accent)}
+.back{font-size:var(--fs-ui);text-decoration:none;display:inline-block;min-height:44px;line-height:44px}
+h1{font-size:var(--fs-2xl);margin:4px 0 4px;letter-spacing:-.01em}
+.purpose{color:var(--muted);margin:0 0 20px;font-size:var(--fs-lg)}
+.tabs{position:sticky;top:var(--bt-bar,0px);z-index:6;background:var(--bg);display:flex;gap:6px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.tab{flex:1;min-width:0;min-height:44px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;border-radius:0;padding:0 4px;font:inherit;font-size:var(--fs-md);font-weight:500;color:var(--muted);cursor:pointer}
+.tab[aria-selected="true"]{border-bottom-color:var(--ink);color:var(--ink);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:16px;margin-bottom:14px}
+.label{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.field{display:flex;flex-direction:column;justify-content:flex-end}
+.field label{display:block;font-size:var(--fs-sm);color:var(--muted);margin-bottom:4px}
+.field input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:var(--r-ctl);padding:8px 10px;font:inherit;font-family:var(--mono);background:var(--card);color:var(--ink)}
+.field small{color:var(--muted);font-size:var(--fs-sm);min-height:1.2em}
+.field input:focus,.tab:focus-visible,.chk:focus-within,button:focus-visible,summary:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;border:1px solid var(--line);border-radius:var(--r-ctl);padding:6px 10px;font-size:var(--fs-ui);cursor:pointer;margin-top:12px}
+.chk input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.card h2{font-size:var(--fs-lg);margin:0 0 2px}
+.card h3{font-size:var(--fs-lg);margin:0 0 4px}
+.head{font-family:var(--mono);font-size:var(--fs-md);font-weight:600;margin:8px 0 2px;overflow-wrap:anywhere}
+.head.bad{color:var(--bad)}
+.sub{font-size:var(--fs-ui);color:var(--muted);margin:0}
+.ansl{margin:8px 0 0;padding:0;list-style:none}
+.ansl li{padding:6px 0;border-top:1px solid var(--line);font-size:var(--fs-md)}
+.ansl li:first-child{border-top:0}
+.ansl b{font-family:var(--mono);font-weight:600}
+.ansl li.bad b{color:var(--bad)}
+.tier{display:inline-block;font-family:var(--mono);font-size:var(--fs-xs);border:1px solid var(--line);border-radius:var(--r-pill);padding:2px 8px;color:var(--muted);margin:6px 6px 0 0}
+details.more{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
+.whyline{margin:10px 0 0;font-size:var(--fs-ui);color:var(--muted)}
+.whyline b{color:var(--ink);font-weight:600}
+summary{cursor:pointer;color:var(--accent);font-weight:600;min-height:44px;line-height:44px}
+details p{margin:0 0 8px;font-size:var(--fs-md)}
+.empty{color:var(--muted)}
+.btn{min-height:44px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:var(--r-ctl);padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.note{font-size:var(--fs-ui);color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:var(--fs-ui)}
+th,td{text-align:left;padding:6px 6px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:500}
+tr.on td{background:var(--accent-bg);font-weight:600}
+td.mono{font-family:var(--mono);font-size:var(--fs-sm)}
+.tw{overflow-x:auto}
+footer{margin-top:28px;font-size:var(--fs-sm);color:var(--muted)}
+footer p{margin:0 0 8px}
+.panel{display:none}.panel.on{display:block}
+.fig{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
+.fig text{font-family:var(--mono);font-size:var(--fs-xs);fill:var(--ink)}
+.fig text.mu{fill:var(--muted)}
+.fig text.b{font-weight:700}
+.states{display:flex;gap:6px;overflow-x:auto;margin:10px -16px;padding:2px 16px 6px;scrollbar-width:none}
+.states::-webkit-scrollbar{display:none}
+.states.wrapit{flex-wrap:wrap;overflow:visible;margin:10px 0 0;padding:0}
+.sbtn{flex:none;min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-ui);cursor:pointer;white-space:nowrap}
+.sbtn[aria-pressed="true"]{border-color:var(--ink);font-weight:600}
+.line1{font-size:var(--fs-md);margin:10px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--fill);color:var(--ink);font:inherit;font-size:var(--fs-ui);cursor:pointer}
+.chip svg{flex:none;color:var(--accent)}
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:90vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:8px 16px 24px;max-width:560px;margin:0 auto}
+.sheethead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sheethead h2{font-size:var(--fs-lg);margin:0}
+.xbtn{min-height:44px;min-width:44px;border:0;background:transparent;color:var(--accent);font:inherit;font-weight:600;cursor:pointer}
+.pills{position:sticky;top:calc(var(--bt-bar,0px) + 45px);z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;margin:0 -16px 12px;padding:8px 16px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--card);color:var(--muted);font:inherit;font-size:var(--fs-ui);cursor:pointer;white-space:nowrap}
+.pill[aria-current="true"]{border-color:var(--ink);color:var(--ink);font-weight:600}
+.chap{scroll-margin-top:120px}
+.chap h2{font-family:var(--serif);font-size:var(--fs-xl)}
+.chap .lead{font-family:var(--serif);font-size:var(--fs-base);line-height:1.6;margin:6px 0 0}
+.cap{font-family:var(--serif);font-size:var(--fs-base);line-height:1.6;margin:8px 0 0}
+.cap b{font-family:var(--sans)}
+.cause{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:var(--fs-md)}
+.cause small{color:var(--muted);font-size:var(--fs-sm);text-align:right;flex:0 1 58%}
+.cause.out>span{color:var(--muted);text-decoration:line-through}
+.cause.less>span{color:var(--muted)}
+.cause.fav>span{font-weight:700}
+.cause.fav>span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px}
+.big{display:flex;align-items:baseline;gap:8px;margin:0}
+.big .num{font-family:var(--mono);font-size:var(--fs-num);font-weight:700}
+.big .unit{font-family:var(--mono);font-size:var(--fs-ui);color:var(--muted)}
+.wrow{display:flex;gap:12px;align-items:center}
+.wrow input[type=range]{flex:1;min-height:44px;accent-color:var(--accent);margin:0}
+.wrow input:not([type]),.wrow input[inputmode]{width:96px;flex:none}
+.zone{font-family:var(--mono);font-size:var(--fs-ui);margin:10px 0 0}
+.dp{margin-top:10px;border-top:1px solid var(--line)}
+.dp>div{padding:8px 0;border-bottom:1px solid var(--line)}
+.dp .dl{display:block;font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.dp p{margin:0;font-size:var(--fs-md)}
+.grp{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:22px 0 8px;scroll-margin-top:110px}
+.drug{scroll-margin-top:110px}
+.val{font-family:var(--mono);font-size:var(--fs-sm);color:var(--muted);margin:0}
+.est td:last-child{font-family:var(--mono);text-align:right;white-space:nowrap}
+.est tr.pick td{font-weight:700}
+.tline{position:relative;padding-left:22px}
+.tline:before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.tline .trial{position:relative}
+.tline .trial:before{content:"";position:absolute;left:-21px;top:22px;width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid var(--muted)}
+.deeper{margin-top:14px;border-top:1px solid var(--line)}
+.deeper>summary{min-height:44px;display:flex;align-items:center;gap:8px;color:var(--accent);font-weight:600;font-size:var(--fs-md);cursor:pointer;list-style:none}
+.deeper>summary::-webkit-details-marker{display:none}
+.deeper>summary::before{content:"+";font-family:var(--mono);font-size:var(--fs-lg);line-height:1;width:14px;text-align:center}
+.deeper[open]>summary::before{content:"\2212"}
+.deeper .dpx{border:1px solid var(--line);border-radius:var(--r-ctl);padding:2px 12px;background:var(--card);text-align:left}
+.deeper .dpx>div{padding:10px 0;border-top:1px solid var(--line)}
+.deeper .dpx>div:first-child{border-top:0}
+.deeper .dl{display:block;font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;margin:0 0 3px}
+.deeper p{font-family:var(--serif);font-size:var(--fs-base);line-height:1.6;color:var(--ink);margin:0 0 4px}
+.case h2{font-size:var(--fs-lg)}
+.plate{margin-top:12px;border:1px solid var(--line);border-radius:var(--r-ctl);padding:6px;background:var(--card)}
+.plate img{display:block;width:100%;height:auto;border-radius:var(--r-sm)}
+.credit{display:block;font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted);text-align:right;margin:4px 2px 0}
+.ans{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+@media (min-width:900px){
+  .wrap{max-width:1040px}
+  #ex-zone{display:grid;grid-template-columns:420px minmax(0,1fr);gap:20px;align-items:start}
+  #p-drugs .dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+  #p-drugs .dgrid .card{margin-bottom:0}
+  #p-drugs .dgrid .grp{grid-column:1/-1;margin-bottom:0}
+  #p-learn,#p-prac{max-width:720px;margin:0 auto}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="/">← bedside.tools</a>
+<h1>Renal drug dosing</h1>
+<p class="purpose">Which kidney number the label means, which weight to put in Cockcroft-Gault, and the label dose for common inpatient drugs.</p>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" id="t-est" aria-selected="true" aria-controls="p-est">Estimate</button>
+  <button class="tab" role="tab" id="t-drugs" aria-selected="false" aria-controls="p-drugs">Drugs</button>
+  <button class="tab" role="tab" id="t-learn" aria-selected="false" aria-controls="p-learn">Learn</button>
+  <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
+</div>
+
+<div class="panel on" id="p-est" role="tabpanel" aria-labelledby="t-est">
+ <div id="ex-zone" data-example="Woman of 82, 160 cm, 58 kg, creatinine 1.1 mg/dL and steady, not on dialysis.">
+  <div>
+  <div class="card" id="hero">
+    <p class="label">Kidney function for dosing</p>
+    <p class="big"><span class="num" id="h-num">—</span><span class="unit">mL/min</span></p>
+    <p class="sub" id="h-what">Enter the patient below.</p>
+    <svg class="fig" id="ruler" viewBox="0 0 360 150" role="img" aria-label="Kidney function estimates on one scale"></svg>
+    <div class="field" id="weight" style="margin-top:8px">
+      <label for="wt">Weight (kg): slide to see how the weight changes the estimate</label>
+      <div class="wrow"><input type="range" id="wtr" min="30" max="200" step="1" value="70" aria-label="Weight in kg"><input id="wt" data-ex="58" inputmode="decimal" autocomplete="off" aria-label="Weight in kg, typed"></div>
+    </div>
+    <p class="zone" id="h-zone"></p>
+    <div class="dp" id="h-rows"></div>
+  </div>
+  <div class="card" id="patient" data-lab-import>
+    <p class="label">Your patient</p>
+    <div class="states wrapit" id="sexseg" role="group" aria-label="Sex">
+      <button class="sbtn" type="button" data-v="f" aria-pressed="false" data-ex-tap>Female</button>
+      <button class="sbtn" type="button" data-v="m" aria-pressed="false">Male</button>
+    </div>
+    <div class="grid">
+      <div class="field"><label for="age">Age (years)</label><input id="age" data-ex="82" inputmode="numeric" autocomplete="off"><small></small></div>
+      <div class="field"><label for="ht">Height (cm)</label><input id="ht" data-ex="160" inputmode="decimal" autocomplete="off"><small id="ht-ft"></small></div>
+      <div class="field"><label for="scr">Creatinine (mg/dL)</label><input id="scr" data-lab="cr" data-ex="1.1" inputmode="decimal" autocomplete="off"><small></small></div>
+      <div class="field"><label for="cys">Cystatin C (mg/L), if sent</label><input id="cys" inputmode="decimal" autocomplete="off"><small></small></div>
+    </div>
+    <p class="label" style="margin:14px 0 0">Dialysis</p>
+    <div class="states wrapit" id="dialseg" role="group" aria-label="Dialysis">
+      <button class="sbtn" type="button" data-v="none" aria-pressed="true">None</button>
+      <button class="sbtn" type="button" data-v="hd" aria-pressed="false">Hemodialysis</button>
+      <button class="sbtn" type="button" data-v="pd" aria-pressed="false">Peritoneal</button>
+      <button class="sbtn" type="button" data-v="crrt" aria-pressed="false">CRRT</button>
+    </div>
+    <label class="chk" id="steady"><input type="checkbox" id="unst"> Creatinine is changing: rising or falling over days</label>
+  </div>
+  </div>
+  <div><div id="out" data-ex-out></div></div>
+ </div>
+  <div class="card" id="trust">
+    <p class="label">Which number to trust</p>
+    <h2>Pick the estimate that fits</h2>
+    <p class="sub">Tap what applies to this patient. Estimates that no longer fit fade, each with its reason.</p>
+    <div class="states" id="trust-feats" role="group" aria-label="Patient situations"></div>
+    <div id="trust-opts"></div>
+    <p class="line1" id="trust-next"></p>
+  </div>
+</div>
+
+<div class="panel" id="p-drugs" role="tabpanel" aria-labelledby="t-drugs">
+  <div class="card" id="drug-top">
+    <p class="label">Your patient</p>
+    <p class="line1" id="drug-sum" style="margin:0"></p>
+    <p class="note" style="margin:8px 0 0">Each card uses the measure its FDA label uses and gives the label's dose for this patient's band. Doses are the label's; your pharmacist and institution may round or choose differently. Vancomycin is dosed by levels, not by these bands.</p>
+  </div>
+  <div class="dgrid" id="druglist"></div>
+</div>
+
+<div class="panel" id="p-learn" role="tabpanel" aria-labelledby="t-learn">
+  <div class="pills" id="pills"></div>
+  <div class="card chap" id="learn-muscle" data-pill="Muscle"><p class="label">1 · The marker</p><h2>Creatinine comes from muscle</h2><p class="lead">The blood level reflects how much muscle makes as well as how much the kidney clears.</p><div class="plate" id="plate-creatinine"><img src="/media/renal-dosing/creatinine-path.webp" alt="Two panels. Left: a skeletal muscle releasing small molecules of creatinine into a neighbouring blood vessel. Right: a nephron, where creatinine passes from the glomerular capillaries into Bowman's capsule, a little more is secreted from a nearby capillary into the tubule, and it flows down the tubule to the urine." width="1000" height="562" loading="lazy"><span class="credit">Created with BioRender.com</span></div><p class="cap">Figure 1. Creatinine is made in muscle and leaves in urine, mostly by filtration, with a smaller share secreted by the tubule. Pick a body to see what that means for the blood level.</p><div data-figure="muscle"></div></div>
+  <div class="card chap" id="learn-numbers" data-pill="Three numbers"><p class="label">2 · The estimates</p><h2>Three numbers, one kidney</h2><p class="lead">Cockcroft-Gault gives mL/min for this body. eGFR is reported per 1.73 m² of body surface; multiply by BSA ÷ 1.73 to get mL/min for this body.</p><div data-figure="numbers"></div></div>
+  <div class="card chap" id="learn-weight" data-pill="Which weight"><p class="label">3 · The weight</p><h2>Which weight goes in Cockcroft-Gault</h2><p class="lead">Fat makes little creatinine, so putting all of an obese patient's weight in the formula overstates clearance.</p><div data-figure="weight"></div></div>
+  <div class="card chap" id="learn-steady" data-pill="Not steady"><p class="label">4 · The trap</p><h2>Creatinine lags the kidney</h2><p class="lead">Every equation assumes creatinine is steady. When filtration changes, creatinine takes days to catch up.</p><div data-figure="steady"></div></div>
+  <div class="card chap" id="learn-dialysis" data-pill="Dialysis"><p class="label">5 · Dialysis</p><h2>Some drugs leave with the dialysate</h2><p class="lead">For many drugs dialysis removes, the label adds a dose, or times the dose, after each session; some labels give no dialysis dose at all.</p><div data-figure="dialysis"></div></div>
+  <div class="card chap" id="studies" data-pill="Studies"><p class="label">6 · Evidence</p><h2>The studies behind the numbers</h2><div class="tline" id="studybox"></div><div class="row"><button class="btn" type="button" id="go-prac">Try the practice cases</button></div></div>
+</div>
+
+<div class="panel" id="p-prac" role="tabpanel" aria-labelledby="t-prac">
+  <div id="practice"></div>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t" hidden>
+  <div class="sheethead"><h2 id="sheet-t"></h2><button class="xbtn" type="button" id="sheet-x">Close</button></div>
+  <div id="sheet-b"></div>
+</div>
+
+<footer>
+  <p><strong>For education only. Not a substitute for clinical judgment.</strong> For adults (18 and over). Doses are summarised from current FDA prescribing information; a label may differ by product and formulation, and formularies, rounding and order sets vary, so adjust to your institution and check with your pharmacist. No estimate replaces drug levels where they exist.</p>
+  <p>Learn figures marked so were created with BioRender.com.</p>
+  <p>Privacy: everything runs in your browser. Nothing you enter is sent anywhere or stored, and there are no analytics. Do not enter names, record numbers, or dates of birth.</p>
+  <p class="mono">Last reviewed: 2026-12-22</p>
+  <p><strong>Sources:</strong> Equations: Cockcroft DW, Gault MH, Nephron 1976;16:31 (doi:10.1159/000180580) · Inker LA et al., CKD-EPI 2021 creatinine and cystatin C equations without race, N Engl J Med 2021;385:1737 (doi:10.1056/NEJMoa2102953) · Delgado C et al., NKF-ASN Task Force, J Am Soc Nephrol 2021;32:2994 (doi:10.1681/ASN.2021070988) · Mosteller RD, N Engl J Med 1987;317:1098 (body surface area) · Pai MP, Paloucek FP, Ann Pharmacother 2000;34:1066, for the Devine 1974 ideal weight · Traynor AM et al., Antimicrob Agents Chemother 1995;39:545 (adjusted weight).</p>
+  <p>Which weight: Winter MA et al., Pharmacotherapy 2012;32:604 (doi:10.1002/j.1875-9114.2012.01098.x), one cohort of 3678 adults with 24-hour urine collections; evidence tier: single observational study. Using actual weight when it is below ideal weight is this tool's convention.</p>
+  <p>Guidance: KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of CKD, Kidney Int 2024;105(4S):S117 (practice points 4.2.1 to 4.2.5 are ungraded; recommendation 1.2.2.1 on creatinine–cystatin C is grade 1C) · FDA, Pharmacokinetics in Patients with Impaired Renal Function, guidance for industry, March 2024 (function categories on the scale).</p>
+  <p>FDA labels (tier: FDA label), revision dates as read on 2026-12-22: Lovenox 5/2025 · Eliquis 4/2025 · Xarelto 3/2026 · Pradaxa capsules 6/2025 · metformin tablets (generic, 2024 to 2026 revisions) · Januvia 7/2026 · Neurontin 4/2025 · Lyrica 11/2026 · Keppra tablets and oral solution 8/2023 · famotidine tablets 3/2025 · Maxipime 8/2021 · Zosyn 5/2026 · Merrem 5/2025 · Levaquin 10/2018 · Bactrim injection 2/2025 · acyclovir sodium injection 2025 · baclofen tablets 7/2026.</p>
+</footer>
+</div>
+
+<script id="engine">
+/* Pure engine. No DOM access. Units: age years; height cm; weight kg; creatinine mg/dL; cystatin C mg/L; results mL/min or mL/min/1.73 m2. */
+function num(v){ return v == null || v === '' || isNaN(v) ? null : +v; }
+function est(i){
+  var age = num(i.age), ht = num(i.ht), wt = num(i.wt), scr = num(i.scr), cys = num(i.cys), sex = i.sex;
+  var miss = [];
+  if (!sex) miss.push('sex');
+  if (age == null) miss.push('age'); if (ht == null) miss.push('height'); if (wt == null) miss.push('weight'); if (scr == null) miss.push('creatinine');
+  var bad = [];
+  if (age != null && (age < 18 || age > 110)) bad.push('age 18 to 110');
+  if (ht != null && (ht < 120 || ht > 230)) bad.push('height 120 to 230 cm');
+  if (wt != null && (wt < 25 || wt > 300)) bad.push('weight 25 to 300 kg');
+  if (scr != null && (scr < 0.1 || scr > 20)) bad.push('creatinine 0.1 to 20 mg/dL');
+  if (cys != null && (cys < 0.2 || cys > 10)) { bad.push('cystatin C 0.2 to 10 mg/L'); }
+  var e = {ok: !miss.length && !bad.length, miss: miss, bad: bad, dial: i.dial || 'none', unst: !!i.unst, age: age, sex: sex, ht: ht, wt: wt, scr: scr, cys: cys};
+  if (!e.ok) return e;
+  var f = sex === 'f';
+  e.bmi = wt / Math.pow(ht / 100, 2);
+  e.inch = ht / 2.54;
+  e.ibw = (f ? 45.5 : 50) + 2.3 * Math.max(0, e.inch - 60);
+  e.adj = e.ibw + 0.4 * (wt - e.ibw);
+  function cg(w){ return (140 - age) * w / (72 * scr) * (f ? 0.85 : 1); }
+  e.cg = {act: cg(wt), ibw: cg(e.ibw), adj: cg(e.adj)};
+  // Weight for Cockcroft-Gault: Winter 2012 classes; actual weight when it is below ideal weight (tool convention).
+  e.cls = e.bmi < 18.5 ? 'under' : e.bmi < 25 ? 'normal' : 'over';
+  e.pick = e.cls === 'under' ? 'act' : e.cls === 'normal' ? (wt < e.ibw ? 'act' : 'ibw') : (wt < e.ibw ? 'act' : 'adj');
+  e.cgPick = e.cg[e.pick];
+  e.bsa = Math.sqrt(ht * wt / 3600);
+  var k = f ? 0.7 : 0.9, r = scr / k;
+  e.egfr = 142 * Math.pow(Math.min(r, 1), f ? -0.241 : -0.302) * Math.pow(Math.max(r, 1), -1.2) * Math.pow(0.9938, age) * (f ? 1.012 : 1);
+  e.egfrNI = e.egfr * e.bsa / 1.73;
+  if (cys != null){
+    var rc = cys / 0.8;
+    e.egfrcc = 135 * Math.pow(Math.min(r, 1), f ? -0.219 : -0.144) * Math.pow(Math.max(r, 1), -0.544) * Math.pow(Math.min(rc, 1), -0.323) * Math.pow(Math.max(rc, 1), -0.778) * Math.pow(0.9961, age) * (f ? 0.963 : 1);
+    e.egfrccNI = e.egfrcc * e.bsa / 1.73;
+  }
+  e.cg173 = e.cg.act * 1.73 / e.bsa; // label formula: weight in Cockcroft-Gault, then scaled to 1.73 m2 by BSA
+  return e;
+}
+var WNAME = {act: 'actual weight', ibw: 'ideal weight', adj: 'adjusted weight'};
+var MEAS = {
+  cg: {n: 'CrCl', u: 'mL/min', d: function(e){ return 'Cockcroft-Gault, ' + WNAME[e.pick]; }, v: function(e){ return e.cgPick; }},
+  cgact: {n: 'CrCl', u: 'mL/min', d: function(){ return 'Cockcroft-Gault, actual weight (the label says so)'; }, v: function(e){ return e.cg.act; }},
+  cg173: {n: 'CrCl', u: 'mL/min/1.73 m²', d: function(){ return 'Cockcroft-Gault, actual weight, per 1.73 m²'; }, v: function(e){ return e.cg173; }},
+  egfr: {n: 'eGFR', u: 'mL/min/1.73 m²', d: function(){ return 'CKD-EPI 2021, per 1.73 m², as labs report it'; }, v: function(e){ return e.egfr; }}
+};
+// Band edges: [value, '>' or '>='] for each row but the last, top row first.
+function bandOf(th, v){ v = Math.round(v); for (var n = 0; n < th.length; n++){ var t = th[n]; if (t[1] === '>' ? v > t[0] : v >= t[0]) return n; } return th.length; }
+var DRUGS = [
+ {id:'enoxaparin', n:'Enoxaparin', g:'anticoag', m:'cg', th:[[30,'>=']], cols:['CrCl','Prophylaxis','Treatment'],
+  rows:[['30 or more','40 mg daily (medical patients, abdominal surgery); hip or knee replacement 30 mg every 12 h','1 mg/kg every 12 h; inpatients may instead have 1.5 mg/kg daily'],['Below 30','30 mg daily','1 mg/kg daily']],
+  extra:['CrCl 30 to 50: no dose change, but watch closely for bleeding.','Acute coronary syndromes below 30 have their own rows in the label.'],
+  hd:'The label gives no dose for dialysis; exposure was about twice normal on hemodialysis.', pd:null,
+  why:'Enoxaparin is cleared by the kidney; below 30 mL/min exposure and bleeding rise, so the label cuts the dose.', src:'Lovenox label 5/2025, section 2.3, 8.7 and 12.3'},
+ {id:'apixaban', n:'Apixaban', g:'anticoag', m:'apix',
+  hd:'Label 8.6: on intermittent hemodialysis the usual dose (section 2.1 criteria) gives levels like those in the atrial fibrillation trial; whether outcomes match is unknown.', pd:null,
+  why:'Apixaban is cleared only partly by the kidney, so the label uses creatinine as one of three criteria rather than a clearance band.', src:'Eliquis label 4/2025, sections 2.1 and 8.6'},
+ {id:'rivaroxaban', n:'Rivaroxaban', g:'anticoag', m:'cgact', th:[[50,'>'],[30,'>='],[15,'>=']], cols:['CrCl','Atrial fibrillation','VTE treatment and prophylaxis'],
+  rows:[['Above 50','20 mg daily with the evening meal','Usual dose'],['30 to 50','15 mg daily with the evening meal','Usual dose'],['15 to 29','15 mg daily with the evening meal (below 30 not studied; similar exposure expected)','Usual dose; limited data, watch closely for bleeding'],['Below 15','15 mg daily with the evening meal (below 30 not studied; see dialysis)','Avoid (no clinical data below 15)']],
+  hd:'Atrial fibrillation on hemodialysis: 15 mg daily gives levels like those in the trial; outcomes unknown. VTE indications: avoid (CrCl below 15).', pd:null,
+  why:'The label measures CrCl with actual body weight, unlike most labels, and cuts the atrial fibrillation dose at 50.', src:'Xarelto label 3/2026, section 2 and 8.6'},
+ {id:'dabigatran', n:'Dabigatran', g:'anticoag', m:'cg', th:[[30,'>'],[15,'>=']], cols:['CrCl','Atrial fibrillation','VTE treatment, hip prophylaxis'],
+  rows:[['Above 30','150 mg twice daily','Usual dose'],['15 to 30','75 mg twice daily','No dose recommendation can be given'],['Below 15','No dose recommendation can be given','No dose recommendation can be given']],
+  extra:['P-gp inhibitors: in atrial fibrillation at CrCl 30 to 50, 75 mg twice daily with dronedarone or systemic ketoconazole; at 15 to 30, avoid P-gp inhibitors. For VTE, avoid P-gp inhibitors below 50.'],
+  hd:'No dose recommendation can be given on dialysis.', pd:'No dose recommendation can be given on dialysis.',
+  why:'Dabigatran is cleared mostly by the kidney, so the label stops giving doses at the low end.', src:'Pradaxa capsules label 6/2025, sections 2.2 and 5.5'},
+ {id:'metformin', n:'Metformin', g:'dm', m:'egfr', th:[[45,'>='],[30,'>=']], cols:['eGFR','Label'],
+  rows:[['45 or more','Usual dose'],['30 to 44','Do not start. Already taking it: weigh benefit and risk of continuing'],['Below 30','Contraindicated: stop']],
+  extra:['Iodinated contrast: stop at or before the study if eGFR is 30 to 60 (also with liver disease, alcohol use, heart failure, or intra-arterial contrast); recheck eGFR 48 h later and restart if stable.'],
+  hd:'eGFR below 30 is a contraindication; the label does not name dialysis separately.', pd:'eGFR below 30 is a contraindication; the label does not name dialysis separately.',
+  why:'Metformin accumulates when the kidney fails and raises the risk of lactic acidosis; the label is written in eGFR as labs report it.', src:'Metformin tablets label (generic), sections 2.3, 2.4, 4'},
+ {id:'sitagliptin', n:'Sitagliptin', g:'dm', m:'egfr', th:[[45,'>='],[30,'>=']], cols:['eGFR','Dose'],
+  rows:[['45 or more','100 mg daily'],['30 to 44','50 mg daily'],['Below 30','25 mg daily']],
+  hd:'25 mg daily, any time relative to dialysis.', pd:'25 mg daily.',
+  why:'Sitagliptin is cleared by the kidney, so the dose steps down with eGFR; it never becomes contraindicated.', src:'Januvia label 7/2026, section 2.2'},
+ {id:'gabapentin', n:'Gabapentin', g:'neuro', m:'cg', th:[[60,'>='],[30,'>'],[15,'>'],[15,'>=']], cols:['CrCl','Total daily dose'],
+  rows:[['60 or more','900 to 3600 mg/day in 3 doses'],['Above 30 to 59','400 to 1400 mg/day in 2 doses'],['Above 15 to 29 (30 placed here)','200 to 700 mg once daily'],['15','100 to 300 mg once daily'],['Below 15','Reduce in proportion to CrCl (7.5 mL/min gets half the dose for 15)']],
+  extra:['The label leaves 30 and 59 to 60 unassigned; this tool puts 30 in the lower band.'],
+  hd:'Maintenance dose by the CrCl estimate above, plus a supplement after each 4 h of hemodialysis: 125 to 350 mg, matched to the maintenance dose.', pd:null,
+  why:'Gabapentin leaves the body unchanged in urine, so the dose falls in step with clearance; too much causes sedation and falls.', src:'Neurontin label 4/2025, section 2.3, Table 1'},
+ {id:'pregabalin', n:'Pregabalin', g:'neuro', m:'cg', th:[[60,'>='],[30,'>='],[15,'>=']], cols:['CrCl','Total daily dose'],
+  rows:[['60 or more','150 to 600 mg/day in 2 or 3 doses'],['30 to 59','75 to 300 mg/day in 2 or 3 doses'],['15 to 29','25 to 150 mg/day in 1 or 2 doses'],['Below 15','25 to 75 mg once daily']],
+  extra:['The label lists 30 and 60 in two bands each; this tool puts them in the higher band.'],
+  hd:'Daily dose by the CrCl estimate, plus one supplement after each 4 h session (for example 25 or 50 mg on a 25 mg daily regimen).', pd:null,
+  why:'Pregabalin is cleared unchanged by the kidney; the dose falls with clearance.', src:'Lyrica label 11/2026, section 2.8'},
+ {id:'levetiracetam', n:'Levetiracetam (immediate release)', g:'neuro', m:'cg173', th:[[80,'>'],[50,'>='],[30,'>=']], cols:['CrCl per 1.73 m²','Dose'],
+  rows:[['Above 80','500 to 1500 mg every 12 h'],['50 to 80','500 to 1000 mg every 12 h'],['30 to 49','250 to 750 mg every 12 h'],['Below 30','250 to 500 mg every 12 h']],
+  extra:['The label gives CrCl per 1.73 m²: Cockcroft-Gault with body weight, × 1.73 ÷ BSA. Scaling to body surface already allows for size, so this tool uses actual weight here, not adjusted weight. The label names no BSA formula; this tool uses Mosteller. It puts 50 and 30 in the higher band. The extended-release label differs.'],
+  hd:'500 to 1000 mg every 24 h, plus 250 to 500 mg after each dialysis.', pd:null,
+  why:'Levetiracetam is cleared mostly by the kidney; its label is one of the few (with IV acyclovir) that scale CrCl to body surface area.', src:'Keppra tablets and oral solution label 8/2023, section 2.5'},
+ {id:'baclofen', n:'Baclofen (oral)', g:'neuro', m:'none',
+  hd:'The label gives no dialysis dose.', pd:null,
+  why:'Baclofen is excreted mostly unchanged by the kidney; the label asks for caution and possibly a lower dose but gives no bands.', src:'Baclofen tablets label 7/2026, Warnings'},
+ {id:'famotidine', n:'Famotidine (oral)', g:'gi', m:'cg', th:[[60,'>='],[30,'>=']], cols:['CrCl','GERD (non-erosive)','Duodenal or gastric ulcer'],
+  rows:[['60 or more','Usual dose','Usual dose'],['30 to 59','20 mg daily at most','20 mg daily or 40 mg every other day at most'],['Below 30','20 mg every other day at most','20 mg every other day at most']],
+  extra:['Below 60: avoid for pathological hypersecretory states. Erosive esophagitis has its own rows in the label.','Confusion, delirium, seizures and QT prolongation have been reported with renal impairment.'],
+  hd:null, pd:null,
+  why:'Famotidine accumulates in renal impairment and can cause confusion, so the label caps the dose below 60.', src:'Famotidine tablets label 3/2025, section 2.2 and 5.1'},
+ {id:'cefepime', n:'Cefepime', g:'abx', m:'cg', th:[[60,'>'],[30,'>='],[11,'>=']], cols:['CrCl','Usual 500 mg q12h','Usual 1 g q12h','Usual 2 g q12h','Usual 2 g q8h'],
+  rows:[['Above 60','500 mg q12h','1 g q12h','2 g q12h','2 g q8h'],['30 to 60','500 mg q24h','1 g q24h','2 g q24h','2 g q12h'],['11 to 29','500 mg q24h','500 mg q24h','1 g q24h','2 g q24h'],['Below 11','250 mg q24h','250 mg q24h','500 mg q24h','1 g q24h']],
+  extra:['Encephalopathy, myoclonus, seizures and nonconvulsive status have occurred, mostly in renal impairment without a dose adjustment.'],
+  hd:'1 g on day 1, then 500 mg every 24 h (1 g every 24 h for febrile neutropenia), given after dialysis on dialysis days.', pd:'The usual dose every 48 h.',
+  why:'Cefepime is cleared by the kidney, and accumulation causes neurotoxicity; most cases were in patients whose dose was not adjusted.', src:'Maxipime label 8/2021, section 2.3, 5.2'},
+ {id:'piptazo', n:'Piperacillin-tazobactam', g:'abx', m:'cg', th:[[40,'>'],[20,'>=']], cols:['CrCl','Most infections','Hospital-acquired pneumonia'],
+  rows:[['Above 40','3.375 g q6h','4.5 g q6h'],['20 to 40','2.25 g q6h','3.375 g q6h'],['Below 20','2.25 g q8h','2.25 g q6h']],
+  hd:'2.25 g q12h (pneumonia q8h), plus 0.75 g after each dialysis session.', pd:'2.25 g q12h (pneumonia q8h); no extra dose.',
+  why:'Both components are cleared by the kidney; the label lowers the dose at 40 and below; below 20 it lengthens the interval for most infections and lowers the dose again for pneumonia.', src:'Zosyn label 5/2026, section 2'},
+ {id:'meropenem', n:'Meropenem', g:'abx', m:'cg', th:[[50,'>'],[26,'>='],[10,'>=']], cols:['CrCl','Dose','Interval'],
+  rows:[['Above 50','Usual dose','q8h'],['26 to 50','Usual dose','q12h'],['10 to 25','Half the usual dose','q12h'],['Below 10','Half the usual dose','q24h']],
+  hd:'The label says information on dialysis is inadequate; meropenem is removed by hemodialysis.', pd:'The label says information on dialysis is inadequate.',
+  why:'Meropenem is cleared by the kidney; the label adjusts at 50 and below.', src:'Merrem label 5/2025, section 2'},
+ {id:'levofloxacin', n:'Levofloxacin', g:'abx', m:'cg', th:[[50,'>='],[20,'>='],[10,'>=']], cols:['CrCl','Usual 750 mg daily','Usual 500 mg daily','Usual 250 mg daily'],
+  rows:[['50 or more','No change','No change','No change'],['20 to 49','750 mg q48h','500 mg once, then 250 mg q24h','No change'],['10 to 19','750 mg once, then 500 mg q48h','500 mg once, then 250 mg q48h','250 mg q48h (no change for uncomplicated urinary infection)'],['Below 10','Not in the label table','Not in the label table','Not in the label table']],
+  hd:'750 mg once, then 500 mg q48h; or 500 mg once, then 250 mg q48h. No information for 250 mg. No supplement after dialysis.', pd:'As for hemodialysis; no supplement.',
+  why:'Levofloxacin is cleared by the kidney and the interval lengthens as clearance falls, and dialysis does not remove it, so no supplement is given.', src:'Levaquin label 10/2018, section 2, Table 3'},
+ {id:'tmpsmx', n:'Trimethoprim-sulfamethoxazole', g:'abx', m:'cg', th:[[30,'>'],[15,'>=']], cols:['CrCl','Regimen'],
+  rows:[['Above 30','Usual regimen'],['15 to 30','Half the usual regimen'],['Below 15','Use not recommended']],
+  extra:['Keep fluid intake and urine output up to avoid crystals in the urine. Trimethoprim can raise serum potassium, and the drug can interfere with some creatinine assays.'],
+  hd:'The label gives no dialysis dose; hemodialysis removes the drug only moderately.', pd:'The label gives no dose; peritoneal dialysis does not remove it.',
+  why:'Both drugs are cleared by the kidney; the label halves the regimen at 15 to 30 and advises against use below 15.', src:'Bactrim injection label 2/2025, section 2'},
+ {id:'acyclovir', n:'Acyclovir (IV)', g:'abx', m:'cg173', th:[[50,'>'],[25,'>='],[10,'>=']], cols:['CrCl per 1.73 m²','Share of the dose','Interval'],
+  rows:[['Above 50','100%','q8h'],['25 to 50','100%','q12h'],['10 to 24','100%','q24h'],['Below 10','50%','q24h']],
+  extra:['Dose obese patients on ideal body weight (mg/kg). The label gives the bands per 1.73 m² without a formula; this tool converts Cockcroft-Gault on actual weight × 1.73 ÷ BSA and puts 25 and 10 in the higher band.'],
+  hd:'Give an extra dose after each dialysis (a 6-hour session lowers levels by about 60%).', pd:'No supplement after the interval is adjusted.',
+  why:'Acyclovir is cleared by the kidney and can crystallise in the tubules; the interval lengthens as clearance falls.', src:'Acyclovir sodium injection label 2025, Table 5'}
+];
+var GROUPS = [['anticoag','Anticoagulants'],['dm','Diabetes'],['neuro','Neurology and pain'],['gi','Stomach'],['abx','Antimicrobials']];
+var OTHER = {cg: 'egfrNI', cgact: 'egfrNI', cg173: 'egfr', egfr: 'cgPick'};
+var ONAME = {egfrNI: 'eGFR for this body size', egfr: 'eGFR per 1.73 m²', cgPick: 'Cockcroft-Gault CrCl'};
+function r0(v){ return Math.round(v); }
+function apix(e){
+  var c = [['age 80 or more', e.age != null && e.age >= 80], ['weight 60 kg or less', e.wt != null && e.wt <= 60], ['creatinine 1.5 or more', e.scr != null && e.scr >= 1.5]];
+  var n = c.filter(function(x){ return x[1]; }).length;
+  return {c: c, n: n, dose: n >= 2 ? '2.5 mg twice daily' : '5 mg twice daily'};
+}
+/* One drug for one patient: lines to show, the active row, the Why line. */
+function drugOut(d, e){
+  var o = {lines: [], row: null, why: d.why, val: null, guard: null};
+  if (d.m === 'apix'){
+    if (e.age == null || e.wt == null || e.scr == null){ o.lines.push(['', 'Enter age, weight and creatinine.']); return o; }
+    var a = apix(e);
+    o.val = 'Criteria met: ' + (a.c.filter(function(x){ return x[1]; }).map(function(x){ return x[0]; }).join(', ') || 'none');
+    o.lines.push(['Atrial fibrillation', a.dose + (a.n >= 2 ? ' (two or more criteria)' : ' (fewer than two criteria)')]);
+    o.lines.push(['VTE', 'No renal dose change in the label']);
+    if (e.dial === 'hd') o.lines.unshift(['Hemodialysis', d.hd]);
+    return o;
+  }
+  if (d.m === 'none'){ o.lines.push(['Label', 'Use with caution; a lower dose may be needed. No CrCl or eGFR bands.']); if (e.dial === 'hd' && d.hd) o.lines.push(['Hemodialysis', d.hd]); return o; }
+  if (e.dial === 'crrt'){ o.lines.push(['CRRT', 'None of the labels here give a CRRT dose. Dosing follows the effluent rate: ask your pharmacist or follow your protocol.']); return o; }
+  if (e.dial === 'hd' || e.dial === 'pd'){
+    var t = e.dial === 'hd' ? d.hd : d.pd;
+    o.lines.push([e.dial === 'hd' ? 'Hemodialysis' : 'Peritoneal dialysis', t || 'The label gives no dose for this kind of dialysis.']);
+    if (d.id === 'gabapentin' && e.ok && e.dial === 'hd'){ var v0 = MEAS.cg.v(e), k0 = bandOf(d.th, v0); o.lines.push(['Maintenance by CrCl ' + r0(v0), k0 === 4 ? 'reduce in proportion: about ' + r0(100 * v0 / 15) + ' to ' + r0(300 * v0 / 15) + ' mg once daily' : d.rows[k0][1]]); o.row = k0; }
+    o.why = 'On dialysis the bands do not apply; the label' + (t ? '’s dialysis line is the dose.' : ' has no dialysis line here, so ask your pharmacist.');
+    return o;
+  }
+  if (!e.ok){ o.lines.push(['', 'Enter the patient on the Estimate tab to see the dose.']); return o; }
+  var M = MEAS[d.m], v = M.v(e), k = bandOf(d.th, v);
+  o.val = M.n + ' ' + r0(v) + ' ' + M.u + ' · ' + M.d(e);
+  o.row = k;
+  for (var c = 1; c < d.cols.length; c++) o.lines.push([d.cols[c], d.rows[k][c]]);
+  if (d.id === 'gabapentin' && k === 4) o.lines[0][1] = 'Reduce in proportion: about ' + r0(100 * v / 15) + ' to ' + r0(300 * v / 15) + ' mg once daily at CrCl ' + r0(v);
+  var ov = e[OTHER[d.m]], k2 = ov != null ? bandOf(d.th, OTHER[d.m] === 'cgPick' ? ov : (d.m === 'cg173' ? e.egfr : ov)) : k;
+  if (k2 !== k) o.why = 'The label uses ' + M.n + (d.m === 'egfr' ? ' as labs report it' : '') + '; ' + ONAME[OTHER[d.m]] + ' (' + r0(ov) + ') would put this patient in the ' + d.rows[k2][0].toLowerCase() + ' band, so the choice of estimate changes the dose.';
+  if (e.unst) o.guard = 'Creatinine is changing, so this band may be wrong: see the warning on the Estimate tab.';
+  return o;
+}
+/* Drug cutoffs that fall between the lowest and highest estimate. */
+function between(e){
+  var vals = [e.cg.act, e.cg.ibw, e.cg.adj, e.egfrNI], lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), hits = [];
+  // Every estimate a reader might use, including the per-1.73 m2 ones: a drug is listed when they put it in different bands.
+  var all = vals.concat([e.egfr, e.cg173, e.cg.ibw * 1.73 / e.bsa, e.cg.adj * 1.73 / e.bsa]);
+  DRUGS.forEach(function(d){ if (!d.th) return; var b = all.map(function(v){ return bandOf(d.th, v); }); if (Math.min.apply(null, b) !== Math.max.apply(null, b)) hits.push(d.n); });
+  return {lo: lo, hi: hi, hits: hits};
+}
+var ZONES = [[0,30,'below 30'],[30,60,'30 to 59'],[60,90,'60 to 89'],[90,1e9,'90 or more']];
+var ZNAME = ['severe', 'moderate', 'mild', 'normal'];
+var ZLONG = ['severe, or kidney failure not on dialysis', 'moderate', 'mild', 'normal'];
+function zoneOf(v){ for (var n = 0; n < ZONES.length; n++) if (r0(v) < ZONES[n][1]) return n; return 3; }
+var WHYW = {
+  under: 'Underweight (BMI below 18.5): actual weight. Ideal weight would overstate clearance in a small patient (Winter 2012).',
+  normal: 'Normal weight (BMI 18.5 to 24.9): ideal weight gave the least biased estimate (Winter 2012).',
+  normalAct: 'Actual weight is below ideal weight, so actual weight is used: ideal weight would overstate clearance (this tool’s convention, not tested by Winter 2012).',
+  over: 'Overweight or obese (BMI 25 or more): adjusted weight, ideal plus 40% of the excess. Fat makes little creatinine, and actual weight overstates clearance (Winter 2012).'
+};
+function heroRows(e){
+  if (!e.ok) return [];
+  var b = between(e), w = e.cls === 'normal' && e.pick === 'act' ? 'normalAct' : e.cls === 'under' ? 'under' : e.cls === 'normal' ? 'normal' : 'over';
+  if (e.cls === 'over' && e.pick === 'act') w = 'normalAct';
+  return [
+    ['What is happening', 'BMI ' + e.bmi.toFixed(1) + '. Actual ' + e.wt.toFixed(0) + ' kg, ideal ' + e.ibw.toFixed(1) + ' kg, adjusted ' + e.adj.toFixed(1) + ' kg. Body surface ' + e.bsa.toFixed(2) + ' m².'],
+    ['Why the rule', WHYW[w]],
+    ['At the bedside', 'The estimates run from ' + r0(b.lo) + ' to ' + r0(b.hi) + ' mL/min. ' + (b.hits.length ? 'Depending on which estimate is used, the band changes for ' + b.hits.join(', ') + ': use the measure each label names (Drugs tab), and consider cystatin C if the choice matters.' : 'Whichever estimate is used, every drug on this page stays in the same band.')]
+  ];
+}
+/* Which estimate to trust. */
+var TF = {
+  unst: {n: 'Creatinine changing', r: {cg: ['less', 'assumes steady creatinine'], egfr: ['less', 'assumes steady creatinine'], egfrni: ['less', 'assumes steady creatinine'], cc: ['less', 'also assumes a steady state']}},
+  muscle: {n: 'Very high or low muscle, amputation', r: {cg: ['less', 'creatinine reflects muscle as well as kidney'], egfr: ['less', 'creatinine reflects muscle as well as kidney'], egfrni: ['less', 'creatinine reflects muscle as well as kidney'], cc: ['fav', 'cystatin C depends much less on muscle'], mgfr: ['fav', 'measures clearance directly']}},
+  size: {n: 'Body size far from average', r: {egfr: ['out', 'per 1.73 m², not this body'], egfrni: ['fav', 'rescaled to this body surface']}},
+  narrow: {n: 'Narrow-range or toxic drug', r: {cc: ['fav', 'more accurate (KDIGO: may be indicated)'], mgfr: ['fav', 'more accurate (KDIGO: may be indicated)'], cg: ['less', 'creatinine-only estimate'], egfr: ['less', 'creatinine-only estimate'], egfrni: ['less', 'creatinine-only estimate']}},
+  label: {n: 'Label bands written in CrCl', r: {cg: ['fav', 'matches how the label was written']}}
+};
+var TO = [['cg','Cockcroft-Gault CrCl'],['egfr','eGFR per 1.73 m²'],['egfrni','eGFR for this body size'],['cc','eGFR creatinine–cystatin C'],['mgfr','Measured clearance or GFR']];
+function trust(sel){
+  var rank = {fav: 3, 'in': 2, less: 1, out: 0};
+  return TO.map(function(o){
+    var st = 'in', why = 'fits', worst = 9, best = -1;
+    Object.keys(sel).forEach(function(f){ var r = TF[f].r[o[0]]; if (!r) return; if (rank[r[0]] < worst){ worst = rank[r[0]]; } });
+    Object.keys(sel).forEach(function(f){ var r = TF[f].r[o[0]]; if (!r) return; if (worst < 2 && rank[r[0]] === worst){ st = r[0]; why = r[1]; } else if (worst >= 2 && rank[r[0]] > best){ best = rank[r[0]]; st = r[0]; why = r[1]; } });
+    return {k: o[0], n: o[1], st: st, why: why};
+  });
+}
+</script>
+<script>
+(function(){
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function pressed(id){ var b = $(id).querySelector('[aria-pressed="true"]'); return b ? b.getAttribute('data-v') : null; }
+function read(){ return {sex: pressed('sexseg'), age: $('age').value, ht: $('ht').value, wt: $('wt').value, scr: $('scr').value, cys: $('cys').value, dial: pressed('dialseg') || 'none', unst: $('unst').checked}; }
+var ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 15l3-4 3 3 2-2 2 3"/></svg>';
+
+/* Hero ruler */
+function X(v){ return 20 + Math.min(Math.max(v, 0), 120) / 120 * 320; }
+function ruler(e){
+  var s = '', act = e.ok ? zoneOf(e.cgPick) : -1;
+  ZONES.forEach(function(z, n){ var x1 = X(z[0]), x2 = X(Math.min(z[1], 120)); s += '<rect x="' + x1 + '" y="102" width="' + (x2 - x1) + '" height="14" fill="' + (n === act ? 'var(--accent-bg)' : 'var(--fill)') + '" stroke="var(--line)"/>'; });
+  [0, 30, 60, 90, 120].forEach(function(t){ s += '<text x="' + X(t) + '" y="134" text-anchor="middle" class="mu">' + (t === 120 ? '120+' : t) + '</text>'; });
+  ZNAME.forEach(function(z, n){ var a = ZONES[n][0], b = Math.min(ZONES[n][1], 120); s += '<text x="' + ((X(a) + X(b)) / 2) + '" y="148" text-anchor="middle" class="mu' + (n === act ? ' b' : '') + '">' + z + '</text>'; });
+  if (!e.ok){ s += '<text x="180" y="50" text-anchor="middle" class="mu">Enter the patient to place the estimates</text>'; return s; }
+  var rows = [['act', 'CG actual', e.cg.act], ['ibw', 'CG ideal', e.cg.ibw], ['adj', 'CG adjusted', e.cg.adj], ['egfr', 'eGFR, this body', e.egfrNI]];
+  rows.forEach(function(r, n){
+    var y = 16 + n * 22, x = X(r[2]), on = r[0] === e.pick, txt = r[1] + ' ' + r0(r[2]) + (r[2] > 120 ? ' (off scale)' : '');
+    s += '<line x1="20" y1="' + y + '" x2="340" y2="' + y + '" stroke="var(--line)" stroke-dasharray="2 4"/>';
+    if (on) s += '<line x1="' + x + '" y1="' + y + '" x2="' + x + '" y2="102" stroke="var(--ink)" stroke-width="1.5"/>';
+    s += '<circle cx="' + x + '" cy="' + y + '" r="5" fill="' + (on ? 'var(--ink)' : 'var(--card)') + '" stroke="' + (on ? 'var(--ink)' : 'var(--muted)') + '" stroke-width="2"/>';
+    s += '<text x="' + (x < 200 ? x + 10 : x - 10) + '" y="' + (y + 4) + '" text-anchor="' + (x < 200 ? 'start' : 'end') + '" class="' + (on ? 'b' : 'mu') + '">' + esc(txt) + '</text>';
+  });
+  return s;
+}
+function dpHtml(rows){ return rows.map(function(r){ return '<div><span class="dl">' + esc(r[0]) + '</span><p>' + esc(r[1]) + '</p></div>'; }).join(''); }
+
+function estCard(e){
+  var h = '<div class="card" id="estimates"><p class="label">All the estimates</p>';
+  if (!e.ok){
+    h += '<p class="empty">' + (e.bad.length ? 'Check: ' + esc(e.bad.join('; ')) + '.' : 'Enter ' + esc(e.miss.join(', ')) + '.') + '</p></div>';
+    return h;
+  }
+  var rows = [
+    ['act', 'Cockcroft-Gault, actual weight', e.cg.act, 'mL/min'],
+    ['ibw', 'Cockcroft-Gault, ideal weight', e.cg.ibw, 'mL/min'],
+    ['adj', 'Cockcroft-Gault, adjusted weight', e.cg.adj, 'mL/min'],
+    ['x', 'eGFR CKD-EPI 2021, as labs report it', e.egfr, 'per 1.73 m²'],
+    ['x', 'eGFR for this body size', e.egfrNI, 'mL/min']
+  ];
+  if (e.egfrcc != null){ rows.push(['x', 'eGFR creatinine–cystatin C', e.egfrcc, 'per 1.73 m²']); rows.push(['x', 'eGFR creatinine–cystatin C, this body', e.egfrccNI, 'mL/min']); }
+  h += '<h2>CrCl ' + r0(e.cgPick) + ' mL/min on ' + WNAME[e.pick] + '</h2><div class="tw"><table class="est"><tbody>' + rows.map(function(r){ return '<tr class="' + (r[0] === e.pick ? 'pick' : '') + '"><td>' + esc(r[1]) + '</td><td>' + r0(r[2]) + ' ' + esc(r[3]) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  var gap = Math.abs(e.cgPick - e.egfrNI) / Math.max(e.cgPick, e.egfrNI);
+  var why = gap > 0.2 ? 'Cockcroft-Gault and eGFR disagree by more than a fifth: Cockcroft-Gault falls faster with age and carries weight into the result; eGFR uses no weight.' : 'Cockcroft-Gault and eGFR agree within a fifth here, so most drugs land in the same band either way.';
+  h += '<p class="whyline"><b>Why:</b> ' + esc(why) + '</p>';
+  h += '<div class="chips"><button class="chip" type="button" data-fig="weight" data-state="pt">' + ICON + 'Which weight</button><button class="chip" type="button" data-fig="numbers" data-state="pt">' + ICON + 'Three numbers</button></div>';
+  h += '<details class="more"><summary>More</summary>' +
+    '<p>Cockcroft-Gault: (140 − age) × weight ÷ (72 × creatinine), × 0.85 for women. Ideal weight (Devine): 50 kg for men or 45.5 kg for women, plus 2.3 kg per inch over 5 feet; below 5 feet this tool keeps the base weight (other methods subtract per inch). Adjusted weight: ideal + 0.4 × (actual − ideal). Creatinine is used as measured, not rounded up: rounding low values did not improve accuracy (Winter 2012).</p>' +
+    '<p>eGFR is the CKD-EPI 2021 equation without race. For dosing, KDIGO notes eGFR is appropriate for most people; for body size far from average, multiply by BSA ÷ 1.73 (Mosteller BSA here). For narrow-range drugs or an unreliable creatinine, an estimate with cystatin C or a measured GFR may be indicated.</p>' +
+    '<span class="tier">Weight: single cohort study</span><span class="tier">KDIGO 2024 practice points, ungraded</span><span class="tier">Cystatin C: KDIGO 1C</span></details></div>';
+  return h;
+}
+function guardCard(e){
+  if (!e.unst) return '';
+  return '<div class="guard bad" data-word="Check" id="unsteady"><b>Creatinine is not steady, so no estimate here is reliable.</b> A rising creatinine trails a falling GFR, so every number overstates function; a falling creatinine trails recovery, so they understate it. KDIGO: consider and adapt drug dosing when kidney function is not in a steady state. Reassess as it changes, and use drug levels where they exist.</div>';
+}
+function dialNote(e){
+  if (e.dial === 'none') return '';
+  var t = {hd: 'On hemodialysis the equations do not apply: use each drug’s dialysis line (Drugs tab), and give doses removed by dialysis after the session.', pd: 'On peritoneal dialysis the equations do not apply: use each drug’s dialysis line (Drugs tab).', crrt: 'On CRRT the equations do not apply, and the labels give no CRRT doses: dosing follows the effluent rate, so work it out with your pharmacist.'}[e.dial];
+  return '<div class="guard" data-word="Dialysis" id="dialnote">' + esc(t) + ' <button class="chip" type="button" data-fig="dialysis" data-state="rem">' + ICON + 'Dialysis and drug levels</button></div>';
+}
+var E = est({});
+function render(){
+  var i = read(); E = est(i);
+  var w = num(i.wt); if (w != null && w >= 30 && w <= 200) $('wtr').value = w;
+  var h = num(i.ht); $('ht-ft').textContent = h != null && h > 100 ? Math.floor(h / 2.54 / 12) + ' ft ' + r0(h / 2.54 - Math.floor(h / 2.54 / 12) * 12) + ' in' : '';
+  $('ruler').innerHTML = ruler(E);
+  if (E.ok){
+    $('h-num').textContent = r0(E.cgPick);
+    $('h-what').textContent = 'CrCl, Cockcroft-Gault on ' + WNAME[E.pick] + '. eGFR for this body: ' + r0(E.egfrNI) + ' mL/min.';
+    $('h-zone').textContent = 'Zone: ' + ZONES[zoneOf(E.cgPick)][2] + ' mL/min · ' + ZLONG[zoneOf(E.cgPick)] + ' (FDA study categories)';
+  } else {
+    $('h-num').textContent = '—'; $('h-what').textContent = E.bad.length ? 'Check: ' + E.bad.join('; ') + '.' : 'Enter ' + E.miss.join(', ') + '.'; $('h-zone').textContent = '';
+  }
+  $('h-rows').innerHTML = dpHtml(heroRows(E));
+  $('h-rows').hidden = !E.ok;
+  $('out').innerHTML = guardCard(E) + dialNote(E) + estCard(E);
+  drawDrugs();
+  redrawFigs();
+}
+['age','ht','wt','scr','cys'].forEach(function(id){ $(id).addEventListener('input', render); });
+$('unst').addEventListener('change', render);
+$('wtr').addEventListener('input', function(){ $('wt').value = $('wtr').value; render(); });
+function seg(id, toggle){
+  $(id).addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    var on = b.getAttribute('aria-pressed') === 'true';
+    [].forEach.call($(id).querySelectorAll('button'), function(x){ x.setAttribute('aria-pressed', 'false'); });
+    if (!(on && toggle)) b.setAttribute('aria-pressed', 'true');
+    if (!$(id).querySelector('[aria-pressed="true"]') && !toggle) b.setAttribute('aria-pressed', 'true');
+    render();
+  });
+}
+seg('sexseg', true); seg('dialseg', false);
+
+/* Drugs tab */
+function drugCard(d, e, idp){
+  var o = drugOut(d, e), M = MEAS[d.m];
+  var uses = d.m === 'apix' ? 'age, weight and creatinine' : d.m === 'none' ? 'no bands' : M.n + (d.m === 'cg173' ? ' per 1.73 m²' : d.m === 'cgact' ? ', actual weight' : '');
+  var h = '<div class="card drug" id="' + (idp || '') + 'drug-' + d.id + '"><p class="label">Label uses ' + esc(uses) + '</p><h3>' + esc(d.n) + '</h3>';
+  if (o.val) h += '<p class="val">' + esc(o.val) + '</p>';
+  h += '<ul class="ansl">' + o.lines.map(function(l){ var bad = /avoid|contraindicated|not recommended|no dose recommendation/i.test(l[1]); return '<li class="' + (bad ? 'bad' : '') + '">' + (l[0] ? '<b>' + esc(l[0]) + ':</b> ' : '') + esc(l[1]) + '</li>'; }).join('') + '</ul>';
+  if (o.guard) h += '<p class="whyline"><b>Check:</b> ' + esc(o.guard) + '</p>';
+  if (o.why) h += '<p class="whyline"><b>Why:</b> ' + esc(o.why) + '</p>';
+  h += '<details class="more"><summary>More</summary>';
+  if (d.rows){
+    h += '<div class="tw"><table><thead><tr>' + d.cols.map(function(c){ return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + d.rows.map(function(r, n){ return '<tr class="' + (n === o.row ? 'on' : '') + '">' + r.map(function(c, j){ return '<td' + (j === 0 ? ' class="mono"' : '') + '>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+  }
+  if (d.m === 'apix') h += '<p>Atrial fibrillation: 2.5 mg twice daily with at least two of age 80 or more, weight 60 kg or less, creatinine 1.5 mg/dL or more; otherwise 5 mg twice daily. VTE treatment and prevention: no renal dose change, including dialysis (patients with CrCl below 15 were not studied).</p>';
+  (d.extra || []).forEach(function(x){ h += '<p>' + esc(x) + '</p>'; });
+  if (d.hd && e.dial !== 'hd') h += '<p><b>Hemodialysis:</b> ' + esc(d.hd) + '</p>';
+  if (d.pd && e.dial !== 'pd') h += '<p><b>Peritoneal dialysis:</b> ' + esc(d.pd) + '</p>';
+  h += '<span class="tier">FDA label</span><span class="tier">' + esc(d.src) + '</span></details></div>';
+  return h;
+}
+function drawDrugs(){
+  $('drug-sum').textContent = E.ok ? 'CrCl ' + r0(E.cgPick) + ' mL/min (Cockcroft-Gault, ' + WNAME[E.pick] + ') · eGFR ' + r0(E.egfr) + ' per 1.73 m², ' + r0(E.egfrNI) + ' mL/min for this body · ' + {none: 'not on dialysis', hd: 'on hemodialysis', pd: 'on peritoneal dialysis', crrt: 'on CRRT'}[E.dial] + (E.unst ? ' · creatinine changing' : '') : 'Enter the patient on the Estimate tab. The full label tables are under More on each card.';
+  $('druglist').innerHTML = GROUPS.map(function(g){ return '<h2 class="grp" id="drugs-' + g[0] + '">' + esc(g[1]) + '</h2>' + DRUGS.filter(function(d){ return d.g === g[0]; }).map(function(d){ return drugCard(d, E); }).join(''); }).join('');
+}
+
+/* Tabs */
+var tabs = [['t-est','p-est'],['t-drugs','p-drugs'],['t-learn','p-learn'],['t-prac','p-prac']];
+function show(t){ tabs.forEach(function(p){ var on = p[0] === t; $(p[0]).setAttribute('aria-selected', String(on)); $(p[1]).classList.toggle('on', on); }); }
+tabs.forEach(function(p){ $(p[0]).addEventListener('click', function(){ show(p[0]); }); });
+function fromHash(){ var id = location.hash.slice(1); if (!id) return; var el = $(id); if (!el) return; var pan = el.closest('.panel'); if (pan) tabs.forEach(function(p){ if (p[1] === pan.id) show(p[0]); }); el.scrollIntoView(); }
+window.addEventListener('hashchange', fromHash);
+
+/* Figures */
+function bars(items, max, unit){
+  // items: [label, value, on]
+  var s = '';
+  items.forEach(function(it, n){
+    var y = 14 + n * 40, w = Math.max(2, Math.min(it[1], max) / max * 300);
+    s += '<text x="20" y="' + y + '" class="' + (it[2] ? 'b' : 'mu') + '">' + esc(it[0]) + '</text>';
+    s += '<rect x="20" y="' + (y + 6) + '" width="' + w + '" height="16" rx="2" fill="' + (it[2] ? 'var(--accent)' : 'var(--fill)') + '" stroke="' + (it[2] ? 'var(--accent)' : 'var(--line)') + '"/>';
+    var tx = 20 + w + 6, anchor = 'start';
+    if (tx > 300){ tx = 20 + w - 6; anchor = 'end'; }
+    s += '<text x="' + tx + '" y="' + (y + 19) + '" text-anchor="' + anchor + '" class="b"' + (anchor === 'end' && it[2] ? ' style="fill:var(--accent-ink)"' : '') + '>' + r0(it[1]) + (unit ? ' ' + unit : '') + '</text>';
+  });
+  return s;
+}
+var EXM = {
+  big: {sex: 'm', age: 50, ht: 190, wt: 130, scr: 1.0},
+  small: {sex: 'f', age: 75, ht: 150, wt: 45, scr: 0.9},
+  under: {sex: 'f', age: 60, ht: 170, wt: 50, scr: 0.8},
+  normal: {sex: 'm', age: 60, ht: 178, wt: 76, scr: 1.0},
+  obese: {sex: 'm', age: 60, ht: 178, wt: 140, scr: 1.0}
+};
+var FIGS = {
+  muscle: {t: 'Creatinine comes from muscle', states: ['musc','frail','amp'],
+    data: {musc: {n: 'Muscular man', m: 1, g: 1, c: 'A lot of muscle makes a lot of creatinine. Holding the blood level at a normal value takes a high filtration rate.'},
+           frail: {n: 'Frail older woman', m: 0.4, g: 0.4, c: 'Little muscle makes little creatinine, so the same blood level means a much lower filtration rate. An equation that assumes average muscle overstates it.'},
+           amp: {n: 'Leg amputation', m: 0.65, g: 0.65, c: 'Losing a limb removes muscle. Creatinine falls although the kidneys are unchanged, so creatinine-based estimates read too high.'}},
+    svg: function(k){
+      var d = this.data[k], s = '';
+      s += '<text x="20" y="22" class="mu">Muscle</text><rect x="20" y="34" width="' + (16 + 84 * d.m) + '" height="44" rx="4" fill="var(--hrt-muscle)" stroke="var(--line)"/>';
+      s += '<text x="20" y="100" class="mu">makes creatinine</text>';
+      s += '<line x1="124" y1="56" x2="150" y2="56" stroke="var(--muted)" stroke-width="2"/><path d="M150 51 L158 56 L150 61 Z" fill="var(--muted)"/>';
+      s += '<rect x="162" y="34" width="70" height="44" rx="4" fill="var(--fill)" stroke="var(--line)"/><text x="197" y="61" text-anchor="middle" class="b">same</text><text x="197" y="22" text-anchor="middle" class="mu">Blood level</text>';
+      s += '<line x1="236" y1="56" x2="256" y2="56" stroke="var(--muted)" stroke-width="2"/><path d="M256 51 L264 56 L256 61 Z" fill="var(--muted)"/>';
+      s += '<text x="268" y="22" class="mu">Filtration</text><rect x="268" y="46" width="' + (8 + 64 * d.g) + '" height="20" rx="2" fill="var(--accent)"/>';
+      s += '<text x="268" y="100" class="mu">' + (d.g > 0.8 ? 'high GFR' : 'lower GFR') + '</text>';
+      return '<svg class="fig" viewBox="0 0 360 112" role="img" aria-label="' + esc(d.n) + '">' + s + '</svg>';
+    }},
+  numbers: {t: 'Three numbers, one kidney', states: ['pt','big','small'],
+    data: {pt: {n: 'Your patient'}, big: {n: 'Large man, 130 kg'}, small: {n: 'Small woman, 45 kg'}},
+    svg: function(k){
+      var e = k === 'pt' ? E : est(EXM[k]);
+      if (!e.ok) return '<p class="empty">Enter the patient on the Estimate tab, or pick another body.</p>';
+      var it = [['Cockcroft-Gault, ' + WNAME[e.pick], e.cgPick, true], ['eGFR per 1.73 m²', e.egfr, false], ['eGFR for this body', e.egfrNI, false]];
+      if (e.egfrccNI != null) it.push(['eGFR with cystatin C, this body', e.egfrccNI, false]);
+      return '<svg class="fig" viewBox="0 0 360 ' + (it.length * 40 + 8) + '" role="img" aria-label="Estimates compared">' + bars(it, 150, '') + '</svg><p class="cap">Body surface ' + e.bsa.toFixed(2) + ' m²: eGFR ' + r0(e.egfr) + ' per 1.73 m² is ' + r0(e.egfrNI) + ' mL/min for this body' + (e.bsa > 1.73 ? ', higher because the body is larger than average.' : e.bsa < 1.73 ? ', lower because the body is smaller than average.' : '.') + '</p>';
+    }},
+  weight: {t: 'Which weight', states: ['pt','under','normal','obese'],
+    data: {pt: {n: 'Your patient'}, under: {n: 'Underweight'}, normal: {n: 'Normal weight'}, obese: {n: 'Obese'}},
+    svg: function(k){
+      var e = k === 'pt' ? E : est(EXM[k]);
+      if (!e.ok) return '<p class="empty">Enter the patient on the Estimate tab, or pick another body.</p>';
+      var it = [['Actual ' + e.wt.toFixed(0) + ' kg: CrCl ' + r0(e.cg.act), e.wt, e.pick === 'act'], ['Ideal ' + e.ibw.toFixed(0) + ' kg: CrCl ' + r0(e.cg.ibw), e.ibw, e.pick === 'ibw'], ['Adjusted ' + e.adj.toFixed(0) + ' kg: CrCl ' + r0(e.cg.adj), e.adj, e.pick === 'adj']];
+      var w = e.cls === 'under' ? 'under' : e.cls === 'normal' ? (e.pick === 'act' ? 'normalAct' : 'normal') : (e.pick === 'act' ? 'normalAct' : 'over');
+      return '<svg class="fig" viewBox="0 0 360 128" role="img" aria-label="Body weights compared">' + bars(it, 160, 'kg') + '</svg><p class="cap"><b>BMI ' + e.bmi.toFixed(1) + '.</b> ' + esc(WHYW[w]) + (k === 'pt' ? '' : ' Example: ' + (EXM[k].sex === 'm' ? 'man' : 'woman') + ', ' + EXM[k].age + ', ' + EXM[k].ht + ' cm, creatinine ' + EXM[k].scr + '.') + '</p>';
+    }},
+  steady: {t: 'Creatinine lags the kidney', states: ['fail','recover'],
+    data: {fail: {n: 'Kidneys fail', c: 'Filtration falls in a day; creatinine climbs over the next days. Until it plateaus, every estimate reads higher than the kidney really is, so a dose chosen on day 1 may be too high.'},
+           recover: {n: 'Kidneys recover', c: 'Filtration returns first; creatinine falls over days. Until it settles, estimates read lower than the kidney really is, and a reduced dose may now be too low.'}},
+    svg: function(k){
+      var f = k === 'fail', s = '', px = function(d){ return 40 + d * 58; };
+      s += '<line x1="40" y1="120" x2="330" y2="120" stroke="var(--line)"/>';
+      for (var d = 0; d <= 5; d++) s += '<text x="' + px(d) + '" y="138" text-anchor="middle" class="mu">' + (d === 0 ? 'Day 0' : d) + '</text>';
+      var g = f ? 'M40 30 L' + px(1) + ' 30 L' + px(1.15) + ' 96 L330 96' : 'M40 96 L' + px(1) + ' 96 L' + px(1.15) + ' 30 L330 30';
+      var c = '', pts = [];
+      for (var t = 0; t <= 5; t += 0.25){ var p = t < 1 ? 0 : 1 - Math.exp(-(t - 1) / 1.1); var y = f ? 100 - 66 * p : 34 + 66 * p; pts.push(px(t) + ' ' + y.toFixed(1)); }
+      c = 'M' + pts.join(' L');
+      s += '<path d="' + g + '" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="' + c + '" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4"/>';
+      s += '<text x="330" y="' + (f ? 90 : 24) + '" text-anchor="end" style="fill:var(--accent)" class="b">True GFR</text>';
+      s += '<text x="330" y="' + (f ? 24 : 112) + '" text-anchor="end" class="b">Creatinine</text>';
+      return '<svg class="fig" viewBox="0 0 360 146" role="img" aria-label="' + esc(this.data[k].n) + '">' + s + '</svg>';
+    }},
+  dialysis: {t: 'Dialysis and drug levels', states: ['rem','not'],
+    data: {rem: {n: 'Removed by dialysis', c: 'A dialysable drug falls during the session, so the label gives the dose, or a supplement, after dialysis: piperacillin-tazobactam, gabapentin, levetiracetam, acyclovir.'},
+           not: {n: 'Not removed', c: 'A drug dialysis does not clear stays up through the session; the interval is stretched instead and no supplement is given: levofloxacin.'}},
+    svg: function(k){
+      var r = k === 'rem', s = '';
+      s += '<rect x="150" y="22" width="60" height="98" fill="var(--fill)" stroke="var(--line)"/><text x="180" y="16" text-anchor="middle" class="mu">Dialysis</text>';
+      s += '<line x1="30" y1="120" x2="340" y2="120" stroke="var(--line)"/><text x="30" y="138" class="mu">Time</text><text x="30" y="40" class="mu">Drug level</text>';
+      var p = r ? 'M30 60 L150 76 L210 110 L222 110 L226 62 L340 78' : 'M30 60 L150 76 L210 84 L340 100';
+      s += '<path d="' + p + '" fill="none" stroke="var(--accent)" stroke-width="3"/>';
+      if (r) s += '<text x="234" y="56" class="b">extra dose</text>';
+      return '<svg class="fig" viewBox="0 0 360 146" role="img" aria-label="' + esc(this.data[k].n) + '">' + s + '</svg>';
+    }}
+};
+var mounted = [];
+function mountFig(host, id, state){
+  var F = FIGS[id];
+  function draw(k){
+    host.setAttribute('data-cur', k);
+    var d = F.data[k];
+    host.innerHTML = '<div class="states" role="group" aria-label="' + esc(F.t) + '">' + F.states.map(function(x){ return '<button class="sbtn" type="button" data-k="' + x + '" aria-pressed="' + (x === k) + '">' + esc(F.data[x].n) + '</button>'; }).join('') + '</div>' + F.svg(k) + (d.c ? '<p class="cap">' + esc(d.c) + '</p>' : '');
+  }
+  host.onclick = function(e){ var b = e.target.closest && e.target.closest('[data-k]'); if (b) draw(b.getAttribute('data-k')); };
+  host._draw = function(){ draw(host.getAttribute('data-cur')); };
+  draw(state && F.data[state] ? state : F.states[0]);
+  if (mounted.indexOf(host) < 0) mounted.push(host);
+}
+function redrawFigs(){ mounted.forEach(function(h){ if (h.isConnected && h.getAttribute('data-cur') === 'pt') h._draw(); }); }
+var lastFocus = null;
+function openSheet(fig, state){
+  lastFocus = document.activeElement;
+  $('sheet-t').textContent = FIGS[fig].t;
+  mountFig($('sheet-b'), fig, state);
+  $('scrim').hidden = false; $('sheet').hidden = false; $('sheet').scrollTop = 0; $('sheet-x').focus();
+}
+function closeSheet(){ if ($('sheet').hidden) return; $('scrim').hidden = true; $('sheet').hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+$('sheet-x').addEventListener('click', closeSheet); $('scrim').addEventListener('click', closeSheet);
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeSheet(); });
+document.addEventListener('click', function(e){ var c = e.target.closest && e.target.closest('[data-fig]'); if (c){ e.preventDefault(); openSheet(c.getAttribute('data-fig'), c.getAttribute('data-state')); } });
+
+/* Which number to trust */
+var tsel = {};
+function drawTrust(){
+  $('trust-feats').innerHTML = Object.keys(TF).map(function(f){ return '<button class="sbtn" type="button" data-f="' + f + '" aria-pressed="' + !!tsel[f] + '">' + esc(TF[f].n) + '</button>'; }).join('');
+  var rows = trust(tsel), ord = {fav: 0, 'in': 1, less: 2, out: 3};
+  var sorted = rows.slice().sort(function(a, b){ return ord[a.st] - ord[b.st]; });
+  $('trust-opts').innerHTML = sorted.map(function(r){ return '<div class="cause ' + r.st + '"><span>' + esc(r.n) + '</span><small>' + esc((r.st === 'fav' ? 'best: ' : r.st === 'in' ? '' : r.st === 'less' ? 'less reliable: ' : 'does not fit: ') + r.why) + '</small></div>'; }).join('');
+  var best = sorted.filter(function(r){ return r.st === 'fav'; });
+  $('trust-next').innerHTML = tsel.unst ? '<b>Creatinine changing:</b> every estimate lags. Adapt dosing, reassess as it changes, and use drug levels where they exist.' : best.length ? '<b>Fits best:</b> ' + esc(best.map(function(r){ return r.n; }).join(' or ')) + '.' : 'With nothing unusual, the estimate the label names is the one to use; KDIGO calls creatinine-based eGFR appropriate for most dosing.';
+}
+$('trust-feats').addEventListener('click', function(e){ var b = e.target.closest('[data-f]'); if (!b) return; var f = b.getAttribute('data-f'); if (tsel[f]) delete tsel[f]; else tsel[f] = 1; var left = $('trust-feats').scrollLeft; drawTrust(); $('trust-feats').scrollLeft = left; });
+drawTrust();
+
+/* Learn */
+(function(){
+  var chaps = [].slice.call(document.querySelectorAll('.chap'));
+  $('pills').innerHTML = chaps.map(function(c, n){ return '<button class="pill" type="button" data-go="' + c.id + '" aria-current="' + (n === 0) + '">' + (n + 1) + ' ' + esc(c.getAttribute('data-pill')) + '</button>'; }).join('');
+  $('pills').addEventListener('click', function(e){ var g = e.target.getAttribute('data-go'); if (g) $(g).scrollIntoView(); });
+  function mark(id){ [].forEach.call($('pills').children, function(b){ var on = b.getAttribute('data-go') === id; b.setAttribute('aria-current', String(on)); if (on) $('pills').scrollLeft = Math.max(0, b.offsetLeft - 60); }); }
+  if ('IntersectionObserver' in window){ var io = new IntersectionObserver(function(es){ es.forEach(function(en){ if (en.isIntersecting) mark(en.target.id); }); }, {rootMargin: '-30% 0px -60% 0px'}); chaps.forEach(function(c){ io.observe(c); }); }
+  var ST = [
+    {q: 'Can creatinine clearance be predicted from creatinine, age and weight?', d: 'Cockcroft and Gault, 1976: 249 patients aged 18 to 92, with measured creatinine excretion; the formula was derived for adult men.', r: 'A formula from age, weight and serum creatinine predicted clearance; for women the authors suggested 15% less, a factor estimated rather than measured (NKF).', w: 'The basis of most drug label bands to this day.', c: 'Nephron 1976;16:31. doi:10.1159/000180580', weak: 'Small, men only, before standardised creatinine assays.'},
+    {q: 'Which body weight makes Cockcroft-Gault least biased?', d: 'Winter and colleagues, 2012: 3678 adults with stable kidney function and a 24-hour urine collection.', r: 'Actual weight was unbiased when underweight and ideal weight when of normal weight. When overweight or obese no weight was unbiased; ideal plus 40% of the excess was the least biased and most accurate. Rounding low creatinine up did not help.', w: 'The weight rule this tool applies.', c: 'Pharmacotherapy 2012;32:604. doi:10.1002/j.1875-9114.2012.01098.x', weak: 'One cohort; measured creatinine clearance, not GFR, as the reference.'},
+    {q: 'Can GFR be estimated well without a race term?', d: 'Inker and colleagues for CKD-EPI, 2021: equations developed and validated in large cohorts with measured GFR.', r: 'New creatinine and creatinine–cystatin C equations without race; the combined equation was the more accurate.', w: 'US laboratories moved to the 2021 equation (NKF-ASN Task Force, 2021).', c: 'N Engl J Med 2021;385:1737. doi:10.1056/NEJMoa2102953', weak: ''}
+  ];
+  $('studybox').innerHTML = ST.map(function(t){ return '<div class="trial" style="margin-top:14px"><p><b>' + esc(t.q) + '</b></p><p><span class="k">Design</span>' + esc(t.d) + '</p><p><span class="k">Result</span>' + esc(t.r) + '</p><p><span class="k">What it changed</span>' + esc(t.w) + '</p>' + (t.weak ? '<p><span class="k">Weak point</span>' + esc(t.weak) + '</p>' : '') + '<p class="note">' + esc(t.c) + '</p></div>'; }).join('');
+  $('go-prac').addEventListener('click', function(){ show('t-prac'); window.scrollTo(0, 0); });
+})();
+document.querySelectorAll('[data-figure]').forEach(function(h){ mountFig(h, h.getAttribute('data-figure'), h.getAttribute('data-state')); });
+
+/* Practice: each case runs through the same engine */
+var CASES = [
+  {t: 'Atrial fibrillation at 82', s: 'Woman, 82, 160 cm, 58 kg, creatinine 1.1, steady. New atrial fibrillation.', q: 'Rivaroxaban or apixaban: which dose of each?', i: {sex:'f', age:82, ht:160, wt:58, scr:1.1}, d: ['rivaroxaban','apixaban'], p: 'Rivaroxaban uses CrCl on actual weight; at or below 50 it is 15 mg. Apixaban counts criteria instead: age and weight make two, so 2.5 mg twice daily although creatinine is under 1.5.'},
+  {t: 'Seizures, 130 kg', s: 'Man, 45, 180 cm, 130 kg, creatinine 1.3, steady. Starting levetiracetam.', q: 'Which band?', i: {sex:'m', age:45, ht:180, wt:130, scr:1.3}, d: ['levetiracetam'], p: 'The levetiracetam label scales Cockcroft-Gault to 1.73 m² of body surface. With actual weight that lands above 80; putting adjusted weight in as well would count his size twice and drop a band. The label does not name the weight, so this is a judgment call worth checking with pharmacy.'},
+  {t: 'Metformin at 70', s: 'Woman, 70, 165 cm, 70 kg, creatinine 1.6, steady. Has taken metformin for years.', q: 'Continue, stop, or not start?', i: {sex:'f', age:70, ht:165, wt:70, scr:1.6}, d: ['metformin'], p: 'Metformin is written in eGFR as the lab reports it. Between 30 and 45 the label says do not start; for someone already on it, weigh benefit and risk.'},
+  {t: 'Neuropathic pain on hemodialysis', s: 'Man, 60, 175 cm, 80 kg, creatinine 7.5, on hemodialysis three times a week.', q: 'Gabapentin: what changes on dialysis days?', i: {sex:'m', age:60, ht:175, wt:80, scr:7.5, dial:'hd'}, d: ['gabapentin'], p: 'The maintenance dose follows the CrCl estimate, and a supplement goes in after each session because dialysis removes gabapentin.'},
+  {t: 'Sepsis with a rising creatinine', s: 'Man, 75, 175 cm, 72 kg, creatinine 1.4 today, up from 0.9 yesterday. Starting piperacillin-tazobactam.', q: 'What does the band tell you?', i: {sex:'m', age:75, ht:175, wt:72, scr:1.4, unst:true}, d: ['piptazo'], p: 'Creatinine is still rising, so every estimate overstates function. Note the band, but reassess as creatinine moves and decide the dose with your pharmacist.'},
+  {t: 'Low creatinine at 88', s: 'Woman, 88, 152 cm, 45 kg, creatinine 0.6, steady. Atrial fibrillation; considering dabigatran.', q: 'Round creatinine up to 1.0 first?', i: {sex:'f', age:88, ht:152, wt:45, scr:0.6}, d: ['dabigatran'], p: 'Do not round up: rounding low creatinine did not improve accuracy (Winter 2012). Rounding to 1.0 here would push CrCl below 30 and halve the dose.'}
+];
+(function(){
+  $('practice').innerHTML = CASES.map(function(c, n){
+    return '<div class="card case"' + (n === 0 ? ' id="practice-cases"' : '') + '><p class="label">Case ' + (n + 1) + '</p><h2>' + esc(c.t) + '</h2><p>' + esc(c.s) + '</p><p><b>' + esc(c.q) + '</b></p><div class="row"><button class="btn" type="button" data-ans="' + n + '">Show the answer</button><button class="btn ghost" type="button" data-load="' + n + '">Load into the tool</button></div><div class="ans" id="ans' + n + '" hidden></div></div>';
+  }).join('');
+})();
+$('practice').addEventListener('click', function(e){
+  var a = e.target.getAttribute('data-ans'), l = e.target.getAttribute('data-load');
+  if (a != null){
+    var c = CASES[a], x = est({sex: c.i.sex, age: c.i.age, ht: c.i.ht, wt: c.i.wt, scr: c.i.scr, dial: c.i.dial || 'none', unst: c.i.unst});
+    var box = $('ans' + a);
+    box.innerHTML = '<p>' + esc(c.p) + '</p>' + (x.ok ? '<p class="val">CrCl ' + r0(x.cgPick) + ' mL/min (' + WNAME[x.pick] + ') · eGFR ' + r0(x.egfr) + ' per 1.73 m²</p>' : '') + c.d.map(function(id){ return drugCard(DRUGS.filter(function(d){ return d.id === id; })[0], x, 'p' + a + '-'); }).join('');
+    box.hidden = false; e.target.hidden = true;
+  }
+  if (l != null){
+    if (window.btExample) window.btExample.leave();
+    var c2 = CASES[l];
+    ['age','ht','wt','scr'].forEach(function(k){ $(k).value = c2.i[k] != null ? c2.i[k] : ''; });
+    $('cys').value = '';
+    [].forEach.call($('sexseg').querySelectorAll('button'), function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === c2.i.sex)); });
+    [].forEach.call($('dialseg').querySelectorAll('button'), function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === (c2.i.dial || 'none'))); });
+    $('unst').checked = !!c2.i.unst;
+    render(); show('t-est'); window.scrollTo(0, 0);
+  }
+});
+render(); fromHash();
+})();
+</script>
+<script id="deeper-data">
+/* Go deeper: mechanism, rationale and the common trap for each Learn chapter. Text only; no doses or thresholds beyond the tool's own. */
+(function(){ var D = {
+"learn-muscle": [["Mechanism", "Creatinine is made steadily from creatine in muscle and leaves almost entirely through the kidney, mostly by filtration with a smaller share secreted by the tubules. At a steady state, production equals excretion, so the blood level rises as filtration falls."], ["Why it matters", "Every creatinine equation assumes an average amount of muscle for the age and sex entered. A body with much less or much more muscle than that breaks the assumption."], ["Common trap", "Reading a normal creatinine in a frail older patient as normal kidney function."]],
+"learn-numbers": [["Mechanism", "Kidney size scales roughly with body size, so eGFR is reported per 1.73 m² to compare kidneys between people. A drug, though, is cleared by this patient's whole kidney, which is the non-indexed number."], ["Why it matters", "In a very large or very small body the two differ enough to change a dose band; KDIGO says non-indexed eGFR may be indicated at extremes of body weight."], ["Common trap", "Putting a reported eGFR straight into a label written in CrCl for a patient whose body size is far from average."]],
+"learn-weight": [["Mechanism", "Cockcroft-Gault uses weight as a stand-in for muscle. In obesity much of the extra weight is fat, which makes little creatinine, so actual weight overstates clearance."], ["Why it matters", "Overstated clearance means a higher dose of a drug the patient clears less well than the number says."], ["Common trap", "Using ideal weight in an underweight patient, which overstates clearance too."]],
+"learn-steady": [["Mechanism", "After an abrupt fall in filtration, creatinine keeps being made but is cleared more slowly, so the level climbs over days until a new balance is reached."], ["Why it matters", "In the first days of an injury the equations describe yesterday's kidney. A dose chosen on them can be too high while creatinine rises and too low during recovery."], ["Common trap", "Recalculating clearance once and not again as creatinine keeps moving."]],
+"learn-dialysis": [["Mechanism", "Dialysis removes small, water-soluble drugs that are not tightly bound to protein and do not spread widely into tissues; drugs that are bound or widely distributed stay."], ["Why it matters", "That is why some labels add a dose after each session and others stretch the interval instead."], ["Common trap", "Giving a dialysable drug just before a session, so much of it is removed straight away."]]
+};
+  function add(){ Object.keys(D).forEach(function(id){ var c = document.getElementById(id); if (!c || c.querySelector(":scope > .deeper")) return; var d = document.createElement("details"); d.className = "deeper"; d.innerHTML = "<summary>Go deeper: mechanism and rationale</summary><div class=\"dpx\">" + D[id].map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>"; c.appendChild(d); }); }
+  add();
+})();
+</script>
+</body>
+</html>
