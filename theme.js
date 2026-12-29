@@ -169,6 +169,7 @@
     // Long checkboxes and wrapping choices must fit small phone screens.
     '@media (max-width:374px){html:root .checks:has(>.chk){grid-template-columns:minmax(0,1fr)}' +
       'html:root .states.wrapit>.sbtn,html:root .wf>.sbtn{max-width:100%;white-space:normal;overflow-wrap:anywhere;padding-block:6px}}' +
+    'html:root #brain-sx .states.wrapit>.sbtn{max-width:100%;white-space:normal;overflow-wrap:anywhere;padding-block:6px}' +
     'html:root .card{border-radius:var(--r-card)}' +
     'html:root .tabs{border-bottom-color:var(--ink)}' +
     'html:root .tabs .tab[aria-selected="true"],html:root .tabs [role="tab"][aria-selected="true"]{border-bottom-color:var(--ink);color:var(--ink);font-weight:700}' +
