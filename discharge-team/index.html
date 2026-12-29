@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en" data-ds="2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PT, OT and case management: read the note, equipment, discharge checklist · bedside.tools</title>
+<meta name="description" content="Read a PT or OT note, know who to call for each discharge problem, order equipment Medicare will cover, and run a discharge checklist by day.">
+<script src="/theme.js"></script>
+<style>
+:root{--bg:#F6F8F8;--card:#FFFFFF;--ink:#13191B;--muted:#505A5D;--line:#DCE2E3;--accent:#00708A;--warn:#9A3B00;--warnbg:#FFF6EC}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:var(--fs-base);line-height:1.5}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+a{color:var(--accent)}
+.back{font-size:var(--fs-ui);text-decoration:none;display:inline-block;min-height:44px;line-height:44px}
+h1{font-size:var(--fs-2xl);margin:4px 0;letter-spacing:-.01em}
+.purpose{color:var(--muted);margin:0 0 20px}
+.tabs{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;min-height:44px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;padding:0 10px;font:inherit;font-size:var(--fs-ui);font-weight:500;color:var(--muted);cursor:pointer}
+.tab[aria-selected="true"]{border-bottom-color:var(--accent);color:var(--ink);font-weight:600}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:16px;margin-bottom:14px;min-width:0}
+.card,.chap{scroll-margin-top:calc(var(--bt-bar,0px) + 12px)}
+.card h2{font-size:var(--fs-xl);line-height:1.25;margin:0 0 4px}
+.card h3{font-size:var(--fs-md);margin:14px 0 4px}
+.label{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.sub{font-size:var(--fs-ui);color:var(--muted);margin:4px 0 0}
+.note{font-size:var(--fs-ui);color:var(--muted)}
+.tier{display:inline-block;font-family:var(--mono);font-size:var(--fs-xs);border:1px solid var(--line);border-radius:var(--r-pill);padding:2px 8px;color:var(--muted);margin:6px 6px 0 0}
+.whyline{margin:10px 0 0;font-size:var(--fs-md)}
+.toPt{margin:10px 0 0;padding:10px 12px;background:var(--accent-bg);border-radius:var(--r-ctl);font-size:var(--fs-md)}
+details.more{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
+summary{cursor:pointer;color:var(--accent);font-weight:600;min-height:44px;line-height:44px}
+details p{margin:0 0 8px;font-size:var(--fs-md)}
+.tab:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.sbtn{min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-ui);cursor:pointer;text-align:left}
+.sbtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.field{display:flex;flex-direction:column;gap:4px;margin-top:12px}
+.field label,.flab{font-size:var(--fs-ui);color:var(--muted);margin:0}
+.flab{margin:12px 0 6px}
+.field input,select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:var(--r-ctl);padding:8px 10px;font:inherit;background:var(--card);color:var(--ink)}
+.field input[type=number]{font-family:var(--mono);max-width:140px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 0;border-top:1px solid var(--line);font-size:var(--fs-md);cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.chk small{display:block;color:var(--muted);font-size:var(--fs-sm)}
+ul.plain{margin:6px 0 0;padding-left:18px}
+ul.plain li{margin:0 0 6px;font-size:var(--fs-md)}
+.rows{margin:6px 0 0}
+.rows>div{padding:9px 0;border-top:1px solid var(--line);font-size:var(--fs-md)}
+.rows>div:first-child{border-top:0}
+.rows .dl,.dpx .dl{display:block;font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.btn{min-height:44px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:var(--r-ctl);padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.fig{display:block;width:100%;max-width:460px;height:auto;margin:10px auto 0}
+.fig text{font-family:var(--sans)}
+.line1{font-size:var(--fs-md);margin:10px 0 0}
+.big{font-family:var(--mono);font-size:var(--fs-num);font-weight:600;line-height:1.15;margin:0}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--accent)}
+.zone{display:flex;height:12px;border-radius:var(--r-pill);overflow:hidden;margin:4px 0;border:1px solid var(--line)}
+.zone span{background:var(--fill);border-right:1px solid var(--card)}
+.zone span.on{background:var(--accent)}.zone span.on.w{background:var(--warn)}.zone span.on.b{background:var(--bad)}
+.zname{font-family:var(--mono);font-size:var(--fs-sm);font-weight:600;margin:0}
+.opt{display:block;width:100%;min-height:44px;text-align:left;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);padding:8px 12px;font:inherit;font-size:var(--fs-md);color:var(--ink);cursor:pointer;margin-top:6px}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.no{border-color:var(--bad);background:var(--badbg)}
+.ans{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.item{border-top:1px solid var(--line)}
+.item>summary{display:block;line-height:1.35;padding:11px 0;color:var(--ink);list-style:none}
+.item>summary::-webkit-details-marker{display:none}
+.item>summary small{display:block;font-weight:400;color:var(--muted);font-size:var(--fs-ui)}
+.item[open]>summary{color:var(--accent)}
+.item .rows{margin-bottom:10px}
+.deeper{margin-top:14px;border-top:1px solid var(--line)}
+.deeper .dpx{border:1px solid var(--line);border-radius:var(--r-ctl);padding:2px 12px}
+.deeper .dpx>div{padding:10px 0;border-top:1px solid var(--line)}
+.deeper .dpx>div:first-child{border-top:0}
+.deeper p{margin:0}
+#p-learn .chap>h2,#p-learn .chap>.lead,#p-learn .deeper p,#p-learn .line1{font-family:var(--serif)}
+#p-learn .chap>.lead{font-size:var(--fs-base);line-height:1.6;margin:0 0 10px}
+.node{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;border:1px solid var(--line);border-radius:var(--r-ctl);padding:6px 10px;background:var(--card);cursor:pointer;text-align:left;font:inherit;font-size:var(--fs-md);color:var(--ink);margin-top:6px}
+.node.done{border-color:var(--accent)}
+.node span{font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted)}
+footer{margin-top:28px;font-size:var(--fs-sm);color:var(--muted)}
+footer p{margin:0 0 8px}
+@media (min-width:900px){
+ .wrap{max-width:1040px}
+ .two.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+ .two>[data-voice-switch]{grid-column:1/-1}
+ .fx.on{display:flow-root}
+ .fl{float:left;clear:left;width:calc(50% - 10px)}.fr{float:right;clear:right;width:calc(50% - 10px)}
+ .panel:not(.two):not(.fx){max-width:760px;margin:0 auto}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.lv{display:flex;flex-direction:column;gap:4px}
+.lvb{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-md);padding:4px 10px;text-align:left;cursor:pointer}
+.lvb[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-bg);font-weight:600}
+.lvb i{display:block;height:12px;border-radius:var(--r-pill);background:var(--fill);border:1px solid var(--line);overflow:hidden}
+.lvb i b{display:block;height:100%;background:var(--accent)}
+.key{display:flex;justify-content:flex-end;font-size:var(--fs-sm);color:var(--muted);margin:0 0 4px}
+#who-seg .seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="/">← bedside.tools</a>
+<h1>PT, OT and case management</h1>
+<p class="purpose">Turn the therapy note into a discharge plan, know who to call, and get equipment and paperwork moving early.</p>
+<div class="tabs" role="tablist">
+<button class="tab" role="tab" id="t-read" aria-controls="p-read" aria-selected="true">Read the note</button>
+<button class="tab" role="tab" id="t-who" aria-controls="p-who" aria-selected="false">Who does what</button>
+<button class="tab" role="tab" id="t-equip" aria-controls="p-equip" aria-selected="false">Equipment</button>
+<button class="tab" role="tab" id="t-list" aria-controls="p-list" aria-selected="false">Checklist</button>
+<button class="tab" role="tab" id="t-learn" aria-controls="p-learn" aria-selected="false">Learn</button>
+<button class="tab" role="tab" id="t-prac" aria-controls="p-prac" aria-selected="false">Practice</button>
+</div>
+
+<div class="panel fx on" id="p-read" role="tabpanel" aria-labelledby="t-read" data-example="PT note: transfers with moderate assistance of one person. Spouse is home in the evenings only." data-ex-set='{"[data-lv=mod]":true,"[data-hm=part]":true}'>
+<div class="fl">
+<div class="card" id="assist"><p class="label">What does the note say?</p>
+<p class="key">Patient's share of the effort</p>
+<div class="lv" id="levels" role="group" aria-label="Assist level in the therapy note"></div>
+<p class="flab">Help at home</p><div id="home-seg"></div></div>
+</div>
+<div class="fr"><div id="out" data-ex-out></div></div>
+<div class="fl">
+<div class="card" id="sixclicks"><p class="label">6-Clicks mobility score</p>
+<label class="flab" for="six" style="display:block;margin-top:0">Raw score, 6 (needs total help) to 24 (needs none)</label>
+<input type="range" id="six" min="6" max="24" value="17">
+<div id="six-out"></div></div>
+</div>
+<div class="fr"><div class="card" id="words"><p class="label">Other words in the note</p><div id="wordlist"></div></div></div>
+</div>
+
+<div class="panel" id="p-who" role="tabpanel" aria-labelledby="t-who">
+<div class="card" id="who"><p class="label">What is the problem?</p><div id="who-seg"></div><div id="who-out"></div></div>
+<div class="card" id="roles"><p class="label">Each role in one line</p><div id="rolelist"></div></div>
+</div>
+
+<div class="panel" id="p-equip" role="tabpanel" aria-labelledby="t-equip">
+<div class="card" id="dme"><p class="label">Equipment and what Medicare needs to see</p><p class="sub">Tap an item. The words under "Chart this" are what the reviewer looks for.</p><div id="dmelist"></div></div>
+<div class="card" id="order"><p class="label">What every order needs</p><div id="orderlist"></div></div>
+</div>
+
+<div class="panel" id="p-list" role="tabpanel" aria-labelledby="t-list">
+<div class="card" id="checklist"><p class="label">Checklist by day</p><p class="flab" style="margin-top:0">Going to</p><div id="to-seg"></div><div id="extra" style="margin-top:12px"></div></div>
+<div id="steps"></div>
+</div>
+
+<div class="panel" id="p-learn" role="tabpanel" aria-labelledby="t-learn">
+<div data-voice-switch></div>
+<div class="card"><p class="label">Learn</p><div id="lm"></div></div>
+<div class="card chap" id="learn-roles"><p class="label">1 · Three therapies</p><h2>PT moves, OT does, speech swallows and thinks</h2>
+<p class="lead" data-v="sci">PT asks whether the patient can move through the house. OT asks whether they can do what they went there to do. Speech therapy covers swallowing, language and thinking.</p>
+<p class="lead" data-v="pt">The physical therapist helps you move. The occupational therapist helps you do your daily tasks. The speech therapist helps with swallowing, talking and thinking.</p>
+<div data-figure="roles"></div></div>
+<div class="card chap" id="learn-effort"><p class="label">2 · Assist levels</p><h2>The level is the patient's share of the work</h2>
+<p class="lead" data-v="sci">Minimal, moderate and maximal describe how much the patient does, not how hard the helper tries. Each step down asks more of whoever is at home.</p>
+<p class="lead" data-v="pt">These words tell us how much of the work you can do yourself. They help us plan how much help you need at home.</p>
+<div data-figure="effort"></div></div>
+<div class="card chap" id="learn-early"><p class="label">3 · Start early</p><h2>The slow steps are not medical</h2>
+<p class="lead" data-v="sci">Authorization, equipment and family decisions run on their own clocks. Start them while the medicine is still being sorted out.</p>
+<p class="lead" data-v="pt">Leaving the hospital takes planning. We start on the first day so there are fewer surprises on the last.</p>
+<div data-figure="early"></div></div>
+<div class="card chap" id="trials"><p class="label">4 · Evidence</p><h2>What the studies show</h2><p class="lead">Teaching, coaching and follow-up reduced returns in two older randomized trials. A later large trial in very complex patients found no difference.</p><div id="trialbox"></div></div>
+</div>
+
+<div class="panel" id="p-prac" role="tabpanel" aria-labelledby="t-prac"><div id="practice"></div></div>
+
+<footer>
+<p>For education only. Not a substitute for clinical judgment. Coverage rules change and plans differ: confirm with case management. For US adults.</p>
+<p>Privacy: everything runs in your browser. Nothing you enter is sent anywhere or stored, and there are no analytics. Do not enter names, record numbers, or dates of birth.</p>
+<p><b>Last reviewed:</b> 28 December 2026</p>
+<p><b>Sources, function:</b> Functional Independence Measure level definitions (PMC3949164, table 1); CMS Section GG coding; Myszenski A et al, Cureus 2024 (doi 10.7759/cureus.69670); Jette DU et al, Phys Ther 2014 (doi 10.2522/ptj.20130359). Items marked "expert practice" have no graded source.</p>
+<p><b>Sources, equipment:</b> CMS Medicare Provider Compliance Tips for walkers, manual wheelchairs, commodes and toileting aids, hospital beds and patient lifts; NCD 280.1; LCD L33797 (oxygen) and L33820 (hospital beds); CMS standard written order requirements.</p>
+<p><b>Sources, paperwork:</b> Medicare Benefit Policy Manual chapter 7; 42 CFR 409.30 to 409.34; Medicare discharge notices (Important Message, MOON, NOMNC); DHCS PASRR Level 1 guide, April 2026; California Health and Safety Code 1262.5; Deardorff WJ, Burke RE, Makam AN, JAMA Intern Med 2026;186:362.</p>
+</footer>
+</div>
+<script>
+(function(){
+'use strict';
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+/* Links to other tools are written as /slug/ in the data and turned into links here. */
+function lk(s){ return esc(s).replace(/(^|[\s(])\/(dispo|discharge-team|oxygen-niv|goals-of-care|liberation|hf|opioids)\/(#[a-z-]+)?/g, function(m, a, b, c){ return a + '<a href="/' + b + '/' + (c || '') + '">' + ({dispo:'Where to after the hospital','discharge-team':'PT, OT and case management','oxygen-niv':'Oxygen and NIV','goals-of-care':'Goals of care',liberation:'Ventilator liberation',hf:'Heart failure',opioids:'Opioids'})[b] + '</a>'; }); }
+function rows(a){ return '<div class="rows">' + a.filter(function(r){ return r[1]; }).map(function(r){ return '<div><span class="dl">' + esc(r[0]) + '</span>' + lk(r[1]) + '</div>'; }).join('') + '</div>'; }
+function ul(a){ return '<ul class="plain">' + a.map(function(x){ return '<li>' + lk(x) + '</li>'; }).join('') + '</ul>'; }
+function tiers(a){ return a.map(function(t){ return '<span class="tier">' + esc(t) + '</span>'; }).join(''); }
+function guard(word, t, bad){ return '<div class="guard' + (bad ? ' bad' : '') + '" data-word="' + esc(word) + '">' + lk(t) + '</div>'; }
+function press(host, attr, k){ [].forEach.call(host.querySelectorAll('[' + attr + ']'), function(b){ b.setAttribute('aria-pressed', String(b.getAttribute(attr) === k)); }); }
+function seg(attr, list, on, name){ return '<div class="seg" role="group" aria-label="' + esc(name) + '">' + list.map(function(x){ return '<button type="button" class="sbtn" ' + attr + '="' + x[0] + '" aria-pressed="' + (x[0] === on) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>'; }
+function tx(x, y, s, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'start') + '" fill="' + (o.f || 'var(--ink)') + '"' + (o.b ? ' font-weight="600"' : '') + ' style="font-size:var(--fs-xs)">' + esc(s) + '</text>'; }
+function svg(h, H, alt){ return '<svg class="fig" viewBox="0 0 350 ' + H + '" role="img" aria-label="' + esc(alt) + '">' + h + '</svg>'; }
+function trial(t){ return '<details class="item"><summary>' + esc(t.n) + '<small>' + esc(t.s) + '</small></summary><div class="trial"><p><span class="k">Question</span>' + esc(t.q) + '</p><p><span class="k">Design</span>' + esc(t.d) + '</p><p><span class="k">Result</span>' + esc(t.r) + '</p><p><span class="k">What it changes</span>' + esc(t.c) + '</p><p><span class="k">Source</span>' + esc(t.cite) + ' <a href="https://doi.org/' + t.doi + '">doi ' + t.doi + '</a></p></div></details>'; }
+/* Tabs, links into a section, Learn map. */
+var tabs = [].slice.call(document.querySelectorAll('[role=tab]')), seen = {};
+function show(id){ tabs.forEach(function(t){ var on = t.id === id; t.setAttribute('aria-selected', String(on)); $(t.getAttribute('aria-controls')).classList.toggle('on', on); }); }
+tabs.forEach(function(t){ t.addEventListener('click', function(){ show(t.id); }); });
+function fromHash(){ var el = location.hash.length > 1 && $(decodeURIComponent(location.hash.slice(1))); if (!el) return; var p = el.closest('.panel'); if (p) show(p.getAttribute('aria-labelledby')); if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView(); }
+window.addEventListener('hashchange', fromHash);
+function learnMap(){ var ch = [].slice.call(document.querySelectorAll('#p-learn .chap'));
+  $('lm').innerHTML = ch.map(function(c, i){ return '<button type="button" class="node' + (seen[c.id] ? ' done' : '') + '" data-go="' + c.id + '">' + (i + 1) + '. ' + esc(c.querySelector('h2').textContent) + '<span>' + (seen[c.id] ? 'seen' : 'open') + '</span></button>'; }).join('') + '<button type="button" class="node" data-prac="1">Practice cases<span>try</span></button>'; }
+document.addEventListener('click', function(e){ var g = e.target.closest('[data-go]'), p = e.target.closest('[data-prac]');
+  if (g){ var id = g.getAttribute('data-go'); seen[id] = 1; learnMap(); $(id).scrollIntoView(); }
+  if (p){ show('t-prac'); window.scrollTo(0, 0); } });
+function deepers(D, N, P){ Object.keys(D).forEach(function(id){ var d = document.createElement('details'); d.className = 'deeper';
+  function box(v, r){ return '<div class="dpx" data-v="' + v + '">' + r.map(function(x){ return '<div><span class="dl">' + esc(x[0]) + '</span><p>' + esc(x[1]) + '</p></div>'; }).join('') + '</div>'; }
+  d.innerHTML = '<summary><span data-v="sci">Go deeper: mechanism and rationale</span><span data-v="pt">Explain it to a patient</span></summary>' + box('sci', [['Mechanism', D[id][0]], ['Why it matters', D[id][1]], ['Common trap', D[id][2]], ['The nuance', N[id]]]) + box('pt', [['Say it simply', P[id][0]], ['Picture it', P[id][1]], ['Check they got it', P[id][2]]]);
+  $(id).appendChild(d); }); }
+/* Practice: each case runs through the same engine as the first tab. */
+var pick = {};
+function drawPractice(CASES, result, load){
+  $('practice').innerHTML = CASES.map(function(c, i){ var a = pick[i];
+    return '<div class="card"><p class="label">Case ' + (i + 1) + '</p><p style="margin:0 0 8px">' + esc(c.q) + '</p>' + c.o.map(function(o, n){ return '<button type="button" class="opt' + (a == null ? '' : n === c.a ? ' ok' : n === a ? ' no' : '') + '" data-c="' + i + '" data-n="' + n + '">' + esc(o) + '</button>'; }).join('') +
+      (a == null ? '' : '<div class="ans"><p style="margin:0"><b>' + (a === c.a ? 'Right.' : 'Not this one.') + '</b> ' + lk(c.w) + '</p>' + result(c) + '<div class="row"><button type="button" class="btn ghost" data-load="' + i + '">Open this case in the tool</button></div></div>') + '</div>'; }).join('');
+  $('practice').onclick = function(e){ var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-n')){ pick[b.getAttribute('data-c')] = +b.getAttribute('data-n'); drawPractice(CASES, result, load); }
+    if (b.hasAttribute('data-load')){ if (window.btExample) window.btExample.leave(); load(CASES[+b.getAttribute('data-load')]); show(tabs[0].id); window.scrollTo(0, 0); } }; }
+/* ---------- Assist levels: [key, name, note words, low %, high % of effort by patient, GG code, what it means, needs] ---------- */
+var LV = [
+ ['ind','Independent',100,'06','Safe alone, no device, no extra time.',0],
+ ['mod-i','Modified independent',100,'06','Safe alone with a device or extra time.',0],
+ ['sup','Supervision or stand-by',100,'04','No touching. Someone watches or gives cues.',1],
+ ['cga','Contact guard',100,'04','A hand on the patient for balance. No lifting.',1,1],
+ ['min','Minimal assist',75,'03','Patient does 75% or more of the work.',2],
+ ['mod','Moderate assist',50,'03','Patient does 50 to 74%.',3],
+ ['max','Maximal assist',25,'02','Patient does 25 to 49%.',4],
+ ['dep','Total assist, or 2 people',10,'01 if the patient does none of the work or two people are needed, otherwise 02','Patient does under 25%, or it takes two helpers.',5]];
+function L(k){ return LV.filter(function(x){ return x[0] === k; })[0]; }
+$('levels').innerHTML = LV.map(function(x){ return '<button type="button" class="lvb" data-lv="' + x[0] + '" aria-pressed="false"><span>' + esc(x[1]) + '</span><i aria-hidden="true"><b style="width:' + x[2] + '%"></b></i></button>'; }).join('');
+var HM = [['full','Someone there 24 h'],['part','Part of the day'],['none','Lives alone']];
+$('home-seg').innerHTML = seg('data-hm', HM, null, 'Help at home');
+function read(s){ var x = s.lv && L(s.lv); if (!x) return null; var n = x[5], h = s.hm, o = {x:x, b:[]};
+ o.need = x[6] ? 'One adult within arm\u2019s reach, hand on the patient, every time they are up.' : ['No one is needed for moving. Check memory, judgment and medicines separately.','Someone nearby whenever the patient is up.','One able adult for every transfer and trip to the toilet.','One strong, trained helper for every transfer, day and night.','One or two trained helpers day and night, usually with equipment.','Two helpers or a mechanical lift, day and night.'][n];
+ if (n === 0){ o.t = 'Home is realistic, if thinking and pills are safe too'; o.w = x[0] === 'ind' ? 'The patient moves safely alone.' : 'The patient moves safely alone with the device. It must go home with them.'; }
+ else if (!h){ o.t = 'Now ask who is at home'; o.w = 'This level is safe at home only if the help matches it.'; }
+ else if (h === 'full'){ if (n <= 2){ o.t = 'Home can work'; o.w = 'The help at home matches the level. Have the family practice with the therapist first.'; } else if (n === 3){ o.t = 'Home only with a trained helper'; o.w = 'One person must do a quarter to half of the work at every transfer, including at 3 a.m.'; } else { o.t = 'Usually a facility'; o.w = 'This much lifting wears out or injures most families. Home needs a lift, a hospital bed and more than one helper.'; } }
+ else if (n === 1 && !x[6] && h === 'part'){ o.t = 'Home if the empty hours can be made safe'; o.w = 'The patient needs someone nearby when up. Ask what happens during the hours alone.'; }
+ else { o.t = 'Not safe at home as things stand'; o.w = h === 'none' ? 'Nobody is there to give the help the note describes.' : 'The help at home does not cover toileting and transfers when nobody is there.'; }
+ var gap = n > 0 && h && (h !== 'full' || n >= 4);
+ if (gap) o.b.push(['Close the gap', 'Either the patient improves, more help arrives, or the place changes. If therapy is needed every day, that is a SNF or acute rehab question: see /dispo/.']);
+ if (n >= 2) o.b.push(['Ask about', 'Stairs to get in, bathroom on which floor, and whether the helper is strong enough. Ask PT to train the helper before discharge day.']);
+ o.pt = n === 0 ? 'You are moving safely on your own. Keep using ' + (x[0] === 'mod-i' ? 'your walker or cane every time.' : 'the exercises the therapist showed you.') : 'Right now you need ' + (x[6] ? 'someone right beside you with a hand on you when you are up' : ['','someone close by when you get up','one person to help you stand and walk','one strong person to help you every time you stand','a lot of help every time you move','two people or a lift to help you move'][n]) + '. Who could do that at home, including at night?';
+ o.ask = n === 0 ? ['Which device, and does it fit?','Were stairs tested?'] : ['Is this level for transfers, walking or both? Take the worst one.','How far did the patient walk, and were stairs tested?','What was the level before this illness?','Is it getting better day to day?'];
+ return o; }
+function readHtml(o, noId){ return '<div class="card"' + (noId ? '' : ' id="answer"') + '><p class="label">What it means for home</p><h2>' + esc(o.t) + '</h2><p class="whyline" data-v="sci"><b>Why:</b> ' + esc(o.w) + '</p><p class="toPt" data-v="pt"><b>To the patient:</b> ' + esc(o.pt) + '</p>' + rows([['This level means', o.x[4]],['What home must supply', o.need]]) + o.b.map(function(b){ return guard(b[0], b[1]); }).join('') + '<details class="more"><summary>More</summary><p><b>Ask the therapist</b></p>' + ul(o.ask) + rows([['Medicare Section GG code','About ' + o.x[3] + '. 06 independent, 05 set-up only, 04 supervision or touching, 03 helper does under half, 02 helper does over half, 01 helper does all or two helpers.']]) + tiers(['FIM definitions','CMS Section GG','Fit with home: expert practice']) + '</details></div>'; }
+var st = {lv:null, hm:null};
+function render(){ press($('levels'), 'data-lv', st.lv); press($('home-seg'), 'data-hm', st.hm); var o = read(st); $('out').innerHTML = o ? readHtml(o) : '<div class="card" id="answer"><p class="label">What it means for home</p><p style="margin:0">Tap the level written in the note.</p></div>'; }
+$('p-read').addEventListener('click', function(e){ var a = e.target.closest('[data-lv]'), b = e.target.closest('[data-hm]'); if (a){ var k = a.getAttribute('data-lv'); st.lv = st.lv === k ? null : k; render(); } if (b){ var m = b.getAttribute('data-hm'); st.hm = st.hm === m ? null : m; render(); } });
+function six(){ var v = +$('six').value, z = v <= 14 ? 0 : v < 20 ? 1 : 2;
+ $('six-out').innerHTML = '<p class="big">' + v + '</p><p class="zname">' + ['14 or less: most needed a facility','15 to 19: could go either way','20 or more: most went home'][z] + '</p><div class="zone" aria-hidden="true">' + [9,5,5].map(function(w, i){ return '<span class="' + (i === z ? 'on' + [' b',' w',''][i] : '') + '" style="width:' + w / 19 * 100 + '%"></span>'; }).join('') + '</div>' +
+ rows([['What is happening', ['Needs a lot of help with most basic moves.','Needs some help with several moves.','Needs little or no help.'][z]],['In one study', ['66% with an admission score this low went to a facility. By the score at discharge it was 78%.','37% with an admission score in this range went to a facility. By the score at discharge it was 48%.','17% with an admission score this high went to a facility. By the score at discharge it was 11%.'][z]],['At the bedside', ['Start facility referrals now, alongside therapy.','Help at home decides. Ask about it today.','Plan for home. Check stairs and equipment.'][z]]]) + '<p class="sub">Six tasks, each scored 1 to 4: turning in bed, lying to sitting, bed to chair, standing up, walking in the room, and 3 to 5 steps. The study counted only patients with at least two PT visits, so a ward as a whole does better. The score predicts where patients went. It does not decide where one should go.</p>' + tiers(['Myszenski 2024, 3,739 ward patients','Bedside row: expert practice']); }
+$('six').addEventListener('input', six);
+$('wordlist').innerHTML = rows([['WBAT, PWB, TTWB, NWB','Weight bearing as tolerated, partial, toe-touch, none. An order from the surgeon, not a therapy finding.'],['FWW, 4WW, SPC, HHA','Front-wheeled walker, four-wheeled walker, single-point cane, hand-held assist. In home care, HHA can also mean home health agency or aide.'],['x1, x2','Number of helpers. Any x2 is a different discharge plan.'],['Sit to stand, SPT','Standing from a chair. Stand-pivot transfer, such as bed to commode.'],['EOB, OOB','Edge of bed, out of bed.'],['PLOF','Prior level of function. The most useful line in the note.'],['Gait belt, cueing','Belt for the helper to hold. Cueing means the patient needs reminders, so thinking may be the limit.']]) + tiers(['Expert practice']);
+
+/* ---------- Who does what ---------- */
+var W = [
+ ['walk','Walking, falls or stairs','PT','Is it safe to go home, with which device, and how many stairs?','Weakness that is new, one-sided or getting worse needs a doctor, not a PT consult first.','Orthostatic vitals, footwear, lines and catheters that tether the patient.'],
+ ['adl','Bathing, dressing or toileting','OT','Which tasks need help, and what equipment or set-up would fix it?','A sudden loss of hand use or neglect of one side needs an urgent exam.','Bathroom layout, reachers, commode, tub bench.'],
+ ['think','Managing pills, money or safety','OT, and speech therapy for a detailed thinking test','Can this patient manage medicines and call for help alone?','New confusion is delirium until shown otherwise. Test again when it clears.','Who sets up the pill box now? Decision-making capacity is the physician\u2019s call.'],
+ ['swal','Coughing with food or a wet voice','Speech therapy (SLP)','Is swallowing safe, on which diet, and is an instrumental study needed?','Hold oral intake if aspiration looks likely, and review which oral medicines cannot wait.','Diet order that matches the recommendation, and goals of care if it will not improve.'],
+ ['place','Where to go, insurance or a ride','Case manager (CM)','Which places accept this patient and payer, and what do they still need?','Ask on day one. Waiting for "medically ready" adds days.','Authorization, referrals, equipment, transport, notices.'],
+ ['social','Housing, safety, grief or family conflict','Social worker (SW)','What support exists, and what is unsafe about the plan?','Suspected abuse or neglect of an elder or dependent adult: clinicians are mandated reporters in most states, including California.','Substance use resources, benefits, surrogate decision-maker.'],
+ ['meds','Many drugs, cost or new insulin','Pharmacist','What should stop, what will the plan cover, and can the patient use it?','Check the cost of a new anticoagulant or inhaler before the day of discharge.','Meds to beds, teach-back, a list that says what changed and why.'],
+ ['wound','Pressure injury, ostomy or a hard wound','Wound and ostomy nurse','What dressing, how often, and who can do it at home?','Spreading redness, crepitus or bone in the wound needs a surgeon.','Stage in the chart: it changes which places can take the patient.'],
+ ['rehab','Stroke, cord, brain, amputation','PM&R physician (physiatry)','Is this an acute rehab candidate, and what would make it so?','Consult early. The unit\u2019s doctor must agree before admission.','PT, OT and speech notes that show tolerance and gains.'],
+ ['serious','Serious illness or repeated admissions','Palliative care','What matters most, and does the plan fit it?','This is not the same as hospice, and does not mean stopping treatment.','See /goals-of-care/.']];
+$('who-seg').innerHTML = seg('data-w', W.map(function(x){ return [x[0], x[1]]; }), 'walk', 'Problem');
+function who(k){ var x = W.filter(function(y){ return y[0] === k; })[0]; press($('who-seg'), 'data-w', k); $('who-out').innerHTML = '<h2 style="margin-top:14px">' + esc(x[2]) + '</h2>' + rows([['Ask this', x[3]],['Before you call', x[4]],['Also settle', x[5]]]) + tiers(['Expert practice']); }
+$('who-seg').addEventListener('click', function(e){ var b = e.target.closest('[data-w]'); if (b) who(b.getAttribute('data-w')); });
+$('rolelist').innerHTML = rows([['PT','Strength, balance, walking, transfers, stairs, walking aids.'],['OT','Daily tasks, hand use, thinking during tasks, bathroom equipment.'],['SLP','Swallowing, speech, language, thinking.'],['CM','Usually a nurse. Placement, insurance, equipment, notices. Titles vary by hospital.'],['SW','Coping, safety, housing, benefits, family. May also do placement.'],['Utilization review','Checks inpatient or observation status against payer criteria.'],['Physician advisor','The doctor to call about status disputes and peer-to-peer reviews.']]) + tiers(['Expert practice']);
+
+/* ---------- Equipment ---------- */
+var D = [
+ ['walker','Walker','Covered','A mobility problem limits daily activities in the home, the patient can use the walker safely, and it fixes the problem.','"Cannot walk to the bathroom safely without a walker. Used it safely with PT today." Heavy-duty type: weight over 300 lb.','CMS walkers tip'],
+ ['wheel','Manual wheelchair','Covered','A cane or walker is not enough for daily activities in the home, the home has room, the chair will be used there, and the patient can push it or has someone who will.','Why a cane and a walker fail, that the chair fits the home, and who pushes it.','CMS manual wheelchairs tip'],
+ ['commode','Bedside commode','Covered','The patient is confined to the bed, the room, or a floor with no toilet, and cannot get to the bathroom.','Where the patient is confined and where the toilet is.','CMS toileting aids tip'],
+ ['bed','Hospital bed','Covered','Needs positions an ordinary bed cannot give, to ease pain or because of a condition, or needs the head raised over 30 degrees most of the time for heart failure, chronic lung disease or aspiration risk, or needs traction. Fully electric beds are not covered.','The diagnosis, the position needed, how often, and why pillows or wedges fail.','LCD L33820'],
+ ['lift','Patient lift','Covered','Without a lift the patient would be confined to bed.','How many people a transfer takes now, and that the caregiver can use the lift.','CMS patient lifts tip'],
+ ['o2','Home oxygen','Covered','At rest: SpO2 88% or less, or PaO2 55 mmHg or less. SpO2 89% or PaO2 56 to 59 counts with leg edema from heart failure, pulmonary hypertension or cor pulmonale, or hematocrit over 56%. On exertion: three readings in one session, at rest on room air, walking on room air at 88% or less, and walking on oxygen with improvement.','The three readings, the date (within 2 days before discharge), and the condition. Portable oxygen: say the patient moves about in the home. See /oxygen-niv/.','LCD L33797'],
+ ['bath','Shower chair, tub bench, raised toilet seat, grab bars','Not covered','Medicare counts these as convenience items. Some Medicare Advantage and Medi-Cal plans help.','Tell the family before discharge so they can buy or borrow one. Ask OT which one fits.','NCD 280.1; Other payers: expert practice'],
+ ['stair','Stair lift or ramp','Not covered','Not medical equipment under Medicare.','Plan first-floor living if stairs failed with PT.','NCD 280.1; Plan: expert practice']];
+$('dmelist').innerHTML = D.map(function(d){ return '<details class="item" id="dme-' + d[0] + '"><summary>' + esc(d[1]) + '<small>' + (d[2] === 'Covered' ? 'Covered by Part B when criteria are met' : 'Not covered by traditional Medicare') + '</small></summary>' + rows([[d[2] === 'Covered' ? 'Criteria' : 'Why', d[3]],[d[2] === 'Covered' ? 'Chart this' : 'Do this', d[4]]]) + tiers(d[5].split('; ')) + '</details>'; }).join('');
+$('orderlist').innerHTML = ul(['Patient name or Medicare number','Date of the order','The item, in general words','Quantity, if more than one','Your name or NPI, and your signature']) + '<p class="sub">The chart note must support the order. Equipment that must be in place first, such as oxygen, a bed or a lift, should be delivered before the ride leaves.</p>' + tiers(['CMS standard written order','Timing: expert practice']);
+
+/* ---------- Checklist ---------- */
+var TO = [['home','Home'],['hh','Home health'],['snf','SNF'],['irf','Acute rehab or LTAC'],['bc','Board and care'],['hos','Hospice']];
+var EX = [['o2','New home oxygen'],['iv','IV antibiotics'],['street','No stable housing (California steps)'],['obs','In observation status']];
+/* [phase, text, destinations or null, extra or null] */
+var CK = [
+ [0,'Write down function before this illness, who is at home, and stairs.'],[0,'Get PT and OT to see anyone who is weaker than usual.'],[0,'Name the likely place and tell case management today.'],[0,'Ask for the name and number of the family caregiver.'],
+ [0,'Give the observation notice (MOON) if observation passes 24 hours. It is due by hour 36.',null,'obs'],[0,'Recheck status every day. Observation time does not count toward the SNF 3-day rule.',null,'obs'],
+ [1,'Count inpatient midnights if the payer is traditional Medicare.',['snf']],[1,'Send referrals to several facilities, and start prior authorization.',['snf','irf']],[1,'Start the PASRR screen. It must be finished before a Medicaid-certified nursing facility admits.',['snf']],[1,'Get PM&R or the rehab liaison to see the patient, or the LTAC liaison for LTAC.',['irf']],[1,'Start the medical assessment form (LIC 602A in California) and TB screen. Ask the home to come and assess.',['bc']],[1,'Agree on who gives hands-on care and who pays room and board.',['bc','hos']],[1,'Hold a goals-of-care talk and choose a hospice agency.',['hos']],[1,'Have the family practice transfers and care with PT, OT and nursing.',['home','hh','hos']],[1,'Order equipment, with the chart note that supports it.',['home','hh','bc','hos']],
+ [1,'Ask infectious diseases whether an oral drug works, who follows weekly labs, and who removes the line.',null,'iv'],[1,'Ask about housing. Refer to recuperative care through the Medi-Cal plan if the patient manages daily activities.',null,'street'],
+ [2,'Give the follow-up copy of the Important Message from Medicare, no more than 2 days before discharge, if this is a Medicare inpatient stay.'],[2,'Settle medicines: what stopped, what is new, what it costs. Get them in hand.',['home','hh','bc','hos']],[2,'Book the follow-up visit, and list tests still pending.'],[2,'Write the face-to-face note: homebound reason, skilled need, and who signs orders afterwards.',['hh']],[2,'Test oxygen within 2 days before discharge and record the three readings.',null,'o2'],[2,'Sign a code status order (POLST in California) if there are limits on treatment.',['snf','irf','bc','hos']],[2,'Get equipment delivered before the patient arrives.',['hh','hos']],
+ [3,'Teach back: why you were here, what changed, what to watch for, who to call.'],[3,'Call the accepting clinician. Give stop dates, pending results and what would worry you.',['snf','irf']],[3,'Send signed prescriptions for controlled drugs and about 3 days of scheduled medicines.',['snf']],[3,'Send comfort medicines with the patient or confirm they are in the home.',['hos']],[3,'Send the medicine list to the home. Staff help residents take medicines and need clear written instructions.',['bc']],[3,'Portable tank for the ride, and a unit running at home.',null,'o2'],[2,'California: offer vaccines and infectious disease screening, screen for insurance and help enroll, and arrange follow-up and any behavioral health care.',null,'street'],[3,'California: confirm the patient is stable and give instructions they can follow. Offer a meal, weather-appropriate clothing, medicines or prescriptions, a ride within 30 minutes or 30 miles, and record each item and where the patient is going. Your hospital has a full list and a log.',null,'street'],[3,'Tell the family caregiver the time and the plan.']];
+var ck = {to:'hh', ex:{}};
+$('extra').innerHTML = EX.map(function(f){ return '<label class="chk"><input type="checkbox" data-x="' + f[0] + '"><span>' + esc(f[1]) + '</span></label>'; }).join('');
+function steps(){ $('to-seg').innerHTML = seg('data-to', TO, ck.to, 'Destination');
+ $('steps').innerHTML = ['Day 1','Once the plan is likely','1 to 2 days before','Day of discharge'].map(function(n, i){ var l = CK.filter(function(c){ return c[0] === i && (!c[2] || c[2].indexOf(ck.to) >= 0) && (!c[3] || ck.ex[c[3]]); }); return '<div class="card"' + ' id="step-' + i + '"><p class="label">' + n + '</p>' + l.map(function(c){ return '<label class="chk"><input type="checkbox"><span>' + esc(c[1]) + '</span></label>'; }).join('') + '</div>'; }).join('') + '<p class="note">Ticks are not saved. ' + 'Notice timing: CMS. California homeless steps: Health and Safety Code 1262.5. The rest is expert practice or explained in ' + lk('/dispo/') + '.</p>'; }
+$('to-seg').addEventListener('click', function(e){ var b = e.target.closest('[data-to]'); if (b){ ck.to = b.getAttribute('data-to'); steps(); } });
+$('extra').addEventListener('change', function(e){ ck.ex[e.target.getAttribute('data-x')] = e.target.checked; steps(); });
+
+/* ---------- Learn ---------- */
+var FIG = {
+ roles:{s:[['pt','PT'],['ot','OT'],['slp','Speech']], d:{pt:[0,'PT: getting there','Can the patient get out of bed, stand, walk to the bathroom and climb the steps?'],ot:[1,'OT: doing it','Once there, can they undress, use the toilet, wash and dress, and remember the steps?'],slp:[2,'Speech: swallowing and thinking','Can they swallow the pills, follow the instructions and call for help?']},
+  draw:function(k){ var v = this.d[k], n = [['Bed','to standing'],['Walk','to the bathroom'],['Use','the toilet, wash'],['Dress','and groom'],['Swallow','pills and food'],['Follow','the plan']], g = [0,0,1,1,2,2], h = ''; n.forEach(function(t, i){ var x = 6 + (i % 3) * 114, y = 8 + Math.floor(i / 3) * 74, on = g[i] === v[0]; h += '<rect x="' + x + '" y="' + y + '" width="108" height="60" rx="5" fill="' + (on ? 'var(--accent-bg)' : 'var(--fill)') + '" stroke="' + (on ? 'var(--accent)' : 'var(--line)') + '" stroke-width="' + (on ? 2 : 1) + '"/>' + tx(x + 54, y + 27, t[0], {a:'middle', b:1, f:on ? 'var(--ink)' : 'var(--muted)'}) + tx(x + 54, y + 45, t[1], {a:'middle', f:on ? 'var(--ink)' : 'var(--muted)'}); }); return [svg(h, 150, v[1]), v[1] + '. ' + v[2]]; }},
+ effort:{s:[['min','Minimal'],['mod','Moderate'],['max','Maximal'],['dep','Total']], d:{min:[75,'75% or more','One adult can usually manage this.'],mod:[50,'50 to 74%','One strong, trained helper at every transfer.'],max:[25,'25 to 49%','Most families cannot keep this up at night.'],dep:[0,'under 25%','Two helpers or a lift.']},
+  draw:function(k){ var v = this.d[k], hi = {75:100,50:75,25:50,0:25}[v[0]], w = 334, h = tx(8, 16, 'Patient does', {b:1}) + tx(342, 16, 'Helper does the rest', {a:'end', b:1}) + '<rect x="8" y="26" width="' + w + '" height="34" rx="5" fill="var(--warnbg)" stroke="var(--line)"/><rect x="8" y="26" width="' + w * hi / 100 + '" height="34" rx="5" fill="var(--accent-bg)"/>' + (v[0] ? '<rect x="8" y="26" width="' + w * v[0] / 100 + '" height="34" rx="5" fill="var(--accent)"/>' : ''); [0,25,50,75,100].forEach(function(p){ h += tx(8 + w * p / 100, 78, p + '%', {a:p === 0 ? 'start' : p === 100 ? 'end' : 'middle', f:'var(--muted)'}); }); return [svg(h, 88, 'Patient does ' + v[1]), 'The patient does ' + v[1] + ' of the work. ' + v[2] + ' The pale band is the range for this level.']; }},
+ early:{s:[['late','Start when ready'],['day1','Start on day 1']], d:{late:[[0,4],[4,6],[6,7]],day1:[[0,4],[1,4],[2,4]]},
+  draw:function(k){ var v = this.d[k], h = '', n = ['Medical care','Referrals and approval','Equipment and teaching'], end = v[2][1]; v.forEach(function(r, i){ var y = 18 + i * 48; h += tx(8, y, n[i], {b:1}) + '<rect x="8" y="' + (y + 7) + '" width="334" height="16" rx="3" fill="var(--fill)"/><rect x="' + (8 + r[0] * 47.7) + '" y="' + (y + 7) + '" width="' + (r[1] - r[0]) * 47.7 + '" height="16" rx="3" fill="' + (i ? 'var(--warn)' : 'var(--accent)') + '"/>'; }); var x = 8 + end * 47.7; h += '<line x1="' + x + '" y1="8" x2="' + x + '" y2="146" stroke="var(--ink)" stroke-dasharray="4 3"/>' + tx(x - 4, 160, 'Leaves', {a:'end', b:1}); return [svg(h, 168, k === 'late' ? 'Steps one after another' : 'Steps side by side'), (k === 'late' ? 'One after another, the patient waits in the hospital for paperwork.' : 'Side by side, the plan is ready when the patient is.') + ' An illustration, not measured days.']; }}
+};
+function drawFig(id, k){ var f = FIG[id], h = document.querySelector('[data-figure="' + id + '"]'), r = f.draw(k); h.innerHTML = seg('data-s', f.s, k, 'Show') + r[0] + '<p class="line1">' + esc(r[1]) + '</p>'; }
+Object.keys(FIG).forEach(function(id){ drawFig(id, FIG[id].s[0][0]); document.querySelector('[data-figure="' + id + '"]').addEventListener('click', function(e){ var b = e.target.closest('[data-s]'); if (b) drawFig(id, b.getAttribute('data-s')); }); });
+$('trialbox').innerHTML = [
+ {n:'When the therapist\u2019s advice is not followed',s:'Smith 2010, 762 patients',q:'Do PT discharge recommendations matter?',d:'Retrospective study at one academic hospital.',r:'The plan matched the PT recommendation 83% of the time. When it did not match and services were lacking, readmission was 2.9 times as likely.',c:'If you go against the recommendation, say why and add services. Observational, so sicker patients may explain part of it.',cite:'Phys Ther 2010;90:693.',doi:'10.2522/ptj.20090164'},
+ {n:'Project RED',s:'Jack 2009, randomized',q:'Does a nurse discharge advocate, a clear booklet and a pharmacist call reduce returns?',d:'Randomized trial in general medicine patients at one urban hospital.',r:'Hospital use after discharge was 0.314 visits per person per month against 0.451 (rate ratio 0.695, 95% CI 0.515 to 0.937).',c:'Teach-back, a booked visit and a phone call are worth the time.',cite:'Ann Intern Med 2009;150:178.',doi:'10.7326/0003-4819-150-3-200902030-00007'},
+ {n:'Care Transitions coaching',s:'Coleman 2006, 750 patients, randomized',q:'Does coaching patients and caregivers reduce readmission?',d:'Randomized trial in older adults, with a transition coach for four weeks.',r:'Readmission 8.3% against 11.9% at 30 days, and 16.7% against 22.5% at 90 days.',c:'Patients who know their medicines and warning signs come back less.',cite:'Arch Intern Med 2006;166:1822.',doi:'10.1001/archinte.166.17.1822'},
+ {n:'Camden Coalition hotspotting',s:'Finkelstein 2020, 800 patients, randomized',q:'Does intensive care coordination help patients with very high use?',d:'Randomized trial in medically and socially complex patients.',r:'180-day readmission 62.3% against 61.7%. No difference.',c:'Coordination alone does not fix every cause of return. Be honest about what it can do.',cite:'N Engl J Med 2020;382:152.',doi:'10.1056/NEJMsa1906848'}].map(trial).join('');
+deepers({
+ 'learn-roles':['Going to the toilet takes strength and balance to get there, hand use and planning to undress and clean, and attention to do it safely. The three therapies test different links in that chain.','A patient can walk 200 feet with PT and still be unable to bathe or sort pills. One normal therapy note does not clear the whole plan.','Ordering only PT for someone who lives alone with mild dementia. The risk there is in the pills and the stove.'],
+ 'learn-effort':['The level is an estimate of how much of the effort the patient gives. As that share falls, the load on the helper rises, and so does the chance that both fall.','The question for home is whether a real person can give that help at every transfer, including at night.','Reading "min assist" as nearly independent. It still means a person must be there each time.'],
+ 'learn-early':['Insurers, facilities, equipment suppliers and families each need time, and each step often waits for the one before it.','When these start on the day the patient is medically ready, the patient waits in bed and may lose strength.','Waiting for the PT note before talking to the family. The family can tell you about stairs and help on day one.']},
+ {'learn-roles':'The roles overlap. In some hospitals OT does thinking tests and in others speech therapy does. Under Medicare, OT alone cannot start home health, but it can continue after nursing, PT or speech therapy has begun.','learn-effort':'Performance varies through the day and with pain, sedation and orthostasis. A single bad session is not a trend. Ask for a repeat visit before locking in a plan.','learn-early':'Starting early does not mean fixing the place early. Plans change as function returns, so run two plans side by side and drop one.'},
+ {'learn-roles':['Each therapist checks a different part of your day, so you may meet more than one.','PT gets you to the kitchen. OT helps you make breakfast. Speech makes sure you can swallow it.','What is one thing at home you are worried about doing alone?'],'learn-effort':['We are checking how much of the work your body can do right now, and how much someone else must do.','Like two people carrying a table: if you lift less, the other person lifts more.','Who could help you stand up in the middle of the night?'],'learn-early':['We are talking about leaving now so that nothing holds you up later. It does not mean we are rushing you.','It is like booking a ride before the party ends.','Who should we call today to help plan for home?']});
+
+var CASES = [
+ {q:'PT writes "min A x1 for transfers". The patient lives alone.',o:['Nearly independent, home alone','Needs a person at every transfer, so home alone is not safe yet','Needs a mechanical lift','Automatically qualifies for LTAC'],a:1,w:'Minimal assist still means one person every time.',i:{lv:'min',hm:'none'}},
+ {q:'PT writes "modified independent with FWW". What must happen before home?',o:['Someone at home day and night','The walker goes home with the patient','SNF referral','Hospital bed'],a:1,w:'The patient is safe because of the device. FWW is a front-wheeled walker.',i:{lv:'mod-i',hm:'none'}},
+ {q:'"Max A x2." The daughter wants to take her father home and can be there all day and night.',o:['Home today, she is willing','Usually a facility. Home needs a lift, equipment and more helpers','Room and board','Outpatient PT'],a:1,w:'Two helpers means total assist. Willing is not the same as able, so let her try it with PT.',i:{lv:'dep',hm:'full'}},
+ {q:'A patient walks 150 feet with contact guard. The spouse is home all day and night.',o:['Home can work after the spouse practices with PT','Must go to a SNF','Needs two helpers','No help needed'],a:0,w:'Contact guard is a hand for balance, and the spouse is there.',i:{lv:'cga',hm:'full'}},
+ {q:'"Supervision for mobility, needs cues for safety." The son works days. The patient wanders.',o:['Home, physical function is fine','Home only if the hours alone can be made safe','LTAC','Acute rehab for strength'],a:1,w:'The limit is thinking, not strength. Ask OT for a thinking test, and see who can cover the days.',i:{lv:'sup',hm:'part'}}];
+drawPractice(CASES, function(c){ return '<div style="margin-top:12px">' + readHtml(read(c.i), 1) + '</div>'; }, function(c){ st = {lv:c.i.lv, hm:c.i.hm}; render(); });
+render(); six(); who('walk'); steps(); learnMap(); fromHash();
+
+})();
+</script>
+</body>
+</html>
