@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en" data-ds="2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CKD in clinic: next drug, stage, risk and referral · bedside.tools</title>
+<meta name="description" content="Chronic kidney disease in clinic: the next drug for this patient, KDIGO stage and kidney failure risk, doses by kidney function, complications, and when to refer.">
+<script src="/theme.js"></script>
+<style>
+:root{--bg:#F6F8F8;--card:#FFFFFF;--ink:#13191B;--muted:#505A5D;--line:#DCE2E3;--accent:#00708A;--warn:#9A3B00;--warnbg:#FFF6EC}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:var(--fs-base);line-height:1.5}
+.mono{font-family:var(--mono)}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+a{color:var(--accent)}
+.back{font-size:var(--fs-ui);text-decoration:none;display:inline-block;min-height:44px;line-height:44px}
+h1{font-size:var(--fs-2xl);margin:4px 0 4px;letter-spacing:-.01em}
+.purpose{color:var(--muted);margin:0 0 20px}
+.tabs{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;min-width:0;min-height:44px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;border-radius:0;padding:0 10px;font:inherit;font-size:var(--fs-ui);font-weight:500;color:var(--muted);cursor:pointer}
+.tab[aria-selected="true"]{border-bottom-color:var(--accent);color:var(--ink);font-weight:600}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:16px;margin-bottom:14px}
+.card h2{font-size:var(--fs-lg);margin:0 0 4px}
+.card.alarm{border-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
+.label{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.head{font-family:var(--mono);font-size:var(--fs-base);font-weight:600;margin:0 0 4px;overflow-wrap:anywhere}
+.dose{font-family:var(--mono);font-size:var(--fs-ui);display:block;overflow-wrap:anywhere}
+.sub{font-size:var(--fs-ui);color:var(--muted);margin:4px 0 0}
+.note{font-size:var(--fs-ui);color:var(--muted)}
+.tier{display:inline-block;font-family:var(--mono);font-size:var(--fs-xs);border:1px solid var(--line);border-radius:var(--r-pill);padding:2px 8px;color:var(--muted);margin:6px 6px 0 0}
+.whyline{margin:10px 0 0;font-size:var(--fs-ui);color:var(--muted)}
+.whyline b{color:var(--ink);font-weight:600}
+details.more{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
+summary{cursor:pointer;color:var(--accent);font-weight:600;min-height:44px;line-height:44px}
+details p{margin:0 0 8px;font-size:var(--fs-md)}
+.tab:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.sbtn{min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-ui);cursor:pointer;text-align:left}
+.sbtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.sbtn.w[aria-pressed="true"]{border-color:var(--warn);color:var(--warn)}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 12px;margin-top:6px}
+.field{display:flex;flex-direction:column;gap:2px}
+.field label{font-size:var(--fs-sm);color:var(--muted)}
+.uw{display:flex;align-items:center;gap:6px}
+.uw .u{flex:none;font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted);white-space:nowrap}
+.field input{width:100%;min-width:0;flex:1 1 auto;min-height:44px;border:1px solid var(--line);border-radius:var(--r-ctl);padding:8px 10px;font:inherit;font-family:var(--mono);background:var(--card);color:var(--ink)}
+.line{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.line:first-of-type{border-top:0;padding-top:0}
+.line .k{font-family:var(--mono);font-size:var(--fs-sm);font-weight:600;color:var(--accent);padding-top:2px}
+.line p{margin:0;font-size:var(--fs-md)}
+.line .src{display:block;font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted);margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--fill);color:var(--ink);font:inherit;font-size:var(--fs-ui);cursor:pointer}
+.chip i{width:9px;height:9px;border-radius:var(--r-xs);background:var(--accent);flex:none}
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:90vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:8px 16px 24px;max-width:560px;margin:0 auto}
+.sheethead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sheethead h2{font-size:var(--fs-lg);margin:0}
+.xbtn{min-height:44px;min-width:44px;border:0;background:transparent;color:var(--accent);font:inherit;font-weight:600;cursor:pointer}
+.fig{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
+.fig text{font-family:var(--mono)}
+.line1{font-size:var(--fs-md);margin:10px 0 0}
+.btn{min-height:44px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:var(--r-ctl);padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ans{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.chap{scroll-margin-top:70px}
+.cause{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:var(--fs-md)}
+.cause small{color:var(--muted);font-size:var(--fs-sm);text-align:right;flex:0 1 58%}
+.cause.less>span{color:var(--muted)}
+.cause.fav>span{font-weight:700}
+.cause.fav>span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:8px}
+.zone{display:flex;height:12px;border-radius:var(--r-pill);overflow:hidden;margin:12px 0 4px;border:1px solid var(--line)}
+.zone span{display:block;background:var(--fill);border-right:1px solid var(--card)}
+.zone span.on{background:var(--accent)}
+.zone span.bad.on{background:var(--warn)}
+.zone span.crit.on{background:var(--bad)}
+.zname{font-family:var(--mono);font-size:var(--fs-sm);font-weight:600}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--accent)}
+.dp{border:1px solid var(--line);border-radius:var(--r-ctl);padding:2px 12px;margin-top:10px}
+.dp>div{padding:9px 0;border-top:1px solid var(--line)}
+.dp>div:first-child{border-top:0}
+.dp .dl{display:block;font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.dp p{margin:0;font-size:var(--fs-ui)}
+ul.plain{margin:6px 0 0;padding-left:18px}
+ul.plain li{margin:0 0 6px;font-size:var(--fs-md)}
+footer{margin-top:28px;font-size:var(--fs-sm);color:var(--muted)}
+footer p{margin:0 0 8px}
+.deeper{margin-top:14px;border-top:1px solid var(--line)}
+.deeper>summary{min-height:44px;display:flex;align-items:center;gap:8px;color:var(--accent);font-weight:600;font-size:var(--fs-md);cursor:pointer;list-style:none}
+.deeper>summary::-webkit-details-marker{display:none}
+.deeper>summary::before{content:"+";font-family:var(--mono);font-size:var(--fs-lg);line-height:1;width:14px;text-align:center}
+.deeper[open]>summary::before{content:"\2212"}
+.deeper .dpx{border:1px solid var(--line);border-radius:var(--r-ctl);padding:2px 12px;background:var(--card)}
+.deeper .dpx>div{padding:10px 0;border-top:1px solid var(--line)}
+.deeper .dpx>div:first-child{border-top:0}
+.deeper .dl{display:block;font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 3px}
+.deeper p{font-size:var(--fs-md);line-height:1.45;margin:0}
+@media (min-width:900px){
+  .wrap{max-width:1040px}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.lmyou{font-family:var(--mono);font-size:var(--fs-sm);background:var(--fill);border-radius:var(--r-ctl);padding:6px 10px;margin:0 0 10px}
+.lmpair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.node{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-height:48px;border:1px solid var(--line);border-radius:var(--r-ctl);padding:6px 10px;background:var(--card);cursor:pointer;text-align:left;font:inherit;font-size:var(--fs-md);color:var(--ink)}
+.node .rx{display:block;font-family:var(--mono);font-size:var(--fs-xs);color:var(--accent);margin-top:1px}
+.node .nv{font-family:var(--mono);font-size:var(--fs-xs);padding:2px 8px;border-radius:var(--r-pill);white-space:nowrap}
+.node.done{border-color:var(--accent)}
+.node.fixed{cursor:default}
+.lmar{font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted);text-align:center;line-height:1;padding:3px 0}
+.lmalso{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.lmalso .node{font-size:var(--fs-sm);min-height:44px}
+.lmprog{display:flex;gap:4px;margin-top:12px}.lmprog i{flex:1;height:4px;border-radius:var(--r-xs);background:var(--fill)}.lmprog i.d{background:var(--accent)}
+.pq{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.pq .q{font-size:var(--fs-md);margin:0 0 6px}
+.opt{display:block;width:100%;min-height:44px;text-align:left;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--card);padding:8px 12px;font:inherit;font-size:var(--fs-md);color:var(--ink);cursor:pointer;margin-top:6px}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.no{border-color:var(--bad);background:var(--badbg)}
+.pq .res b{font-weight:600}
+/* Journal voice on the reading surface (docs/design.md): serif headings and body, numbered figures, sources. */
+#p-learn{counter-reset:fig}
+#p-learn .chap{counter-increment:fig}
+#p-learn .chap>h2{font-family:var(--serif);font-size:var(--fs-xl);font-weight:600;line-height:1.25;letter-spacing:0}
+#p-learn .chap>.sub,#p-learn .pq .q,#p-learn .chap .line1,#p-learn .deeper p,#p-learn .trial p,#p-learn .tlx .tq{font-family:var(--serif);font-size:var(--fs-base);line-height:1.6}
+#p-learn .chap [data-figure] .line1{font-size:var(--fs-md);line-height:1.5;color:var(--muted)}
+#p-learn .chap [data-figure] .line1::before{content:"Figure " counter(fig) ". ";font-weight:600;color:var(--ink)}
+#p-learn .trial .k{font-family:var(--mono)}
+.jnb{display:inline-flex;align-items:center;min-height:44px;border:0;background:none;padding:0;color:var(--accent);font:inherit;font-size:var(--fs-ui);font-weight:600;cursor:pointer}
+.jn{display:none;font-family:var(--mono);font-size:var(--fs-xs);line-height:1.45;color:var(--muted)}
+.jn.on{display:block}
+.jn ol{margin:4px 0 8px;padding-left:18px}.jn li{margin-bottom:6px}
+@media (min-width:1000px){
+  #p-learn .chap.has-jn{display:grid;grid-template-columns:minmax(0,1fr) 170px;column-gap:16px}
+  #p-learn .chap.has-jn>*{grid-column:1}
+  #p-learn .chap.has-jn>.jn{display:block;grid-column:2;grid-row:1 / span 20;align-self:start;border-left:1px solid var(--line);padding-left:12px}
+  #p-learn .chap.has-jn>.jn ol{margin-top:0}
+  #p-learn .chap.has-jn>.jnb{display:none}
+}
+.tlx{border-top:1px solid var(--line);margin:0;padding:0}
+.tlx>summary{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center;min-height:48px;line-height:1.35;color:var(--ink);font-weight:400;list-style:none;padding:6px 0}
+.tlx>summary::-webkit-details-marker{display:none}
+.tlx .yr{font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted)}
+.tlx .tq{font-size:var(--fs-md)}
+.tlx[open]>summary .tq{font-weight:600}
+.tlx .trial{margin:4px 0 12px;border-top:0;padding-top:0}
+.big2{font-size:var(--fs-xl);line-height:1.25;margin:0 0 6px}
+.ex{display:inline-block;font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px dashed var(--muted);border-radius:var(--r-pill);padding:0 8px;margin-left:6px;vertical-align:1px}
+.node .hereb{background:var(--accent);color:var(--accent-ink)}
+.res-src{display:none}
+#practice .res-src{display:none}
+.chap{scroll-margin-top:calc(var(--bt-bar,0px) + 12px)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;background:var(--fill);border-radius:var(--r-ctl);padding:6px 6px 6px 12px;margin-bottom:14px;font-family:var(--mono);font-size:var(--fs-sm)}
+#inputs .bar{margin-bottom:0}
+.bar>span{flex:1 1 180px;min-width:0}
+.bar .edit{margin-left:auto;min-height:44px;border:0;background:transparent;color:var(--accent);font:inherit;font-family:var(--sans);font-weight:600;font-size:var(--fs-ui);cursor:pointer;padding:0 8px}
+#in-form{display:none;margin-top:12px}#in-form.on{display:block}
+.grp{font-size:var(--fs-sm);color:var(--muted);margin:14px 0 0}
+.grp+.seg{margin-top:6px}
+.field{justify-content:flex-end}
+.big{font-family:var(--sans);font-size:var(--fs-xl);font-weight:700;margin:0 0 4px;line-height:1.3}
+.ladder{list-style:none;margin:0;padding:0}
+.ladder li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.ladder li:first-child{border-top:0;padding-top:2px}
+.ladder .n{font-weight:600;font-size:var(--fs-md)}
+.ladder .d{grid-column:1/-1;font-size:var(--fs-sm);color:var(--muted)}
+.state{font-family:var(--mono);font-size:var(--fs-xs);border-radius:var(--r-pill);padding:3px 9px;white-space:nowrap;align-self:start;background:var(--fill);color:var(--muted)}
+.s-on,.s-tit{background:var(--okbg);color:var(--ok)}
+.s-next{background:var(--accent);color:var(--accent-ink)}
+.s-chk,.s-need,.s-rev{background:var(--warnbg);color:var(--warn)}
+.s-stop{background:var(--badbg);color:var(--bad)}
+.strip{display:flex;gap:6px;flex-wrap:wrap;font-family:var(--mono);font-size:var(--fs-sm)}
+.strip span{border:1px solid var(--line);border-radius:var(--r-ctl);padding:5px 9px;background:var(--card)}
+.rk1{background:var(--risk-1)!important}.rk2{background:var(--risk-2)!important}.rk3{background:var(--risk-3)!important}.rk4{background:var(--risk-4)!important}
+.hm{display:grid;grid-template-columns:58px repeat(3,minmax(0,1fr));gap:4px;font-family:var(--mono);font-size:var(--fs-xs)}
+.hm .h{color:var(--muted);text-align:center;padding:4px 0;line-height:1.3}
+.hm .g{color:var(--muted);display:flex;align-items:center;line-height:1.25}
+.hm button{min-height:44px;border:1px solid var(--line);border-radius:var(--r-ctl);font:inherit;color:var(--ink);cursor:pointer;padding:2px}
+.hm button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
+.hm button.me{box-shadow:inset 0 0 0 3px var(--ink);font-weight:700}
+.legend{display:flex;gap:4px 12px;flex-wrap:wrap;font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:var(--r-xs);border:1px solid var(--line);vertical-align:-2px;margin-right:4px}
+.dtab{width:100%;border-collapse:collapse;font-size:var(--fs-ui);margin-top:8px}
+.dtab th{text-align:left;font-family:var(--mono);font-weight:400;font-size:var(--fs-xs);color:var(--muted);padding:6px 6px 6px 8px;border-bottom:1px solid var(--line)}
+.dtab td{padding:8px 6px 8px 8px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.dtab td:first-child{white-space:nowrap}
+.dtab tr.me td{background:var(--accent-bg);font-weight:600}
+.big3{font-family:var(--mono);font-size:var(--fs-lg);font-weight:600;margin:0}
+@media (min-width:900px){#in-form,#in-form.on{display:block}#edit,#done{display:none}}
+@media (min-width:900px){
+  #p-now.on{display:grid;grid-template-columns:400px minmax(0,1fr);gap:20px;align-items:start}
+  #p-dose,#p-comp,#p-ref,#p-learn,#p-prac{max-width:720px;margin:0 auto}
+}
+@media (min-width:1000px){
+  .panel .card.has-src{display:grid;grid-template-columns:minmax(0,1fr) 170px;column-gap:16px}
+  .panel .card.has-src>*{grid-column:1}
+  .panel .card.has-src>.res-src{display:block;grid-column:2;grid-row:1 / span 30;align-self:start;border-left:1px solid var(--line);padding-left:12px}
+  .card.has-src>details .tier{display:none}
+  .res-src .tier{display:block;margin:0 0 8px;border:0;padding:0;border-radius:0;line-height:1.4}
+  #practice .card.has-src{display:block}
+  #practice .card.has-src>.res-src{display:none}
+  #practice .card.has-src>details .tier{display:inline-block}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="/">← bedside.tools</a>
+<h1>CKD in clinic</h1>
+<p class="purpose">Adults with chronic kidney disease, not on dialysis or transplanted: the next drug, the stage and risk, doses, complications, and when to refer.</p>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" id="t-now" aria-selected="true" aria-controls="p-now">Next step</button>
+  <button class="tab" role="tab" id="t-dose" aria-selected="false" aria-controls="p-dose">Doses</button>
+  <button class="tab" role="tab" id="t-comp" aria-selected="false" aria-controls="p-comp">Complications</button>
+  <button class="tab" role="tab" id="t-ref" aria-selected="false" aria-controls="p-ref">Refer</button>
+  <button class="tab" role="tab" id="t-learn" aria-selected="false" aria-controls="p-learn">Learn</button>
+  <button class="tab" role="tab" id="t-prac" aria-selected="false" aria-controls="p-prac">Practice</button>
+</div>
+
+<div class="panel on" id="p-now" role="tabpanel" aria-labelledby="t-now" data-example="62-year-old woman with type 2 diabetes on lisinopril 10 mg. Creatinine 1.6, urine ACR 420 mg/g, potassium 4.6." data-ex-set='{"#sseg [data-s=F]": true, "#dseg [data-d=t2]": true, "#rseg [data-r=sub]": true}'>
+  <div>
+    <div class="card" id="inputs" data-lab-import>
+      <p class="label">Patient</p>
+      <div class="bar"><span data-bar></span><button class="edit" type="button" id="edit" aria-expanded="false" aria-controls="in-form">Enter values</button></div>
+      <div id="in-form">
+        <div class="fields">
+          <div class="field"><label for="f-age">Age</label><span class="uw"><input id="f-age" data-ex="62" class="num" data-k="age" type="number" inputmode="numeric"><span class="u" aria-hidden="true">years</span></span></div>
+          <div class="field"><label for="f-cr">Creatinine</label><span class="uw"><input id="f-cr" data-ex="1.6" data-lab="cr" class="num" data-k="cr" type="number" inputmode="decimal" step="0.1"><span class="u" aria-hidden="true">mg/dL</span></span></div>
+          <div class="field"><label for="f-acr">Urine ACR</label><span class="uw"><input id="f-acr" data-ex="420" data-lab="uacr" class="num" data-k="acr" type="number" inputmode="decimal"><span class="u" aria-hidden="true">mg/g</span></span></div>
+          <div class="field"><label for="f-k">Potassium</label><span class="uw"><input id="f-k" data-ex="4.6" data-lab="k" class="num" data-k="k" type="number" inputmode="decimal" step="0.1"><span class="u" aria-hidden="true">mEq/L</span></span></div>
+        </div>
+        <p class="grp">Sex (used by the equations)</p>
+        <div class="seg" id="sseg"></div>
+        <p class="grp">Diabetes</p>
+        <div class="seg" id="dseg"></div>
+        <p class="grp">ACE inhibitor or ARB</p>
+        <div class="seg" id="rseg"></div>
+        <p class="grp">Already taking</p>
+        <div class="seg" id="mseg"></div>
+        <p class="grp">Tap what applies</p>
+        <div class="seg" id="cseg"></div>
+        <p class="grp">If you have them</p>
+        <div class="fields">
+          <div class="field"><label for="f-cr0">Creatinine before the last drug change</label><span class="uw"><input id="f-cr0" class="num" data-k="cr0" type="number" inputmode="decimal" step="0.1"><span class="u" aria-hidden="true">mg/dL</span></span></div>
+          <div class="field"><label for="f-cys">Cystatin C</label><span class="uw"><input id="f-cys" class="num" data-k="cys" type="number" inputmode="decimal" step="0.01"><span class="u" aria-hidden="true">mg/L</span></span></div>
+          <div class="field"><label for="f-hco3">Bicarbonate</label><span class="uw"><input id="f-hco3" data-lab="hco3" class="num" data-k="hco3" type="number" inputmode="decimal"><span class="u" aria-hidden="true">mEq/L</span></span></div>
+          <div class="field"><label for="f-wt">Weight, for drug doses</label><span class="uw"><input id="f-wt" class="num" data-k="wt" type="number" inputmode="decimal"><span class="u" aria-hidden="true">kg</span></span></div>
+        </div>
+        <div id="chk"></div>
+        <div class="row"><button class="btn" type="button" id="done">Done</button><button class="btn ghost" type="button" id="reset">Start over</button></div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div id="next" data-ex-out></div>
+    <div id="pillars"></div>
+    <div id="stage"></div>
+    <div id="refwarn"></div>
+    <div class="card" id="bp">
+      <p class="label">For everyone with CKD</p>
+      <ul class="plain">
+        <li><b>Blood pressure:</b> systolic under 120 if tolerated, on a standardized office reading. Aim less tightly with frailty, falls, short life expectancy or postural drops.</li>
+        <li><b>Food:</b> sodium under 2 g a day. In G3 to G5, protein about 0.8 g/kg a day, and avoid more than 1.3.</li>
+        <li><b>Activity:</b> at least 150 minutes a week, fitted to what the patient can do.</li>
+        <li><b>Aspirin:</b> for known ischemic cardiovascular disease. KDIGO makes no recommendation for it before a first event.</li>
+        <li><b>Avoid daily NSAIDs.</b> They cut blood flow into the glomerulus and raise potassium.</li>
+      </ul>
+      <details class="more"><summary>More</summary>
+        <p>A standardized reading: seated and rested for 5 minutes, right cuff size, average of repeats. A routine reading can be higher, and treating it to 120 can overshoot. Drug choice and doses: <a href="/hypertension/">/hypertension/</a></p>
+        <span class="tier">Systolic under 120: KDIGO 2024 3.4.1 (2B)</span><span class="tier">Protein 3.3.1.1 (2C)</span><span class="tier">Sodium 3.3.2.1 (2C)</span><span class="tier">Activity 3.2.2.1 (1D)</span><span class="tier">Aspirin 3.15.2.1 (1C)</span>
+      </details>
+    </div>
+  </div>
+</div>
+
+<div class="panel" id="p-dose" role="tabpanel" aria-labelledby="t-dose">
+  <div class="bar"><span data-bar></span><button class="edit" type="button" data-edit>Edit</button></div>
+  <div class="card" id="crcl"></div>
+  <div class="card" id="metformin"></div>
+  <div class="card" id="doac"></div>
+  <div class="card" id="gaba"></div>
+  <div class="card" id="contrast"></div>
+  <div class="card" id="sickday">
+    <p class="label">Sick days and surgery</p>
+    <p class="head">Pause these, with a written restart date</p>
+    <ul class="plain">
+      <li><b>Vomiting, diarrhea, fever or not drinking:</b> pause the SGLT2 inhibitor, metformin, and the ACE inhibitor or ARB. Pause diuretics and NSAIDs too (expert practice).</li>
+      <li><b>Before planned surgery:</b> KDIGO says 48 to 72 hours. The US labels say at least 3 days for an SGLT2 inhibitor (4 for ertugliflozin).</li>
+      <li><b>Restart</b> when eating and drinking normally. Write the date down and give it to the patient.</li>
+    </ul>
+    <p class="whyline"><b>Why:</b> with low volume these drugs can tip a kidney into AKI, and an SGLT2 inhibitor during a fast can cause ketoacidosis with a near-normal glucose. A forgotten restart costs the patient the protection.</p>
+    <details class="more"><summary>More</summary>
+      <p>Routine sick-day cards are a practice point, not a proven intervention. The risk KDIGO names is that drugs are stopped and never restarted.</p>
+      <span class="tier">KDIGO 2024 PP 4.3.2, 4.3.3 · practice points</span><span class="tier">PP 3.7.2</span><span class="tier">FDA labels: dapagliflozin, empagliflozin, canagliflozin</span>
+    </details>
+  </div>
+  <div class="card" id="pregnancy">
+    <p class="label">Could become pregnant</p>
+    <p class="head">Review the drugs before conception</p>
+    <ul class="plain">
+      <li><b>ACE inhibitor, ARB:</b> boxed warning for fetal harm. Stop as soon as pregnancy is detected; plan the switch beforehand.</li>
+      <li><b>SGLT2 inhibitor:</b> not recommended in the second and third trimesters.</li>
+      <li><b>Finerenone:</b> no human pregnancy data. Do not breastfeed during treatment or for 1 day after.</li>
+      <li><b>Semaglutide:</b> stop at least 2 months before a planned pregnancy.</li>
+    </ul>
+    <p class="whyline"><b>Why:</b> several kidney-protecting drugs are unsafe or untested in pregnancy, so contraception and planning belong in the first visit.</p>
+    <details class="more"><summary>More</summary>
+      <p>The 2027 KDIGO draft (public review, not final) says to stop the ACE inhibitor or ARB, SGLT2 inhibitor, GLP-1 RA and finerenone once pregnancy is confirmed or suspected.</p>
+      <span class="tier">FDA labels</span><span class="tier">KDIGO 2024 PP 4.1.4</span><span class="tier">KDIGO 2027 draft</span>
+    </details>
+  </div>
+</div>
+
+<div class="panel" id="p-comp" role="tabpanel" aria-labelledby="t-comp">
+  <div class="bar"><span data-bar></span><button class="edit" type="button" data-edit>Edit</button></div>
+  <div class="card" id="potassium"></div>
+  <div class="card" id="acid"></div>
+  <div class="card" id="mbd"></div>
+  <div class="card" id="anemia"></div>
+  <div class="card" id="gout">
+    <p class="label">Gout</p>
+    <p class="head">Lower urate after the first flare, not before</p>
+    <ul class="plain">
+      <li><b>Start urate-lowering treatment</b> after a first flare, especially when urate is above 9 mg/dL or nothing avoidable set it off.</li>
+      <li><b>First choice:</b> a xanthine oxidase inhibitor (allopurinol or febuxostat).</li>
+      <li><b>Acute flare:</b> low-dose colchicine or a steroid rather than an NSAID.</li>
+      <li><b>High urate with no symptoms:</b> do not treat it to slow CKD.</li>
+    </ul>
+    <p class="whyline"><b>Why:</b> lowering urate prevents flares. It has not been shown to slow loss of kidney function.</p>
+    <details class="more"><summary>More</summary>
+      <p>Colchicine needs a lower dose and an interaction check in advanced CKD; confirm with pharmacy.</p>
+      <span class="tier">KDIGO 2024 3.14.1 (1C), 3.14.2 (2D)</span><span class="tier">PP 3.14.1 to 3.14.3</span>
+    </details>
+  </div>
+</div>
+
+<div class="panel" id="p-ref" role="tabpanel" aria-labelledby="t-ref">
+  <div class="bar"><span data-bar></span><button class="edit" type="button" data-edit>Edit</button></div>
+  <div class="card" id="refin">
+    <p class="label">Tap what is true</p>
+    <div class="seg" id="fseg" style="margin-top:0"></div>
+  </div>
+  <div id="refer"></div>
+  <div id="krt"></div>
+  <div class="card" id="workup">
+    <p class="label">Find the cause: send in order</p>
+    <div class="line"><span class="k">1</span><div><p><b>Everyone:</b> urinalysis with microscopy, urine ACR (add a protein-creatinine ratio), basic metabolic panel, A1C, kidney ultrasound, blood pressure history and a drug review.</p><span class="src">KDIGO 2024 ch. 1; order: expert practice</span></div></div>
+    <div class="line"><span class="k">2</span><div><p><b>Blood and protein in the urine, or a fast fall:</b> ANA, C3 and C4, ANCA, anti-GBM, hepatitis B and C, HIV. Add anti-PLA2R when protein is heavy.</p><span class="src">Expert practice</span></div></div>
+    <div class="line"><span class="k">3</span><div><p><b>Unexplained CKD in an older adult, or anemia, high calcium or bone pain:</b> serum protein electrophoresis with immunofixation, and serum free light chains.</p><span class="src">Expert practice</span></div></div>
+    <div class="line"><span class="k">4</span><div><p><b>Still unexplained:</b> nephrology, for genetic testing or a biopsy.</p><span class="src">KDIGO 2024 ch. 1</span></div></div>
+  </div>
+  <div class="card" id="narrow">
+    <p class="label">Narrow the cause: what came back?</p>
+    <div class="seg" id="xseg" style="margin-top:0"></div>
+    <div id="xbox" style="margin-top:10px"></div>
+    <p class="note" style="margin:10px 0 0">A finding moves a cause up or down. It does not prove or exclude one; the patterns are expert practice.</p>
+  </div>
+</div>
+
+<div class="panel" id="p-learn" role="tabpanel" aria-labelledby="t-learn">
+  <div data-voice-switch></div>
+  <div class="card" id="learnmap">
+    <p class="label">Learn · what drives CKD, and what slows it<span class="ex" id="lm-ex" hidden>Example</span></p>
+    <p class="lmyou" id="lm-you" hidden></p>
+    <div id="lm-nodes"></div>
+    <div class="lmprog" id="lm-prog" aria-hidden="true"></div>
+  </div>
+  <div class="card chap" id="learn-map2"><p class="label">1 · Two axes</p><h2>Filtration says how much is left; albumin says how fast it is going</h2><p class="sub"><span data-v="sci">Risk rises along both axes, and independently. Tap a square.</span><span data-v="pt">One test shows how well your kidneys filter. The other shows whether they are leaking. You need both.</span></p><div data-figure="heat"></div><div class="pq" data-q="learn-map2"></div></div>
+  <div class="card chap" id="learn-glom"><p class="label">2 · The glomerulus</p><h2>Two arterioles set the pressure, and each drug turns a different one</h2><p class="sub"><span data-v="sci">Surviving nephrons are pushed to filter too hard. Drugs that lower that pressure slow the scarring.</span><span data-v="pt">Your remaining filters are overworked. These medicines take the pressure off them.</span></p><div data-figure="glom"></div><div class="pq" data-q="learn-glom"></div></div>
+  <div class="card chap" id="learn-dip"><p class="label">3 · The early dip</p><h2>A small creatinine rise means the drug is working</h2><p class="sub"><span data-v="sci">Lower filtration pressure means slightly less filtration at first. Drag to raise the creatinine after a new ACE inhibitor, ARB or SGLT2 inhibitor.</span><span data-v="pt">Your kidney number may look a little worse in the first weeks. That is expected, and it settles.</span></p>
+    <label for="dipslide" class="note">Creatinine rise within 4 weeks, %</label>
+    <input type="range" id="dipslide" min="0" max="40" step="1" value="15">
+    <div id="dip-out" data-figure="dip"></div><div class="pq" data-q="learn-dip"></div></div>
+  <div class="card chap" id="learn-risk"><p class="label">4 · Kidney failure risk</p><h2>The same eGFR can carry very different risk</h2><p class="sub"><span data-v="sci">The kidney failure risk equation needs four things: age, sex, eGFR and ACR. Change only the ACR.</span><span data-v="pt">Two people with the same kidney number can have very different futures. The leak explains much of it.</span></p><div data-figure="risk"></div><div class="pq" data-q="learn-risk"></div></div>
+  <div class="card chap" id="learn-k"><p class="label">5 · Potassium</p><h2>Treat the potassium before giving up the drug</h2><p class="sub"><span data-v="sci">Potassium decides whether finerenone can start, stay or stop.</span><span data-v="pt">Some kidney medicines raise potassium. We check it so you can stay on them safely.</span></p><div data-figure="kband"></div><div class="pq" data-q="learn-k"></div></div>
+  <div class="card chap" id="learn-mbd"><p class="label">6 · Bone and mineral</p><h2>Phosphate is held normal at a price</h2><p class="sub"><span data-v="sci">Hormones move long before phosphate does. Step through the stages.</span><span data-v="pt">Weak kidneys struggle to balance calcium and phosphate, and your bones pay for it.</span></p><div data-figure="mbd"></div><div class="pq" data-q="learn-mbd"></div></div>
+  <div class="card chap" id="trials"><p class="label">7 · Trials</p><h2>How three newer drug classes earned their place</h2><p class="sub">Six trials with hard kidney or heart outcomes, and three that measured albumin or eGFR slope. ACE inhibitors and ARBs were proven earlier.</p><div id="trialbox" style="margin-top:10px"></div><div class="row"><button class="btn" id="go-prac">Try the practice cases</button></div></div>
+</div>
+
+<div class="panel" id="p-prac" role="tabpanel" aria-labelledby="t-prac">
+  <div id="practice"></div>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t" hidden>
+  <div class="sheethead"><h2 id="sheet-t"></h2><button class="xbtn" id="sheet-x">Close</button></div>
+  <div id="sheet-b"></div>
+</div>
+
+<footer>
+<p>For education only. Not a substitute for clinical judgment. For adults who are not on dialysis and have no kidney transplant.</p>
+<p>Privacy: everything runs in your browser. Nothing you enter is sent anywhere or stored, and there are no analytics. Do not enter names, record numbers, or dates of birth.</p>
+<p><b>Last reviewed:</b> 29 December 2026</p>
+<p><b>Sources, guidelines:</b> KDIGO 2024 CKD guideline, Kidney Int 2024;105(4S):S117 (doi 10.1016/j.kint.2023.10.018); KDIGO 2017 CKD-MBD update (doi 10.1016/j.kisu.2017.04.001); KDIGO 2026 Anemia in CKD, Kidney Int 2026;109(1S):S1; ACR and National Kidney Foundation consensus on iodinated contrast 2020 (doi 10.1148/radiol.2019192094); UK Kidney Association hyperkalaemia guideline 2023, updated July 2026. Lines marked "draft" come from the KDIGO 2027 focused update released for public review in October 2026. It is not final.</p>
+<p><b>Sources, equations:</b> CKD-EPI 2021, Inker LA et al., N Engl J Med 2021;385:1737 (doi 10.1056/NEJMoa2102953); kidney failure risk equation, Tangri N et al., JAMA 2016;315:164 (doi 10.1001/jama.2015.18202), 4 variables, North American calibration; Cockcroft and Gault, Nephron 1976;16:31 (doi 10.1159/000180580).</p>
+<p><b>Sources, FDA labels:</b> finerenone (Kerendia, 2026), dapagliflozin (Farxiga, 2026), empagliflozin (Jardiance, 2025), canagliflozin (Invokana, 2024), semaglutide (Ozempic, 2026), losartan, metformin, apixaban (Eliquis, 2025), rivaroxaban, dabigatran, edoxaban, gabapentin, pregabalin.</p>
+<p><b>Evidence tiers:</b> KDIGO grades run from 1 (recommend) to 2 (suggest) and from A (high certainty) to D (very low). PP is an ungraded practice point.</p>
+</footer>
+</div>
+<script>
+/* CKD in clinic. One engine drives every tab. Sources are named beside each block and in the footer. */
+(function(){
+'use strict';
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function r0(x){ return Math.round(x); }
+function r1(x){ return Math.round(x * 10) / 10; }
+function num(v){ return v != null && v !== '' && isFinite(v); }
+function linkify(s){ return esc(s).replace(/\/(electrolytes|hyperkalemia|anemia|lipids|diabetes|hypertension|aki|anticoag-periop)\/(#[a-z-]+)?/g, function(m){ return '<a href="' + m + '">' + m.split('#')[0] + '</a>'; }); }
+
+/* Thresholds in one place. */
+var T = {kLow:3.5, kRep:5.5, rise:30, kStart:4.8, kLabel:5.0, kStop:5.5, kER:6.5, kSick:6.0, sglt:20, dapa:25, fine:25, fineHi:60, met:30, metRev:45, refE:30, kf5:3, kf5hi:5, kf2team:10, kf2krt:40, krtE:20, acrBig:700, hco3:18, hco3old:22};
+var SEX = [['F','Female'],['M','Male']];
+var DM = [['none','No diabetes'],['t2','Type 2'],['t1','Type 1']];
+var RAS = [['no','Not taking one'],['sub','On, below the top dose'],['max','On the highest tolerated dose'],['cant','Cannot take either']];
+var MEDS = [['sglt','SGLT2 inhibitor'],['fine','Finerenone'],['glp','GLP-1 RA'],['statin','Statin'],['met','Metformin'],['nsaid','NSAID most days']];
+var COND = [['hf','Heart failure'],['cad','Coronary disease or ischemic stroke'],['a1c','A1C above goal'],['pkd','Polycystic kidney disease'],['imm','Immunosuppression for kidney disease, now or recent'],['first','First abnormal result','w'],['preg','Pregnant','w']];
+var FLAGS = [['hem','Blood in the urine that persists'],['casts','Red cell casts','w'],['rbc','Over 20 red cells per field, unexplained'],['fall','eGFR down over 20%, confirmed on repeat'],['dbl','ACR doubled'],['htn4','BP high on 4 or more drugs'],['persist','Potassium, acid, anemia, bone or nutrition problem that persists'],['hered','Cause unclear or hereditary'],['stone','Recurrent large kidney stones']];
+var KEYS = ['age','cr','acr','k','cr0','cys','hco3','wt'];
+var CHK = {
+  age:{lo:18, hi:110, msg:function(v){ return 'Age ' + v + ': this tool is for adults 18 to 110. Not used until corrected.'; }},
+  cr:{lo:0.2, hi:25, msg:function(v){ return v > 25 ? 'Creatinine ' + v + ': this looks like µmol/L (' + r1(v / 88.4) + ' mg/dL). Enter mg/dL. Not used until corrected.' : 'Creatinine ' + v + ' mg/dL is not plausible. Not used until corrected.'; }},
+  cr0:{lo:0.2, hi:25, msg:function(v){ return 'Earlier creatinine ' + v + ' mg/dL is not plausible. Not used until corrected.'; }},
+  acr:{lo:0.1, hi:25000, msg:function(v){ return 'ACR ' + v + ' mg/g is not plausible. Not used until corrected.'; }},
+  k:{lo:1.5, hi:10, msg:function(v){ return 'Potassium ' + v + ' is not plausible. Not used until corrected.'; }},
+  cys:{lo:0.3, hi:10, msg:function(v){ return 'Cystatin C ' + v + ' mg/L is not plausible. Not used until corrected.'; }},
+  hco3:{lo:4, hi:50, msg:function(v){ return 'Bicarbonate ' + v + ' is not plausible. Not used until corrected.'; }},
+  wt:{lo:30, hi:300, msg:function(v){ return 'Weight ' + v + ' kg is outside 30 to 300. Check that it is kg. Not used until corrected.'; }}
+};
+function bad(k, v){ var c = CHK[k]; return c && num(v) && (v < c.lo || v > c.hi); }
+
+/* ---------- Equations ---------- */
+/* CKD-EPI 2021, creatinine (Inker 2021). */
+function egfrCr(cr, age, sex){ var f = sex === 'F', k = f ? 0.7 : 0.9, a = f ? -0.241 : -0.302, q = cr / k;
+  return 142 * Math.pow(Math.min(q, 1), a) * Math.pow(Math.max(q, 1), -1.2) * Math.pow(0.9938, age) * (f ? 1.012 : 1); }
+/* CKD-EPI 2021, creatinine and cystatin C (Inker 2021). */
+function egfrCrCys(cr, cys, age, sex){ var f = sex === 'F', k = f ? 0.7 : 0.9, a = f ? -0.219 : -0.144, q = cr / k, c = cys / 0.8;
+  return 135 * Math.pow(Math.min(q, 1), a) * Math.pow(Math.max(q, 1), -0.544) * Math.pow(Math.min(c, 1), -0.323) * Math.pow(Math.max(c, 1), -0.778) * Math.pow(0.9961, age) * (f ? 0.963 : 1); }
+/* Kidney failure risk equation, 4 variables, North American baseline survival (Tangri 2016). Percent. */
+function kfre(age, sex, eg, acr){ var x = -0.2201 * (age / 10 - 7.036) + 0.2467 * ((sex === 'M' ? 1 : 0) - 0.5642) - 0.5567 * (eg / 5 - 7.222) + 0.4510 * (Math.log(acr) - 5.137);
+  return {y2:100 * (1 - Math.pow(0.9750, Math.exp(x))), y5:100 * (1 - Math.pow(0.9240, Math.exp(x)))}; }
+/* Cockcroft-Gault, actual body weight. */
+function crcl(age, sex, wt, cr){ return (140 - age) * wt / (72 * cr) * (sex === 'F' ? 0.85 : 1); }
+function gCat(e){ return e >= 90 ? 'G1' : e >= 60 ? 'G2' : e >= 45 ? 'G3a' : e >= 30 ? 'G3b' : e >= 15 ? 'G4' : 'G5'; }
+function aCat(a){ return a < 30 ? 'A1' : a <= 300 ? 'A2' : 'A3'; }
+var GS = ['G1','G2','G3a','G3b','G4','G5'], AS = ['A1','A2','A3'];
+var GR = {G1:'90 or more', G2:'60 to 89', G3a:'45 to 59', G3b:'30 to 44', G4:'15 to 29', G5:'under 15'};
+/* KDIGO 2024 heat map and Figure 13 (checks a year). */
+var RISK = {G1:[1,2,3], G2:[1,2,3], G3a:[2,3,4], G3b:[3,4,4], G4:[4,4,4], G5:[4,4,4]};
+var FREQ = {G1:['1','1','3'], G2:['1','1','3'], G3a:['1','2','3'], G3b:['2','3','3'], G4:['3','3','4+'], G5:['4+','4+','4+']};
+var RN = ['','Low risk','Moderate risk','High risk','Very high risk'];
+function pct(x){ return x >= 99.5 ? 'over 99%' : x < 0.1 ? 'under 0.1%' : (x < 10 ? r1(x) : r0(x * 10) / 10) + '%'; }
+
+function stageOf(i){
+  var o = {};
+  if (!(num(i.age) && num(i.cr) && i.sex)) return o;
+  o.ecr = r0(egfrCr(i.cr, i.age, i.sex)); o.e = o.ecr;
+  if (num(i.cys)){ o.ecc = r0(egfrCrCys(i.cr, i.cys, i.age, i.sex)); o.e = o.ecc; }
+  o.g = gCat(o.e);
+  if (num(i.acr)){ o.a = aCat(i.acr); var n = AS.indexOf(o.a); o.risk = RISK[o.g][n]; o.freq = FREQ[o.g][n]; }
+  o.ckd = o.e < 60 || i.pkd || i.hem || i.rbc || i.casts || (num(i.acr) && i.acr >= 30) ? true : num(i.acr) ? false : null;
+  if (o.e < 60 && num(i.acr)){ var k = kfre(i.age, i.sex, o.e, i.acr); o.y2 = k.y2; o.y5 = k.y5; }
+  if (num(i.cr0)) o.rise = Math.round((i.cr - i.cr0) / i.cr0 * 1000) / 10;
+  if (num(i.wt)) o.cl = r0(crcl(i.age, i.sex, i.wt, i.cr));
+  return o;
+}
+
+/* ---------- Pillars (KDIGO 2024 ch. 3, FDA labels). kind: on, tit, add, chk, opt, need, no, stop ---------- */
+function rasi(i, s){ var p = {key:'ras', n:'ACE inhibitor or ARB', fig:'glom', st:'rasi', tier:['KDIGO 2024 3.6.1 to 3.6.3','PP 3.6.1 to 3.6.7','Losartan label']}, dm = i.dm === 't1' || i.dm === 't2', on = i.ras === 'sub' || i.ras === 'max';
+  var ind = s.a === 'A3' || s.a === 'A2';
+  p.grade = dm ? '1B' : s.a === 'A3' ? '1B' : '2C';
+  if (i.preg) return on ? set(p, 'stop', 'Pregnant: stop it now. Boxed warning for fetal harm.') : set(p, 'no', 'Not in pregnancy: boxed warning for fetal harm.');
+  if (on && num(i.k) && i.k >= T.kSick) return set(p, 'chk', 'Potassium ' + i.k + ': decide with nephrology today whether to keep, cut or stop it.');
+  if (i.ras === 'cant') return set(p, 'no', 'Cannot take either. The other pillars still apply.');
+  if (i.ras === 'max') return set(p, 'on', 'Keep it, including below eGFR 30.');
+  if (i.ras === 'sub' && (ind || s.a == null) && num(i.k) && i.k > T.kLabel) return set(p, 'chk', 'Keep the current dose. Potassium ' + i.k + ': bring it to 5.0 or less before raising it.');
+  if (i.ras === 'sub') return ind || s.a == null ? set(p, 'tit', 'Raise to the highest tolerated dose. Check BP, creatinine and potassium 2 to 4 weeks after each step.') : set(p, 'on', 'ACR under 30: the dose follows blood pressure or heart failure, not the kidney.');
+  if (s.a == null) return set(p, 'need', 'The urine ACR decides this one.');
+  if (!ind) return set(p, 'no', 'ACR under 30: only for high blood pressure or heart failure.');
+  if (s.e < 15) return set(p, 'no', 'eGFR under 15: a new start is a nephrology decision. The recommendation covers G1 to G4.');
+  if (num(i.k) && i.k > T.kLabel) return set(p, 'chk', 'Potassium ' + i.k + ': bring it to 5.0 or less first, then start.');
+  return set(p, 'add', 'ACR ' + r0(i.acr) + (dm ? ' with diabetes' : ' without diabetes') + '. Raise it to the highest tolerated dose.'); }
+function set(p, kind, d){ p.kind = kind; p.d = d; return p; }
+function sglt(i, s){ var p = {key:'sglt', n:'SGLT2 inhibitor', fig:'glom', st:'sglt', tier:['KDIGO 2024 3.7.1, 3.7.2 (1A)','3.7.3 (2B)','PP 3.7.1 to 3.7.3','FDA labels']}, big = num(i.acr) && i.acr >= 200;
+  if (i.preg) return i.sglt ? set(p, 'stop', 'Pregnant: stop it. Labels advise against it in the second and third trimesters.') : set(p, 'no', 'Not in pregnancy.');
+  if (i.dm === 't1') return i.sglt ? set(p, 'rev', 'Type 1 diabetes: review it with the diabetes team. Ketoacidosis risk; not a labeled use for glucose, and not in the KDIGO recommendation.') : set(p, 'no', 'Type 1 diabetes: ketoacidosis risk. The KDIGO recommendation covers type 2 only.');
+  if (i.pkd || i.imm){ var other = i.hf ? 'heart failure' : i.dm === 't2' ? 'type 2 diabetes' : null, lim = (i.pkd ? 'Polycystic kidney disease' : 'Immunosuppression for kidney disease') + ': labels do not support it for slowing CKD.';
+    if (other && i.sglt) return set(p, 'on', lim + ' Keep it for ' + other + '.');
+    if (other && s.e >= T.sglt) return set(p, 'opt', lim + ' It can still be used for ' + other + '; decide with nephrology.');
+    return i.sglt ? set(p, 'rev', lim + ' Review why it was started.') : set(p, 'no', lim); }
+  if (i.sglt) return set(p, 'on', s.e < T.sglt ? 'Keep it below eGFR 20, until dialysis or transplant.' : 'Keep it. Pause for fasting, surgery or acute illness.');
+  if (s.e < T.sglt) return set(p, 'no', 'eGFR ' + s.e + ': do not start below 20. A patient already on one can stay on it.');
+  if (i.dm === 't2'){ p.grade = '1A'; return set(p, 'add', 'Type 2 diabetes with eGFR 20 or more.'); }
+  if (i.hf){ p.grade = '1A'; return set(p, 'add', 'Heart failure with eGFR 20 or more, whatever the ACR.'); }
+  if (big){ p.grade = '1A'; return set(p, 'add', 'ACR 200 or more with eGFR 20 or more.'); }
+  if (s.e <= 45){ p.grade = '2B'; return set(p, 'add', num(i.acr) ? 'eGFR 20 to 45 with ACR under 200.' : 'eGFR 20 to 45. The ACR sets how strong the case is.'); }
+  if (!num(i.acr)) return set(p, 'need', 'The urine ACR decides this one.');
+  return set(p, 'no', 'No diabetes or heart failure, ACR under 200 and eGFR above 45: no KDIGO 2024 recommendation.'); }
+function fine(i, s){ var p = {key:'fine', n:'Finerenone', fig:'kband', tier:['KDIGO 2024 3.8.1 (2A)','PP 3.8.1 to 3.8.5, Fig. 26','Finerenone label 2026']}, K = num(i.k) ? i.k : null, dose = s.e >= T.fineHi ? '20 mg' : '10 mg';
+  p.dose = dose; p.grade = '2A';
+  if (i.preg) return i.fine ? set(p, 'stop', 'Pregnant: stop it and call nephrology. No human pregnancy data.') : set(p, 'no', 'Not in pregnancy: no human data.');
+  if (i.fine){
+    if (K == null) return set(p, 'chk', 'Potassium needed: 4 weeks after a start or dose change, then regularly.');
+    if (K > T.kStop) return set(p, 'stop', 'Potassium ' + K + ': hold it. ' + (s.e < T.fine ? 'eGFR is under 25, so ask nephrology before any restart.' : 'Restart 10 mg once potassium is 5.0 or less.'));
+    if (K > T.kStart) return set(p, 'on', 'Potassium ' + K + ': stay on the same dose.');
+    if (K < T.kLow) return set(p, 'chk', 'Potassium ' + K + ' is low: find out why before changing the dose.');
+    return set(p, 'on', 'Potassium ' + K + ': if on 10 mg for 4 weeks or more, go to 20 mg, unless eGFR fell more than 30%.'); }
+  if (i.dm === 'none') return set(p, 'no', 'No diabetes: not a labeled use for CKD. See More for the 2026 trial.');
+  if (s.a == null) return set(p, 'need', 'The urine ACR decides this one.');
+  if (i.acr < 30) return set(p, 'no', 'ACR under 30: outside the recommendation.');
+  if (s.e < T.fine) return set(p, 'no', 'eGFR ' + s.e + ': do not start below 25.');
+  if (K != null && K > T.kLabel) return set(p, 'no', 'Potassium ' + K + ': do not start above 5.0.');
+  if (K != null && K < T.kLow) return set(p, 'chk', 'Potassium ' + K + ' is low: find the cause and correct it before deciding.');
+  var when = i.ras === 'max' ? '' : i.ras === 'cant' ? ' Trials added it to an ACE inhibitor or ARB, so ask nephrology.' : ' Add once the ACE inhibitor or ARB is at the top dose.';
+  if (i.dm === 't1') return set(p, 'opt', 'Type 1 diabetes: on the 2026 label, on albumin data only. KDIGO 2024 does not cover it.' + (K == null ? ' Check potassium first.' : ''));
+  if (K == null) return set(p, 'chk', 'Type 2 diabetes with ACR 30 or more. Needs potassium 4.8 or less.' + when);
+  if (K > T.kStart) return set(p, 'chk', 'Potassium ' + K + ': KDIGO starts at 4.8 or less. The label allows up to 5.0 with extra checks.' + when);
+  return set(p, i.ras === 'max' ? 'add' : 'then', 'Type 2 diabetes, ACR 30 or more, potassium ' + K + ': ' + dose + ' daily.' + when); }
+function glp(i, s){ var p = {key:'glp', n:'GLP-1 RA', tier:['KDIGO 2024 3.9.1 (1B)','Semaglutide label 2026']}; p.grade = '1B';
+  if (i.preg) return i.glp ? set(p, 'stop', 'Pregnant: stop it and call the diabetes team.') : set(p, 'no', 'Not in pregnancy.');
+  if (i.glp) return set(p, 'on', 'Keep it. No kidney dose change for semaglutide.');
+  if (i.dm !== 't2') return set(p, 'no', i.dm === 't1' ? 'Type 1 diabetes: not a labeled use.' : 'No diabetes: not for the kidney in KDIGO 2024.');
+  if (i.a1c) return set(p, i.sglt || s.e < T.sglt || i.pkd || i.imm ? 'add' : 'then', 'A1C above goal: a long-acting one with proven heart benefit' + (i.sglt || s.e < T.sglt || i.pkd || i.imm ? '.' : ', after the SGLT2 inhibitor and metformin.'));
+  return set(p, 'opt', 'KDIGO 2024 adds it when A1C is above goal. Injected semaglutide is also labeled to protect the kidney in type 2 diabetes with CKD.'); }
+function statin(i, s){ var p = {key:'statin', n:'Statin', tier:['KDIGO 2024 3.15.1.1 (1A), 3.15.1.2 (1B), 3.15.1.3 (2A)']};
+  if (i.preg) return set(p, i.statin ? 'chk' : 'no', i.statin ? 'Pregnant: most patients should stop; ask cardiology if risk is very high.' : 'Not started in pregnancy.');
+  if (i.statin) return set(p, 'on', 'Keep it.');
+  if (i.age >= 50){ p.grade = s.e < 60 ? '1A' : '1B'; return set(p, 'add', s.e < 60 ? 'Age 50 or over with eGFR under 60: a statin, or a statin with ezetimibe.' : 'Age 50 or over with CKD: a statin.'); }
+  p.grade = '2A';
+  if (i.cad || i.dm !== 'none') return set(p, 'add', 'Under 50 with ' + (i.cad ? 'coronary disease or ischemic stroke' : 'diabetes') + '.');
+  return set(p, 'opt', 'Under 50: start if the 10-year risk of a coronary event is above 10%. PREVENT in /lipids/ measures a different risk (ASCVD), so use it only as a guide.'); }
+
+/* What to do next. Order: pregnancy, potassium, creatinine rise, missing ACR, then the pillars. */
+var LEAD = {
+  ras:{h:'Start an ACE inhibitor or an ARB', dose:'Example: losartan 50 mg daily, up to 100 mg by blood pressure. Others: /hypertension/#doses', chip:'How it lowers glomerular pressure',
+    why:function(i, s){ return 'ACR ' + r0(i.acr) + ' means albumin is leaking through, and this class lowers the pressure that drives the leak.'; },
+    more:['Check blood pressure, creatinine and potassium 2 to 4 weeks after starting and after each step.','Continue unless creatinine rises more than 30% within 4 weeks.','High potassium: lower it before cutting the drug.','Never combine an ACE inhibitor, an ARB and a direct renin inhibitor.']},
+  tit:{h:'Raise the ACE inhibitor or ARB to the highest tolerated dose', dose:'Top doses: /hypertension/#doses', chip:'How it lowers glomerular pressure',
+    why:function(i, s){ return 'The trials that showed protection used top doses, and ACR ' + r0(i.acr) + ' leaves something to gain.'; },
+    more:['Check blood pressure, creatinine and potassium 2 to 4 weeks after each step.','Continue unless creatinine rises more than 30% within 4 weeks.','Do not stop it only because eGFR falls below 30.']},
+  sglt:{h:'Start an SGLT2 inhibitor', chip:'How it protects the glomerulus',
+    why:function(i, s){ return i.dm === 't2' ? 'type 2 diabetes with eGFR ' + s.e + ' (20 or more). It slows CKD on top of the ACE inhibitor or ARB.' : i.hf ? 'heart failure with eGFR ' + s.e + '. It protects both heart and kidney.' : num(i.acr) && i.acr >= 200 ? 'ACR ' + r0(i.acr) + ' (200 or more) with eGFR ' + s.e + '. The benefit does not need diabetes.' : 'eGFR ' + s.e + ' is in the 20 to 45 range, where it slows CKD even with little albumin in the urine.'; },
+    more:['Expect a small early eGFR dip. Look for another cause if it falls more than 30%.','Pause for prolonged fasting, surgery or critical illness. Labels say at least 3 days before surgery (4 for ertugliflozin).','Tell the patient about genital yeast infection and ketoacidosis. Review diuretics if volume is low.','Once started, continue below eGFR 20 until dialysis or transplant.']},
+  fine:{h:'Add finerenone', chip:'Potassium bands',
+    why:function(i, s){ return 'ACR ' + r0(i.acr) + ' despite the highest tolerated ACE inhibitor or ARB leaves risk that this drug lowers, and potassium ' + i.k + ' allows it.'; },
+    more:['Check potassium 4 weeks after starting and after each dose change, then regularly (every 4 months in the trials).','4.8 or less: go up to 20 mg. 4.9 to 5.5: stay. Above 5.5: hold, and restart 10 mg at 5.0 or less if eGFR is still 25 or more.','Do not use with a strong CYP3A4 inhibitor (for example clarithromycin or itraconazole) or adrenal insufficiency. Avoid grapefruit.','Do not combine with spironolactone or eplerenone.']},
+  glp:{h:'Add a GLP-1 RA', dose:'Semaglutide 0.25 mg weekly for 4 weeks, then 0.5 mg, then 1 mg after at least 4 more weeks',
+    why:function(){ return 'A1C is above goal in type 2 diabetes, and this class also lowers cardiovascular and kidney events.'; },
+    more:['Choose one with proven cardiovascular benefit. No kidney dose change for semaglutide.','Do not use with a personal or family history of medullary thyroid cancer, or with MEN 2.','Cut insulin or a sulfonylurea if lows are likely: /diabetes/#doses']},
+  statin:{h:'Start a statin', dose:'Choice and dose: /lipids/#doses',
+    why:function(i, s){ return i.age >= 50 ? 'at ' + i.age + ' with CKD, a cardiovascular event is more likely than dialysis for most patients.' : 'CKD with ' + (i.cad ? 'coronary disease or stroke' : 'diabetes') + ' carries high cardiovascular risk even under 50.'; },
+    more:['KDIGO treats by risk, not to an LDL goal. US lipid guidance does set goals: /lipids/#treat-out','No interaction with the kidney drugs above: it can start on the same day.']}
+};
+function plan(i){
+  var s = stageOf(i), o = {s:s, need:[], P:[], guards:[], lead:null, refer:[], pkd:!!i.pkd};
+  if (!num(i.age)) o.need.push('age'); if (!i.sex) o.need.push('sex'); if (!num(i.cr)) o.need.push('creatinine');
+  if (!i.dm) o.need.push('diabetes status'); if (!i.ras) o.need.push('ACE inhibitor or ARB status');
+  if (num(i.k) && i.k >= T.kSick) o.guards.push(['bad', i.k >= T.kER ? 'Send to hospital now' : 'Same-day repeat and ECG', i.k >= T.kER ? 'Potassium ' + i.k + ': 6.5 or more is an emergency: /hyperkalemia/' : 'Potassium ' + i.k + ': hospital if unwell, with AKI or with ECG changes; otherwise repeat within 1 day: /hyperkalemia/']);
+  else if (num(i.k) && i.k >= T.kRep) o.guards.push(['', 'Repeat the potassium within 3 days', 'Potassium ' + i.k + '. Sooner if unwell or if creatinine is rising.']);
+  if (num(i.k) && i.k < T.kLow) o.guards.push([i.k < 3 ? 'bad' : '', 'Potassium is low', 'Potassium ' + i.k + '. ' + (i.k < 2.5 ? 'Under 2.5: ECG and hospital today. ' : 'ECG today with symptoms, heart disease, digoxin or CKD. ') + 'Look for a diuretic, vomiting, diarrhea or high aldosterone, and replace it: /electrolytes/']);
+  if (o.need.length) return o;
+  o.refer = referral(i, s);
+  if (i.met && s.e < T.met) o.guards.push(['bad', 'Stop metformin', 'eGFR ' + s.e + ' is under 30: contraindicated.']);
+  if (i.nsaid) o.guards.push(['', 'Stop the NSAID', 'It lowers glomerular blood flow, raises potassium and blood pressure, and adds AKI risk on top of an ACE inhibitor or ARB.']);
+  if (i.first) o.guards.push(['', 'One result is not CKD yet', 'Look for old results, repeat eGFR and a first-morning ACR, and confirm it lasts 3 months. A fresh rise may be AKI: /aki/. Treatment can start now if CKD is likely.']);
+  o.P = [rasi(i, s), sglt(i, s), fine(i, s), glp(i, s), statin(i, s)];
+  if (s.ckd !== true) o.P.forEach(function(p){ if (p.kind === 'add' || p.kind === 'then' || p.kind === 'opt' || p.kind === 'chk' && !i[p.key]){ p.kind = s.ckd === null ? 'need' : 'nockd'; p.d = s.ckd === null ? 'The urine ACR decides if this is CKD.' : 'Not needed for the kidney.' + (p.key === 'statin' && (i.cad || i.dm !== 'none') || p.key === 'sglt' && (i.hf || i.dm === 't2') || p.key === 'glp' && i.dm === 't2' ? ' It may still be indicated for the heart or for diabetes.' : ''); } if (s.ckd === false && p.kind === 'tit'){ p.kind = 'on'; } });
+  var P = {}; o.P.forEach(function(p){ P[p.key] = p; });
+  function lead(k, h, why, more, x){ x = x || {}; o.lead = {key:k, h:h, why:why, more:more || [], dose:x.dose, tier:x.tier || [], chip:x.chip, fig:x.fig, st:x.st, cls:x.cls, sub:x.sub}; }
+  function hold(why){ o.P.forEach(function(p){ if (p.key === 'statin'){ if (p.kind === 'add') p.kind = 'then'; } else if (p.kind === 'add' || p.kind === 'tit'){ p.kind = p.kind === 'tit' ? 'on' : 'then'; p.d = why + ' ' + p.d; } }); }
+  var stops = o.P.filter(function(p){ return p.kind === 'stop'; }).map(function(p){ return p.key === 'ras' ? 'the ACE inhibitor or ARB' : p.key === 'sglt' ? 'the SGLT2 inhibitor' : p.key === 'fine' ? 'finerenone' : 'the GLP-1 RA'; });
+  if (num(i.k) && i.k > T.kStop && i.fine && !i.preg && fastGN(i)) o.guards.push(['bad', 'Hold finerenone', 'Potassium ' + i.k + ' is above 5.5.']);
+  if (i.preg){
+    lead('preg', stops.length ? 'Stop ' + list(stops) + ' today' : 'Refer to nephrology and obstetrics now', stops.length ? 'these drugs can harm the fetus or have no safety data in pregnancy.' : 'CKD raises the risk of preeclampsia, preterm birth and loss of kidney function.', ['Switch blood pressure drugs to ones used in pregnancy: /hypertension/','Call nephrology and obstetrics the same day.'], {cls:'alarm', tier:['FDA boxed warning (ACE inhibitor, ARB)','KDIGO 2024 PP 4.1.4','KDIGO 2027 draft']});
+    return o; }
+  if (fastGN(i)){
+    hold('After nephrology has seen the patient.');
+    lead('gn', 'Call nephrology today', 'red cell casts, or blood in the urine with a falling eGFR, suggest glomerulonephritis, which can destroy a kidney in weeks.', ['Send ANCA, anti-GBM, ANA, C3 and C4, hepatitis B and C, HIV, and a repeat creatinine now.','Work-up in order: see the Refer tab.'], {tier:['KDIGO 2024 PP 5.1.1','Same-day call: expert practice'], cls:'alarm'});
+    return o; }
+  if (num(i.k) && i.k > T.kStop){
+    if (s.rise != null && s.rise > T.rise) o.guards.push(['bad', 'Creatinine is up ' + r0(s.rise) + '% too', 'This may be AKI: check volume, NSAIDs and obstruction today: /aki/']);
+    hold('After the potassium is down.');
+    lead('k', 'Bring the potassium down first', 'potassium ' + i.k + ' is above 5.5, which blocks finerenone and any increase in the ACE inhibitor or ARB.', ['Look for potassium supplements, salt substitutes, NSAIDs, trimethoprim and high-potassium foods.','Treat acidosis if present, use a diuretic if there is volume to remove, and consider a potassium binder.',i.k >= T.kSick ? 'ACE inhibitor or ARB at 6.0 or more: UK guidance stops it unless a binder is an option. KDIGO lowers the potassium first and cuts the drug last. Decide with nephrology today.' : 'Keep the ACE inhibitor or ARB if you can. Reduce or stop it when potassium stays high despite treatment.'].concat(i.fine ? ['Hold finerenone now. ' + (s.e < T.fine ? 'eGFR is under 25: ask nephrology before any restart.' : 'Restart 10 mg at 5.0 or less.')] : []), {tier:['KDIGO 2024 PP 3.6.3, 3.6.5, 3.11','UKKA 2023, updated July 2026','Finerenone label'], chip:'Potassium bands', fig:'kband', st:'hi', cls:'alarm'});
+    return o; }
+  if (s.rise != null && s.rise > T.rise){
+    hold('After the creatinine is explained.');
+    lead('rise', 'Find out why creatinine rose ' + r0(s.rise) + '%', 'a rise of up to 30% is expected from an ACE inhibitor, ARB or SGLT2 inhibitor. This is more, so something else may be wrong.', ['Check volume first: diuretics, vomiting, diarrhea, poor intake.','Ask about NSAIDs. Look for obstruction and infection.','Think of renal artery stenosis, above all if this followed an ACE inhibitor or ARB.','Reduce or stop the ACE inhibitor or ARB if nothing reversible is found. AKI workup: /aki/'], {tier:['KDIGO 2024 PP 3.6.4, 2.1.4'], chip:'Creatinine rise', fig:'dip', cls:'alarm'});
+    return o; }
+  if (num(i.k) && i.k < 3){
+    hold('After the potassium is corrected.');
+    lead('klow', 'Treat the low potassium first', 'potassium ' + i.k + ' can cause arrhythmia, and it changes which kidney drugs are safe to adjust.', ['Check magnesium. Look for a diuretic, vomiting, diarrhea or high aldosterone.','Replace with smaller doses and earlier rechecks when eGFR is low: /electrolytes/'], {tier:['Expert practice'], cls:'alarm'});
+    return o; }
+  if (!num(i.acr)){
+    lead('acr', 'Send a urine albumin-creatinine ratio', 'without it you cannot stage the risk, predict kidney failure, or tell which drugs apply.', ['A first-morning sample is best. Confirm a random result of 30 or more on a first-morning sample.','Fever, exercise, a urine infection and high glucose can raise it for a time.'].concat(P.sglt.kind === 'add' ? ['An SGLT2 inhibitor is already indicated (' + (i.dm === 't2' ? 'type 2 diabetes' : i.hf ? 'heart failure' : 'eGFR 20 to 45') + '). No need to wait for the ACR.'] : []), {tier:['KDIGO 2024 PP 1.3.1.2'], chip:'Heat map', fig:'heat'});
+    if (P.sglt.kind === 'add') P.sglt.kind = 'next';
+    o.P.forEach(function(q){ if (q.kind === 'add') q.kind = 'then'; });
+    return o; }
+  if (s.ckd === false){
+    lead('nockd', 'No CKD by these numbers', 'eGFR ' + s.e + ' is 60 or more and ACR ' + r1(i.acr) + ' is under 30.', ['It is still CKD if there is another marker for 3 months or more: abnormal sediment, a structural problem on imaging, a tubular disorder, or a known genetic cause.'].concat(i.dm !== 'none' ? ['With diabetes, repeat eGFR and ACR every year.'] : ['Repeat with new risk factors such as high blood pressure or diabetes.']), {tier:['KDIGO 2024 ch. 1']});
+    return o; }
+  if (s.e >= 60 && i.acr < 30 && (i.hem || i.rbc) && !i.pkd){
+    lead('hem', 'Find the source of the blood in the urine', 'eGFR ' + s.e + ' and ACR ' + r1(i.acr) + ' are normal, so blood that persists is the only sign of kidney disease, and it may come from the bladder or ureters instead.', ['Look at the sediment: casts or misshapen red cells point to the kidney.','No glomerular signs: assess for stones and urinary tract cancer.','Repeat eGFR, ACR and blood pressure each year while it lasts.'], {tier:['KDIGO 2024 ch. 1 (persistent hematuria is a marker)','Work-up: expert practice']});
+    o.P.forEach(function(q){ if (q.kind === 'add') q.kind = 'then'; });
+    return o; }
+  var seq = ['ras0','sglt','ras1','fine','glp','statin'], pick = null;
+  seq.some(function(k){ var p = k === 'ras0' || k === 'ras1' ? P.ras : P[k];
+    if (k === 'ras0' ? p.kind === 'add' : k === 'ras1' ? p.kind === 'tit' : p.kind === 'add'){ pick = k === 'ras1' ? 'tit' : p.key; return true; } });
+  if (pick !== 'sglt' && P.ras.kind === 'chk' && i.k > T.kLabel){ var up1 = i.ras === 'sub';
+    lead('klo', 'Lower the potassium, then ' + (up1 ? 'raise' : 'start') + ' the ACE inhibitor or ARB', 'potassium ' + i.k + ' is above 5.0, and ' + (up1 ? 'a higher dose' : 'this class') + ' will push it up. ACR ' + r0(i.acr) + ' makes the drug worth making room for.', ['Stop NSAIDs, potassium supplements and salt substitutes. Treat acidosis. Use a diuretic if there is volume to remove.','If it stays high, consider a potassium binder. UK guidance uses one from 5.5 (sodium zirconium cyclosilicate) or 6.0 (patiromer); KDIGO sets no number.','Repeat potassium before the change, and 2 to 4 weeks after it.'], {tier:['KDIGO 2024 PP 3.6.3','UKKA 2023, updated July 2026: caution above 5.0','Waiting for 5.0 or less: expert practice'], chip:'Potassium bands', fig:'kband', st:'mid'});
+    o.P.forEach(function(q){ if (q.kind === 'add') q.kind = 'then'; });
+    return o; }
+  if (pick){ var L = LEAD[pick], p = P[pick === 'tit' ? 'ras' : pick], dose = L.dose;
+    if (pick === 'sglt') dose = s.e < T.dapa ? 'Empagliflozin 10 mg daily. The dapagliflozin label does not support a start below eGFR 25.' : 'Dapagliflozin 10 mg or empagliflozin 10 mg, once daily.';
+    if (pick === 'fine') dose = 'Finerenone ' + p.dose + ' once daily (eGFR ' + (s.e >= 60 ? '60 or more' : '25 to 59') + '). Target 20 mg.';
+    var tier = p.tier.slice(); if (p.grade) tier.unshift('Grade ' + p.grade);
+    var more = L.more.slice();
+    if (pick === 'sglt' && i.dm !== 't2' && !i.hf && i.acr < 200) more.push('Draft 2027: stronger for ACR 30 to 200 with eGFR 20 to 45 (1B), and still suggested when ACR is under 30 (2B).');
+    if (pick === 'sglt' && i.dm === 't2') more.push('Draft 2027 keeps this at 1A in type 2 diabetes, whatever the ACR.');
+    if (pick === 'glp') more.push('Draft 2027: recommended (1A) in type 2 diabetes with CKD at high risk, not only when A1C is above goal.');
+    lead(pick, L.h, L.why(i, s), more, {dose:dose, tier:tier, chip:L.chip, fig:p.fig, st:pick === 'sglt' ? 'sglt' : pick === 'fine' ? 'lo' : p.st});
+    if (pick !== 'tit') p.kind = 'next';
+    o.P.forEach(function(q){ if (q.kind === 'add') q.kind = 'then'; });
+  } else if (P.fine.kind === 'chk' && !i.fine && i.ras === 'max' && !num(i.k)){
+    lead('kchk', 'Check potassium, then decide on finerenone', 'type 2 diabetes with ACR ' + r0(i.acr) + ' on the highest tolerated ACE inhibitor or ARB fits finerenone, if potassium is 4.8 or less.', P.fine.d ? ['Start ' + P.fine.dose + ' once daily when potassium allows.'] : [], {tier:P.fine.tier, chip:'Potassium bands', fig:'kband'});
+  } else lead('ok', 'No drug to add from these numbers', 'every drug these values call for is on, or a limit rules it out.', ['Recheck eGFR and ACR ' + times(s.freq) + ' a year.','A confirmed eGFR fall of more than 20%, or an ACR that doubles, needs a new look for a cause.'], {tier:['KDIGO 2024 Fig. 13, PP 2.1.3 to 2.1.5'], chip:'Heat map', fig:'heat'});
+  return o;
+}
+function list(a){ return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+function times(f){ return f === '1' ? 'once' : f === '2' ? 'twice' : f === '4+' ? '4 or more times' : f + ' times'; }
+
+function fastGN(i){ return !!(i.casts || (i.fall && (i.hem || i.rbc))); }
+
+/* ---------- Referral (KDIGO 2024 PP 5.1.1, 2.2.1 to 2.2.3) ---------- */
+function referral(i, s){ var r = [];
+  if (s.e == null) return r;
+  if (s.e < T.refE) r.push('eGFR ' + s.e + ' (under 30)');
+  if (s.y5 != null && s.y5 >= T.kf5) r.push('5-year kidney failure risk ' + pct(s.y5) + (s.y5 >= T.kf5hi ? ' (above the 3 to 5% line)' : ' (inside the 3 to 5% line)'));
+  if (num(i.acr) && i.acr > T.acrBig) r.push('ACR ' + r0(i.acr) + ' (above 700)');
+  if (num(i.acr) && i.acr >= 300 && i.hem) r.push('ACR 300 or more with blood in the urine');
+  if (i.preg) r.push('pregnancy with CKD');
+  if (i.casts) r.push('red cell casts');
+  if (i.rbc) r.push('over 20 red cells per field, unexplained');
+  if (i.pkd) r.push('polycystic kidney disease');
+  if (i.fall) r.push('a confirmed eGFR fall of more than 20%');
+  if (i.dbl && num(i.acr) && i.acr >= 30) r.push('ACR has doubled');
+  if (i.htn4) r.push('blood pressure not controlled on 4 or more drugs');
+  if (i.persist) r.push('a complication that persists despite treatment');
+  if (i.hered) r.push('unclear or hereditary cause');
+  if (i.stone) r.push('recurrent large kidney stones');
+  return r; }
+
+/* ---------- State and inputs ---------- */
+function fresh(){ return {sex:null, dm:null, ras:null}; }
+var st = fresh();
+function clean(s){ var i = {}; Object.keys(s).forEach(function(k){ i[k] = bad(k, s[k]) ? null : s[k]; }); return i; }
+function btns(l, attr, on){ return l.map(function(x){ return '<button type="button" class="sbtn' + (x[2] ? ' ' + x[2] : '') + '" data-' + attr + '="' + x[0] + '" aria-pressed="' + !!on(x[0]) + '">' + esc(x[1]) + '</button>'; }).join(''); }
+function setSeg(id, html){ var h = $(id), t = document.createElement('div'); t.innerHTML = html; var a = h.children, b = t.children; if (a.length && a.length === b.length){ for (var n = 0; n < a.length; n++) a[n].setAttribute('aria-pressed', b[n].getAttribute('aria-pressed')); } else h.innerHTML = html; }
+function tiers(a){ return (a || []).map(function(t){ return '<span class="tier">' + esc(t) + '</span>'; }).join(''); }
+function src(a){ return a && a.length ? '<aside class="res-src" aria-label="Sources"><p class="label">Sources</p>' + tiers(a) + '</aside>' : ''; }
+function guard(g){ return '<div class="guard' + (g[0] ? ' ' + g[0] : '') + '" data-word="' + esc(g[1]) + '">' + linkify(g[2]) + '</div>'; }
+function moreHtml(a, t){ return '<details class="more"><summary>More</summary>' + (a.length ? '<ul class="plain">' + a.map(function(x){ return '<li>' + linkify(x) + '</li>'; }).join('') + '</ul>' : '') + tiers(t) + '</details>'; }
+function chip(f, s, t){ return '<button class="chip" type="button" data-fig="' + f + '"' + (s ? ' data-st="' + s + '"' : '') + '><i></i>' + esc(t) + '</button>'; }
+function barText(i, s){ var p = [];
+  if (num(i.age) || i.sex) p.push((num(i.age) ? i.age : '') + (i.sex ? ' ' + i.sex : ''));
+  if (i.dm) p.push({none:'No diabetes', t1:'Type 1', t2:'Type 2'}[i.dm]);
+  if (num(i.cr)) p.push('Cr ' + i.cr); if (s.e != null) p.push('eGFR ' + s.e); if (num(i.acr)) p.push('ACR ' + i.acr); if (num(i.k)) p.push('K ' + i.k);
+  if (i.ras) p.push({no:'no ACEi/ARB', sub:'ACEi/ARB below top dose', max:'ACEi/ARB at top dose', cant:'cannot take ACEi/ARB'}[i.ras]);
+  MEDS.forEach(function(m){ if (i[m[0]]) p.push(m[1]); }); COND.forEach(function(c){ if (i[c[0]]) p.push(c[1]); });
+  return p.map(function(x){ return x.trim(); }).join(' · ') || 'No values yet'; }
+
+/* ---------- Cards: next step ---------- */
+var SN = {on:'On', tit:'On · raise dose', next:'Add next', then:'Then', chk:'Check first', opt:'Optional', need:'Needs ACR', no:'Not now', nockd:'No CKD', rev:'Review', stop:'Stop'};
+function nextHtml(o){
+  if (o.need.length) return '<div class="card"><p class="label">Next step</p><p class="sub" style="margin:0">To get a next step, add: ' + esc(o.need.join(', ')) + '.</p>' + o.guards.map(guard).join('') + '</div>';
+  var L = o.lead, g = o.guards;
+  return '<div class="card has-src' + (L.cls ? ' ' + L.cls : '') + '"><p class="label">Next step</p><p class="big">' + esc(L.h) + '</p>' + (L.dose ? '<span class="dose">' + linkify(L.dose) + '</span>' : '') +
+    g.map(guard).join('') + '<p class="whyline"><b>Why:</b> ' + esc(L.why) + '</p>' + (L.fig ? '<div class="chips">' + chip(L.fig, L.st, L.chip) + '</div>' : '') + moreHtml(L.more, L.tier) + src(L.tier) + '</div>'; }
+function pillHtml(o){
+  if (o.need.length || !o.P.length) return '';
+  var fd = o.P[2];
+  return '<div class="card"><p class="label">The five pillars, for this patient</p><ol class="ladder">' + o.P.map(function(p){ return '<li><span class="n">' + esc(p.n) + '</span><span class="state s-' + p.kind + '">' + SN[p.kind] + '</span><span class="d">' + linkify(p.d) + (p.grade && /next|then|tit|chk/.test(p.kind) ? ' <span class="mono">(' + p.grade + ')</span>' : '') + '</span></li>'; }).join('') + '</ol><p class="whyline"><b>Why this order:</b> the ACE inhibitor or ARB and the SGLT2 inhibitor have the strongest evidence. Finerenone was tested on top of the first. The statin can start on any day.</p>' +
+    moreHtml(['Change one kidney drug at a time when you can, so a creatinine or potassium change has one likely cause (expert practice).','Finerenone without diabetes: in FIND-CKD (2026, 1,584 patients) eGFR fell more slowly, by 0.7 mL/min a year, and a kidney or heart composite was lower (hazard ratio 0.77, 0.60 to 0.99). It is not a labeled use. The 2027 KDIGO draft suggests it at ACR 200 or more with eGFR 25 or more (2B).','Finerenone in type 2 diabetes: the 2027 draft raises it to 1A, and allows starting it together with an SGLT2 inhibitor.','Finerenone in type 1 diabetes: labeled in 2026 on a fall in albumin (FINE-ONE); the 2027 draft suggests it (2C).','GLP-1 RA without diabetes: the 2027 draft suggests it with cardiovascular disease plus overweight or obesity (2B).','Draft lines come from a public-review document and can change.'], ['KDIGO 2024 ch. 3','KDIGO 2027 draft, October 2026']) + '</div>'; }
+function stageHtml(o){ var s = o.s; if (s.e == null) return '';
+  var h = '<div class="card has-src"><p class="label">Stage and risk</p><div class="strip"><span>eGFR ' + s.e + ' · ' + s.g + '</span>' + (s.a ? '<span class="rk' + s.risk + '">' + s.a + ' · ' + RN[s.risk].toLowerCase() + '</span>' : '<span>ACR needed</span>') + (s.y2 != null ? '<span>Failure risk 2 y ' + pct(s.y2) + '</span><span>5 y ' + pct(s.y5) + '</span>' : '') + (s.freq && s.ckd ? '<span>Check ' + s.freq + '× a year</span>' : '') + '</div>';
+  if (s.ecc != null) h += '<p class="sub">Uses creatinine and cystatin C. Creatinine alone gives ' + s.ecr + ' (' + gCat(s.ecr) + ').</p>';
+  if (s.rise != null && s.rise > 0) h += '<p class="sub">Creatinine up ' + r0(s.rise) + '% since the last drug change: ' + (s.rise > T.rise ? 'more than 30%, look for a cause.' : 'within the expected 30%. Continue.') + '</p>';
+  h += '<div class="chips">' + chip('heat', '', 'Open heat map') + (s.y5 != null ? chip('risk', '', 'What ACR adds') : '') + '</div>';
+  var t = ['CKD-EPI 2021','KDIGO 2024 PP 1.1.3, Fig. 13'].concat(s.y5 != null ? ['Kidney failure risk: Tangri 2016','KDIGO 2.2.1 (1A)'] : []);
+  if (o.pkd && s.y5 != null) h += '<p class="whyline"><b>Polycystic kidneys:</b> this risk equation is general. Use one made for polycystic kidney disease.</p>';
+  return h + moreHtml(['CKD means the change has lasted 3 months or more. G1 and G2 need a marker of damage as well, such as ACR 30 or more.','Confirm an ACR of 30 or more on a first-morning sample.','Look again for a cause when a repeat test confirms an eGFR change of more than 20%, or when ACR doubles.','Add cystatin C when creatinine misleads (very low or high muscle mass, amputation, high-dose creatine, serious illness) or a drug has a narrow safety margin.'].concat(s.y5 != null ? ['The kidney failure risk equation is for eGFR under 60 only. It was built on the 2009 eGFR equation and is shown here with the 2021 one, using North American calibration.'] : []), t) + src(t) + '</div>'; }
+function refWarn(o){ return o.refer.length ? '<div class="guard" data-word="Refer to nephrology" style="margin:0 0 14px">' + esc(up(list(o.refer))) + '.' + (o.s.y2 > T.kf2krt || o.s.e < T.krtE ? ' Start planning for transplant and dialysis.' : '') + '</div>' : ''; }
+function up(x){ return x.charAt(0).toUpperCase() + x.slice(1); }
+
+/* ---------- Cards: doses ---------- */
+function tab(rows, me, h){ return '<table class="dtab"><thead><tr>' + h.map(function(x){ return '<th scope="col">' + x + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function(r, n){ return '<tr' + (n === me ? ' class="me"' : '') + '>' + r.map(function(c){ return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>'; }
+function doseCards(i, s){
+  var c = s.cl != null ? s.cl : null;
+  $('crcl').innerHTML = '<p class="label">Which kidney number to dose by</p>' + (c != null ? '<p class="big3">CrCl ' + c + ' mL/min · eGFR ' + s.e + '</p>' : '<p class="sub" style="margin:0">' + (s.e != null ? 'eGFR ' + s.e + '. Add a weight for creatinine clearance (Cockcroft-Gault); the anticoagulant and gabapentin labels use it.' : 'Add age, sex, creatinine and weight.') + '</p>') +
+    '<p class="whyline"><b>Why two numbers:</b> metformin, SGLT2 inhibitor and finerenone labels use eGFR. Anticoagulant and gabapentin labels were written with creatinine clearance.</p>' +
+    moreHtml(['For most drugs a validated creatinine eGFR is good enough.','Narrow safety margin, or creatinine unreliable: use creatinine with cystatin C, or a measured GFR.','Very large or very small body: use eGFR not indexed to 1.73 m².','Creatinine clearance here uses actual body weight.'], ['KDIGO 2024 PP 4.2.2 to 4.2.4','Cockcroft-Gault 1976']);
+  var e = s.e, mr = e == null ? -1 : e >= 60 ? 0 : e >= 45 ? 1 : e >= 30 ? 2 : 3;
+  $('metformin').innerHTML = '<p class="label">Metformin</p>' + tab([['60 or more','No kidney limit'],['45 to 59','Continue; check eGFR at least yearly'],['30 to 44','Do not start. If already on it, weigh benefit and risk'],['Under 30','Contraindicated: stop']], mr, ['eGFR','What to do']) +
+    (i.met && e != null && e < 30 ? guard(['bad','Stop metformin','eGFR ' + e + ' is under 30.']) : '') + '<p class="whyline"><b>Why:</b> the kidney clears metformin. When it builds up, lactic acidosis becomes possible.</p>' + moreHtml(['Iodinated contrast: hold at the time of the scan when eGFR is 30 to 60, with liver disease, alcohol use disorder or heart failure, or when contrast goes into an artery. Recheck eGFR at 48 hours before restarting.','KDIGO suggests halving the dose at eGFR 30 to 44, and in some patients at 45 to 59.'], ['Metformin label','KDIGO diabetes in CKD 2022']);
+  var a2 = [i.age >= 80, num(i.wt) && i.wt <= 60, num(i.cr) && i.cr >= 1.5], n2 = a2.filter(Boolean).length, apx = !num(i.age) || !num(i.cr) || !num(i.wt) ? null : n2 >= 2 ? '2.5 mg twice daily' : '5 mg twice daily';
+  var rows = [
+    ['Apixaban', apx ? apx + ' (' + n2 + ' of 3 criteria)' : '5 mg twice daily; 2.5 mg if 2 of 3: age 80 or over, weight 60 kg or less, creatinine 1.5 or more'],
+    ['Rivaroxaban', c == null ? 'CrCl above 50: 20 mg; 50 or less: 15 mg (under 30 was not studied). With the evening meal' : c > 50 ? '20 mg with the evening meal' : c >= 15 ? '15 mg with the evening meal' + (c < 30 ? ' (under 30 was not studied)' : '') : '15 mg on the label, but no trial data here off dialysis: decide with nephrology'],
+    ['Dabigatran', c == null ? 'CrCl above 30: 150 mg twice daily; 15 to 30: 75 mg twice daily; under 15: no dose' : c > 30 ? '150 mg twice daily' + (c <= 50 ? '; 75 mg with dronedarone or systemic ketoconazole' : '') : c >= 15 ? '75 mg twice daily; avoid with a P-gp inhibitor' : 'No labeled dose'],
+    ['Edoxaban', c == null ? 'CrCl above 95: do not use; above 50 to 95: 60 mg; 15 to 50: 30 mg; under 15: avoid' : c > 95 ? 'Do not use above 95: less effective' : c > 50 ? '60 mg daily' : c >= 15 ? '30 mg daily' : 'Not recommended']];
+  $('doac').innerHTML = '<p class="label">Anticoagulants for atrial fibrillation</p>' + tab(rows, -1, ['Drug', c != null ? 'Dose at CrCl ' + c : 'Dose by CrCl']) + '<p class="whyline"><b>Why:</b> dabigatran depends most on the kidney and apixaban least, so their limits differ.</p>' +
+    moreHtml(['These doses are for nonvalvular atrial fibrillation, not for treating a clot.','Holding before a procedure: use /anticoag-periop/. KDIGO’s table holds an Xa inhibitor 24 hours (low bleeding risk) or 48 hours (high), and 36 or 48 hours at CrCl 15 to 29. Dabigatran runs from 24 and 48 hours up to 48 and 96 as CrCl falls to 30.'], ['FDA labels','KDIGO 2024 Fig. 44']);
+  var b = c == null ? -1 : c >= 60 ? 0 : c >= 30 ? 1 : c >= 15 ? 2 : 3;
+  $('gaba').innerHTML = '<p class="label">Gabapentin and pregabalin</p>' + tab([['60 or more','900 to 3,600 mg','150 to 600 mg'],['30 to 59','400 to 1,400 mg','75 to 300 mg'],['15 to 29','200 to 700 mg','25 to 150 mg'],['Under 15','100 to 300 mg at 15; less below','25 to 75 mg']], b, ['CrCl','Gabapentin a day','Pregabalin a day']) + '<p class="whyline"><b>Why:</b> both leave only through the kidney. Too much shows up as sleepiness, falls, jerks and confusion.</p>' + moreHtml(['These are total daily doses; the labels give how to divide them. Start at the low end.','On hemodialysis both labels add a dose after each session.'], ['Gabapentin label','Pregabalin label']);
+  var cr = e == null ? null : e < 30 ? 0 : e < 45 ? 1 : 2;
+  $('contrast').innerHTML = '<p class="label">CT and MRI contrast</p>' + tab([['Under 30, or AKI','Give the contrast if the scan matters. IV isotonic saline before and after'],['30 to 44','Saline only for a patient judged high risk'],['45 or more','No precaution for the kidney']], cr == null ? -1 : cr, ['eGFR','Iodinated IV contrast']) + '<ul class="plain" style="margin-top:12px"><li><b>MRI, eGFR under 30:</b> use a group II or III gadolinium agent. Do not withhold a scan the patient needs.</li></ul><p class="whyline"><b>Why:</b> the risk from modern IV contrast is lower than once thought, and a missed diagnosis can cost more.</p>' + moreHtml(['Heart failure: weigh the risk of fluid overload before giving saline.','Metformin has its own contrast rule: see the metformin card.','Contrast into an artery (such as a coronary angiogram) was not covered by this consensus.'], ['ACR and NKF consensus 2020','KDIGO 2024 PP 4.4.1.2, 4.4.2.1']);
+}
+
+/* ---------- Cards: complications ---------- */
+function compCards(i, s){
+  var k = i.k, h = '<p class="label">Potassium</p>', kb = !num(k) ? null : k < T.kLow ? 'low' : k > T.kStop ? 'hi' : k > T.kStart ? 'mid' : 'lo';
+  h += '<p class="head">' + (kb == null ? 'Enter a potassium' : 'Potassium ' + k + ': ' + {low:'low, find the cause', lo:'room for the kidney drugs', mid:k > T.kLabel ? 'raise nothing yet, lower it, recheck' : 'keep finerenone at the same dose; the ACE inhibitor or ARB can still go up', hi:i.preg ? 'lower it, and stop the ACE inhibitor or ARB (pregnant)' : k >= T.kSick ? 'lower it now, and decide on the ACE inhibitor or ARB with nephrology' : 'lower it, and keep the ACE inhibitor or ARB if you can'}[kb]) + '</p>';
+  if (num(k) && k >= T.kSick) h += guard(['bad', k >= T.kER ? 'Send to hospital now' : 'Same-day repeat and ECG', k >= T.kER ? '6.5 or more is an emergency: /hyperkalemia/' : '6.0 to 6.4: hospital if unwell, with AKI or with ECG changes; otherwise repeat within 1 day: /hyperkalemia/']);
+  else if (num(k) && k >= T.kRep) h += guard(['', 'Repeat within 3 days', 'Sooner if unwell or if creatinine is rising.']);
+  if (kb === 'low') h += guard([k < 3 ? 'bad' : '', 'Potassium is low', (i.k < 2.5 ? 'Under 2.5: ECG and hospital today. ' : 'ECG today with symptoms, heart disease, digoxin or CKD. ') + 'Look for a diuretic, vomiting, diarrhea or high aldosterone, and replace it: /electrolytes/']);
+  $('potassium').innerHTML = kb === 'low' ? h + tiers(['Low is under 3.5: standard laboratory limit']) : h + '<ul class="plain"><li><b>First:</b> stop NSAIDs, potassium supplements and salt substitutes; treat acidosis; use a diuretic if volume allows.</li><li><b>Food:</b> after a high result, cut foods whose potassium is most absorbed, mainly processed foods. Do not ban fruit and vegetables across the board.</li><li><b>Then:</b> a potassium binder, ' + (i.preg ? 'if needed. The ACE inhibitor or ARB stops in pregnancy whatever the potassium.' : k >= T.kSick ? 'which can let the ACE inhibitor or ARB continue. Decide with nephrology today.' : 'before giving up the ACE inhibitor or ARB.') + '</li></ul>' + (i.preg ? '' : '<p class="whyline"><b>Why:</b> stopping the drug fixes the number and loses the protection.</p>') + '<div class="chips">' + chip('kband', kb || '', 'Potassium bands') + '</div>' + moreHtml(['Recheck 2 to 4 weeks after any change to an ACE inhibitor or ARB, and 4 weeks after a finerenone start or change.','Repeat within 3 days at 5.5 to 5.9 and within 1 day at 6.0 to 6.4.','Use care starting or raising an ACE inhibitor or ARB above 5.0.','At 6.0 or more, UK guidance stops the ACE inhibitor or ARB unless a binder is an option; KDIGO lowers potassium first.'], ['KDIGO 2024 PP 3.6.3, 3.11.1 to 3.11.5','UKKA 2023, updated July 2026']);
+  var b = i.hco3;
+  $('acid').innerHTML = '<p class="label">Metabolic acidosis</p><p class="head">' + (!num(b) ? 'Consider treating when bicarbonate is under 18' : b < T.hco3 ? 'Bicarbonate ' + b + ': consider treating' : b < T.hco3old ? 'Bicarbonate ' + b + ': watch; KDIGO 2024 treats under 18' : 'Bicarbonate ' + b + ': no treatment') + '</p><p class="sub">Use oral sodium bicarbonate, more fruit and vegetables if potassium allows, or both. Do not push it above normal, and watch blood pressure, potassium and swelling.</p><p class="whyline"><b>Why:</b> fewer nephrons make less ammonium, so acid stays behind and is buffered by bone and muscle.</p>' + moreHtml(['Older practice (KDIGO 2012) treated below 22. The 2024 guideline moved to 18 because trials of treating mild acidosis did not clearly slow CKD.','A low bicarbonate is not always CKD: check the anion gap and ask about diarrhea.'], ['KDIGO 2024 PP 3.10.1, 3.10.2']);
+  var g = s.g, m = g === 'G3a' || g === 'G3b' ? 0 : g === 'G4' ? 1 : g === 'G5' ? 2 : -1;
+  $('mbd').innerHTML = '<p class="label">Bone and mineral</p>' + tab([['G3a, G3b','6 to 12 months','Once, then by level'],['G4','3 to 6 months','6 to 12 months'],['G5','1 to 3 months','3 to 6 months']], m, ['Stage','Calcium, phosphate','PTH']) + '<ul class="plain" style="margin-top:12px"><li><b>Start at G3a.</b> Follow the trend, not one value.</li><li><b>Rising PTH:</b> look for high phosphate, low calcium and low vitamin D, and correct them.</li><li><b>Calcitriol or an analogue:</b> not routine before dialysis. Keep for severe, progressive hyperparathyroidism in G4 and G5.</li></ul><p class="whyline"><b>Why:</b> PTH and FGF23 rise early to hold phosphate normal, and the bone pays.</p><div class="chips">' + chip('mbd', m === 2 ? 'late' : m === 1 ? 'mid' : 'early', 'The mineral loop') + '</div>' + moreHtml(['Alkaline phosphatase: every 12 months in G4 and G5, more often if PTH is high.','25-OH vitamin D: measure once, and correct a deficiency as in anyone else.'], ['KDIGO CKD-MBD 2017 3.1.1 to 3.1.3','4.2.1, 4.2.2 (2C)']);
+  var af = m;
+  $('anemia').innerHTML = '<p class="label">Anemia</p>' + tab([['G3','Once a year'],['G4','Twice a year'],['G5','Every 3 months']], af, ['Stage','Screen for anemia and iron deficiency']) + '<p class="sub" style="margin-top:10px">Send a blood count, reticulocytes, ferritin and transferrin saturation. Work it up before calling it CKD: <a href="/anemia/">/anemia/</a></p><p class="whyline"><b>Why:</b> the failing kidney makes less erythropoietin, but iron deficiency and bleeding are common and treatable.</p>' + moreHtml(['Iron is suggested when ferritin is under 100 with saturation under 40%, or ferritin 100 to 300 with saturation under 25%.','Erythropoietin-type drugs: a nephrology decision, usually at a hemoglobin of 8.5 to 10.'], ['KDIGO Anemia in CKD 2026']);
+}
+
+/* ---------- Cards: refer ---------- */
+function refCards(o, i){ var s = o.s, r = referral(i, s), h;
+  var fast = fastGN(i);
+  if (s.e == null) h = '<div class="card"><p class="label">Refer?</p><p class="sub" style="margin:0">Add age, sex and creatinine on the first tab.</p></div>';
+  else h = '<div class="card has-src' + (r.length ? ' alarm' : '') + '"><p class="label">Refer?</p><p class="big">' + (fast ? 'Call nephrology today' : r.length ? 'Refer to nephrology' : 'No referral trigger so far') + '</p>' + (r.length ? '<ul class="plain">' + r.map(function(x){ return '<li>' + esc(up(x)) + '</li>'; }).join('') + '</ul>' : '<p class="sub">Tap anything above that is true.</p>') +
+    '<p class="whyline"><b>Why:</b> ' + (fast ? (i.casts && !i.fall ? 'red cell casts' : i.casts ? 'red cell casts with a falling eGFR' : 'blood in the urine with a falling eGFR') + ' suggest glomerulonephritis, which can destroy a kidney in weeks.' : r.length ? 'early referral gives time for a cause to be found and for transplant or dialysis to be planned.' : 'most CKD is managed in primary care. These lines mark who gains from a specialist.') + '</p>' +
+    moreHtml(['The full list: eGFR under 30; 5-year kidney failure risk above 3 to 5%; ACR 300 or more with blood; ACR above 700; a confirmed eGFR fall above 20% (or above 30% after starting a drug that lowers glomerular pressure); ACR doubling; red cell casts or over 20 red cells per field; blood pressure high on 4 drugs; persistent potassium, acid, anemia, bone or nutrition problems; hereditary or unclear cause; recurrent large stones. Pregnancy and polycystic kidney disease are added here as good practice.','Same-day call for casts, or for blood in the urine with falling eGFR: expert practice.'], ['KDIGO 2024 PP 5.1.1, Fig. 48','PP 2.2.1']) + src(['KDIGO 2024 PP 5.1.1, Fig. 48','PP 2.2.1','Same-day call: expert practice']) + '</div>';
+  $('refer').innerHTML = h;
+  var plan2 = s.y2 != null && s.y2 > T.kf2krt || s.e != null && s.e < T.krtE, team = s.y2 != null && s.y2 > T.kf2team;
+  $('krt').innerHTML = '<div class="card"><p class="label">Planning for kidney failure</p><p class="head">' + (plan2 ? 'Start now: transplant evaluation, access, education' : team ? 'Add a multidisciplinary kidney team' : 'Not yet, by these numbers') + '</p>' + (s.y2 != null ? '<p class="sub">2-year kidney failure risk ' + pct(s.y2) + '.</p>' : '') + '<ul class="plain"><li><b>2-year risk above 10%:</b> kidney team care (dietitian, pharmacist, nurse, social work).</li><li><b>2-year risk above 40%, or eGFR under 15 to 20:</b> plan transplant before dialysis, and access.</li><li><b>Dialysis starts for symptoms,</b> often at eGFR 5 to 10, not at a set number.</li><li><b>Conservative care</b> without dialysis is a real choice. Offer it.</li><li><b>Save arm veins:</b> avoid PICC lines and draws from the non-dominant arm (expert practice).</li></ul><p class="whyline"><b>Why:</b> a transplant work-up or a mature fistula takes months, so the plan has to start well before the need.</p>' + moreHtml([], ['KDIGO 2024 PP 2.2.2, 2.2.3','PP 5.4.1 to 5.4.3']) + '</div>'; }
+
+/* Narrowing: finding -> cause -> [direction, reason] */
+var X = [['casts','Red cell casts, or misshapen red cells'],['heavy','ACR over 2,200 (nephrotic range)'],['bland','Bland urine, little albumin'],['wbc','White cells, no infection'],['small','Small, bright kidneys'],['asym','One kidney much smaller'],['cyst','Many cysts, enlarged kidneys'],['hydro','Hydronephrosis'],['dmlong','Diabetes over 10 years, or retinopathy'],['gap','Anemia, high calcium or a protein gap']];
+var DX = [
+  ['Diabetic kidney disease', {dmlong:[1,'Fits: years of diabetes, often with eye disease.'], heavy:[1,'Can reach this range late.'], casts:[-1,'Red cell casts point elsewhere.'], asym:[-1,'Both kidneys are affected alike.'], cyst:[-1,'Does not cause cysts.']}],
+  ['High blood pressure (nephrosclerosis)', {bland:[1,'Little albumin and few cells is typical.'], small:[1,'Both kidneys shrink over years.'], heavy:[-1,'Rarely this much albumin.'], casts:[-1,'Does not inflame the glomerulus.']}],
+  ['Glomerulonephritis (IgA, lupus, ANCA)', {casts:[1,'Bleeding from inside the glomerulus.'], heavy:[1,'Membranous and lupus disease can do this.'], bland:[-1,'Unlikely with clean urine.'], hydro:[-1,'Does not block the outflow.'], cyst:[-1,'Does not cause cysts.']}],
+  ['Interstitial nephritis (drugs, autoimmune)', {wbc:[1,'White cells without bacteria. Ask about PPIs, NSAIDs, antibiotics.'], bland:[1,'Often little albumin.'], heavy:[-1,'The tubules are hit, not the filter. NSAIDs are the exception.'], casts:[-1,'Red cell casts are uncommon.']}],
+  ['Renal artery disease', {asym:[1,'The side with less flow shrinks.'], bland:[1,'Little albumin, clean sediment.'], casts:[-1,'Does not inflame the glomerulus.'], heavy:[-1,'Rarely this much albumin.']}],
+  ['Polycystic kidney disease', {cyst:[1,'Ask about family history, and brain aneurysm in relatives.'], small:[-1,'The kidneys get larger, not smaller.'], heavy:[-1,'Albumin is usually low.']}],
+  ['Obstruction or reflux', {hydro:[1,'Relieve it first. Check a bladder scan.'], asym:[1,'Old one-sided obstruction or reflux scars one kidney.'], casts:[-1,'Does not inflame the glomerulus.'], heavy:[-1,'Uncommon, except late scarring.']}],
+  ['Myeloma or other paraprotein', {gap:[1,'Send electrophoresis and free light chains.'], heavy:[1,'Amyloid or light chain deposits leak albumin.'], bland:[1,'Light chains do not show as albumin: compare the protein ratio with ACR.'], cyst:[-1,'Does not cause cysts.']}]
+];
+var xOn = {};
+function drawX(){ setSeg('xseg', btns(X, 'x', function(k){ return xOn[k]; })); var on = X.filter(function(x){ return xOn[x[0]]; });
+  var rows = DX.map(function(d){ var pos = 0, neg = 0, why = []; on.forEach(function(x){ var v = d[1][x[0]]; if (v){ if (v[0] > 0) pos++; else neg++; why.push(v[1]); } }); return {n:d[0], s:pos - neg, pos:pos, neg:neg, why:why}; });
+  if (on.length) rows.sort(function(a, b){ return b.s - a.s; });
+  var extra = xOn.small ? '<p class="line1">Small, bright kidneys mean old scarring. A biopsy is riskier and less likely to change treatment.</p>' : '';
+  $('xbox').innerHTML = rows.map(function(r){ return '<div class="cause ' + (r.s > 0 ? 'fav' : r.s < 0 ? 'less' : '') + '"><span>' + esc(r.n) + '</span><small>' + esc(r.why.join(' ')) + '</small></div>'; }).join('') + extra; }
+
+/* ---------- Render ---------- */
+function render(){
+  var i = clean(st), o = plan(i), s = o.s, is = function(k){ return function(v){ return st[k] === v; }; }, tick = function(k){ return !!st[k]; };
+  setSeg('sseg', btns(SEX, 's', is('sex'))); setSeg('dseg', btns(DM, 'd', is('dm'))); setSeg('rseg', btns(RAS, 'r', is('ras')));
+  setSeg('mseg', btns(MEDS, 't', tick)); setSeg('cseg', btns(COND, 't', tick)); setSeg('fseg', btns(FLAGS, 't', tick));
+  [].forEach.call(document.querySelectorAll('[data-bar]'), function(b){ b.textContent = barText(i, s); });
+  $('next').innerHTML = nextHtml(o); $('pillars').innerHTML = pillHtml(o); $('stage').innerHTML = stageHtml(o); $('refwarn').innerHTML = refWarn(o);
+  doseCards(i, s); compCards(i, s); refCards(o, i); checks(); learnVals(i, s);
+  [].forEach.call(document.querySelectorAll('.num'), function(el){ var v = st[el.getAttribute('data-k')]; if (document.activeElement !== el && !bad(el.getAttribute('data-k'), v)) el.value = num(v) ? v : ''; });
+}
+function checks(){ var a = document.activeElement, fk = a && a.classList && a.classList.contains('num') ? a.getAttribute('data-k') : null;
+  $('chk').innerHTML = KEYS.map(function(k){ return num(st[k]) && k !== fk && bad(k, st[k]) ? '<div class="guard">' + esc(CHK[k].msg(+st[k])) + '</div>' : ''; }).join(''); }
+function form(on){ $('in-form').classList.toggle('on', on); $('edit').setAttribute('aria-expanded', String(on)); $('edit').textContent = on ? 'Close' : 'Enter values'; }
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('button'); if (!b) return;
+  var one = {s:'sex', d:'dm', r:'ras'}, hit = false;
+  Object.keys(one).forEach(function(a){ if (b.hasAttribute('data-' + a)){ var v = b.getAttribute('data-' + a), k = one[a]; st[k] = st[k] === v ? null : v; hit = true; } });
+  if (b.hasAttribute('data-t')){ var t = b.getAttribute('data-t'); st[t] = !st[t]; hit = true; }
+  if (b.hasAttribute('data-x')){ xOn[b.getAttribute('data-x')] = !xOn[b.getAttribute('data-x')]; drawX(); return; }
+  if (b.id === 'edit'){ form(b.getAttribute('aria-expanded') !== 'true'); return; }
+  if (b.id === 'done'){ form(false); window.scrollTo(0, 0); return; }
+  if (b.id === 'reset'){ st = fresh(); hit = true; }
+  if (b.hasAttribute('data-edit')){ show('t-now'); form(true); window.scrollTo(0, 0); return; }
+  if (hit) render();
+});
+document.addEventListener('input', function(e){ var el = e.target; if (!el.classList || !el.classList.contains('num')) return; st[el.getAttribute('data-k')] = el.value === '' ? null : +el.value; render(); });
+document.addEventListener('focusout', function(e){ if (e.target.classList && e.target.classList.contains('num')) setTimeout(checks, 0); });
+
+/* ---------- Figures ---------- */
+function svg(h, vb){ return '<svg class="fig" viewBox="0 0 350 ' + vb + '" aria-hidden="true">' + h + '</svg>'; }
+function tx(x, y, s, o){ o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || 'start') + '" fill="' + (o.f || 'var(--ink)') + '"' + (o.b ? ' font-weight="600"' : '') + ' style="font-family:var(--mono);font-size:var(--fs-xs)">' + esc(s) + '</text>'; }
+var MU = 'var(--muted)';
+/* Glomerulus: afferent width, efferent width, pressure 0 low 1 normal 2 high, filtrate drops, labels. Schematic. */
+var GM = {
+  nl:{n:'Normal', a:18, e:12, p:1, f:3, al:'', el:'', line:'The way out is narrower than the way in. That holds the pressure that filters the blood.'},
+  hyp:{n:'Overworked', a:27, e:8, p:2, f:5, al:'wide open', el:'squeezed', line:'In diabetes, and in any kidney with few nephrons left, the inflow opens and angiotensin II narrows the outflow. Pressure rises, albumin leaks, and the filter scars.'},
+  rasi:{n:'ACE inhibitor or ARB', a:27, e:19, p:1, f:3, al:'', el:'relaxes', line:'Blocks angiotensin II, so the outflow relaxes. Pressure and albumin fall. Creatinine may rise a little.'},
+  sglt:{n:'SGLT2 inhibitor', a:13, e:9, p:1, f:3, al:'narrows', el:'', line:'More sodium reaches the macula densa, which signals the inflow to narrow. Pressure falls, on top of the ACE inhibitor or ARB effect.'},
+  fine:{n:'Finerenone', a:24, e:11, p:1, f:4, al:'', el:'', scar:1, line:'Blocks the mineralocorticoid receptor inside kidney cells. Its main effect is less inflammation and scarring, with a small fall in pressure.'},
+  nsaid:{n:'NSAID', a:7, e:12, p:0, f:1, al:'clamped', el:'', line:'Blocks the prostaglandins that hold the inflow open. Pressure and filtration drop. With an ACE inhibitor or ARB on board the outflow cannot compensate, and AKI follows.'}
+};
+function glomSvg(k){ var d = GM[k], y = 92, col = ['var(--warn)','var(--ok)','var(--bad)'][d.p], h = '';
+  h += '<path d="M118 ' + (y - 58) + ' Q232 ' + (y - 74) + ' 238 ' + y + ' Q232 ' + (y + 74) + ' 118 ' + (y + 58) + '" fill="var(--fill)" stroke="' + MU + '" stroke-width="1.5"/>';
+  h += '<path d="M236 ' + (y - 9) + ' H330 M236 ' + (y + 9) + ' H330" stroke="' + MU + '" stroke-width="1.5" fill="none"/>';
+  h += '<path d="M20 30 Q80 34 128 ' + (y - 22) + '" fill="none" stroke="var(--hrt-art)" stroke-width="' + d.a + '" stroke-linecap="butt"/>';
+  h += '<path d="M128 ' + (y + 22) + ' Q80 150 20 154" fill="none" stroke="var(--hrt-art)" stroke-width="' + d.e + '"/>';
+  h += '<g fill="none" stroke="var(--hrt-art)" stroke-width="' + (d.p === 2 ? 9 : d.p ? 7 : 5) + '"><path d="M124 ' + (y - 20) + ' C170 ' + (y - 52) + ' 196 ' + (y - 20) + ' 160 ' + (y - 8) + ' S196 ' + (y + 12) + ' 160 ' + (y + 12) + ' S158 ' + (y + 46) + ' 124 ' + (y + 20) + '"/></g>';
+  if (d.scar) h += '<g fill="var(--ok)"><circle cx="205" cy="60" r="5"/><circle cx="214" cy="92" r="5"/><circle cx="205" cy="124" r="5"/></g>';
+  for (var n = 0; n < d.f; n++) h += '<path d="M' + (252 + n * 15) + ' ' + y + ' l8 0 m-4 -4 l4 4 l-4 4" stroke="var(--accent)" stroke-width="2" fill="none"/>';
+  h += tx(12, 12, 'In' + (d.al ? ': ' + d.al : ''), {b:!!d.al}) + tx(12, 182, 'Out' + (d.el ? ': ' + d.el : ''), {b:!!d.el});
+  h += tx(338, 74, 'filtrate', {a:'end', f:MU}) + tx(338, 12, 'Pressure: ' + ['low','normal','high'][d.p], {a:'end', f:col, b:true});
+  if (d.scar) h += tx(338, 182, 'less inflammation', {a:'end', f:'var(--ok)', b:true});
+  return svg(h, 190); }
+/* Potassium and finerenone: label and KDIGO Fig. 26 */
+var KB = {
+  low:{n:'Under 3.5', v:3.2, line:'Low. Find the cause and correct it before changing any of these drugs.'},
+  lo:{n:'4.8 or less', v:4.4, line:'Start finerenone, or go from 10 to 20 mg after 4 weeks. Recheck potassium 4 weeks after each change.'},
+  mid:{n:'4.9 to 5.5', v:5.2, line:'Already on it: stay at the same dose. Not on it: KDIGO waits. The label allows a start up to 5.0 with extra checks.'},
+  hi:{n:'Above 5.5', v:5.9, line:'Hold finerenone and bring the potassium down. Restart 10 mg at 5.0 or less if eGFR is still 25 or more. Below 6.0, keep the ACE inhibitor or ARB if you can (not in pregnancy). At 6.0 or more, decide with nephrology.'}
+};
+function kSvg(k){ var d = KB[k], sx = function(v){ return 20 + (v - 2.9) / 3.6 * 310; }, h = '';
+  [[2.9,3.5,'low','warnbg','warn','low'],[3.5,4.85,'lo','okbg','ok','start or raise'],[4.85,5.55,'mid','warnbg','warn','stay'],[5.55,6.5,'hi','badbg','bad','hold']].forEach(function(b){ var x = sx(b[0]), w = sx(b[1]) - x; h += '<rect x="' + x + '" y="52" width="' + w + '" height="40" fill="var(--' + b[3] + ')" stroke="var(--' + b[4] + ')" stroke-width="' + (b[2] === k ? 3 : 1) + '"/>' + tx(x + w / 2, 77, b[5], {a:'middle', b:b[2] === k}); });
+  h += tx(sx(3.5), 112, '3.5', {a:'middle', f:MU}) + tx(sx(4.85), 112, '4.8', {a:'middle', f:MU}) + tx(sx(5.55), 112, '5.5', {a:'middle', f:MU}) + tx(330, 112, '6.5', {a:'end', f:MU});
+  h += '<path d="M' + sx(d.v) + ' 48 l-7 -12 h14 z" fill="var(--accent)"/>' + tx(sx(d.v), 28, 'potassium', {a:'middle', b:true});
+  return svg(h, 120); }
+/* CKD-MBD loop. Arrows by stage: schematic, order from KDIGO CKD-MBD 2017 and Isakova 2011. */
+var MB = {
+  early:{n:'Early (G3)', v:['↑','↓','=','='], line:'FGF23 rises first. It makes each remaining nephron waste more phosphate, and it switches off active vitamin D.'},
+  mid:{n:'Later (G4)', v:['↑↑','↓↓','=','↑'], line:'Low active vitamin D means less calcium from food. PTH rises to hold calcium normal by taking it from bone.'},
+  late:{n:'Advanced (G5)', v:['↑↑↑','↓↓↓','↑','↑↑'], line:'Too few nephrons are left to waste phosphate, so now it rises. High phosphate and PTH damage bone and stiffen vessels.'}
+};
+function mbdSvg(k){ var d = MB[k], h = '', box = function(x, y, t, v){ var hot = v !== '='; return '<rect x="' + x + '" y="' + y + '" width="140" height="46" rx="8" fill="' + (hot ? 'var(--warnbg)' : 'var(--fill)') + '" stroke="' + (hot ? 'var(--warn)' : MU) + '"/>' + tx(x + 70, y + 19, t, {a:'middle'}) + tx(x + 70, y + 37, v === '=' ? 'normal' : v, {a:'middle', b:true, f:hot ? 'var(--warn)' : MU}); };
+  var ar = function(p, q, r, s){ var a = Math.atan2(s - q, r - p), c = function(t){ return (r - 8 * Math.cos(a + t)) + ' ' + (s - 8 * Math.sin(a + t)); }; return '<path d="M' + p + ' ' + q + ' L' + r + ' ' + s + ' M' + c(.5) + ' L' + r + ' ' + s + ' L' + c(-.5) + '" fill="none" stroke="' + MU + '" stroke-width="1.5"/>'; };
+  h += tx(175, 14, 'fewer nephrons', {a:'middle', f:MU}) + ar(130, 20, 95, 36) + box(15, 40, 'FGF23', d.v[0]) + ar(158, 63, 192, 63) + box(195, 40, 'active vitamin D', d.v[1]) + ar(265, 89, 265, 117) + box(195, 120, 'PTH', d.v[3]) + ar(192, 143, 158, 143) + box(15, 120, 'phosphate', d.v[2]) + ar(85, 117, 85, 89);
+  return svg(h, 176); }
+/* Kidney failure risk at three ACR values, from the same engine. */
+var RKB = null, RK = {a30:{n:'ACR 30', v:30}, a300:{n:'ACR 300', v:300}, a1500:{n:'ACR 1,500', v:1500}};
+function rkBase(){ return RKB || {age:62, sex:'F', e:36}; }
+function rkUpd(){ var b = rkBase(); ['a30','a300','a1500'].forEach(function(k){ var y = kfre(b.age, b.sex, b.e, RK[k].v); RK[k].y = y; RK[k].line = 'Age ' + b.age + ', ' + (b.sex === 'F' ? 'female' : 'male') + ', eGFR ' + b.e + ', ACR ' + (RK[k].v === 1500 ? '1,500' : RK[k].v) + ': ' + pct(y.y2) + ' at 2 years and ' + pct(y.y5) + ' at 5 years. ' + (y.y5 >= T.kf5 ? 'That meets the KDIGO referral line of 3 to 5% at 5 years.' : 'That is under the KDIGO referral line of 3 to 5% at 5 years.'); }); }
+function rkSvg(k){ rkUpd(); var h = tx(12, 14, '5-year risk of kidney failure', {f:MU}), mx = Math.max(10, RK.a1500.y.y5), y = 26;
+  var X = function(p){ return 92 + p / mx * 185; }, x3 = X(T.kf5), x5 = X(T.kf5hi);
+  h += '<rect x="' + x3 + '" y="22" width="' + (x5 - x3) + '" height="118" fill="var(--warnbg)"/>';
+  ['a30','a300','a1500'].forEach(function(q){ var p = RK[q].y.y5, w = Math.max(2, X(p) - 92), on = q === k, lx = 92 + w + 7; if (lx + 38 > x3 && lx < x5 + 5) lx = x5 + 5; h += tx(12, y + 18, RK[q].n, {b:on}) + '<rect x="92" y="' + y + '" width="' + w + '" height="26" rx="4" fill="' + (on ? 'var(--accent)' : 'var(--body)') + '"/>' + tx(lx, y + 18, pct(p), {b:on}); y += 38; });
+  h += '<path d="M' + x3 + ' 22 V140 M' + x5 + ' 22 V140" stroke="var(--warn)" stroke-width="1.2" stroke-dasharray="4 3"/>' + tx(x5 > 240 ? x5 : x3, 154, '3 to 5%: refer', {f:'var(--warn)', a:x5 > 240 ? 'end' : 'start'});
+  return svg(h, 160); }
+/* Heat map */
+var HMC = null;
+function heatHtml(sel, me){ var h = '<div class="hm"><div></div><div class="h">A1<br>under 30</div><div class="h">A2<br>30 to 300</div><div class="h">A3<br>over 300</div>';
+  GS.forEach(function(g){ h += '<div class="g">' + g + '<br>' + GR[g].replace(' or more', '+').replace(' to ', '–').replace('under ', '<') + '</div>'; AS.forEach(function(a, n){ var id = g + a; h += '<button type="button" class="rk' + RISK[g][n] + (me === id ? ' me' : '') + '" data-hm="' + id + '" aria-pressed="' + (sel === id) + '" aria-label="' + g + ' ' + a + ', ' + RN[RISK[g][n]] + (me === id ? ', this patient' : '') + '">' + FREQ[g][n] + '×</button>'; }); });
+  h += '</div><div class="legend">' + [1,2,3,4].map(function(n){ return '<span><i class="rk' + n + '"></i>' + RN[n].replace(' risk', '').toLowerCase() + '</span>'; }).join('') + '<span>number = checks a year</span></div>';
+  var c = sel || me; if (!c) return h + '<p class="line1">Tap a square to see what it means.</p>';
+  var g = c.slice(0, -2), a = c.slice(-2), n = AS.indexOf(a), r = RISK[g][n], early = g === 'G1' || g === 'G2';
+  return h + '<p class="line1">' + (c === me ? 'This patient: ' : '') + g + ' ' + a + '. ' + RN[r] + (r === 1 ? ', and not CKD unless there is another marker of damage' : '') + '. Check eGFR and ACR ' + times(FREQ[g][n]) + ' a year. ' + (a === 'A1' && early ? '' : a === 'A3' && early ? 'The filter leaks badly although filtration looks normal. This is easy to miss.' : a === 'A1' ? 'Little albumin, so the fall is usually slower.' : r === 4 ? 'Both axes are bad: treat hard, and check the referral list.' : 'Albumin adds risk to what the eGFR shows.') + '</p>'; }
+function mountHeat(host){ var sel = null; function draw(){ host.innerHTML = heatHtml(sel, HMC); }
+  host.onclick = function(e){ var b = e.target.closest && e.target.closest('[data-hm]'); if (b){ sel = b.getAttribute('data-hm'); draw(); } }; draw(); }
+/* Creatinine rise */
+function dipHtml(v){ var b = DIPB || {cr:1.6, age:62, sex:'F'}, over = v > T.rise, c1 = b.cr * (1 + v / 100), e0 = r0(egfrCr(b.cr, b.age, b.sex)), e1 = r0(egfrCr(c1, b.age, b.sex)), mx = b.cr * 1.4, H = function(c){ return c / mx * 92; };
+  var bar = function(x, c, t, f){ return '<rect x="' + x + '" y="' + (112 - H(c)) + '" width="70" height="' + H(c) + '" rx="3" fill="' + f + '"/>' + tx(x + 35, 128, t, {a:'middle', f:MU}) + tx(x + 35, 105, c.toFixed(1), {a:'middle', b:true, f:f === 'var(--body)' ? 'var(--ink)' : 'var(--card)'}); };
+  var ly = 112 - H(b.cr * 1.3), fig = svg(tx(12, 12, 'creatinine, mg/dL', {f:MU}) + bar(40, b.cr, 'before', 'var(--body)') + bar(140, c1, 'after', over ? 'var(--warn)' : 'var(--accent)') + '<path d="M30 ' + ly + ' H226" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="4 3"/>' + tx(232, ly + 4, '30% line', {f:'var(--warn)'}) + tx(232, 84, 'eGFR', {f:MU}) + tx(232, 102, e0 + ' → ' + e1, {b:true}), 136);
+  var rows = [['What is happening', v === 0 ? 'No change yet. The drug may still be working: not every patient dips.' : !over ? 'Glomerular pressure has fallen, so a little less is filtered. Nothing is damaged, and the slope afterward is flatter.' : 'More than a pressure change explains. Flow into the kidney may be too low, or there is a second injury.'],
+    ['Why the rule', !over ? 'KDIGO continues the drug through a rise of up to 30% within 4 weeks. Stopping here gives up the benefit.' : 'Above 30% KDIGO asks for a cause: low volume, an NSAID, obstruction, or renal artery stenosis.'],
+    ['At the bedside', !over ? 'Continue. Recheck creatinine and potassium in 2 to 4 weeks, and tell the patient this was expected.' : 'Recheck now. Examine for volume loss, review the drug list, and scan. Lower or stop the ACE inhibitor or ARB if nothing reversible is found.']];
+  return fig + '<p class="line1">Creatinine ' + b.cr.toFixed(1) + ' to ' + c1.toFixed(1) + ', a rise of ' + v + '%. eGFR ' + e0 + ' to ' + e1 + '.</p><div class="zone"><span class="' + (over ? '' : 'on') + '" style="width:75%"></span><span class="bad' + (over ? ' on' : '') + '" style="width:25%"></span></div><span class="zname">' + (over ? 'Above 30%: look for a cause' : 'Up to 30%: expected, continue') + '</span><div class="dp">' + rows.map(function(r){ return '<div><span class="dl">' + r[0] + '</span><p>' + esc(r[1]) + '</p></div>'; }).join('') + '</div>'; }
+var DIPB = null;
+var FIGS = {
+  glom:{t:'Pressure in the glomerulus', states:['nl','hyp','rasi','sglt','fine','nsaid'], data:GM, svg:glomSvg},
+  kband:{t:'Potassium bands', states:['low','lo','mid','hi'], data:KB, svg:kSvg},
+  mbd:{t:'The mineral loop', states:['early','mid','late'], data:MB, svg:mbdSvg},
+  risk:{t:'What ACR adds to eGFR', states:['a30','a300','a1500'], data:RK, svg:rkSvg},
+  heat:{t:'KDIGO heat map', mount:mountHeat},
+  dip:{t:'Creatinine rise', mount:function(h){ var s = stageOf(clean(st)); h.innerHTML = dipHtml(s.rise != null ? Math.max(0, Math.min(40, r0(s.rise))) : 15); }}
+};
+function mountFig(host, id, state){ var F = FIGS[id]; host.onclick = null; if (F.mount) return F.mount(host);
+  function draw(k){ var g = F.svg(k); host.innerHTML = '<div class="seg" style="margin:0 0 10px">' + F.states.map(function(x){ return '<button type="button" class="sbtn" data-fs="' + x + '" aria-pressed="' + (x === k) + '">' + esc(F.data[x].n) + '</button>'; }).join('') + '</div>' + g + '<p class="line1">' + esc(F.data[k].line) + '</p>'; }
+  host.onclick = function(e){ var b = e.target.closest && e.target.closest('[data-fs]'); if (b) draw(b.getAttribute('data-fs')); };
+  draw(state && F.data[state] ? state : F.states[0]); }
+function figState(id){ var i = clean(st), s = stageOf(i); return id === 'kband' ? (!num(i.k) ? 'lo' : i.k > T.kStop ? 'hi' : i.k > T.kStart ? 'mid' : i.k < T.kLow ? 'low' : 'lo') : id === 'mbd' ? (s.g === 'G5' ? 'late' : s.g === 'G4' ? 'mid' : 'early') : id === 'glom' ? 'hyp' : id === 'risk' ? (i.acr > 900 ? 'a1500' : i.acr > 95 ? 'a300' : 'a30') : null; }
+var lastFocus = null;
+function openSheet(f, s){ lastFocus = document.activeElement; $('sheet-t').textContent = FIGS[f].t; mountFig($('sheet-b'), f, s || figState(f)); $('scrim').hidden = false; $('sheet').hidden = false; $('sheet').scrollTop = 0; $('sheet-x').focus(); }
+function closeSheet(){ if ($('sheet').hidden) return; $('scrim').hidden = true; $('sheet').hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+$('sheet-x').addEventListener('click', closeSheet); $('scrim').addEventListener('click', closeSheet);
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeSheet(); });
+document.addEventListener('click', function(e){ var c = e.target.closest && e.target.closest('[data-fig]'); if (c) openSheet(c.getAttribute('data-fig'), c.getAttribute('data-st')); });
+
+/* ---------- Learn ---------- */
+var dipMoved = false;
+function drawDip(){ $('dip-out').innerHTML = dipHtml(+$('dipslide').value); }
+$('dipslide').addEventListener('input', function(){ dipMoved = true; drawDip(); });
+var LQ = {
+  'learn-map2': {q:'eGFR 95 and ACR 600, confirmed at 3 months. What is this?', o:['Normal, because eGFR is above 90','CKD with high risk'], a:1, why:'G1 A3. Albumin at this level is a marker of damage and carries high risk even with a normal eGFR.', fig:'heat'},
+  'learn-glom': {q:'Which arteriole does an SGLT2 inhibitor act on?', o:['The inflow (afferent): it narrows','The outflow (efferent): it relaxes'], a:0, why:'It narrows the inflow through tubuloglomerular feedback. An ACE inhibitor or ARB relaxes the outflow, so the two add up.', fig:'glom'},
+  'learn-dip': {q:'Two weeks after an ARB, creatinine goes from 1.5 to 1.8. What do you do?', o:['Stop the ARB','Continue and recheck'], a:1, why:'That is a 20% rise, inside the expected 30%.'},
+  'learn-risk': {q:'Which patient needs a kidney failure risk estimate from this equation?', o:['eGFR 80, ACR 500','eGFR 38, ACR 500'], a:1, why:'The equation is for eGFR under 60. The first patient still has high risk on the heat map and still needs treatment.', fig:'risk'},
+  'learn-k': {q:'On finerenone 10 mg, potassium comes back 5.2. What now?', o:['Stay at 10 mg and recheck','Raise to 20 mg','Stop it for good'], a:0, why:'4.9 to 5.5: same dose. Hold it only above 5.5.', fig:'kband'},
+  'learn-mbd': {q:'Which one rises first in CKD?', o:['Phosphate','FGF23','Calcium'], a:1, why:'FGF23 climbs early and keeps phosphate normal until late.', fig:'mbd'}
+};
+var ANS = {}, SEEN = {}, LV = null;
+var NODES = [{go:'learn-map2', n:'Fewer working nephrons', v:'e'},{go:'learn-glom', n:'Pressure in those left', rx:'ACE inhibitor or ARB, SGLT2 inhibitor'},{go:'learn-map2', n:'Albumin leaks', v:'a'},{go:'learn-glom', n:'Inflammation and scarring', rx:'Finerenone'},{go:'learn-risk', n:'Kidney failure', v:'y'}];
+var ALSO = [['learn-dip','Early dip'],['learn-k','Potassium'],['learn-mbd','Bone'],['trials','Trials'],['p-prac','Practice']];
+function nodeHTML(x){ var v = '<span></span>', s = LV;
+  if (s && x.v === 'e' && s.e != null) v = '<span class="nv" style="background:var(--fill)">eGFR ' + s.e + '</span>';
+  if (s && x.v === 'a' && s.a) v = '<span class="nv rk' + s.risk + '">' + s.a + '</span>';
+  if (s && x.v === 'y' && s.y5 != null) v = '<span class="nv" style="background:var(--fill)">5 y ' + pct(s.y5) + '</span>';
+  return '<button class="node' + (SEEN[x.go] ? ' done' : '') + '" type="button" data-go="' + x.go + '"><span>' + esc(x.n) + (x.rx ? '<span class="rx">← ' + esc(x.rx) + '</span>' : '') + '</span>' + v + '</button>'; }
+function drawMap(){ $('lm-nodes').innerHTML = NODES.map(nodeHTML).join('<div class="lmar" aria-hidden="true">↓</div>') + '<p class="lmar" style="margin:6px 0 0">Scarring leaves fewer nephrons, and the loop repeats.</p><div class="lmalso">' + ALSO.map(function(a){ return '<button class="node' + (SEEN[a[0]] ? ' done' : '') + '" type="button" data-go="' + a[0] + '"><span>' + esc(a[1]) + '</span><span></span></button>'; }).join('') + '</div>';
+  $('lm-prog').innerHTML = Object.keys(LQ).map(function(id){ return '<i class="' + (SEEN[id] ? 'd' : '') + '"></i>'; }).join(''); }
+function learnVals(i, s){ LV = s; var ex = !!(window.btExample && window.btExample.active()), p = [];
+  if (s.e != null) p.push('eGFR ' + s.e); if (num(i.acr)) p.push('ACR ' + i.acr); if (num(i.k)) p.push('K ' + i.k);
+  $('lm-you').hidden = !p.length; $('lm-you').textContent = (ex ? 'Example: ' : 'From your values: ') + p.join(' · '); $('lm-ex').hidden = !ex;
+  HMC = s.a ? s.g + s.a : null; RKB = s.e != null && s.e < 60 ? {age:i.age, sex:i.sex, e:s.e} : null; DIPB = s.e != null ? {cr:num(i.cr0) ? i.cr0 : i.cr, age:i.age, sex:i.sex} : null;
+  Object.keys(LQ).forEach(function(id){ var f = LQ[id].fig; if (f) mountFig($(id).querySelector('[data-figure]'), f, figState(f)); });
+  if (s.rise != null && !dipMoved) $('dipslide').value = Math.max(0, Math.min(40, r0(s.rise)));
+  drawDip(); drawMap(); }
+function drawQ(id){ var Q = LQ[id], a = ANS[id];
+  document.querySelector('.pq[data-q="' + id + '"]').innerHTML = '<p class="label">Check yourself</p><p class="q">' + esc(Q.q) + '</p>' + Q.o.map(function(o, j){ return '<button class="opt' + (a == null ? '' : j === Q.a ? ' ok' : j === a ? ' no' : '') + '" type="button" data-o="' + j + '">' + esc(o) + '</button>'; }).join('') + (a == null ? '' : '<p class="line1 res"><b>' + (a === Q.a ? 'Right.' : 'Not quite.') + '</b> ' + esc(Q.why) + '</p>'); }
+$('p-learn').addEventListener('click', function(e){ var o = e.target.closest('[data-o]'), g = e.target.closest('[data-go]'), pq = e.target.closest('.pq');
+  if (o && pq){ var id = pq.getAttribute('data-q'); if (ANS[id] == null){ ANS[id] = +o.getAttribute('data-o'); drawQ(id); } }
+  else if (g){ var go = g.getAttribute('data-go'); if (go === 'p-prac'){ show('t-prac'); window.scrollTo(0, 0); } else $(go).scrollIntoView(); } });
+Object.keys(LQ).forEach(drawQ);
+if ('IntersectionObserver' in window){ var so = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting && !SEEN[e.target.id]){ SEEN[e.target.id] = true; drawMap(); } }); }, {rootMargin:'-35% 0px -35% 0px'}); Object.keys(LQ).forEach(function(id){ so.observe($(id)); }); }
+var JN = {
+  'learn-map2':['Colours and yearly checks: KDIGO 2024, heat map and Figure 13.'],
+  'learn-glom':['Efferent and afferent effects: KDIGO 2024 ch. 3 and FDA labels, clinical pharmacology.','Inflow or outflow in type 2 diabetes: van Bommel 2020, Kidney Int 97:202.','Drawing is schematic. Widths are not measurements.'],
+  'learn-dip':['30% within 4 weeks: KDIGO 2024 PP 3.6.4.','eGFR: CKD-EPI 2021, from your values or the example.'],
+  'learn-risk':['Equation: Tangri 2016, North American calibration.','Referral line 3 to 5%: KDIGO 2024 PP 2.2.1.'],
+  'learn-k':['Bands: KDIGO 2024 Figure 26 and the finerenone label (2026).','Finerenone against spironolactone: ARTS, Pitt 2013, Eur Heart J 34:2453.','SGLT2 inhibitors and high potassium: Neuen 2022, Circulation 145:1460.'],
+  'learn-mbd':['Monitoring by stage: KDIGO CKD-MBD 2017.','Order of change: Isakova 2011, Kidney Int 79:1370. Arrows are schematic.']
+};
+Object.keys(JN).forEach(function(id){ var c = $(id), fig = c.querySelector('[data-figure]'), b = document.createElement('button'), a = document.createElement('aside');
+  b.type = 'button'; b.className = 'jnb'; b.textContent = 'Sources'; b.setAttribute('aria-expanded', 'false');
+  a.className = 'jn'; a.setAttribute('aria-label', 'Sources'); a.innerHTML = '<ol>' + JN[id].map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>';
+  fig.insertAdjacentElement('afterend', b); b.insertAdjacentElement('afterend', a); c.classList.add('has-jn');
+  b.addEventListener('click', function(){ var on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(on)); a.classList.toggle('on', on); }); });
+
+/* ---------- Trials (checked on PubMed) ---------- */
+var TRIALS = [
+  {y:2019, q:'Does an SGLT2 inhibitor protect the kidney in diabetes? (CREDENCE)', d:'Randomized, canagliflozin against placebo; 4,401 patients with type 2 diabetes, eGFR 30 to under 90 and ACR above 300, on an ACE inhibitor or ARB.', r:'Kidney failure, doubled creatinine, or kidney or cardiovascular death: hazard ratio 0.70 (95% CI 0.59 to 0.82).', c:'First new kidney-protecting class since the ARBs.', cite:'Perkovic V et al., N Engl J Med 2019;380:2295', doi:'10.1056/NEJMoa1811744'},
+  {y:2020, q:'Does it work without diabetes? (DAPA-CKD)', d:'Randomized, dapagliflozin against placebo; 4,304 patients, eGFR 25 to 75, ACR 200 to 5,000, with or without type 2 diabetes.', r:'eGFR fall of 50% or more, kidney failure, or kidney or cardiovascular death: hazard ratio 0.61 (0.51 to 0.72). Number needed to treat 19 over a median 2.4 years.', c:'Diabetes is not required. ACR 200 became the line for a strong recommendation.', cite:'Heerspink HJL et al., N Engl J Med 2020;383:1436', doi:'10.1056/NEJMoa2024816'},
+  {y:2020, q:'Does finerenone slow diabetic kidney disease? (FIDELIO-DKD)', d:'Randomized, against placebo; 5,734 patients with type 2 diabetes and albuminuria on a maximal ACE inhibitor or ARB.', r:'Kidney failure, eGFR fall of 40% or more, or kidney death: hazard ratio 0.82 (0.73 to 0.93). Stopped for high potassium: 2.3% against 0.9%.', c:'A third drug on top of the ACE inhibitor or ARB, with potassium checks.', cite:'Bakris GL et al., N Engl J Med 2020;383:2219', doi:'10.1056/NEJMoa2025845'},
+  {y:2021, q:'And the heart, in earlier disease? (FIGARO-DKD)', d:'Randomized, finerenone against placebo; 7,437 patients with type 2 diabetes and mostly earlier CKD.', r:'Cardiovascular death, heart attack, stroke or heart failure admission: hazard ratio 0.87 (0.76 to 0.98), mainly fewer heart failure admissions.', c:'Supports use at ACR 30 to 300 as well.', cite:'Pitt B et al., N Engl J Med 2021;385:2252', doi:'10.1056/NEJMoa2110956'},
+  {y:2023, q:'Does an SGLT2 inhibitor work with little albuminuria? (EMPA-KIDNEY)', d:'Randomized, empagliflozin against placebo; 6,609 patients with eGFR 20 to under 45 at any ACR, or 45 to under 90 with ACR 200 or more.', r:'Kidney disease progression or cardiovascular death: hazard ratio 0.72 (0.64 to 0.82).', c:'Set the eGFR floor of 20.', cite:'EMPA-KIDNEY Collaborative Group, N Engl J Med 2023;388:117', doi:'10.1056/NEJMoa2204233'},
+  {y:2024, q:'Does semaglutide protect the kidney? (FLOW)', d:'Randomized, semaglutide 1 mg weekly against placebo; 3,533 patients with type 2 diabetes and CKD.', r:'Major kidney events or cardiovascular death: hazard ratio 0.76 (0.66 to 0.88).', c:'Led to the CKD line on the label, independent of A1C.', cite:'Perkovic V et al., N Engl J Med 2024;391:109', doi:'10.1056/NEJMoa2403347'},
+  {y:2025, q:'Start finerenone and an SGLT2 inhibitor together? (CONFIDENCE)', d:'Randomized; finerenone, empagliflozin, or both in type 2 diabetes with albuminuria.', r:'ACR at 180 days fell 29% more with both than with finerenone alone, and 32% more than with empagliflozin alone.', c:'Starting both at once is an option. Weak evidence: it measured albumin, not kidney failure.', cite:'Agarwal R et al., N Engl J Med 2025;393:533', doi:'10.1056/NEJMoa2410659'},
+  {y:2026, q:'Finerenone in type 1 diabetes? (FINE-ONE)', d:'Randomized, against placebo; 242 patients with type 1 diabetes and CKD.', r:'ACR 25% lower than with placebo. High potassium: 10.1% against 3.3%.', c:'Behind the 2026 label for type 1 diabetes. Small, and it measured albumin only.', cite:'FINE-ONE investigators, N Engl J Med 2026;394:947', doi:'10.1056/NEJMoa2512854'},
+  {y:2026, q:'Finerenone without diabetes? (FIND-CKD)', d:'Randomized, against placebo; 1,584 patients with CKD and no diabetes.', r:'eGFR fell more slowly by 0.7 mL/min/1.73 m² a year (95% CI 0.3 to 1.1). Kidney or cardiovascular composite: hazard ratio 0.77 (0.60 to 0.99). High potassium: 17.0% against 13.3%.', c:'Not a labeled use as of December 2026. The 2027 KDIGO draft suggests it (2B).', cite:'FIND-CKD investigators, N Engl J Med 2026;395:533', doi:'10.1056/NEJMoa2604625'}
+];
+$('trialbox').innerHTML = TRIALS.slice().sort(function(a, b){ return a.y - b.y; }).map(function(t){ return '<details class="tlx"><summary><span class="yr">' + t.y + '</span><span class="tq">' + esc(t.q) + '</span></summary><div class="trial"><p><span class="k">Design</span>' + esc(t.d) + '</p><p><span class="k">Result</span>' + esc(t.r) + '</p><p><span class="k">What it changed</span>' + esc(t.c) + '</p><p class="mono" style="font-size:var(--fs-sm)"><a href="https://doi.org/' + t.doi + '" rel="noopener">' + esc(t.cite) + '</a></p></div></details>'; }).join('');
+
+/* ---------- Practice ---------- */
+var CASES = [
+  {t:'One drug on, four to consider', s:'62-year-old woman, type 2 diabetes, lisinopril 10 mg. Creatinine 1.6, ACR 420, potassium 4.6.', q:'What do you add today, and does this patient need nephrology?', i:{age:62, sex:'F', dm:'t2', ras:'sub', cr:1.6, acr:420, k:4.6}, show:'npsr'},
+  {t:'Too many drugs for this eGFR', s:'68-year-old man, type 2 diabetes, on the highest tolerated losartan, finerenone 20 mg, empagliflozin, metformin and a statin. Creatinine 3.0, ACR 900, potassium 5.8.', q:'What do you stop today, and what do you keep?', i:{age:68, sex:'M', dm:'t2', ras:'max', fine:true, sglt:true, met:true, statin:true, cr:3.0, acr:900, k:5.8}, show:'np'},
+  {t:'Creatinine up after lisinopril', s:'66-year-old man, type 2 diabetes. Three weeks after starting lisinopril, creatinine went from 1.5 to 2.1. ACR 350, potassium 5.1. He takes naproxen for his knees.', q:'Is this the expected dip?', i:{age:66, sex:'M', dm:'t2', ras:'sub', nsaid:true, cr:2.1, cr0:1.5, acr:350, k:5.1}, show:'n'},
+  {t:'No diabetes, little albumin', s:'48-year-old woman with high blood pressure, no diabetes. Creatinine 1.6, ACR 15, potassium 4.3. Amlodipine only.', q:'Is there any kidney drug to add?', i:{age:48, sex:'F', dm:'none', ras:'no', cr:1.6, acr:15, k:4.3}, show:'nps'},
+  {t:'Pregnant on lisinopril', s:'31-year-old woman, type 1 diabetes, 7 weeks pregnant. On lisinopril. Creatinine 0.8, ACR 180, potassium 4.2.', q:'What happens today?', i:{age:31, sex:'F', dm:'t1', ras:'sub', preg:true, cr:0.8, acr:180, k:4.2}, show:'n'},
+  {t:'Blood, protein and a fast fall', s:'44-year-old man, no diabetes. Creatinine was 1.1 two months ago and is now 1.9. ACR 1,100, red cell casts. Potassium 4.7.', q:'Clinic follow-up, or a call today?', i:{age:44, sex:'M', dm:'none', ras:'no', cr:1.9, acr:1100, k:4.7, casts:true, hem:true, fall:true}, show:'r'},
+  {t:'eGFR in the teens', s:'59-year-old man, no diabetes, on the highest tolerated ARB and a statin. Creatinine 4.4, ACR 2,000, potassium 5.0. He asks about an SGLT2 inhibitor.', q:'Start it? And what else should be under way?', i:{age:59, sex:'M', dm:'none', ras:'max', statin:true, cr:4.4, acr:2000, k:5.0}, show:'psk'}
+];
+var POINT = [
+  'Add an SGLT2 inhibitor. eGFR is 36, so type 2 diabetes makes it a 1A choice. Then raise lisinopril, start a statin, and add finerenone 10 mg once the lisinopril dose is at its top. The 5-year kidney failure risk is above the referral line, so refer as well.',
+  'Stop metformin (eGFR 22) and hold finerenone (potassium above 5.5). Bring the potassium down. Keep empagliflozin and try to keep losartan. Finerenone can restart at 10 mg once potassium is 5.0 or less, but only if eGFR is still at least 25: below that the label does not support starting it, so ask nephrology.',
+  'No. A 40% rise is more than the expected 30%. Naproxen plus an ACE inhibitor is the likely cause. Stop naproxen, check volume, and repeat the creatinine within days. If it stays high, lower or stop lisinopril and think of renal artery stenosis.',
+  'Yes, with weaker evidence. eGFR 40 is in the 20 to 45 range, where KDIGO suggests an SGLT2 inhibitor even at low ACR (2B). An ACE inhibitor or ARB is only for the blood pressure here. Under 50, a statin depends on the 10-year coronary risk.',
+  'Stop lisinopril today and switch to a pregnancy-safe drug. Call nephrology and obstetrics the same day.',
+  'Call nephrology today. Red cell casts with creatinine nearly doubling in two months is glomerulonephritis until shown otherwise. Send ANCA, anti-GBM, ANA, complements, and hepatitis and HIV tests now. Do not wait three months to call it CKD.',
+  'Do not start it: eGFR is 15, under the floor of 20. If he had already been on one, he would stay on it. The bigger job is planning: transplant evaluation, access and education now.'
+];
+function caseHtml(c){ var s = fresh(); Object.keys(c.i).forEach(function(k){ s[k] = c.i[k]; }); var o = plan(s), x = o.s, r = referral(s, x), h = '';
+  var noChips = function(t){ return t.replace(/<div class="chips">[\s\S]*?<\/div>/g, ''); };
+  if (/n/.test(c.show)) h += nextHtml(o); if (/p/.test(c.show)) h += pillHtml(o); if (/s/.test(c.show)) h += stageHtml(o);
+  if (/r/.test(c.show)) h += '<div class="guard" data-word="Refer to nephrology">' + esc(up(list(r))) + '.</div>';
+  if (/k/.test(c.show)) h += refWarn(o);
+  return noChips(h); }
+$('practice').innerHTML = CASES.map(function(c, n){ return '<div class="card"><p class="label">Case ' + (n + 1) + '</p><h2>' + esc(c.t) + '</h2><p>' + esc(c.s) + '</p><p><b>' + esc(c.q) + '</b></p><div class="row"><button class="btn" type="button" data-ans="' + n + '">Show the answer</button><button class="btn ghost" type="button" data-load="' + n + '">Load into the tool</button></div><div class="ans" id="ans' + n + '" hidden></div></div>'; }).join('');
+$('practice').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; var a = b.getAttribute('data-ans'), l = b.getAttribute('data-load');
+  if (a != null){ $('ans' + a).innerHTML = '<p>' + esc(POINT[a]) + '</p>' + caseHtml(CASES[a]); $('ans' + a).hidden = false; b.hidden = true; }
+  if (l != null){ if (window.btExample) window.btExample.leave(); st = fresh(); dipMoved = false; Object.keys(CASES[l].i).forEach(function(k){ st[k] = CASES[l].i[k]; }); form(false); render(); show(CASES[l].show === 'r' ? 't-ref' : 't-now'); window.scrollTo(0, 0); } });
+
+/* ---------- Tabs ---------- */
+var tabs = [['t-now','p-now'],['t-dose','p-dose'],['t-comp','p-comp'],['t-ref','p-ref'],['t-learn','p-learn'],['t-prac','p-prac']];
+function show(t){ tabs.forEach(function(p){ var on = p[0] === t; $(p[0]).setAttribute('aria-selected', String(on)); $(p[1]).classList.toggle('on', on); }); }
+tabs.forEach(function(p){ $(p[0]).addEventListener('click', function(){ show(p[0]); render(); }); });
+function fromHash(){ var id = location.hash.slice(1); if (!id) return; var el = $(id); if (!el) return; var pan = el.closest('.panel'); if (pan) tabs.forEach(function(p){ if (p[1] === pan.id) show(p[0]); }); if (el.closest('#in-form') || id === 'in-form') form(true); el.scrollIntoView(); }
+window.addEventListener('hashchange', fromHash);
+$('go-prac').addEventListener('click', function(){ show('t-prac'); window.scrollTo(0, 0); });
+drawX(); render(); fromHash();
+window.__ckd = {plan:plan, stageOf:stageOf, kfre:kfre, egfrCr:egfrCr, egfrCrCys:egfrCrCys, crcl:crcl, CASES:CASES};
+})();
+</script>
+<script id="voice-data">
+/* Two voices for Go deeper (theme.js "Explain for" switch). NUANCE: extra science row; PT_DEEP: say it simply, picture it, check they got it. Text only: no dose or threshold beyond the tool's own cards. */
+var NUANCE = {"learn-map2":"Albuminuria varies from day to day, so a single ACR can move a patient one column. A first-morning sample cuts the noise, and a doubling is the change that counts as real.","learn-glom":"Tubuloglomerular feedback explains the SGLT2 inhibitor dip well in type 1 diabetes. In type 2 diabetes, some of the effect may come from the outflow side instead, so the simple picture is a teaching model.","learn-dip":"The 30% line is a consensus line, not a cliff. Risk climbs gradually with the size of the rise, so a rise just under it in a frail patient still deserves an early repeat.","learn-risk":"The equation was built with an older eGFR formula. Feeding it a newer one changes the estimate slightly, so treat values close to a threshold as a range.","learn-k":"In heart failure with CKD, finerenone up to 10 mg a day raised potassium less than spironolactone did, but the effect grows as eGFR falls. In type 2 diabetes, SGLT2 inhibitors lower the risk of serious high potassium, which helps when the drugs are combined.","learn-mbd":"FGF23 is not measured in routine care. It explains the sequence, but decisions rest on calcium, phosphate, PTH and alkaline phosphatase."};
+var PT_DEEP = {"learn-map2":["Your kidneys clean your blood. One blood test tells us how much they can clean. One urine test tells us if they leak protein. The leak tells us how fast things may change.","Think of a coffee filter. You can ask how much coffee gets through, and you can ask if the paper has holes.","Can you tell me what each of the two tests is looking for?"],"learn-glom":["The filters you have left are working too hard, and that wears them out. These pills lower the strain so the filters last longer.","It is like easing the pressure in a garden hose so that the old joints stop leaking.","In your own words, how do these pills help your kidneys even if you feel no different?"],"learn-dip":["Your kidney blood test may look a bit worse soon after starting. That usually means the pill is easing the strain. We will check it again to be sure.","It is like easing off the gas so the engine lasts longer. You go a little slower now to go much farther.","What would you do if you saw your kidney number change a little next month? Would you stop the pill?"],"learn-risk":["We can estimate the chance that your kidneys will stop working well enough in the next few years. It is a chance, not a certainty, and treatment can lower it.","It is like a weather forecast. A chance of rain helps you plan, and it does not mean it will rain.","What does this number mean to you, and what would you like to plan for?"],"learn-k":["Potassium is a salt in your blood that keeps your heart beating evenly. Some kidney pills raise it. A blood test tells us if it is safe.","It is like watching the water level in a bath while the tap is running.","Which salt substitutes or pain pills should you check with us before you use?"],"learn-mbd":["Weak kidneys have trouble keeping calcium and phosphate in balance. Your body can take calcium from your bones to make up for it. We check blood tests to protect your bones and blood vessels.","It is like borrowing from savings to pay this month's bills. It works for a while, but the savings shrink.","Why do we test your blood for bone health when your problem is in the kidneys?"]};
+</script>
+<script id="deeper-data">
+/* Go deeper: mechanism, rationale and the common trap for each Learn chapter. Text only; no doses or thresholds beyond the tool's own. */
+(function(){ var D = {
+"learn-map2": [["Mechanism", "eGFR estimates how many nephrons still filter. Albumin in the urine shows that the barrier in those nephrons is damaged. The two can fail separately, which is why the stage has both a G and an A."], ["Why it matters", "The square sets how often to check, how hard to treat and when to refer. Albumin also marks damage in the vessels elsewhere, so it predicts heart events too."], ["Common trap", "Staging by eGFR alone. A patient with a normal eGFR and heavy albuminuria looks well on the metabolic panel and has high-risk disease."]],
+"learn-glom": [["Mechanism", "When nephrons are lost, the rest filter more to make up for it. That needs higher pressure inside each glomerulus, which stretches the barrier and leads to scarring and further loss."], ["Why it matters", "The drugs act at different points: outflow, inflow, and scarring. That is the reason for combining them rather than choosing one."], ["Common trap", "Combining an ACE inhibitor with an ARB. Both act on the same pathway, and together they add high potassium and AKI without added protection."]],
+"learn-dip": [["Mechanism", "Creatinine is cleared by filtration, so when the filtering pressure falls, creatinine settles at a slightly higher level. Nothing has been injured, and the change reverses if the drug is stopped."], ["Why it matters", "Patients who dip early and stay on treatment still benefit. Stopping at the first small rise removes the drug from the people it helps most."], ["Common trap", "Blaming the drug and looking no further when the rise is large. A big rise often uncovers low volume, an NSAID or renal artery stenosis."]],
+"learn-risk": [["Mechanism", "The equation came from large groups of patients followed to dialysis or transplant. Age counts against kidney failure, because older patients more often die of something else first."], ["Why it matters", "It turns a stage into a chance over two and five years, which is what patients and transplant programs plan with."], ["Common trap", "Reading a low number as safe. The equation predicts kidney failure only, and many patients with CKD face a larger risk from heart disease."]],
+"learn-k": [["Mechanism", "Aldosterone makes the distal nephron excrete potassium. ACE inhibitors, ARBs and finerenone all reduce that signal, and fewer nephrons leave less reserve."], ["Why it matters", "Most rises are modest and can be handled with diet, a diuretic, acid correction or a binder, so the protective drug can stay."], ["Common trap", "Acting on one high value from a hemolyzed or delayed sample. Repeat it when it does not fit the patient."]],
+"learn-mbd": [["Mechanism", "The kidney excretes phosphate and makes active vitamin D. FGF23 and PTH push the remaining nephrons to waste phosphate. FGF23 also blocks vitamin D activation, which lowers calcium absorption and drives PTH higher."], ["Why it matters", "By the time phosphate is high, the hormones have been abnormal for years. The trend in PTH is more useful than one value."], ["Common trap", "Giving calcitriol to normalize every raised PTH. Some rise is a useful response, and extra calcium and phosphate can end up in the vessels."]]
+};
+  function add(){ Object.keys(D).forEach(function(id){ var host = document.getElementById(id); if (!host || host.querySelector(":scope > .deeper")) return; var d = document.createElement("details"); d.className = "deeper"; var rows = D[id].concat(window.NUANCE && NUANCE[id] ? [["The nuance", NUANCE[id]]] : []), P = window.PT_DEEP && PT_DEEP[id]; d.innerHTML = "<summary>" + (P ? "<span data-v=\"sci\">Go deeper: mechanism and rationale</span><span data-v=\"pt\">Explain it to a patient</span>" : "Go deeper: mechanism and rationale") + "</summary><div class=\"dpx\"" + (P ? " data-v=\"sci\"" : "") + ">" + rows.map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>" + (P ? "<div class=\"dpx\" data-v=\"pt\">" + [["Say it simply", P[0]], ["Picture it", P[1]], ["Check they got it", P[2]]].map(function(r){ return "<div><span class=\"dl\">" + r[0] + "</span><p>" + r[1] + "</p></div>"; }).join("") + "</div>" : ""); host.appendChild(d); }); }
+  add();
+})();
+</script>
+</body>
+</html>
